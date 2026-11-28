@@ -343,7 +343,7 @@ public sealed class ItemsPr08Tests
         Assert.IsTrue(ItemService.EquippedModifier(state, hero).Damage == 0);
 
         // Замена во второй ячейке меняет только её; снятое — в сумку.
-        ItemInstanceData spear = ItemService.GrantOnce(state, "test.spear", ItemCatalog.Spear, hero);
+        ItemInstanceData spear = ItemService.GrantOnce(state, "test.spear", ItemCatalog.Knife, hero);
         ItemService.EquipPlan plan = ItemService.PlanEquip(state, spear.InstanceId, hero, ItemSlot.Weapon2);
         Assert.IsTrue(plan.Allowed, plan.Reason);
         Assert.AreSame(axe, plan.Replaced, "План называет снимаемую вещь.");
@@ -444,13 +444,13 @@ public sealed class ItemsPr08Tests
             ItemService.GrantOnce(state, "test.fill." + i, ItemCatalog.DriedFish, hero);
         Assert.AreEqual(ItemService.HeroPackSize, ItemService.HeroPackCount(state));
 
-        // Копьё Торвина надето на нём: топору из второй руки некуда уйти.
-        ItemInstanceData spear = Equipped(state, "torvin", ItemSlot.Weapon);
+        // Меч и щит Гаррика надеты на нём: топору из второй руки некуда уйти.
+        ItemInstanceData spear = Equipped(state, "garrick", ItemSlot.Weapon);
         Assert.IsFalse(ItemService.TryEquip(state, spear.InstanceId, hero, ItemSlot.Weapon2, out message));
         StringAssert.Contains("Сумка героя полна", message);
         Assert.AreEqual(ItemSlot.Weapon2, axe.Slot);
         Assert.AreEqual(hero, axe.OwnerPersonId);
-        Assert.AreEqual("torvin", spear.OwnerPersonId);
+        Assert.AreEqual("garrick", spear.OwnerPersonId);
         Assert.AreEqual(ItemSlot.Weapon, spear.Slot);
 
         Assert.IsFalse(ItemService.TryUnequip(state, axe.InstanceId, out message), "Снять в полную сумку нельзя.");

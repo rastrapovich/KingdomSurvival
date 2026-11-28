@@ -88,6 +88,28 @@ public static class EquipmentSlots
         }
     }
 
+    // Принимает ли ячейка конкретную вещь: двуручное оружие — только в
+    // «Оружие 1» (каталог предметов: занимает обе руки).
+    public static bool Accepts(ItemSlot slot, ItemDefinition definition)
+    {
+        if (definition == null || !Accepts(slot, definition.Kind))
+            return false;
+        return !(definition.TwoHanded && slot == ItemSlot.Weapon2);
+    }
+
+    public static List<ItemSlot> CompatibleSlots(GameState state, string personId, ItemDefinition definition)
+    {
+        List<ItemSlot> result = new List<ItemSlot>();
+        if (definition == null)
+            return result;
+        foreach (ItemSlot slot in SlotsFor(state, personId))
+        {
+            if (Accepts(slot, definition))
+                result.Add(slot);
+        }
+        return result;
+    }
+
     // Подходящие ячейки человека для вещи этой категории — в порядке ячеек.
     public static List<ItemSlot> CompatibleSlots(GameState state, string personId, ItemKind kind)
     {

@@ -229,6 +229,8 @@ namespace KingdomSurvival.ItemDatabase.Editor
                 Section("Пока надето (ячейки: " + SlotLabel(definition) + ")");
                 SerializedProperty modifier = data.FindPropertyRelative("Modifier");
                 DrawModifier(modifier);
+                if (definition.Kind == ItemKind.Weapon)
+                    EditorGUILayout.PropertyField(data.FindPropertyRelative("TwoHanded"), new GUIContent("Двуручное", "Занимает обе руки героя: только «Оружие 1», вторая рука свободна."));
                 DrawLabeledText(data.FindPropertyRelative("UnitTypes"), null, 0, "Кому подходит (ID типов Базы существ; пусто — любому бойцу)");
             }
 
@@ -618,13 +620,13 @@ namespace KingdomSurvival.ItemDatabase.Editor
             List<string> hero = new List<string>();
             foreach (ItemSlot slot in EquipmentSlots.HeroSlots)
             {
-                if (EquipmentSlots.Accepts(slot, definition.Kind))
+                if (EquipmentSlots.Accepts(slot, definition))
                     hero.Add(EquipmentSlots.Caption(slot, true));
             }
             List<string> fighter = new List<string>();
             foreach (ItemSlot slot in EquipmentSlots.FighterSlots)
             {
-                if (EquipmentSlots.Accepts(slot, definition.Kind))
+                if (EquipmentSlots.Accepts(slot, definition))
                     fighter.Add(EquipmentSlots.Caption(slot, false));
             }
             string text = "герой — " + (hero.Count > 0 ? string.Join(", ", hero) : "нет") +

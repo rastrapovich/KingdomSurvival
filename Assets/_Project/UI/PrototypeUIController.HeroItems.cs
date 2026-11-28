@@ -301,7 +301,7 @@ public partial class PrototypeUIController
                 {
                     ItemSlot target = heroEquipmentSelectedSlot != ItemSlot.None &&
                                       EquipmentSlots.HasSlot(gameState, personId, heroEquipmentSelectedSlot) &&
-                                      EquipmentSlots.Accepts(heroEquipmentSelectedSlot, currentDefinition.Kind)
+                                      EquipmentSlots.Accepts(heroEquipmentSelectedSlot, currentDefinition)
                         ? heroEquipmentSelectedSlot
                         : ItemService.PreferredSlot(gameState, personId, currentDefinition);
                     if (target == ItemSlot.None)
@@ -315,7 +315,7 @@ public partial class PrototypeUIController
                 BeginHeroEquipmentDragCandidate(evt, instanceId, ItemSlot.None);
             // Выбранная ячейка остаётся целью, только если вещь в неё подходит.
             if (currentDefinition == null || heroEquipmentSelectedSlot == ItemSlot.None ||
-                !EquipmentSlots.Accepts(heroEquipmentSelectedSlot, currentDefinition.Kind))
+                !EquipmentSlots.Accepts(heroEquipmentSelectedSlot, currentDefinition))
                 heroEquipmentSelectedSlot = ItemSlot.None;
             RefreshHeroScreen();
         });
@@ -394,7 +394,7 @@ public partial class PrototypeUIController
         if (string.IsNullOrEmpty(personId))
             return false;
         if (definition.IsWearable)
-            return EquipmentSlots.CompatibleSlots(gameState, personId, definition.Kind).Count > 0 &&
+            return EquipmentSlots.CompatibleSlots(gameState, personId, definition).Count > 0 &&
                    ItemService.CanUseSlotItem(gameState, personId, definition, out _);
         // 12Т: вещь, которую дают человеку (лечение, отвар), подходит тому,
         // кому она сейчас поможет, — тем же расчётом, что и применение.
@@ -412,6 +412,8 @@ public partial class PrototypeUIController
     private static string HeroItemKindLabel(ItemDefinition definition)
     {
         string kind = EquipmentSlots.KindLabel(definition.Kind);
+        if (definition.TwoHanded)
+            kind += ", двуручное";
         return definition.Artifact ? kind + ", артефакт" : kind;
     }
 
@@ -421,7 +423,7 @@ public partial class PrototypeUIController
     {
         if (string.IsNullOrEmpty(personId) || !definition.IsWearable)
             return string.Empty;
-        List<ItemSlot> slots = EquipmentSlots.CompatibleSlots(gameState, personId, definition.Kind);
+        List<ItemSlot> slots = EquipmentSlots.CompatibleSlots(gameState, personId, definition);
         if (slots.Count == 0)
         {
             ResidentState resident = PeopleService.Find(gameState, personId);
@@ -558,12 +560,12 @@ public partial class PrototypeUIController
         List<string> hero = new List<string>();
         foreach (ItemSlot slot in EquipmentSlots.HeroSlots)
         {
-            if (EquipmentSlots.Accepts(slot, definition.Kind))
+            if (EquipmentSlots.Accepts(slot, definition))
                 hero.Add(EquipmentSlots.Caption(slot, true));
         }
         bool fighter = false;
         foreach (ItemSlot slot in EquipmentSlots.FighterSlots)
-            fighter |= EquipmentSlots.Accepts(slot, definition.Kind);
+            fighter |= EquipmentSlots.Accepts(slot, definition);
         if (hero.Count == 0)
             return fighter ? "носит боец" : "не надевается";
         return "ячейки героя: " + string.Join(", ", hero) + (fighter ? "; носит и боец" : string.Empty);

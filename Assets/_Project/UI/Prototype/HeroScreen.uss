@@ -2070,3 +2070,6 @@
     border-left-color: rgb(240, 186, 92); border-right-color: rgb(240, 186, 92);
     border-top-color: rgb(240, 186, 92); border-bottom-color: rgb(240, 186, 92);
 }
+
+/* Каталог предметов: двуручное оружие в первой руке занимает и вторую. */
+.hero-equipment-slot--blocked { opacity: 0.45; }

@@ -215,8 +215,11 @@ public partial class PrototypeUIController
         }
 
         ApplyHeroEquipmentLayout();
+        bool twoHandedMain = IsTwoHandedInMainHand(personId);
         foreach (HeroEquipmentSlotView view in heroEquipmentSlots)
         {
+            // Двуручное в первой руке занимает и вторую.
+            view.Root.EnableInClassList("hero-equipment-slot--blocked", twoHandedMain && view.Slot == ItemSlot.Weapon2);
             ItemInstanceData item = ItemService.Equipped(gameState, personId, view.Slot);
             ItemDefinition definition = item != null ? ItemCatalog.Find(item.ItemId) : null;
             bool filled = definition != null;
@@ -233,6 +236,13 @@ public partial class PrototypeUIController
         }
         if (!heroDragging)
             ShowHeroEquipmentHint(null);
+    }
+
+    private bool IsTwoHandedInMainHand(string personId)
+    {
+        ItemInstanceData main = ItemService.Equipped(gameState, personId, ItemSlot.Weapon);
+        ItemDefinition definition = main != null ? ItemCatalog.Find(main.ItemId) : null;
+        return definition != null && definition.TwoHanded;
     }
 
     private string HeroEquipmentDefaultHint()
@@ -260,6 +270,8 @@ public partial class PrototypeUIController
         ItemInstanceData item = commander != null ? ItemService.Equipped(gameState, commander.Id, slot) : null;
         ItemDefinition definition = item != null ? ItemCatalog.Find(item.ItemId) : null;
         string inert = slot == ItemSlot.Weapon2 ? " Пока без боевых чисел: в бою действует «Оружие 1»." : string.Empty;
+        if (definition == null && slot == ItemSlot.Weapon2 && commander != null && IsTwoHandedInMainHand(commander.Id))
+            return caption + " — занята: в первой руке двуручное оружие.";
         if (definition == null)
             return caption + " — пусто. Принимает " + EquipmentSlots.AcceptsLabel(slot) + "." + inert;
         string effect = EffectText(definition);
@@ -300,7 +312,7 @@ public partial class PrototypeUIController
             ? null
             : ItemService.Find(gameState, heroBagSelectedId);
         ItemDefinition bagDefinition = bagItem != null ? ItemCatalog.Find(bagItem.ItemId) : null;
-        if (bagDefinition == null || !EquipmentSlots.Accepts(view.Slot, bagDefinition.Kind))
+        if (bagDefinition == null || !EquipmentSlots.Accepts(view.Slot, bagDefinition))
             heroBagSelectedId = null;
         heroEquipmentSelectedSlot = view.Slot;
         heroItemsMessage = string.Empty;
@@ -341,7 +353,7 @@ public partial class PrototypeUIController
     // (две — для колец и оружия), выбранная ячейка — первой.
     private void AddHeroEquipTargetButtons(VisualElement parent, ItemInstanceData item, ItemDefinition definition, string personId)
     {
-        List<ItemSlot> slots = EquipmentSlots.CompatibleSlots(gameState, personId, definition.Kind);
+        List<ItemSlot> slots = EquipmentSlots.CompatibleSlots(gameState, personId, definition);
         if (slots.Count == 0)
             return;
         if (slots.Remove(heroEquipmentSelectedSlot))
@@ -375,6 +387,8 @@ public partial class PrototypeUIController
             text += ": заменит «" + plan.ReplacedDefinition.Name + "» (она — " + plan.ReplacedDestination + ")";
         else
             text += ": ячейка свободна";
+        if (plan.FreedOffHand != null && plan.FreedOffHandDefinition != null)
+            text += "; двуручное — «" + plan.FreedOffHandDefinition.Name + "» из второй руки уйдёт в сумку";
         if (plan.Slot == ItemSlot.Weapon2)
             text += ". Во второй руке пока без боевых чисел";
         return text + ".";

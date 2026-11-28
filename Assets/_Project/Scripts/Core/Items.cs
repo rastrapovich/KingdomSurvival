@@ -132,6 +132,10 @@ public sealed class ItemDefinition
     public ItemKind Kind;
     // Для оружия: каким боевым шаблонам подходит (пусто — любому бойцу).
     public string[] UnitTypes = new string[0];
+    // Каталог предметов (28.11.2026): двуручное оружие занимает обе руки
+    // героя — только «Оружие 1», «Оружие 2» при этом свободна. У бойца одна
+    // оружейная ячейка, для него признак ничего не меняет.
+    public bool TwoHanded;
     // Эффект «пока надето» — один расчёт для героя, бойцов и боя
     // (CombatStatsAssembler).
     public StatModifier Modifier;
@@ -320,8 +324,8 @@ public static class ItemCatalog
         {
             Weapon(Sword, "Меч", "Простой прямой меч — ухоженный, не парадный.", new StatModifier { Attack = 1 }, 12),
             Weapon(SwordAndShield, "Меч и щит", "Щит видел не один удар; кромка перебита заново.", new StatModifier { Defense = 1 }, 16),
-            Weapon(Bow, "Лук", "Тугой лук на каждый день.", new StatModifier { Attack = 1 }, 12, Archers),
-            Weapon(Spear, "Копьё", "Длинное копьё с потемневшим древком.", new StatModifier { Attack = 1 }, 10),
+            TwoHand(Weapon(Bow, "Лук", "Тугой лук на каждый день.", new StatModifier { Attack = 1 }, 12, Archers)),
+            TwoHand(Weapon(Spear, "Копьё", "Длинное копьё с потемневшим древком.", new StatModifier { Attack = 1 }, 10)),
             Weapon(Knife, "Нож", "Короткий нож — больше для перевязок, чем для драки.", new StatModifier { Initiative = 1 }, 4),
             Weapon(Axe, "Топор", "Рабочий топор: лодку чинить и за себя постоять.", new StatModifier { Damage = 1 }, 6),
             Protection(PaddedCoat, "Стёганка", "Толстая стёганая одежда.", new StatModifier { Defense = 1 }, 10),
@@ -361,8 +365,8 @@ public static class ItemCatalog
                 new ItemUseEffect { Type = ItemUseEffectType.RemoveExhaustion }, "Дать отвар"),
             Consumable(TrailRusks, "Мешок сухарей", "Ржаные сухари с солью — не пир, но в дороге держат.", 2, 5,
                 new ItemUseEffect { Type = ItemUseEffectType.AddSupplies, Amount = 3 }, "Раздать"),
-            Weapon(BoarSpear, "Рогатина", "Тяжёлое широкое перо с перекладиной: на зверя, но и человек отступит.",
-                new StatModifier { Attack = 1, Damage = 1, Initiative = -1 }, 18),
+            TwoHand(Weapon(BoarSpear, "Рогатина", "Тяжёлое широкое перо с перекладиной: на зверя, но и человек отступит.",
+                new StatModifier { Attack = 1, Damage = 1, Initiative = -1 }, 18)),
             Protection(ScaleVest, "Чешуйчатая безрукавка", "Пластинки нашиты внахлёст на кожу. Легче кольчуги, держит хуже.",
                 new StatModifier { Defense = 1, MaxHitPoints = 2 }, 24),
             new ItemDefinition
@@ -405,6 +409,13 @@ public static class ItemCatalog
             Id = id, Name = name, Description = description, Kind = ItemKind.Weapon, Modifier = modifier, Price = price,
             UnitTypes = unitTypes ?? new string[0]
         };
+    }
+
+    // Каталог предметов: лук, копьё и рогатина — двуручные.
+    private static ItemDefinition TwoHand(ItemDefinition definition)
+    {
+        definition.TwoHanded = true;
+        return definition;
     }
 
     private static ItemDefinition Protection(string id, string name, string description, StatModifier modifier, int price)

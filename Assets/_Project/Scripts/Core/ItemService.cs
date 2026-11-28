@@ -75,7 +75,7 @@ public static class ItemService
                 continue;
             bool fits = !string.IsNullOrEmpty(item.OwnerPersonId) &&
                         EquipmentSlots.HasSlot(state, item.OwnerPersonId, item.Slot) &&
-                        EquipmentSlots.Accepts(item.Slot, definition.Kind) &&
+                        EquipmentSlots.Accepts(item.Slot, definition) &&
                         taken.Add(item.OwnerPersonId + "|" + (int)item.Slot);
             if (!fits)
                 misplaced.Add(item);
@@ -87,7 +87,7 @@ public static class ItemService
             item.Slot = ItemSlot.None;
             if (string.IsNullOrEmpty(item.OwnerPersonId))
                 continue;
-            foreach (ItemSlot slot in EquipmentSlots.CompatibleSlots(state, item.OwnerPersonId, definition.Kind))
+            foreach (ItemSlot slot in EquipmentSlots.CompatibleSlots(state, item.OwnerPersonId, definition))
             {
                 if (taken.Add(item.OwnerPersonId + "|" + (int)slot))
                 {
@@ -95,6 +95,17 @@ public static class ItemService
                     break;
                 }
             }
+        }
+
+        // Двуручное оружие в первой руке героя: вторая рука свободна.
+        string commanderId = state.GetSelectedCommander().Id;
+        ItemInstanceData main = Equipped(state, commanderId, ItemSlot.Weapon);
+        ItemDefinition mainDefinition = main != null ? ItemCatalog.Find(main.ItemId) : null;
+        if (mainDefinition != null && mainDefinition.TwoHanded)
+        {
+            ItemInstanceData offHand = Equipped(state, commanderId, ItemSlot.Weapon2);
+            if (offHand != null)
+                offHand.Slot = ItemSlot.None;
         }
     }
 
@@ -204,7 +215,7 @@ public static class ItemService
         ItemDefinition definition = ItemCatalog.Find(instance.ItemId);
         if (definition == null || !definition.IsWearable)
             return;
-        foreach (ItemSlot slot in EquipmentSlots.CompatibleSlots(state, instance.OwnerPersonId, definition.Kind))
+        foreach (ItemSlot slot in EquipmentSlots.CompatibleSlots(state, instance.OwnerPersonId, definition))
         {
             if (Equipped(state, instance.OwnerPersonId, slot) == null)
             {
@@ -417,7 +428,7 @@ public static class ItemService
     {
         if (definition == null || !definition.IsWearable)
             return ItemSlot.None;
-        List<ItemSlot> slots = EquipmentSlots.CompatibleSlots(state, personId, definition.Kind);
+        List<ItemSlot> slots = EquipmentSlots.CompatibleSlots(state, personId, definition);
         foreach (ItemSlot slot in slots)
         {
             if (Equipped(state, personId, slot) == null)
@@ -446,6 +457,9 @@ public static class ItemService
         // Иначе — неэкипированной к этому человеку (Командир — в сумку).
         public string ReplacedToOwner = string.Empty;
         public string ReplacedDestination = string.Empty;
+        // Двуручное оружие в первую руку: вещь из второй руки — в сумку героя.
+        public ItemInstanceData FreedOffHand;
+        public ItemDefinition FreedOffHandDefinition;
     }
 
     public static EquipPlan PlanEquip(GameState state, string instanceId, string personId, ItemSlot slot)
@@ -470,6 +484,8 @@ public static class ItemService
         if (!EquipmentSlots.Accepts(slot, definition.Kind))
             return Deny(plan, "«" + caption + "» принимает " + EquipmentSlots.AcceptsLabel(slot) +
                               ", а " + definition.Name + " — " + EquipmentSlots.KindLabel(definition.Kind) + ".");
+        if (!EquipmentSlots.Accepts(slot, definition))
+            return Deny(plan, definition.Name + " — двуручное оружие: его берут в «Оружие 1», вторая рука при этом свободна.");
         if (!IsReachable(state, item) || !IsWithHero(state, personId))
             return Deny(plan, "Вещь и человек должны быть рядом.");
         if (!CanUseSlotItem(state, personId, definition, out string reason))
@@ -482,50 +498,76 @@ public static class ItemService
             return plan;
         }
 
-        ItemInstanceData previous = Equipped(state, personId, slot);
-        if (previous == null)
+        // Каталог предметов: двуручное оружие занимает обе руки. Во вторую
+        // руку при двуручном в первой ничего не взять; двуручное в первую
+        // руку освобождает вторую (вещь оттуда — в сумку героя).
+        if (slot == ItemSlot.Weapon2)
         {
-            plan.Allowed = true;
-            return plan;
+            ItemInstanceData main = Equipped(state, personId, ItemSlot.Weapon);
+            ItemDefinition mainDefinition = main != null ? ItemCatalog.Find(main.ItemId) : null;
+            if (main != null && main != item && mainDefinition != null && mainDefinition.TwoHanded)
+                return Deny(plan, "Вторая рука занята: «" + mainDefinition.Name + "» — двуручное оружие.");
+        }
+        if (definition.TwoHanded && slot == ItemSlot.Weapon && EquipmentSlots.HasSlot(state, personId, ItemSlot.Weapon2))
+        {
+            ItemInstanceData offHand = Equipped(state, personId, ItemSlot.Weapon2);
+            if (offHand != null && offHand != item)
+            {
+                plan.FreedOffHand = offHand;
+                plan.FreedOffHandDefinition = ItemCatalog.Find(offHand.ItemId);
+            }
         }
 
-        plan.Replaced = previous;
-        plan.ReplacedDefinition = ItemCatalog.Find(previous.ItemId);
-        string previousName = plan.ReplacedDefinition != null ? plan.ReplacedDefinition.Name : previous.ItemId;
-        ItemKind previousKind = plan.ReplacedDefinition != null ? plan.ReplacedDefinition.Kind : ItemKind.TradeGood;
-
-        // Перестановка между своими ячейками: снятая вещь встаёт на место
-        // переносимой, если та ячейка её принимает.
-        if (item.OwnerPersonId == personId && item.Slot != ItemSlot.None &&
-            EquipmentSlots.Accepts(item.Slot, previousKind))
-        {
-            plan.Allowed = true;
-            plan.ReplacedToSlot = item.Slot;
-            plan.ReplacedDestination = "в «" + EquipmentSlots.Caption(state, personId, item.Slot) + "»";
-            return plan;
-        }
-
-        // Иначе — туда, откуда пришла новая (если она лежала у кого-то), или в
-        // сумку героя; сумка проверяется с учётом места, которое освободит
-        // перекладываемая вещь.
         CommanderData commander = state.GetSelectedCommander();
-        string sourceOwner = item.Slot == ItemSlot.None ? item.OwnerPersonId : null;
-        string owner = string.IsNullOrEmpty(sourceOwner) ? commander?.Id : sourceOwner;
-        if (!string.IsNullOrEmpty(owner) && commander != null && owner == commander.Id)
+        int toHeroPack = plan.FreedOffHand != null ? 1 : 0;
+        ItemInstanceData previous = Equipped(state, personId, slot);
+        string previousName = string.Empty;
+        if (previous != null)
         {
-            int packAfter = HeroPackCount(state) + 1;
+            plan.Replaced = previous;
+            plan.ReplacedDefinition = ItemCatalog.Find(previous.ItemId);
+            previousName = plan.ReplacedDefinition != null ? plan.ReplacedDefinition.Name : previous.ItemId;
+
+            // Перестановка между своими ячейками: снятая вещь встаёт на место
+            // переносимой, если та ячейка её принимает.
+            if (item.OwnerPersonId == personId && item.Slot != ItemSlot.None &&
+                EquipmentSlots.Accepts(item.Slot, plan.ReplacedDefinition))
+            {
+                plan.ReplacedToSlot = item.Slot;
+                plan.ReplacedDestination = "в «" + EquipmentSlots.Caption(state, personId, item.Slot) + "»";
+            }
+            else
+            {
+                // Иначе — туда, откуда пришла новая (если она лежала у
+                // кого-то), или в сумку героя.
+                string sourceOwner = item.Slot == ItemSlot.None ? item.OwnerPersonId : null;
+                string owner = string.IsNullOrEmpty(sourceOwner) ? commander?.Id : sourceOwner;
+                plan.ReplacedToOwner = owner ?? string.Empty;
+                bool toHero = commander != null && owner == commander.Id;
+                if (toHero)
+                    toHeroPack++;
+                ResidentState ownerResident = PeopleService.Find(state, owner);
+                plan.ReplacedDestination = toHero
+                    ? "в сумку героя"
+                    : "к " + (ownerResident != null ? ownerResident.DisplayName : owner);
+            }
+        }
+
+        // Сумка — с учётом места, которое освободит перекладываемая вещь.
+        if (toHeroPack > 0 && commander != null)
+        {
+            int packAfter = HeroPackCount(state) + toHeroPack;
             if (item.OwnerPersonId == commander.Id && item.Slot == ItemSlot.None)
                 packAfter--;
             if (packAfter > HeroPackSize)
-                return Deny(plan, "Сумка героя полна: «" + previousName + "» некуда снять. Сначала освободите место.");
+            {
+                string what = previousName.Length > 0 ? previousName
+                    : plan.FreedOffHandDefinition != null ? plan.FreedOffHandDefinition.Name : "вещь";
+                return Deny(plan, "Сумка героя полна: «" + what + "» некуда снять. Сначала освободите место.");
+            }
         }
 
         plan.Allowed = true;
-        plan.ReplacedToOwner = owner ?? string.Empty;
-        ResidentState ownerResident = PeopleService.Find(state, owner);
-        plan.ReplacedDestination = commander != null && owner == commander.Id
-            ? "в сумку героя"
-            : "к " + (ownerResident != null ? ownerResident.DisplayName : owner);
         return plan;
     }
 
@@ -566,6 +608,9 @@ public static class ItemService
             }
         }
 
+        if (plan.FreedOffHand != null)
+            plan.FreedOffHand.Slot = ItemSlot.None;
+
         item.OwnerPersonId = personId;
         item.Slot = slot;
         RefreshMaxHitPoints(state, personId);
@@ -579,6 +624,8 @@ public static class ItemService
                   " — «" + EquipmentSlots.Caption(state, personId, slot) + "».";
         if (plan.Replaced != null && plan.ReplacedDefinition != null)
             message += " " + plan.ReplacedDefinition.Name + " — " + plan.ReplacedDestination + ".";
+        if (plan.FreedOffHand != null && plan.FreedOffHandDefinition != null)
+            message += " " + plan.FreedOffHandDefinition.Name + " — в сумку героя: двуручное оружие занимает обе руки.";
         if (slot == ItemSlot.Weapon2)
             message += " Во второй руке боевых чисел пока не даёт.";
         return true;

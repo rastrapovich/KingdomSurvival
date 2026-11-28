@@ -7,7 +7,8 @@
     "KingdomSurvival.Encounters",
     "KingdomSurvival.SettlementDatabase",
     "KingdomSurvival.MapLab",
-    "KingdomSurvival.QuestWorkshopBridge.Editor"
+    "KingdomSurvival.QuestWorkshopBridge.Editor",
+    "KingdomSurvival.MapLabBridge"
   ],
   "includePlatforms": [
     "Editor"

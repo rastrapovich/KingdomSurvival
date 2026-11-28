@@ -101,11 +101,14 @@ namespace KingdomSurvival.WorldMapVisual.Editor
         {
             Undo.undoRedoPerformed += OnUndoRedo;
             wantsMouseMove = true;
+            EditorApplication.update += PaintingUpdate;
         }
 
         private void OnDisable()
         {
             Undo.undoRedoPerformed -= OnUndoRedo;
+            EditorApplication.update -= PaintingUpdate;
+            PaintingDispose();
             if (texture != null)
                 DestroyImmediate(texture);
         }
@@ -166,6 +169,7 @@ namespace KingdomSurvival.WorldMapVisual.Editor
                 showTravel = travel;
                 textureDirty = true;
             }
+            DrawPaintingToolbar();
             showGameSettings = GUILayout.Toggle(showGameSettings, new GUIContent("⚙ Игра", "Время и движение, облака тумана, население и угрозы, облик карты"), EditorStyles.toolbarButton);
             if (GUILayout.Button(new GUIContent("Сохранить", "Записать карту на диск (Ctrl+S)"), EditorStyles.toolbarButton))
                 Save();
@@ -416,6 +420,8 @@ namespace KingdomSurvival.WorldMapVisual.Editor
                 GUILayout.Label($"Клетка {c.Column}:{c.Row}   высота {Data.HeightAt(hoverCell) * 100f:0}   {WorldMapTerrainLabels.Name(effective)}" + TravelLabel(hoverCell), EditorStyles.miniLabel);
             }
             GUILayout.FlexibleSpace();
+            if (showPainting)
+                GUILayout.Label(PaintingStatus, EditorStyles.miniLabel);
             GUILayout.Label("Колесо — масштаб, средняя кнопка или Пробел+ЛКМ — сдвиг, Ctrl+Z — отмена", EditorStyles.miniLabel);
             EditorGUILayout.EndHorizontal();
         }
@@ -441,7 +447,7 @@ namespace KingdomSurvival.WorldMapVisual.Editor
             GUI.BeginClip(canvasRect);
             Rect local = new Rect(image.x - canvasRect.x, image.y - canvasRect.y, image.width, image.height);
             texture.filterMode = zoom * texture.width / Data.Columns > 14f ? FilterMode.Point : FilterMode.Bilinear;
-            GUI.DrawTexture(local, texture, ScaleMode.StretchToFill, false);
+            DrawCanvasImage(local);
             DrawLines(local);
             DrawPlaces(local);
             DrawStories(local);
@@ -902,6 +908,7 @@ namespace KingdomSurvival.WorldMapVisual.Editor
 
         private void MarkChanged(bool commit)
         {
+            NotifyPaintingChanged();
             if (commit)
             {
                 Data.Commit();

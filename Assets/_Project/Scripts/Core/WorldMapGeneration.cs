@@ -656,6 +656,18 @@ public sealed class GeneratedWorldMap
     public List<GeneratedMapSite> Features = new List<GeneratedMapSite>();
     // 12Ф-5: отдельные рисунки авторской карты (камни, кусты) — без карточки.
     public List<GeneratedMapSite> Decor = new List<GeneratedMapSite>();
+    // 12Ф-6: якоря историй авторской карты.
+    public List<GeneratedMapAnchor> Anchors = new List<GeneratedMapAnchor>();
+
+    public GeneratedMapAnchor FindAnchor(string id)
+    {
+        if (string.IsNullOrEmpty(id) || Anchors == null)
+            return null;
+        foreach (GeneratedMapAnchor anchor in Anchors)
+            if (anchor != null && anchor.Id == id)
+                return anchor;
+        return null;
+    }
     // 12У-E: группы мира с назначенными маршрутами (PassiveRoutes).
     public List<GeneratedMapActor> Actors = new List<GeneratedMapActor>();
     // Бриф «Живое население» (19.11.2026): источники групп (лагерь банды,

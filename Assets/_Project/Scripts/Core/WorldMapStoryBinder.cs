@@ -39,6 +39,8 @@ public sealed class StoryRoleSpec
     public double TargetTravelHours = 5.0;
     // Сколько кандидатов проверять настоящим поиском пути на одной ступени.
     public int PathBudget = 24;
+    // 12Ф-6: якорь авторской карты — если он есть, роль встаёт точно на него.
+    public string AnchorId = string.Empty;
 }
 
 public static class WorldMapStoryBinder
@@ -68,7 +70,19 @@ public static class WorldMapStoryBinder
             return existing;
         if (!state.HasGeneratedMap)
             return null;
-        StoryRoleBindingData result = Choose(state.GeneratedMap, state.WorldSeed, spec, anchorX, anchorY);
+        GeneratedMapAnchor authored = state.GeneratedMap.FindAnchor(spec.AnchorId);
+        StoryRoleBindingData result = authored != null
+            ? new StoryRoleBindingData
+            {
+                StoryId = spec.StoryId,
+                RoleId = spec.RoleId,
+                Bound = true,
+                XPercent = authored.XPercent,
+                YPercent = authored.YPercent,
+                Cell = authored.Cell,
+                Reason = "Якорь автора «" + authored.Id + "»."
+            }
+            : Choose(state.GeneratedMap, state.WorldSeed, spec, anchorX, anchorY);
         SettlementService.EnsureState(state).StoryBindings.Add(result);
         return result;
     }

@@ -20,6 +20,7 @@ namespace KingdomSurvival.FreePlay
         public const string LocationName = "Расколотая ива у старого русла";
         public const string FindDialogueId = "freeplay_cache_find";
         public const string SearchId = "freeplay.cache.search";
+        public const string AnchorId = AuthoredWorldMapStories.CacheAnchorId;
 
         public static class Flags
         {
@@ -47,6 +48,8 @@ namespace KingdomSurvival.FreePlay
         {
             StoryId = "freeplay.cache",
             RoleId = "cache",
+            // 12Ф-6: на авторской карте тайник встаёт на якорь автора.
+            AnchorId = AnchorId,
             MinHexesFromVillages = 2,
             MinTravelHours = 2.0,
             MaxTravelHours = 14.0,

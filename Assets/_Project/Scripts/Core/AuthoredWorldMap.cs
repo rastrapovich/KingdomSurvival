@@ -54,6 +54,10 @@ public sealed class AuthoredWorldMapData
     public List<AuthoredPlace> Places = new List<AuthoredPlace>();
     public List<AuthoredFeature> Features = new List<AuthoredFeature>();
     public List<AuthoredDecor> Decor = new List<AuthoredDecor>();
+    // 12Ф-6: якоря историй, группы мира автора и заселение генератором.
+    public List<AuthoredAnchor> Anchors = new List<AuthoredAnchor>();
+    public List<AuthoredGroup> Groups = new List<AuthoredGroup>();
+    public bool AutoPopulation = true;
 
     [NonSerialized] private byte[] terrain;
     [NonSerialized] private byte[] zones;
@@ -502,6 +506,7 @@ public static class AuthoredWorldMapBuilder
         }
         AuthoredWorldMapZones.AddDistricts(data, map);
         AuthoredWorldMapPlaces.AddTo(data, map);
+        AuthoredWorldMapStories.AddTo(data, map);
 
         // 12Ф-3: дороги и тропы — линия по клеткам пути; мосты — пролёт
         // «берег → берег» для навигации и клетки моста для рисунка.
@@ -638,6 +643,7 @@ public static class AuthoredWorldMapValidation
         }
 
         AuthoredWorldMapPlaces.Check(data, layout, reached, Passable, problems);
+        AuthoredWorldMapStories.Check(data, reached, Passable, problems);
 
         if (data.Villages == null || data.Villages.Count == 0)
             problems.Add(new Problem { Text = "На карте нет ни одной деревни.", Column = data.StartColumn, Row = data.StartRow });

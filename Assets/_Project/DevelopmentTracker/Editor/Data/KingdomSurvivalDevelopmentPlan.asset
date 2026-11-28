@@ -10879,7 +10879,7 @@ MonoBehaviour:
       title: "12Ф-6 · Истории и группы мира"
       details: "Якоря для квестов Мастерской, пулы встреч по зонам, лагеря и маршруты групп; генератор — для наполнения поверх авторской карты."
       category: 8
-      status: 0
+      status: 2
       required: 1
       order: 83
       priority: 0
@@ -10889,7 +10889,7 @@ MonoBehaviour:
       - PR12F-T01
       acceptanceCriteria:
       - text: "Тайник пилота встаёт на якорь автора"
-        done: 0
+        done: 1
       manualChecks:
       - "Проверить в игре"
       fileReferences:

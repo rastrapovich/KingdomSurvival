@@ -40,7 +40,9 @@ namespace KingdomSurvival.WorldMapVisual
         {
             AuthoredWorldMapAsset asset = LoadAuthoredMap();
             AuthoredWorldMapData data = asset != null ? asset.Data : AuthoredWorldMapData.CreateDefault();
-            return AuthoredWorldMapBuilder.Build(data, seed);
+            // 12Ф-6: генератор заселяет карту автора (группы, звери, существа).
+            WorldMapGeneratorAsset generator = LoadGenerator();
+            return AuthoredWorldMapStories.BuildPopulated(data, seed, generator != null ? generator.Settings : null);
         }
 
         // «▶ Играть на этой карте» (Редактор карты): флаг переживает

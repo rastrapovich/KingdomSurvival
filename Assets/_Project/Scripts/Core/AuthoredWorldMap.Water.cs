@@ -89,6 +89,14 @@ public static class AuthoredWorldMapLines
             foreach (AuthoredDecor p in data.Decor)
                 if (p?.At != null)
                     yield return p.At;
+        if (data.Anchors != null)
+            foreach (AuthoredAnchor p in data.Anchors)
+                if (p?.At != null)
+                    yield return p.At;
+        if (data.Groups != null)
+            foreach (AuthoredGroup p in data.Groups)
+                if (p?.At != null)
+                    yield return p.At;
         if (data.Fords != null)
             foreach (AuthoredPoint p in data.Fords)
                 if (p != null)

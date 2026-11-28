@@ -19,12 +19,13 @@ namespace KingdomSurvival.WorldMapVisual.Editor
             Terrain,
             Zones,
             Places,
+            Stories,
             Villages,
             Start,
             Size
         }
 
-        private static readonly string[] ToolTitles = { "⛰ Рельеф", "💧 Вода", "═ Дороги", "🌲 Местность", "🗺 Зоны", "✦ Места", "🏠 Деревни", "⚑ Лагерь", "⬚ Размер" };
+        private static readonly string[] ToolTitles = { "⛰ Рельеф", "💧 Вода", "═ Дороги", "🌲 Местность", "🗺 Зоны", "✦ Места", "📜 Истории", "🏠 Деревни", "⚑ Лагерь", "⬚ Размер" };
         private static readonly string[] ToolHints =
         {
             "ЛКМ — поднять, Ctrl+ЛКМ — опустить (в режиме «Поднять»). Alt+клик — взять высоту для «Выровнять». [ ] — размер кисти. Режим «Уступ» — обрыв линией по точкам.",
@@ -33,6 +34,7 @@ namespace KingdomSurvival.WorldMapVisual.Editor
             "ЛКМ — рисовать тип клетки или залить область. Alt+клик — взять тип с карты. [ ] — размер кисти.",
             "Зона — именованная область: лес с опушкой, пашня, приречье. Кисть, заливка (вся связная область того же типа клеток) и ластик. Лес зоны рисуется с её густотой, опушкой и полянами.",
             "Места из Базы карты, детали мест и отдельные рисунки: выбрать в палитре и кликнуть или перетащить на карту. Кисть раскидки — для камней и кустов.",
+            "Якоря историй (точки с ID, на которые встают квесты) и группы мира: свои логова и лагеря поверх заселения генератором.",
             "Клик по пустому месту — новая деревня. Клик по деревне — выбрать, тянуть — двигать, Del — удалить.",
             "Клик — поставить лагерь отряда: здесь начинается новая партия.",
             "Карта растёт и уменьшается с любого края, нарисованное остаётся на месте."
@@ -195,6 +197,7 @@ namespace KingdomSurvival.WorldMapVisual.Editor
                 case Tool.Terrain: DrawTerrainInspector(); break;
                 case Tool.Zones: DrawZonesInspector(); break;
                 case Tool.Places: DrawPlacesInspector(); break;
+                case Tool.Stories: DrawStoriesInspector(); break;
                 case Tool.Villages: DrawVillagesInspector(); break;
                 case Tool.Start: DrawStartInspector(); break;
                 case Tool.Size: DrawSizeInspector(); break;
@@ -426,6 +429,7 @@ namespace KingdomSurvival.WorldMapVisual.Editor
             GUI.DrawTexture(local, texture, ScaleMode.StretchToFill, false);
             DrawLines(local);
             DrawPlaces(local);
+            DrawStories(local);
             DrawMarkers(local);
             DrawBrushCursor();
             GUI.EndClip();
@@ -627,6 +631,7 @@ namespace KingdomSurvival.WorldMapVisual.Editor
                 draggedPoint = -1;
                 draggingFord = false;
                 draggingObject = false;
+                draggingStory = false;
                 GUIUtility.hotControl = 0;
                 Undo.CollapseUndoOperations(strokeGroup);
                 e.Use();
@@ -652,9 +657,10 @@ namespace KingdomSurvival.WorldMapVisual.Editor
                 case KeyCode.Alpha4: SelectTool(Tool.Terrain); break;
                 case KeyCode.Alpha5: SelectTool(Tool.Zones); break;
                 case KeyCode.Alpha6: SelectTool(Tool.Places); break;
-                case KeyCode.Alpha7: SelectTool(Tool.Villages); break;
-                case KeyCode.Alpha8: SelectTool(Tool.Start); break;
-                case KeyCode.Alpha9: SelectTool(Tool.Size); break;
+                case KeyCode.Alpha7: SelectTool(Tool.Stories); break;
+                case KeyCode.Alpha8: SelectTool(Tool.Villages); break;
+                case KeyCode.Alpha9: SelectTool(Tool.Start); break;
+                case KeyCode.Alpha0: SelectTool(Tool.Size); break;
                 case KeyCode.Return:
                 case KeyCode.KeypadEnter:
                 case KeyCode.Escape:
@@ -676,6 +682,8 @@ namespace KingdomSurvival.WorldMapVisual.Editor
                         else
                             DeleteSelectedLine();
                     }
+                    else if (tool == Tool.Stories && HasSelectedStoryObject)
+                        DeleteStoryObject();
                     else if (tool == Tool.Places && selectedObject >= 0)
                         DeleteSelectedObject();
                     else if (tool == Tool.Water && waterMode == WaterMode.Ford && selectedFord >= 0)
@@ -712,6 +720,11 @@ namespace KingdomSurvival.WorldMapVisual.Editor
             if (tool == Tool.Places)
             {
                 PlacePointerDown(px, py);
+                return;
+            }
+            if (tool == Tool.Stories)
+            {
+                StoryPointerDown(px, py);
                 return;
             }
             switch (tool)
@@ -789,6 +802,11 @@ namespace KingdomSurvival.WorldMapVisual.Editor
             if (tool == Tool.Places)
             {
                 PlacePointerDrag(px, py);
+                return;
+            }
+            if (tool == Tool.Stories)
+            {
+                StoryPointerDrag(px, py);
                 return;
             }
             switch (tool)

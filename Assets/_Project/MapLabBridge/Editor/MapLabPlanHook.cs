@@ -126,7 +126,11 @@ namespace KingdomSurvival.MapLabBridge.Editor
         public static MapLabPlanReport Build(MapLabSettings s)
         {
             WorldMapGenerationSettings p = PlanSettings(s);
-            GeneratedWorldMap plan = WorldMapGenerator.Generate(p, s.General.Seed);
+            // 12Ф-7: «Карта автора» — облик настраивается на карте Редактора карты,
+            // с тем же населением, что у новой партии с этим seed.
+            GeneratedWorldMap plan = s.Author.PlanRegion == MapLabPlanSource.AuthoredRegion
+                ? WorldMapVisualRuntime.BuildFreePlayMap(s.General.Seed)
+                : WorldMapGenerator.Generate(p, s.General.Seed);
             MapLabComposition composition = MapLabRegionPlan.Apply(plan, s);
             // Здания услуг — как в игре: профили поселений назначаются той же
             // настройкой партии, роли — по действиям профиля.

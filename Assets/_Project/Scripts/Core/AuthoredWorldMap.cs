@@ -58,6 +58,8 @@ public sealed class AuthoredWorldMapData
     public List<AuthoredAnchor> Anchors = new List<AuthoredAnchor>();
     public List<AuthoredGroup> Groups = new List<AuthoredGroup>();
     public bool AutoPopulation = true;
+    // 12Ф-7: предупреждение «место дальше N часов пути от жилья».
+    public float FarPlaceHours = AuthoredWorldMapTravel.DefaultFarPlaceHours;
 
     [NonSerialized] private byte[] terrain;
     [NonSerialized] private byte[] zones;
@@ -643,6 +645,7 @@ public static class AuthoredWorldMapValidation
         }
 
         AuthoredWorldMapPlaces.Check(data, layout, reached, Passable, problems);
+        AuthoredWorldMapTravel.Check(data, layout, rules, problems);
         AuthoredWorldMapStories.Check(data, reached, Passable, problems);
 
         if (data.Villages == null || data.Villages.Count == 0)

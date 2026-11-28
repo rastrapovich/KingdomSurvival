@@ -160,6 +160,13 @@ namespace KingdomSurvival.WorldMapVisual.Editor
             if (GUILayout.Button(new GUIContent("Вписать (F)", "Вся карта в окне"), EditorStyles.toolbarButton))
                 fitPending = true;
             showGrid = GUILayout.Toggle(showGrid, new GUIContent("Сетка", "Границы клеток"), EditorStyles.toolbarButton);
+            bool travel = GUILayout.Toggle(showTravel, new GUIContent("Время пути", "Сколько часов идти от лагеря до каждой клетки — по правилам местности игры"), EditorStyles.toolbarButton);
+            if (travel != showTravel)
+            {
+                showTravel = travel;
+                textureDirty = true;
+            }
+            showGameSettings = GUILayout.Toggle(showGameSettings, new GUIContent("⚙ Игра", "Время и движение, облака тумана, население и угрозы, облик карты"), EditorStyles.toolbarButton);
             if (GUILayout.Button(new GUIContent("Сохранить", "Записать карту на диск (Ctrl+S)"), EditorStyles.toolbarButton))
                 Save();
             GUI.enabled = !EditorApplication.isPlayingOrWillChangePlaymode;
@@ -189,6 +196,14 @@ namespace KingdomSurvival.WorldMapVisual.Editor
         {
             EditorGUILayout.BeginVertical(GUILayout.Width(270f));
             inspectorScroll = EditorGUILayout.BeginScrollView(inspectorScroll);
+            if (showGameSettings)
+            {
+                DrawGameSettings();
+                EditorGUILayout.EndScrollView();
+                DrawProblems();
+                EditorGUILayout.EndVertical();
+                return;
+            }
             switch (tool)
             {
                 case Tool.Relief: DrawReliefInspector(); break;
@@ -398,7 +413,7 @@ namespace KingdomSurvival.WorldMapVisual.Editor
             {
                 WorldMapHexCell c = Data.Grid.CellAt(hoverCell);
                 WorldMapGameplayTerrainType effective = (WorldMapGameplayTerrainType)Layout.Terrain[hoverCell];
-                GUILayout.Label($"Клетка {c.Column}:{c.Row}   высота {Data.HeightAt(hoverCell) * 100f:0}   {WorldMapTerrainLabels.Name(effective)}", EditorStyles.miniLabel);
+                GUILayout.Label($"Клетка {c.Column}:{c.Row}   высота {Data.HeightAt(hoverCell) * 100f:0}   {WorldMapTerrainLabels.Name(effective)}" + TravelLabel(hoverCell), EditorStyles.miniLabel);
             }
             GUILayout.FlexibleSpace();
             GUILayout.Label("Колесо — масштаб, средняя кнопка или Пробел+ЛКМ — сдвиг, Ctrl+Z — отмена", EditorStyles.miniLabel);
@@ -895,6 +910,7 @@ namespace KingdomSurvival.WorldMapVisual.Editor
             textureDirty = true;
             layout = AuthoredWorldMapLayout.Compute(Data);
             problems = AuthoredWorldMapValidation.Check(Data, null, layout);
+            travelHours = null;
             Repaint();
         }
 
@@ -971,6 +987,7 @@ namespace KingdomSurvival.WorldMapVisual.Editor
                 Color color = Color.Lerp(baseColor, new Color(0.95f, 0.93f, 0.86f), h[i] * 0.25f) * shade;
                 color.a = 1f;
                 color = TintZone(color, i);
+                color = TintTravel(color, i);
                 cellColors[i] = color;
             }
             int w = texture.width;

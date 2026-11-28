@@ -32,6 +32,8 @@ namespace KingdomSurvival.MapLab
         // рисует мост к игре, у самого MapLab таких данных нет.
         public static Action DrawGameSettings;
 
-        public static readonly string[] RegionNames = { "По seed", "Речная долина", "Лесное озеро", "Холм и уступ", "Обжитая земля" };
+        public static readonly string[] RegionNames = { "По seed", "Речная долина", "Лесное озеро", "Холм и уступ", "Обжитая земля", "Карта автора" };
+        // 12Ф-7: номер варианта «Карта автора» — предпросмотр облика на карте Редактора карты.
+        public const int AuthoredRegion = 5;
     }
 }

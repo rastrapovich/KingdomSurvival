@@ -219,6 +219,9 @@ public sealed class CampaignSetup
         {
             WorldSeed ??= generatedMap.Seed;
             worldDefinition = generatedMap.ToDefinitionData();
+            // 12Ф-5: на авторской карте места Базы карты — только поставленные автором.
+            if (generatedMap.Authored)
+                locationTemplates = AuthoredWorldMapPlaces.FilterTemplates(locationTemplates, generatedMap);
         }
 
         GameState state = new GameState();

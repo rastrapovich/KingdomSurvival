@@ -654,6 +654,8 @@ public sealed class GeneratedWorldMap
     public List<GeneratedMapSite> WorkSites = new List<GeneratedMapSite>();
     // 12У-E: детали мест (не места игры): рисунок, площадка, описание.
     public List<GeneratedMapSite> Features = new List<GeneratedMapSite>();
+    // 12Ф-5: отдельные рисунки авторской карты (камни, кусты) — без карточки.
+    public List<GeneratedMapSite> Decor = new List<GeneratedMapSite>();
     // 12У-E: группы мира с назначенными маршрутами (PassiveRoutes).
     public List<GeneratedMapActor> Actors = new List<GeneratedMapActor>();
     // Бриф «Живое население» (19.11.2026): источники групп (лагерь банды,

@@ -10852,7 +10852,7 @@ MonoBehaviour:
       title: "12Ф-5 · Места, детали и ассеты"
       details: "Палитра из баз, перетаскивание на карту, кисть раскидки."
       category: 8
-      status: 0
+      status: 2
       required: 1
       order: 82
       priority: 0
@@ -10862,7 +10862,7 @@ MonoBehaviour:
       - PR12F-T01
       acceptanceCriteria:
       - text: "Старая шахта открывается со своим экраном"
-        done: 0
+        done: 1
       manualChecks:
       - "Проверить в игре"
       fileReferences:

@@ -50,6 +50,10 @@ public sealed class AuthoredWorldMapData
     // 12Ф-4: зоны — именованные области (номер зоны + 1 по клеткам, 0 — нет).
     public List<AuthoredZone> Zones = new List<AuthoredZone>();
     public string ZoneCells = string.Empty;
+    // 12Ф-5: места, детали мест и отдельные рисунки.
+    public List<AuthoredPlace> Places = new List<AuthoredPlace>();
+    public List<AuthoredFeature> Features = new List<AuthoredFeature>();
+    public List<AuthoredDecor> Decor = new List<AuthoredDecor>();
 
     [NonSerialized] private byte[] terrain;
     [NonSerialized] private byte[] zones;
@@ -497,6 +501,7 @@ public static class AuthoredWorldMapBuilder
             });
         }
         AuthoredWorldMapZones.AddDistricts(data, map);
+        AuthoredWorldMapPlaces.AddTo(data, map);
 
         // 12Ф-3: дороги и тропы — линия по клеткам пути; мосты — пролёт
         // «берег → берег» для навигации и клетки моста для рисунка.
@@ -631,6 +636,8 @@ public static class AuthoredWorldMapValidation
                 queue.Enqueue(ni);
             }
         }
+
+        AuthoredWorldMapPlaces.Check(data, layout, reached, Passable, problems);
 
         if (data.Villages == null || data.Villages.Count == 0)
             problems.Add(new Problem { Text = "На карте нет ни одной деревни.", Column = data.StartColumn, Row = data.StartRow });

@@ -328,6 +328,11 @@ namespace KingdomSurvival.MapLabBridge
                         c.Features.Add((at, visual, site.Kind));
                 }
             }
+            // 12Ф-5: отдельные рисунки автора — как детали, без площадки и карточки.
+            if (plan.Decor != null)
+                foreach (GeneratedMapSite site in plan.Decor)
+                    if (!string.IsNullOrEmpty(site.Visual))
+                        c.Features.Add((m.ToWorld(site.XPercent, site.YPercent), site.Visual, site.Kind));
             if (plan.Features != null)
             {
                 foreach (GeneratedMapSite site in plan.Features)

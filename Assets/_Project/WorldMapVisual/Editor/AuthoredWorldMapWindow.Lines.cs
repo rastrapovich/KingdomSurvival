@@ -79,6 +79,7 @@ namespace KingdomSurvival.WorldMapVisual.Editor
             selectedVillage = -1;
             selectedLine = -1;
             selectedFord = -1;
+            selectedObject = -1;
             textureDirty = true;
         }
 

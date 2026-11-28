@@ -5,7 +5,8 @@
     "KingdomSurvival.Core",
     "KingdomSurvival.WorldMapVisual",
     "KingdomSurvival.Encounters",
-    "KingdomSurvival.SettlementDatabase"
+    "KingdomSurvival.SettlementDatabase",
+    "KingdomSurvival.MapLab"
   ],
   "includePlatforms": [
     "Editor"

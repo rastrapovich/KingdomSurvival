@@ -18,12 +18,13 @@ namespace KingdomSurvival.WorldMapVisual.Editor
             Roads,
             Terrain,
             Zones,
+            Places,
             Villages,
             Start,
             Size
         }
 
-        private static readonly string[] ToolTitles = { "⛰ Рельеф", "💧 Вода", "═ Дороги", "🌲 Местность", "🗺 Зоны", "🏠 Деревни", "⚑ Лагерь", "⬚ Размер" };
+        private static readonly string[] ToolTitles = { "⛰ Рельеф", "💧 Вода", "═ Дороги", "🌲 Местность", "🗺 Зоны", "✦ Места", "🏠 Деревни", "⚑ Лагерь", "⬚ Размер" };
         private static readonly string[] ToolHints =
         {
             "ЛКМ — поднять, Ctrl+ЛКМ — опустить (в режиме «Поднять»). Alt+клик — взять высоту для «Выровнять». [ ] — размер кисти. Режим «Уступ» — обрыв линией по точкам.",
@@ -31,6 +32,7 @@ namespace KingdomSurvival.WorldMapVisual.Editor
             "Клики — опорные точки, путь между ними прокладывается сам; концы прилипают к деревням, лагерю и дорогам. Enter или ПКМ — закончить, тянуть точку — двигать, Del — удалить.",
             "ЛКМ — рисовать тип клетки или залить область. Alt+клик — взять тип с карты. [ ] — размер кисти.",
             "Зона — именованная область: лес с опушкой, пашня, приречье. Кисть, заливка (вся связная область того же типа клеток) и ластик. Лес зоны рисуется с её густотой, опушкой и полянами.",
+            "Места из Базы карты, детали мест и отдельные рисунки: выбрать в палитре и кликнуть или перетащить на карту. Кисть раскидки — для камней и кустов.",
             "Клик по пустому месту — новая деревня. Клик по деревне — выбрать, тянуть — двигать, Del — удалить.",
             "Клик — поставить лагерь отряда: здесь начинается новая партия.",
             "Карта растёт и уменьшается с любого края, нарисованное остаётся на месте."
@@ -192,6 +194,7 @@ namespace KingdomSurvival.WorldMapVisual.Editor
                 case Tool.Roads: DrawRoadsInspector(); break;
                 case Tool.Terrain: DrawTerrainInspector(); break;
                 case Tool.Zones: DrawZonesInspector(); break;
+                case Tool.Places: DrawPlacesInspector(); break;
                 case Tool.Villages: DrawVillagesInspector(); break;
                 case Tool.Start: DrawStartInspector(); break;
                 case Tool.Size: DrawSizeInspector(); break;
@@ -422,6 +425,7 @@ namespace KingdomSurvival.WorldMapVisual.Editor
             texture.filterMode = zoom * texture.width / Data.Columns > 14f ? FilterMode.Point : FilterMode.Bilinear;
             GUI.DrawTexture(local, texture, ScaleMode.StretchToFill, false);
             DrawLines(local);
+            DrawPlaces(local);
             DrawMarkers(local);
             DrawBrushCursor();
             GUI.EndClip();
@@ -526,7 +530,7 @@ namespace KingdomSurvival.WorldMapVisual.Editor
 
         private void DrawBrushCursor()
         {
-            if (!(tool == Tool.Relief && !reliefLedgeMode) && !(tool == Tool.Terrain && !fillMode) && !(tool == Tool.Zones && zoneBrush != ZoneBrush.Fill))
+            if (!(tool == Tool.Relief && !reliefLedgeMode) && !(tool == Tool.Terrain && !fillMode) && !(tool == Tool.Zones && zoneBrush != ZoneBrush.Fill) && !(tool == Tool.Places && placeMode == PlaceMode.Decor && scatterBrush))
                 return;
             Vector2 mouse = Event.current.mousePosition;
             if (!canvasRect.Contains(mouse) || texture == null)
@@ -542,6 +546,7 @@ namespace KingdomSurvival.WorldMapVisual.Editor
         private void HandleCanvasInput()
         {
             Event e = Event.current;
+            HandlePaletteDrop(e);
             Vector2 mouse = e.mousePosition;
             bool inside = canvasRect.Contains(mouse);
             int control = GUIUtility.GetControlID(FocusType.Passive);
@@ -621,6 +626,7 @@ namespace KingdomSurvival.WorldMapVisual.Editor
                 dragging = false;
                 draggedPoint = -1;
                 draggingFord = false;
+                draggingObject = false;
                 GUIUtility.hotControl = 0;
                 Undo.CollapseUndoOperations(strokeGroup);
                 e.Use();
@@ -645,9 +651,10 @@ namespace KingdomSurvival.WorldMapVisual.Editor
                 case KeyCode.Alpha3: SelectTool(Tool.Roads); break;
                 case KeyCode.Alpha4: SelectTool(Tool.Terrain); break;
                 case KeyCode.Alpha5: SelectTool(Tool.Zones); break;
-                case KeyCode.Alpha6: SelectTool(Tool.Villages); break;
-                case KeyCode.Alpha7: SelectTool(Tool.Start); break;
-                case KeyCode.Alpha8: SelectTool(Tool.Size); break;
+                case KeyCode.Alpha6: SelectTool(Tool.Places); break;
+                case KeyCode.Alpha7: SelectTool(Tool.Villages); break;
+                case KeyCode.Alpha8: SelectTool(Tool.Start); break;
+                case KeyCode.Alpha9: SelectTool(Tool.Size); break;
                 case KeyCode.Return:
                 case KeyCode.KeypadEnter:
                 case KeyCode.Escape:
@@ -669,6 +676,8 @@ namespace KingdomSurvival.WorldMapVisual.Editor
                         else
                             DeleteSelectedLine();
                     }
+                    else if (tool == Tool.Places && selectedObject >= 0)
+                        DeleteSelectedObject();
                     else if (tool == Tool.Water && waterMode == WaterMode.Ford && selectedFord >= 0)
                         DeleteSelectedFord();
                     else
@@ -698,6 +707,11 @@ namespace KingdomSurvival.WorldMapVisual.Editor
             if (tool == Tool.Zones)
             {
                 ZonePointerDown(px, py, index);
+                return;
+            }
+            if (tool == Tool.Places)
+            {
+                PlacePointerDown(px, py);
                 return;
             }
             switch (tool)
@@ -770,6 +784,11 @@ namespace KingdomSurvival.WorldMapVisual.Editor
             if (tool == Tool.Zones)
             {
                 ZonePointerDrag(px, py);
+                return;
+            }
+            if (tool == Tool.Places)
+            {
+                PlacePointerDrag(px, py);
                 return;
             }
             switch (tool)

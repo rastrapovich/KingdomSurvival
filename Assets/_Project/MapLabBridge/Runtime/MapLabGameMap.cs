@@ -200,6 +200,12 @@ namespace KingdomSurvival.MapLabBridge
             foreach (GeneratedMapDistrict d in plan.Districts ?? new List<GeneratedMapDistrict>())
                 if (d != null && d.Authored)
                     b.Append(d.Kind).Append(d.ForestDensity.ToString("0.00")).Append(d.ForestEdgeHexes.ToString("0.0")).Append(d.Clearings.ToString("0.00"));
+            // 12Ф-5: места, детали и рисунки.
+            foreach (List<GeneratedMapSite> list in new[] { plan.Landmarks, plan.Features, plan.Decor })
+                if (list != null)
+                    foreach (GeneratedMapSite s in list)
+                        if (s != null)
+                            b.Append(s.Kind).Append(s.Visual).Append(s.Hidden ? 'h' : 'v').Append(s.XPercent.ToString("0.0")).Append(',').Append(s.YPercent.ToString("0.0")).Append(';');
             // 12Ф-3: линии дорог.
             foreach (GeneratedMapLine r in plan.Roads ?? new List<GeneratedMapLine>())
                 if (r?.Points != null)

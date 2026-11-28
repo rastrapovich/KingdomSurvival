@@ -79,6 +79,16 @@ public static class SettlementService
                     data.Instances.Add(new SettlementInstanceData { LocationId = location.Id, ProfileId = bound.Id });
                 continue;
             }
+            // 12Ф-4: профиль, выбранный автором карты для этой деревни.
+            SettlementProfileDefinition hinted = string.IsNullOrEmpty(location.SettlementProfileHint)
+                ? null : catalog.FindProfile(location.SettlementProfileHint);
+            if (hinted != null)
+            {
+                location.IsSettlement = true;
+                if (FindInstance(state, location.Id) == null)
+                    Assign(state, location, hinted);
+                continue;
+            }
             if (location.PlaceKind == GeneratedMapPlaces.VillageKind && FindInstance(state, location.Id) == null)
                 generated.Add(location);
         }

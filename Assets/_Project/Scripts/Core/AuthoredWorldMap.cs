@@ -47,8 +47,12 @@ public sealed class AuthoredWorldMapData
     public List<AuthoredPoint> Fords = new List<AuthoredPoint>();
     // 12Ф-3: дороги и тропы — опорные точки, путь прокладывается сам.
     public List<AuthoredRoad> Roads = new List<AuthoredRoad>();
+    // 12Ф-4: зоны — именованные области (номер зоны + 1 по клеткам, 0 — нет).
+    public List<AuthoredZone> Zones = new List<AuthoredZone>();
+    public string ZoneCells = string.Empty;
 
     [NonSerialized] private byte[] terrain;
+    [NonSerialized] private byte[] zones;
     [NonSerialized] private float[] heights;
     [NonSerialized] private WorldMapHexGrid grid;
 
@@ -93,6 +97,7 @@ public sealed class AuthoredWorldMapData
     {
         terrain = null;
         heights = null;
+        zones = null;
         grid = null;
     }
 
@@ -102,6 +107,15 @@ public sealed class AuthoredWorldMapData
         {
             EnsureDecoded();
             return terrain;
+        }
+    }
+
+    public byte[] ZoneMap
+    {
+        get
+        {
+            EnsureDecoded();
+            return zones;
         }
     }
 
@@ -117,10 +131,11 @@ public sealed class AuthoredWorldMapData
     private void EnsureDecoded()
     {
         WorldMapHexGrid g = Grid;
-        if (terrain != null && terrain.Length == g.CellCount && heights != null && heights.Length == g.CellCount)
+        if (terrain != null && terrain.Length == g.CellCount && heights != null && heights.Length == g.CellCount && zones != null && zones.Length == g.CellCount)
             return;
         terrain = WorldMapTerrainLayer.Decode(g, TerrainCells).CopyCells();
         heights = DecodeHeights(HeightCells, g.CellCount);
+        zones = WorldMapTerrainLayer.Decode(g, ZoneCells).CopyCells();
     }
 
     // Записать массивы обратно в сериализуемые строки.
@@ -129,6 +144,10 @@ public sealed class AuthoredWorldMapData
         EnsureDecoded();
         TerrainCells = new WorldMapTerrainLayer(Grid, terrain).Encode();
         HeightCells = EncodeHeights(heights);
+        bool anyZone = false;
+        foreach (byte z in zones)
+            anyZone |= z != 0;
+        ZoneCells = anyZone ? new WorldMapTerrainLayer(Grid, zones).Encode() : string.Empty;
         StartColumn = Math.Max(0, Math.Min(Grid.Columns - 1, StartColumn));
         StartRow = Math.Max(0, Math.Min(Grid.Rows - 1, StartRow));
     }
@@ -198,6 +217,10 @@ public sealed class AuthoredVillage
     public int Column;
     public int Row;
     public int Size = 1;
+    // 12Ф-4: профиль Базы поселений (пусто — назначается как раньше) и
+    // планировка (GeneratedMapSite.Family*).
+    public string ProfileId = string.Empty;
+    public string Family = GeneratedMapSite.FamilyAlongRoad;
 }
 
 // Кисти и правка размера. Все операции меняют разобранные массивы; Commit —
@@ -351,6 +374,7 @@ public static class AuthoredWorldMapEditing
             addTop += addTop > 0 ? 1 : -1;
         byte[] oldTerrain = data.Terrain;
         float[] oldHeights = data.Heights;
+        byte[] oldZones = data.ZoneMap;
         WorldMapHexGrid oldGrid = data.Grid;
 
         int columns = AuthoredWorldMapData.ClampColumns(data.Columns + addLeft + addRight);
@@ -360,7 +384,9 @@ public static class AuthoredWorldMapEditing
         data.Invalidate();
         data.TerrainCells = string.Empty;
         data.HeightCells = string.Empty;
+        data.ZoneCells = string.Empty;
         WorldMapHexGrid newGrid = data.Grid;
+        byte[] zm = data.ZoneMap;
         byte[] t = data.Terrain;
         float[] h = data.Heights;
         for (int i = 0; i < oldGrid.CellCount; i++)
@@ -372,6 +398,7 @@ public static class AuthoredWorldMapEditing
             int ni = newGrid.IndexOf(moved);
             t[ni] = oldTerrain[i];
             h[ni] = oldHeights[i];
+            zm[ni] = oldZones[i];
         }
         data.StartColumn += addLeft;
         data.StartRow += addTop;
@@ -469,6 +496,8 @@ public static class AuthoredWorldMapBuilder
                 HeightScale = Math.Max(0.3f, Math.Min(2.5f, info.Source.Height))
             });
         }
+        AuthoredWorldMapZones.AddDistricts(data, map);
+
         // 12Ф-3: дороги и тропы — линия по клеткам пути; мосты — пролёт
         // «берег → берег» для навигации и клетки моста для рисунка.
         foreach (AuthoredWorldMapLayout.RoadInfo road in layout.Roads)
@@ -537,7 +566,8 @@ public static class AuthoredWorldMapBuilder
                     YPercent = Clamp01To100(g.PixelToPercentY(vy)),
                     Size = Math.Max(1, Math.Min(3, village.Size)),
                     Variant = unchecked(index * 7919 + seed),
-                    Family = GeneratedMapSite.FamilyAlongRoad
+                    Family = string.IsNullOrEmpty(village.Family) ? GeneratedMapSite.FamilyAlongRoad : village.Family,
+                    SettlementProfileId = village.ProfileId ?? string.Empty
                 });
             }
         }

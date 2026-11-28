@@ -3,7 +3,9 @@
   "rootNamespace": "KingdomSurvival.WorldMapVisual.Editor",
   "references": [
     "KingdomSurvival.Core",
-    "KingdomSurvival.WorldMapVisual"
+    "KingdomSurvival.WorldMapVisual",
+    "KingdomSurvival.Encounters",
+    "KingdomSurvival.SettlementDatabase"
   ],
   "includePlatforms": [
     "Editor"

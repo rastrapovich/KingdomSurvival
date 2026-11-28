@@ -71,6 +71,7 @@ public partial class PrototypeUIController
             WorldHour = result.RoadEncounterWorldHour,
             RegionId = result.RoadEncounterRegionId
         };
+        ApplyZoneToOpportunity(opportunity, database);
 
         EncounterSelectionResult selection = EncounterRuntimeService.SelectEncounter(
             gameState, commander.HeroProfile, opportunity, database);
@@ -124,6 +125,22 @@ public partial class PrototypeUIController
     // обработана". Discovery Roll/Eligibility всё равно настоящие — при
     // низком шансе или отсутствии доступных Encounter метод честно вернёт
     // false после нескольких попыток, а не подменит логику отбора.
+    // 12Ф-4: зона авторской карты, где сейчас отряд: свой пул встреч (если он
+    // есть в Базе встреч) и тег «zone:<вид>» для условий встреч.
+    private void ApplyZoneToOpportunity(EncounterOpportunity opportunity, EncounterDatabaseAsset database)
+    {
+        ExpeditionData expedition = gameState?.ActiveExpedition;
+        GeneratedWorldMap map = gameState?.GeneratedMap;
+        if (expedition == null || map == null)
+            return;
+        GeneratedMapDistrict zone = map.DistrictAt(expedition.CurrentMapXPercent, expedition.CurrentMapYPercent);
+        if (zone == null || !zone.Authored)
+            return;
+        opportunity.LocationTags.Add("zone:" + zone.Kind);
+        if (!string.IsNullOrEmpty(zone.EncounterPoolId) && database != null && database.FindPool(zone.EncounterPoolId) != null)
+            opportunity.PoolId = zone.EncounterPoolId;
+    }
+
     private bool TryDebugForceRoadEncounter(out string message)
     {
         EncounterRuntimeService.EnsureState(gameState);
@@ -154,6 +171,7 @@ public partial class PrototypeUIController
                 WorldHour = gameState.Day * 24.0,
                 RegionId = RoadEncounterIds.FirstRegionId
             };
+            ApplyZoneToOpportunity(opportunity, database);
 
             EncounterSelectionResult selection = EncounterRuntimeService.SelectEncounter(
                 gameState, commander.HeroProfile, opportunity, database);

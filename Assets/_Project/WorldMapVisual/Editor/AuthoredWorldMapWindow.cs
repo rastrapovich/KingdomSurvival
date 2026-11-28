@@ -17,18 +17,20 @@ namespace KingdomSurvival.WorldMapVisual.Editor
             Water,
             Roads,
             Terrain,
+            Zones,
             Villages,
             Start,
             Size
         }
 
-        private static readonly string[] ToolTitles = { "⛰ Рельеф", "💧 Вода", "═ Дороги", "🌲 Местность", "🏠 Деревни", "⚑ Лагерь", "⬚ Размер" };
+        private static readonly string[] ToolTitles = { "⛰ Рельеф", "💧 Вода", "═ Дороги", "🌲 Местность", "🗺 Зоны", "🏠 Деревни", "⚑ Лагерь", "⬚ Размер" };
         private static readonly string[] ToolHints =
         {
             "ЛКМ — поднять, Ctrl+ЛКМ — опустить (в режиме «Поднять»). Alt+клик — взять высоту для «Выровнять». [ ] — размер кисти. Режим «Уступ» — обрыв линией по точкам.",
             "Река: клики от истока к устью, Enter или ПКМ — закончить. Тянуть точку — двигать, клик по линии — вставить точку, Del — удалить реку. Озеро: клик в низину. Брод: клик по реке.",
             "Клики — опорные точки, путь между ними прокладывается сам; концы прилипают к деревням, лагерю и дорогам. Enter или ПКМ — закончить, тянуть точку — двигать, Del — удалить.",
             "ЛКМ — рисовать тип клетки или залить область. Alt+клик — взять тип с карты. [ ] — размер кисти.",
+            "Зона — именованная область: лес с опушкой, пашня, приречье. Кисть, заливка (вся связная область того же типа клеток) и ластик. Лес зоны рисуется с её густотой, опушкой и полянами.",
             "Клик по пустому месту — новая деревня. Клик по деревне — выбрать, тянуть — двигать, Del — удалить.",
             "Клик — поставить лагерь отряда: здесь начинается новая партия.",
             "Карта растёт и уменьшается с любого края, нарисованное остаётся на месте."
@@ -189,6 +191,7 @@ namespace KingdomSurvival.WorldMapVisual.Editor
                 case Tool.Water: DrawWaterInspector(); break;
                 case Tool.Roads: DrawRoadsInspector(); break;
                 case Tool.Terrain: DrawTerrainInspector(); break;
+                case Tool.Zones: DrawZonesInspector(); break;
                 case Tool.Villages: DrawVillagesInspector(); break;
                 case Tool.Start: DrawStartInspector(); break;
                 case Tool.Size: DrawSizeInspector(); break;
@@ -303,7 +306,8 @@ namespace KingdomSurvival.WorldMapVisual.Editor
                 selected.Size = size;
                 MarkChanged(true);
             }
-            EditorGUILayout.HelpBox("Услуги (корчма, торговец, доска) назначаются из Базы поселений, как раньше. Название — ваше; новые факты мира — сначала в LORE.", MessageType.None);
+            DrawVillageProfile(selected);
+            EditorGUILayout.HelpBox("Название — ваше; новые факты мира — сначала в LORE.", MessageType.None);
             if (GUILayout.Button("Удалить деревню (Del)"))
                 DeleteSelectedVillage();
         }
@@ -522,7 +526,7 @@ namespace KingdomSurvival.WorldMapVisual.Editor
 
         private void DrawBrushCursor()
         {
-            if (!(tool == Tool.Relief && !reliefLedgeMode) && !(tool == Tool.Terrain && !fillMode))
+            if (!(tool == Tool.Relief && !reliefLedgeMode) && !(tool == Tool.Terrain && !fillMode) && !(tool == Tool.Zones && zoneBrush != ZoneBrush.Fill))
                 return;
             Vector2 mouse = Event.current.mousePosition;
             if (!canvasRect.Contains(mouse) || texture == null)
@@ -640,9 +644,10 @@ namespace KingdomSurvival.WorldMapVisual.Editor
                 case KeyCode.Alpha2: SelectTool(Tool.Water); break;
                 case KeyCode.Alpha3: SelectTool(Tool.Roads); break;
                 case KeyCode.Alpha4: SelectTool(Tool.Terrain); break;
-                case KeyCode.Alpha5: SelectTool(Tool.Villages); break;
-                case KeyCode.Alpha6: SelectTool(Tool.Start); break;
-                case KeyCode.Alpha7: SelectTool(Tool.Size); break;
+                case KeyCode.Alpha5: SelectTool(Tool.Zones); break;
+                case KeyCode.Alpha6: SelectTool(Tool.Villages); break;
+                case KeyCode.Alpha7: SelectTool(Tool.Start); break;
+                case KeyCode.Alpha8: SelectTool(Tool.Size); break;
                 case KeyCode.Return:
                 case KeyCode.KeypadEnter:
                 case KeyCode.Escape:
@@ -688,6 +693,11 @@ namespace KingdomSurvival.WorldMapVisual.Editor
             if (tool == Tool.Water)
             {
                 WaterPointerDown(px, py, index, e);
+                return;
+            }
+            if (tool == Tool.Zones)
+            {
+                ZonePointerDown(px, py, index);
                 return;
             }
             switch (tool)
@@ -755,6 +765,11 @@ namespace KingdomSurvival.WorldMapVisual.Editor
             if (tool == Tool.Water)
             {
                 WaterPointerDrag(px, py);
+                return;
+            }
+            if (tool == Tool.Zones)
+            {
+                ZonePointerDrag(px, py);
                 return;
             }
             switch (tool)
@@ -918,6 +933,7 @@ namespace KingdomSurvival.WorldMapVisual.Editor
                 Color baseColor = TerrainColor((WorldMapGameplayTerrainType)Layout.Terrain[i]);
                 Color color = Color.Lerp(baseColor, new Color(0.95f, 0.93f, 0.86f), h[i] * 0.25f) * shade;
                 color.a = 1f;
+                color = TintZone(color, i);
                 cellColors[i] = color;
             }
             int w = texture.width;

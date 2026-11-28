@@ -550,6 +550,8 @@ public sealed class GeneratedMapSite
     public string Visual = string.Empty;
     // 12У-E: держава, контролирующая деревню (пусто — не назначено).
     public string ControllerFactionId = string.Empty;
+    // 12Ф-4: профиль Базы поселений, выбранный автором (пусто — по весам).
+    public string SettlementProfileId = string.Empty;
 
     // Место карты игры из правила (GeneratedMapPlaces): связанное место
     // Базы карты, скрытость до находки, описание, угроза, исследование.
@@ -676,6 +678,31 @@ public sealed class GeneratedWorldMap
     [NonSerialized] public float[] Moisture;
 
     public bool HasAuthoredHeights => Authored && !string.IsNullOrEmpty(HeightCells);
+
+    [NonSerialized] private byte[] districtMap;
+
+    // 12Ф-4: район (зона автора) в точке карты; null — вне районов.
+    public GeneratedMapDistrict DistrictAt(float xPercent, float yPercent)
+    {
+        if (Districts == null || Districts.Count == 0 || string.IsNullOrEmpty(DistrictCells))
+            return null;
+        WorldMapHexGrid grid = CreateGrid();
+        if (districtMap == null || districtMap.Length != grid.CellCount)
+        {
+            districtMap = new byte[grid.CellCount];
+            try
+            {
+                byte[] raw = Convert.FromBase64String(DistrictCells);
+                Array.Copy(raw, districtMap, Math.Min(raw.Length, districtMap.Length));
+            }
+            catch (FormatException)
+            {
+                return null;
+            }
+        }
+        int number = districtMap[grid.IndexOf(grid.CellAtPercent(xPercent, yPercent))];
+        return number > 0 && number <= Districts.Count ? Districts[number - 1] : null;
+    }
 
     public float[] AuthoredElevation()
     {

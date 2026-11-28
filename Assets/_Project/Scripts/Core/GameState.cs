@@ -114,6 +114,8 @@ public class LocationData
     // генератора: cave, grove, village…) — по нему берётся иконка метки.
     // Пусто — место не из генератора.
     public string PlaceKind = string.Empty;
+    // 12Ф-4: профиль поселения, выбранный автором карты (пусто — по весам).
+    public string SettlementProfileHint = string.Empty;
 
     // Бриф правок (19 пунктов) п. 1: место, известное только по виду —
     // становится известным, когда туман над его клеткой открыт (WorldMapFog).

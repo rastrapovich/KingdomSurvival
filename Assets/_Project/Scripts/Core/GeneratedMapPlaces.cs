@@ -50,6 +50,7 @@ public static class GeneratedMapPlaces
 
         List<WorldMapLocationTemplateData> templates = new List<WorldMapLocationTemplateData>();
         Dictionary<string, string> kinds = new Dictionary<string, string>();
+        Dictionary<string, string> profileHints = new Dictionary<string, string>();
         Dictionary<string, int> numbers = new Dictionary<string, int>();
 
         foreach (GeneratedMapSite village in map.Villages)
@@ -58,6 +59,8 @@ public static class GeneratedMapPlaces
                 continue;
             string id = NextId(VillageKind, numbers);
             kinds[id] = VillageKind;
+            if (!string.IsNullOrEmpty(village.SettlementProfileId))
+                profileHints[id] = village.SettlementProfileId;
             templates.Add(new WorldMapLocationTemplateData
             {
                 Id = id,
@@ -101,6 +104,8 @@ public static class GeneratedMapPlaces
         {
             if (kinds.TryGetValue(location.Id, out string kind))
                 location.PlaceKind = kind ?? string.Empty;
+            if (profileHints.TryGetValue(location.Id, out string hint))
+                location.SettlementProfileHint = hint;
             // Отбор после заполнения: поток случайных чисел и номера прочих
             // мест не меняются.
             if (KindsWithoutContent.Contains(location.PlaceKind))

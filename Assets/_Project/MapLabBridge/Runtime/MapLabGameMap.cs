@@ -195,6 +195,11 @@ namespace KingdomSurvival.MapLabBridge
                 if (r?.Points != null)
                     foreach (MapPointData p in r.Points)
                         b.Append(p.XPercent.ToString("0.00")).Append(',').Append(p.YPercent.ToString("0.00")).Append(';');
+            // 12Ф-4: зоны (лес — густота, опушка, поляны).
+            b.Append(plan.DistrictCells ?? string.Empty);
+            foreach (GeneratedMapDistrict d in plan.Districts ?? new List<GeneratedMapDistrict>())
+                if (d != null && d.Authored)
+                    b.Append(d.Kind).Append(d.ForestDensity.ToString("0.00")).Append(d.ForestEdgeHexes.ToString("0.0")).Append(d.Clearings.ToString("0.00"));
             // 12Ф-3: линии дорог.
             foreach (GeneratedMapLine r in plan.Roads ?? new List<GeneratedMapLine>())
                 if (r?.Points != null)

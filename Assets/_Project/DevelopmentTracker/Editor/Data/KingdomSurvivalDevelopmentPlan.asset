@@ -10825,7 +10825,7 @@ MonoBehaviour:
       title: "12Ф-4 · Зоны, лес и поселения"
       details: "Именованные зоны, лес с опушкой, поля; профиль поселения из Базы поселений, планировка."
       category: 8
-      status: 0
+      status: 2
       required: 1
       order: 81
       priority: 0
@@ -10835,7 +10835,7 @@ MonoBehaviour:
       - PR12F-T01
       acceptanceCriteria:
       - text: "Лес с опушкой в рисунке MapLab, деревня с услугами в игре"
-        done: 0
+        done: 1
       manualChecks:
       - "Проверить в игре"
       fileReferences:

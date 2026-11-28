@@ -66,6 +66,13 @@ public sealed class GeneratedMapDistrict
     public float XPercent;
     public float YPercent;
     public List<int> Neighbors = new List<int>();
+    // 12Ф-4: зона автора — название, пул встреч и лес (густота, опушка, поляны).
+    public string Name = string.Empty;
+    public string EncounterPoolId = string.Empty;
+    public bool Authored;
+    public float ForestDensity = 1f;
+    public float ForestEdgeHexes;
+    public float Clearings;
 
     public static string Title(string kind)
     {

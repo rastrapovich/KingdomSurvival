@@ -120,6 +120,8 @@ namespace KingdomSurvival.MapLabBridge
             c.PlanRows = rows;
             c.PlanRect = new Rect(m.Frame, m.OffsetZ, m.PlayWidth, m.PlayHeight);
             c.PlanForest = new float[cols * rows];
+            // 12Ф-4: у авторской карты лес — покров зон (густота, опушка, поляны).
+            float[] forestCover = plan.Authored ? AuthoredWorldMapZones.ForestCover(plan) : null;
             c.PlanField = new float[cols * rows];
             for (int z = 0; z < rows; z++)
             {
@@ -128,7 +130,9 @@ namespace KingdomSurvival.MapLabBridge
                     float xp = x / (float)(cols - 1) * 100f, yp = (1f - z / (float)(rows - 1)) * 100f;
                     WorldMapGameplayTerrainType t = terrain.GetAtPixel(grid.PercentToPixelX(xp), grid.PercentToPixelY(yp));
                     int i = z * cols + x;
-                    c.PlanForest[i] = t == WorldMapGameplayTerrainType.Forest || t == WorldMapGameplayTerrainType.Swamp ? 1f : 0f;
+                    c.PlanForest[i] = forestCover != null
+                        ? SmoothHeight(grid, forestCover, grid.PercentToPixelX(xp), grid.PercentToPixelY(yp))
+                        : t == WorldMapGameplayTerrainType.Forest || t == WorldMapGameplayTerrainType.Swamp ? 1f : 0f;
                     c.PlanField[i] = t == WorldMapGameplayTerrainType.Field ? 1f : 0f;
                 }
             }

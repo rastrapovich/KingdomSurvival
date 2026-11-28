@@ -79,6 +79,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: panel
       displayName: "\u041F\u0430\u043D\u0435\u043B\u044C \u0434\u0438\u0430\u043B\u043E\u0433\u0430"
       parentId: overlay
@@ -108,6 +109,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: portrait
       displayName: "\u041F\u043E\u0440\u0442\u0440\u0435\u0442"
       parentId: overlay
@@ -137,6 +139,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: speaker
       displayName: "\u0418\u043C\u044F"
       parentId: overlay
@@ -166,6 +169,7 @@ MonoBehaviour:
       fontStyle: 1
       horizontalAlignment: 2
       verticalAlignment: 1
+      keepSquare: 1
     - id: role
       displayName: "\u0420\u043E\u043B\u044C"
       parentId: overlay
@@ -195,6 +199,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 2
       verticalAlignment: 1
+      keepSquare: 1
     - id: text
       displayName: "\u0422\u0435\u043A\u0441\u0442"
       parentId: panel
@@ -224,6 +229,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: choices
       displayName: "\u041E\u0442\u0432\u0435\u0442\u044B"
       parentId: panel
@@ -253,6 +259,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 1
+      keepSquare: 1
   - id: expeditions-screen
     displayName: "\u042D\u043A\u0441\u043F\u0435\u0434\u0438\u0446\u0438\u0438 \u0438
       \u043A\u0430\u0440\u0442\u0430"
@@ -295,6 +302,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: expedition-status-label
       displayName: "\u0421\u0442\u0430\u0442\u0443\u0441 \u044D\u043A\u0441\u043F\u0435\u0434\u0438\u0446\u0438\u0438"
       parentId: expeditions-screen
@@ -324,6 +332,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: world-map-hint-label
       displayName: "\u041F\u043E\u0434\u0441\u043A\u0430\u0437\u043A\u0430 \u043A\u0430\u0440\u0442\u044B"
       parentId: expeditions-screen
@@ -354,6 +363,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: world-map
       displayName: "\u041A\u0430\u0440\u0442\u0430 \u043C\u0438\u0440\u0430"
       parentId: expeditions-screen
@@ -383,6 +393,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: world-map-terrain
       displayName: "\u0421\u043B\u043E\u0439 \u043C\u0435\u0441\u0442\u043D\u043E\u0441\u0442\u0438"
       parentId: world-map
@@ -412,6 +423,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: world-map-routes
       displayName: "\u0421\u043B\u043E\u0439 \u043C\u0430\u0440\u0448\u0440\u0443\u0442\u043E\u0432"
       parentId: world-map
@@ -441,6 +453,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: world-map-markers
       displayName: "\u0421\u043B\u043E\u0439 \u043C\u0430\u0440\u043A\u0435\u0440\u043E\u0432"
       parentId: world-map
@@ -470,6 +483,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: world-map-army-marker
       displayName: "\u041C\u0435\u0442\u043A\u0430 \u043E\u0442\u0440\u044F\u0434\u0430"
       parentId: world-map-markers
@@ -499,6 +513,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: world-map-army-marker-label
       displayName: "\u041F\u043E\u0434\u043F\u0438\u0441\u044C \u043E\u0442\u0440\u044F\u0434\u0430"
       parentId: world-map-army-marker
@@ -528,6 +543,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 1
       verticalAlignment: 0
+      keepSquare: 1
     - id: active-expedition-card
       displayName: "\u041A\u0430\u0440\u0442\u043E\u0447\u043A\u0430 \u043F\u043E\u0445\u043E\u0434\u0430"
       parentId: expeditions-screen
@@ -557,6 +573,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: active-expedition-title
       displayName: "\u0417\u0430\u0433\u043E\u043B\u043E\u0432\u043E\u043A \u043F\u043E\u0445\u043E\u0434\u0430"
       parentId: active-expedition-card
@@ -586,6 +603,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: active-expedition-details
       displayName: "\u0414\u0435\u0442\u0430\u043B\u0438 \u043F\u043E\u0445\u043E\u0434\u0430"
       parentId: active-expedition-card
@@ -616,6 +634,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: research-expedition-button
       displayName: "\u041A\u043D\u043E\u043F\u043A\u0430 \u0438\u0441\u0441\u043B\u0435\u0434\u043E\u0432\u0430\u043D\u0438\u044F"
       parentId: active-expedition-card
@@ -645,6 +664,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 1
       verticalAlignment: 0
+      keepSquare: 1
     - id: return-expedition-button
       displayName: "\u041A\u043D\u043E\u043F\u043A\u0430 \u0432\u043E\u0437\u0432\u0440\u0430\u0449\u0435\u043D\u0438\u044F"
       parentId: active-expedition-card
@@ -674,6 +694,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 1
       verticalAlignment: 0
+      keepSquare: 1
     - id: map-selection-card
       displayName: "\u041A\u0430\u0440\u0442\u043E\u0447\u043A\u0430 \u0432\u044B\u0431\u043E\u0440\u0430"
       parentId: expeditions-screen
@@ -703,6 +724,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: map-selection-title
       displayName: "\u0417\u0430\u0433\u043E\u043B\u043E\u0432\u043E\u043A \u0432\u044B\u0431\u043E\u0440\u0430"
       parentId: map-selection-card
@@ -732,6 +754,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: map-selection-details
       displayName: "\u0414\u0435\u0442\u0430\u043B\u0438 \u0432\u044B\u0431\u043E\u0440\u0430"
       parentId: map-selection-card
@@ -762,6 +785,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: map-send-button
       displayName: "\u041A\u043D\u043E\u043F\u043A\u0430 \u043E\u0442\u043F\u0440\u0430\u0432\u043A\u0438"
       parentId: map-selection-card
@@ -791,6 +815,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 1
       verticalAlignment: 0
+      keepSquare: 1
   - id: incident-modal
     displayName: "\u041E\u043A\u043D\u043E \u043F\u0440\u043E\u0438\u0441\u0448\u0435\u0441\u0442\u0432\u0438\u044F"
     description: "\u0411\u043B\u043E\u043A\u0438\u0440\u0443\u044E\u0449\u0435\u0435
@@ -842,6 +867,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: incident-modal-title
       displayName: "\u0417\u0430\u0433\u043E\u043B\u043E\u0432\u043E\u043A"
       parentId: overlay
@@ -871,6 +897,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 1
       verticalAlignment: 0
+      keepSquare: 1
     - id: incident-modal-description
       displayName: "\u041E\u043F\u0438\u0441\u0430\u043D\u0438\u0435"
       parentId: overlay
@@ -900,6 +927,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: incident-modal-consequence
       displayName: "\u041F\u043E\u0441\u043B\u0435\u0434\u0441\u0442\u0432\u0438\u0435"
       parentId: overlay
@@ -929,6 +957,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: incident-understood-button
       displayName: "\u041A\u043D\u043E\u043F\u043A\u0430 \xAB\u041F\u043E\u043D\u044F\u0442\u043D\u043E\xBB"
       parentId: overlay
@@ -958,6 +987,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 1
       verticalAlignment: 0
+      keepSquare: 1
   - id: shell-hud
     displayName: "\u041E\u0431\u043E\u043B\u043E\u0447\u043A\u0430 \u0438 \u0440\u0435\u0441\u0443\u0440\u0441\u044B"
     description: "\u041F\u043E\u0441\u0442\u043E\u044F\u043D\u043D\u044B\u0439 \u043A\u0430\u0440\u043A\u0430\u0441:
@@ -999,6 +1029,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: report-history-label
       displayName: "\u0422\u0435\u043A\u0441\u0442 \u0445\u0440\u043E\u043D\u0438\u043A\u0438"
       parentId: report-history-scroll
@@ -1029,6 +1060,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: day-label
       displayName: "\u0414\u0435\u043D\u044C \u0438 \u0432\u0440\u0435\u043C\u044F"
       parentId: 
@@ -1058,6 +1090,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: time-toggle-button
       displayName: "\u041A\u043D\u043E\u043F\u043A\u0430 \u0432\u0440\u0435\u043C\u0435\u043D\u0438"
       parentId: 
@@ -1087,6 +1120,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 1
       verticalAlignment: 0
+      keepSquare: 1
     - id: nav-expeditions-button
       displayName: "\u041D\u0430\u0432\u0438\u0433\u0430\u0446\u0438\u044F: \u043F\u043E\u0445\u043E\u0434\u044B"
       parentId: 
@@ -1116,6 +1150,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 1
       verticalAlignment: 0
+      keepSquare: 1
     - id: incident-notification-stack
       displayName: "\u0421\u0442\u043E\u043F\u043A\u0430 \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u0439"
       parentId: 
@@ -1145,6 +1180,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
   - id: map-overlays
     displayName: "\u0412\u0441\u043F\u043B\u044B\u0432\u0430\u044E\u0449\u0438\u0435
       \u043E\u043A\u043D\u0430 \u043A\u0430\u0440\u0442\u044B"
@@ -1187,6 +1223,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: world-map-location-inspection-card
       displayName: "\u041A\u0430\u0440\u0442\u043E\u0447\u043A\u0430 \u043E\u0441\u043C\u043E\u0442\u0440\u0430
         \u043C\u0435\u0441\u0442\u0430"
@@ -1217,6 +1254,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: world-map-grid-overlay
       displayName: "\u0421\u0435\u0442\u043A\u0430 \u043A\u0430\u0440\u0442\u044B"
       parentId: 
@@ -1246,6 +1284,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: generated-terrain-layer
       displayName: "\u0421\u0433\u0435\u043D\u0435\u0440\u0438\u0440\u043E\u0432\u0430\u043D\u043D\u0430\u044F
         \u043C\u0435\u0441\u0442\u043D\u043E\u0441\u0442\u044C"
@@ -1276,6 +1315,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
   - id: hero-screen
     displayName: "\u042D\u043A\u0440\u0430\u043D \u0433\u0435\u0440\u043E\u044F"
     description: "\u041F\u043E\u043B\u043D\u043E\u044D\u043A\u0440\u0430\u043D\u043D\u044B\u0439
@@ -1584,6 +1624,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-header
       displayName: header
       parentId: hero-screen-overlay
@@ -1613,6 +1654,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-title
       displayName: title
       parentId: hero-screen-header
@@ -1642,6 +1684,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-tabs
       displayName: tabs
       parentId: hero-screen-header
@@ -1671,6 +1714,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-tab-hero
       displayName: tab-hero
       parentId: hero-screen-tabs
@@ -1700,6 +1744,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-tab-hero-key
       displayName: tab-hero-key
       parentId: hero-screen-tab-hero
@@ -1729,6 +1774,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-tab-hero-label
       displayName: tab-hero-label
       parentId: hero-screen-tab-hero
@@ -1758,6 +1804,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-tab-hero-badge
       displayName: tab-hero-badge
       parentId: hero-screen-tab-hero
@@ -1787,6 +1834,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-tab-squad
       displayName: tab-squad
       parentId: hero-screen-tabs
@@ -1816,6 +1864,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-tab-squad-key
       displayName: tab-squad-key
       parentId: hero-screen-tab-squad
@@ -1845,6 +1894,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-tab-squad-label
       displayName: tab-squad-label
       parentId: hero-screen-tab-squad
@@ -1874,6 +1924,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-tab-squad-badge
       displayName: tab-squad-badge
       parentId: hero-screen-tab-squad
@@ -1903,6 +1954,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-tab-gear
       displayName: tab-gear
       parentId: hero-screen-tabs
@@ -1932,6 +1984,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-tab-gear-key
       displayName: tab-gear-key
       parentId: hero-screen-tab-gear
@@ -1961,6 +2014,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-tab-gear-label
       displayName: tab-gear-label
       parentId: hero-screen-tab-gear
@@ -1990,6 +2044,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-tab-gear-badge
       displayName: tab-gear-badge
       parentId: hero-screen-tab-gear
@@ -2019,6 +2074,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-tab-growth
       displayName: tab-growth
       parentId: hero-screen-tabs
@@ -2048,6 +2104,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-tab-growth-key
       displayName: tab-growth-key
       parentId: hero-screen-tab-growth
@@ -2077,6 +2134,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-tab-growth-label
       displayName: tab-growth-label
       parentId: hero-screen-tab-growth
@@ -2106,6 +2164,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-tab-growth-badge
       displayName: tab-growth-badge
       parentId: hero-screen-tab-growth
@@ -2135,6 +2194,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-tab-journey
       displayName: tab-journey
       parentId: hero-screen-tabs
@@ -2164,6 +2224,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-tab-journey-key
       displayName: tab-journey-key
       parentId: hero-screen-tab-journey
@@ -2193,6 +2254,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-tab-journey-label
       displayName: tab-journey-label
       parentId: hero-screen-tab-journey
@@ -2222,6 +2284,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-tab-journey-badge
       displayName: tab-journey-badge
       parentId: hero-screen-tab-journey
@@ -2251,6 +2314,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-keys-hint
       displayName: keys-hint
       parentId: hero-screen-header
@@ -2280,6 +2344,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-close-button
       displayName: close button
       parentId: hero-screen-header
@@ -2309,6 +2374,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-pages
       displayName: pages
       parentId: hero-screen-overlay
@@ -2338,6 +2404,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-page-hero
       displayName: page-hero
       parentId: hero-screen-pages
@@ -2367,6 +2434,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-left-column
       displayName: left column
       parentId: hero-screen-page-hero
@@ -2396,6 +2464,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-identity
       displayName: identity
       parentId: hero-screen-left-column
@@ -2425,6 +2494,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-identity-title
       displayName: identity title
       parentId: hero-screen-identity
@@ -2454,6 +2524,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-portrait
       displayName: portrait
       parentId: hero-screen-identity
@@ -2483,6 +2554,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-name
       displayName: name
       parentId: hero-screen-identity
@@ -2512,6 +2584,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-role
       displayName: role
       parentId: hero-screen-identity
@@ -2541,6 +2614,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-experience
       displayName: experience
       parentId: hero-screen-identity
@@ -2570,6 +2644,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-level
       displayName: level
       parentId: hero-screen-experience
@@ -2599,6 +2674,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-experience-label
       displayName: experience label
       parentId: hero-screen-experience
@@ -2629,6 +2705,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-experience-track
       displayName: experience track
       parentId: hero-screen-experience
@@ -2658,6 +2735,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-experience-fill
       displayName: experience fill
       parentId: hero-screen-experience-track
@@ -2687,6 +2765,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-states-row
       displayName: states row
       parentId: hero-screen-identity
@@ -2716,6 +2795,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-state-phase-chip
       displayName: state phase chip
       parentId: hero-screen-states-row
@@ -2745,6 +2825,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-center-column
       displayName: center column
       parentId: hero-screen-page-hero
@@ -2774,6 +2855,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-qualities
       displayName: qualities
       parentId: hero-screen-center-column
@@ -2803,6 +2885,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-qualities-title
       displayName: qualities title
       parentId: hero-screen-qualities
@@ -2832,6 +2915,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-qualities-grid
       displayName: qualities grid
       parentId: hero-screen-qualities
@@ -2861,6 +2945,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-quality-strength
       displayName: quality strength
       parentId: hero-screen-qualities-grid
@@ -2890,6 +2975,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-quality-strength-value
       displayName: quality strength value
       parentId: hero-screen-quality-strength
@@ -2919,6 +3005,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-quality-strength-bar
       displayName: quality-strength-bar
       parentId: hero-screen-quality-strength
@@ -2948,6 +3035,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-quality-strength-fill
       displayName: quality-strength-fill
       parentId: hero-screen-quality-strength-bar
@@ -2977,6 +3065,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-quality-dexterity
       displayName: quality dexterity
       parentId: hero-screen-qualities-grid
@@ -3006,6 +3095,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-quality-dexterity-value
       displayName: quality dexterity value
       parentId: hero-screen-quality-dexterity
@@ -3035,6 +3125,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-quality-dexterity-bar
       displayName: quality-dexterity-bar
       parentId: hero-screen-quality-dexterity
@@ -3064,6 +3155,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-quality-dexterity-fill
       displayName: quality-dexterity-fill
       parentId: hero-screen-quality-dexterity-bar
@@ -3093,6 +3185,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-quality-fortitude
       displayName: quality fortitude
       parentId: hero-screen-qualities-grid
@@ -3122,6 +3215,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-quality-fortitude-value
       displayName: quality fortitude value
       parentId: hero-screen-quality-fortitude
@@ -3151,6 +3245,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-quality-fortitude-bar
       displayName: quality-fortitude-bar
       parentId: hero-screen-quality-fortitude
@@ -3180,6 +3275,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-quality-fortitude-fill
       displayName: quality-fortitude-fill
       parentId: hero-screen-quality-fortitude-bar
@@ -3209,6 +3305,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-quality-instinct
       displayName: quality instinct
       parentId: hero-screen-qualities-grid
@@ -3238,6 +3335,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-quality-instinct-value
       displayName: quality instinct value
       parentId: hero-screen-quality-instinct
@@ -3267,6 +3365,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-quality-instinct-bar
       displayName: quality-instinct-bar
       parentId: hero-screen-quality-instinct
@@ -3296,6 +3395,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-quality-instinct-fill
       displayName: quality-instinct-fill
       parentId: hero-screen-quality-instinct-bar
@@ -3325,6 +3425,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-quality-judgment
       displayName: quality judgment
       parentId: hero-screen-qualities-grid
@@ -3354,6 +3455,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-quality-judgment-value
       displayName: quality judgment value
       parentId: hero-screen-quality-judgment
@@ -3383,6 +3485,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-quality-judgment-bar
       displayName: quality-judgment-bar
       parentId: hero-screen-quality-judgment
@@ -3412,6 +3515,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-quality-judgment-fill
       displayName: quality-judgment-fill
       parentId: hero-screen-quality-judgment-bar
@@ -3441,6 +3545,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-quality-character
       displayName: quality character
       parentId: hero-screen-qualities-grid
@@ -3470,6 +3575,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-quality-character-value
       displayName: quality character value
       parentId: hero-screen-quality-character
@@ -3499,6 +3605,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-quality-character-bar
       displayName: quality-character-bar
       parentId: hero-screen-quality-character
@@ -3528,6 +3635,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-quality-character-fill
       displayName: quality-character-fill
       parentId: hero-screen-quality-character-bar
@@ -3557,6 +3665,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-traits
       displayName: traits
       parentId: hero-screen-center-column
@@ -3586,6 +3695,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-traits-title
       displayName: traits title
       parentId: hero-screen-traits
@@ -3615,6 +3725,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-traits-row
       displayName: traits row
       parentId: hero-screen-traits
@@ -3644,6 +3755,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-hero-growth
       displayName: hero-growth
       parentId: hero-screen-center-column
@@ -3673,6 +3785,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-hero-growth-title
       displayName: hero-growth-title
       parentId: hero-screen-hero-growth
@@ -3702,6 +3815,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-hero-growth-label
       displayName: hero-growth-label
       parentId: hero-screen-hero-growth
@@ -3731,6 +3845,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-hero-growth-list
       displayName: hero-growth-list
       parentId: hero-screen-hero-growth
@@ -3760,6 +3875,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-right-column
       displayName: right column
       parentId: hero-screen-page-hero
@@ -3789,6 +3905,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-hero-gear
       displayName: hero-gear
       parentId: hero-screen-right-column
@@ -3818,6 +3935,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-hero-gear-title
       displayName: hero-gear-title
       parentId: hero-screen-hero-gear
@@ -3847,6 +3965,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-hero-gear-list
       displayName: hero-gear-list
       parentId: hero-screen-hero-gear
@@ -3876,6 +3995,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-supply
       displayName: supply
       parentId: hero-screen-unit-card-gear
@@ -3905,6 +4025,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-supply-title
       displayName: supply title
       parentId: hero-screen-supply
@@ -3934,6 +4055,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-army-gold-label
       displayName: army gold label
       parentId: hero-screen-supply
@@ -3963,6 +4085,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-supply-value-label
       displayName: supply value label
       parentId: hero-screen-supply
@@ -3992,6 +4115,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-supply-consumption-label
       displayName: supply consumption label
       parentId: hero-screen-supply
@@ -4021,6 +4145,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-supply-days-label
       displayName: supply days label
       parentId: hero-screen-supply
@@ -4050,6 +4175,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-party-glance
       displayName: party-glance
       parentId: hero-screen-right-column
@@ -4079,6 +4205,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-party-glance-title
       displayName: party-glance-title
       parentId: hero-screen-party-glance
@@ -4108,6 +4235,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-party-glance-label
       displayName: party-glance-label
       parentId: hero-screen-party-glance
@@ -4137,6 +4265,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-page-squad
       displayName: page-squad
       parentId: hero-screen-pages
@@ -4166,6 +4295,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-roster-bar
       displayName: roster bar
       parentId: hero-screen-page-squad
@@ -4195,6 +4325,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-roster
       displayName: roster
       parentId: hero-screen-roster-bar
@@ -4224,6 +4355,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-roster-title
       displayName: roster title
       parentId: hero-screen-roster
@@ -4255,6 +4387,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-roster-row
       displayName: roster row
       parentId: hero-screen-roster
@@ -4284,6 +4417,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-roster-commander
       displayName: roster commander
       parentId: hero-screen-roster-row
@@ -4313,6 +4447,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-roster-commander-portrait
       displayName: roster commander portrait
       parentId: hero-screen-roster-commander
@@ -4342,6 +4477,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-roster-commander-name
       displayName: roster commander name
       parentId: hero-screen-roster-commander
@@ -4371,6 +4507,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-roster-commander-role
       displayName: roster commander role
       parentId: hero-screen-roster-commander
@@ -4400,6 +4537,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-roster-commander-status
       displayName: roster commander status
       parentId: hero-screen-roster-commander
@@ -4429,6 +4567,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-roster-commander-hp
       displayName: roster commander hp
       parentId: hero-screen-roster-commander-status
@@ -4458,6 +4597,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-roster-commander-condition
       displayName: roster commander condition
       parentId: hero-screen-roster-commander-status
@@ -4487,6 +4627,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-roster-commander-level
       displayName: roster commander level
       parentId: hero-screen-roster-commander-status
@@ -4516,6 +4657,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-roster-commander-healthbar
       displayName: roster commander healthbar
       parentId: hero-screen-roster-commander
@@ -4545,6 +4687,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-roster-commander-healthbar-fill
       displayName: roster commander healthbar fill
       parentId: hero-screen-roster-commander-healthbar
@@ -4574,6 +4717,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-roster-commander-role-chip
       displayName: roster commander role chip
       parentId: hero-screen-roster-commander
@@ -4603,6 +4747,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-roster-commander-hint
       displayName: roster commander hint
       parentId: hero-screen-roster-commander
@@ -4632,6 +4777,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-roster-fighter-1
       displayName: roster fighter 1
       parentId: hero-screen-roster-row
@@ -4661,6 +4807,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-roster-fighter-1-portrait
       displayName: roster fighter 1 portrait
       parentId: hero-screen-roster-fighter-1
@@ -4690,6 +4837,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-roster-fighter-1-name
       displayName: roster fighter 1 name
       parentId: hero-screen-roster-fighter-1
@@ -4719,6 +4867,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-roster-fighter-1-role
       displayName: roster fighter 1 role
       parentId: hero-screen-roster-fighter-1
@@ -4748,6 +4897,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-roster-fighter-1-status
       displayName: roster fighter 1 status
       parentId: hero-screen-roster-fighter-1
@@ -4777,6 +4927,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-roster-fighter-1-hp
       displayName: roster fighter 1 hp
       parentId: hero-screen-roster-fighter-1-status
@@ -4806,6 +4957,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-roster-fighter-1-condition
       displayName: roster fighter 1 condition
       parentId: hero-screen-roster-fighter-1-status
@@ -4835,6 +4987,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-roster-fighter-1-level
       displayName: roster fighter 1 level
       parentId: hero-screen-roster-fighter-1-status
@@ -4864,6 +5017,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-roster-fighter-1-healthbar
       displayName: roster fighter 1 healthbar
       parentId: hero-screen-roster-fighter-1
@@ -4893,6 +5047,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-roster-fighter-1-healthbar-fill
       displayName: roster fighter 1 healthbar fill
       parentId: hero-screen-roster-fighter-1-healthbar
@@ -4922,6 +5077,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-roster-fighter-1-role-chip
       displayName: roster fighter 1 role chip
       parentId: hero-screen-roster-fighter-1
@@ -4951,6 +5107,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-roster-fighter-1-hint
       displayName: roster fighter 1 hint
       parentId: hero-screen-roster-fighter-1
@@ -4980,6 +5137,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-roster-fighter-2
       displayName: roster fighter 2
       parentId: hero-screen-roster-row
@@ -5009,6 +5167,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-roster-fighter-2-portrait
       displayName: roster fighter 2 portrait
       parentId: hero-screen-roster-fighter-2
@@ -5038,6 +5197,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-roster-fighter-2-name
       displayName: roster fighter 2 name
       parentId: hero-screen-roster-fighter-2
@@ -5067,6 +5227,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-roster-fighter-2-role
       displayName: roster fighter 2 role
       parentId: hero-screen-roster-fighter-2
@@ -5096,6 +5257,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-roster-fighter-2-status
       displayName: roster fighter 2 status
       parentId: hero-screen-roster-fighter-2
@@ -5125,6 +5287,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-roster-fighter-2-hp
       displayName: roster fighter 2 hp
       parentId: hero-screen-roster-fighter-2-status
@@ -5154,6 +5317,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-roster-fighter-2-condition
       displayName: roster fighter 2 condition
       parentId: hero-screen-roster-fighter-2-status
@@ -5183,6 +5347,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-roster-fighter-2-level
       displayName: roster fighter 2 level
       parentId: hero-screen-roster-fighter-2-status
@@ -5212,6 +5377,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-roster-fighter-2-healthbar
       displayName: roster fighter 2 healthbar
       parentId: hero-screen-roster-fighter-2
@@ -5241,6 +5407,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-roster-fighter-2-healthbar-fill
       displayName: roster fighter 2 healthbar fill
       parentId: hero-screen-roster-fighter-2-healthbar
@@ -5270,6 +5437,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-roster-fighter-2-role-chip
       displayName: roster fighter 2 role chip
       parentId: hero-screen-roster-fighter-2
@@ -5299,6 +5467,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-roster-fighter-2-hint
       displayName: roster fighter 2 hint
       parentId: hero-screen-roster-fighter-2
@@ -5328,6 +5497,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-roster-fighter-3
       displayName: roster fighter 3
       parentId: hero-screen-roster-row
@@ -5357,6 +5527,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-roster-fighter-3-portrait
       displayName: roster fighter 3 portrait
       parentId: hero-screen-roster-fighter-3
@@ -5386,6 +5557,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-roster-fighter-3-name
       displayName: roster fighter 3 name
       parentId: hero-screen-roster-fighter-3
@@ -5415,6 +5587,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-roster-fighter-3-role
       displayName: roster fighter 3 role
       parentId: hero-screen-roster-fighter-3
@@ -5444,6 +5617,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-roster-fighter-3-status
       displayName: roster fighter 3 status
       parentId: hero-screen-roster-fighter-3
@@ -5473,6 +5647,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-roster-fighter-3-hp
       displayName: roster fighter 3 hp
       parentId: hero-screen-roster-fighter-3-status
@@ -5502,6 +5677,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-roster-fighter-3-condition
       displayName: roster fighter 3 condition
       parentId: hero-screen-roster-fighter-3-status
@@ -5531,6 +5707,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-roster-fighter-3-level
       displayName: roster fighter 3 level
       parentId: hero-screen-roster-fighter-3-status
@@ -5560,6 +5737,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-roster-fighter-3-healthbar
       displayName: roster fighter 3 healthbar
       parentId: hero-screen-roster-fighter-3
@@ -5589,6 +5767,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-roster-fighter-3-healthbar-fill
       displayName: roster fighter 3 healthbar fill
       parentId: hero-screen-roster-fighter-3-healthbar
@@ -5618,6 +5797,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-roster-fighter-3-role-chip
       displayName: roster fighter 3 role chip
       parentId: hero-screen-roster-fighter-3
@@ -5647,6 +5827,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-roster-fighter-3-hint
       displayName: roster fighter 3 hint
       parentId: hero-screen-roster-fighter-3
@@ -5676,6 +5857,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-roster-fighter-4
       displayName: roster fighter 4
       parentId: hero-screen-roster-row
@@ -5705,6 +5887,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-roster-fighter-4-portrait
       displayName: roster fighter 4 portrait
       parentId: hero-screen-roster-fighter-4
@@ -5734,6 +5917,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-roster-fighter-4-name
       displayName: roster fighter 4 name
       parentId: hero-screen-roster-fighter-4
@@ -5763,6 +5947,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-roster-fighter-4-role
       displayName: roster fighter 4 role
       parentId: hero-screen-roster-fighter-4
@@ -5792,6 +5977,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-roster-fighter-4-status
       displayName: roster fighter 4 status
       parentId: hero-screen-roster-fighter-4
@@ -5821,6 +6007,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-roster-fighter-4-hp
       displayName: roster fighter 4 hp
       parentId: hero-screen-roster-fighter-4-status
@@ -5850,6 +6037,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-roster-fighter-4-condition
       displayName: roster fighter 4 condition
       parentId: hero-screen-roster-fighter-4-status
@@ -5879,6 +6067,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-roster-fighter-4-level
       displayName: roster fighter 4 level
       parentId: hero-screen-roster-fighter-4-status
@@ -5908,6 +6097,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-roster-fighter-4-healthbar
       displayName: roster fighter 4 healthbar
       parentId: hero-screen-roster-fighter-4
@@ -5937,6 +6127,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-roster-fighter-4-healthbar-fill
       displayName: roster fighter 4 healthbar fill
       parentId: hero-screen-roster-fighter-4-healthbar
@@ -5966,6 +6157,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-roster-fighter-4-role-chip
       displayName: roster fighter 4 role chip
       parentId: hero-screen-roster-fighter-4
@@ -5995,6 +6187,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-roster-fighter-4-hint
       displayName: roster fighter 4 hint
       parentId: hero-screen-roster-fighter-4
@@ -6024,6 +6217,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-roster-selected-label
       displayName: roster selected label
       parentId: hero-screen-roster
@@ -6053,6 +6247,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-retinue
       displayName: retinue
       parentId: hero-screen-roster-bar
@@ -6082,6 +6277,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-retinue-title
       displayName: retinue title
       parentId: hero-screen-retinue
@@ -6111,6 +6307,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-states
       displayName: states
       parentId: hero-screen-page-squad
@@ -6140,6 +6337,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-states-heading
       displayName: states-heading
       parentId: hero-screen-states
@@ -6169,6 +6367,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-states-title
       displayName: states title
       parentId: hero-screen-states-heading
@@ -6198,6 +6397,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-states-hint
       displayName: states hint
       parentId: hero-screen-states-heading
@@ -6229,6 +6429,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-squad-toolbar
       displayName: squad-toolbar
       parentId: hero-screen-states
@@ -6258,6 +6459,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-squad-filter-all
       displayName: squad-filter-all
       parentId: hero-screen-squad-toolbar
@@ -6287,6 +6489,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-squad-filter-roster
       displayName: squad-filter-roster
       parentId: hero-screen-squad-toolbar
@@ -6316,6 +6519,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-squad-filter-free
       displayName: squad-filter-free
       parentId: hero-screen-squad-toolbar
@@ -6345,6 +6549,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-squad-filter-hurt
       displayName: squad-filter-hurt
       parentId: hero-screen-squad-toolbar
@@ -6374,6 +6579,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-squad-filter-choice
       displayName: squad-filter-choice
       parentId: hero-screen-squad-toolbar
@@ -6403,6 +6609,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-squad-sort-order
       displayName: squad-sort-order
       parentId: hero-screen-squad-toolbar
@@ -6432,6 +6639,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-squad-sort-level
       displayName: squad-sort-level
       parentId: hero-screen-squad-toolbar
@@ -6461,6 +6669,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-squad-sort-health
       displayName: squad-sort-health
       parentId: hero-screen-squad-toolbar
@@ -6490,6 +6699,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-squad-sort-name
       displayName: squad-sort-name
       parentId: hero-screen-squad-toolbar
@@ -6519,6 +6729,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-squad-columns
       displayName: squad-columns
       parentId: hero-screen-states
@@ -6548,6 +6759,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-squad-scroll
       displayName: squad-scroll
       parentId: hero-screen-states
@@ -6577,6 +6789,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-squad-list
       displayName: squad list
       parentId: hero-screen-squad-scroll
@@ -6606,6 +6819,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-unit-card
       displayName: unit card
       parentId: hero-screen-pages
@@ -6635,6 +6849,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-people-rail
       displayName: people-rail
       parentId: hero-screen-unit-card
@@ -6664,6 +6879,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-people-rail-title
       displayName: people-rail-title
       parentId: hero-screen-people-rail
@@ -6693,6 +6909,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-people-rail-scroll
       displayName: people-rail-scroll
       parentId: hero-screen-people-rail
@@ -6722,6 +6939,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-people-rail-list
       displayName: people-rail-list
       parentId: hero-screen-people-rail-scroll
@@ -6751,6 +6969,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-people-rail-hint
       displayName: people-rail-hint
       parentId: hero-screen-people-rail
@@ -6780,6 +6999,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-unit-card-profile
       displayName: unit card profile
       parentId: hero-screen-unit-card
@@ -6809,6 +7029,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-unit-card-heading
       displayName: unit-card-heading
       parentId: hero-screen-unit-card-profile
@@ -6838,6 +7059,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-unit-card-title
       displayName: unit card title
       parentId: hero-screen-unit-card-heading
@@ -6867,6 +7089,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-unit-card-subtitle
       displayName: unit card subtitle
       parentId: hero-screen-unit-card-heading
@@ -6896,6 +7119,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-unit-card-portrait
       displayName: unit card portrait
       parentId: hero-screen-gear-doll-row
@@ -6925,6 +7149,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-unit-card-portrait-healthbar
       displayName: unit card portrait healthbar
       parentId: hero-screen-unit-card-portrait
@@ -6954,6 +7179,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-unit-card-portrait-healthbar-fill
       displayName: unit card portrait healthbar fill
       parentId: hero-screen-unit-card-portrait-healthbar
@@ -6983,6 +7209,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-unit-card-level
       displayName: unit card level
       parentId: hero-screen-unit-card-profile
@@ -7012,6 +7239,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-unit-card-experience-label
       displayName: unit card experience label
       parentId: hero-screen-unit-card-profile
@@ -7041,6 +7269,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-unit-card-experience-track
       displayName: unit card experience track
       parentId: hero-screen-unit-card-profile
@@ -7070,6 +7299,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-unit-card-experience-fill
       displayName: unit card experience fill
       parentId: hero-screen-unit-card-experience-track
@@ -7099,6 +7329,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-unit-card-condition
       displayName: unit card condition
       parentId: hero-screen-unit-card-profile
@@ -7128,6 +7359,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-unit-card-gear
       displayName: unit-card-gear
       parentId: hero-screen-unit-card
@@ -7157,6 +7389,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-unit-card-stats
       displayName: unit-card-stats
       parentId: hero-screen-unit-card-profile
@@ -7186,6 +7419,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-unit-card-stat-health
       displayName: unit card stat health
       parentId: hero-screen-unit-card-stats
@@ -7215,6 +7449,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-unit-card-stat-health-value
       displayName: unit card stat health value
       parentId: hero-screen-unit-card-stat-health
@@ -7244,6 +7479,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-unit-card-stat-attack
       displayName: unit card stat attack
       parentId: hero-screen-unit-card-stats
@@ -7273,6 +7509,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-unit-card-stat-attack-value
       displayName: unit card stat attack value
       parentId: hero-screen-unit-card-stat-attack
@@ -7302,6 +7539,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-unit-card-stat-defense
       displayName: unit card stat defense
       parentId: hero-screen-unit-card-stats
@@ -7331,6 +7569,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-unit-card-stat-defense-value
       displayName: unit card stat defense value
       parentId: hero-screen-unit-card-stat-defense
@@ -7360,6 +7599,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-unit-card-stat-damage
       displayName: unit card stat damage
       parentId: hero-screen-unit-card-stats
@@ -7389,6 +7629,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-unit-card-stat-damage-value
       displayName: unit card stat damage value
       parentId: hero-screen-unit-card-stat-damage
@@ -7418,6 +7659,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-unit-card-stat-movement
       displayName: unit card stat movement
       parentId: hero-screen-unit-card-stats
@@ -7447,6 +7689,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-unit-card-stat-movement-value
       displayName: unit card stat movement value
       parentId: hero-screen-unit-card-stat-movement
@@ -7476,6 +7719,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-unit-card-stat-initiative
       displayName: unit card stat initiative
       parentId: hero-screen-unit-card-stats
@@ -7505,6 +7749,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-unit-card-stat-initiative-value
       displayName: unit card stat initiative value
       parentId: hero-screen-unit-card-stat-initiative
@@ -7534,6 +7779,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-unit-card-stat-attack-range
       displayName: unit card stat attack range
       parentId: hero-screen-unit-card-stats
@@ -7563,6 +7809,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-unit-card-stat-attack-range-value
       displayName: unit card stat attack range value
       parentId: hero-screen-unit-card-stat-attack-range
@@ -7592,6 +7839,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-unit-card-tags
       displayName: unit card tags
       parentId: hero-screen-unit-card-stats
@@ -7621,6 +7869,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-equipment-slot-1
       displayName: equipment slot 1
       parentId: hero-screen-gear-doll-left
@@ -7650,6 +7899,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-equipment-slot-1-name
       displayName: equipment slot 1 name
       parentId: hero-screen-equipment-slot-1
@@ -7679,6 +7929,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-equipment-slot-1-effect
       displayName: equipment slot 1 effect
       parentId: hero-screen-equipment-slot-1
@@ -7708,6 +7959,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-equipment-slot-1-actions
       displayName: equipment slot 1 actions
       parentId: hero-screen-equipment-slot-1
@@ -7737,6 +7989,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-equipment-slot-2
       displayName: equipment slot 2
       parentId: hero-screen-gear-doll-right
@@ -7766,6 +8019,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-equipment-slot-2-name
       displayName: equipment slot 2 name
       parentId: hero-screen-equipment-slot-2
@@ -7795,6 +8049,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-equipment-slot-2-effect
       displayName: equipment slot 2 effect
       parentId: hero-screen-equipment-slot-2
@@ -7824,6 +8079,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-equipment-slot-2-actions
       displayName: equipment slot 2 actions
       parentId: hero-screen-equipment-slot-2
@@ -7853,6 +8109,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-equipment-slot-3
       displayName: equipment slot 3
       parentId: hero-screen-gear-doll-bottom
@@ -7882,6 +8139,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-equipment-slot-3-name
       displayName: equipment slot 3 name
       parentId: hero-screen-equipment-slot-3
@@ -7911,6 +8169,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-equipment-slot-3-effect
       displayName: equipment slot 3 effect
       parentId: hero-screen-equipment-slot-3
@@ -7940,6 +8199,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-equipment-slot-3-actions
       displayName: equipment slot 3 actions
       parentId: hero-screen-equipment-slot-3
@@ -7969,6 +8229,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-unit-card-message
       displayName: unit card message
       parentId: hero-screen-gear-doll
@@ -7998,6 +8259,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-inventory
       displayName: inventory
       parentId: hero-screen-unit-card-gear
@@ -8027,6 +8289,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-inventory-title
       displayName: inventory title
       parentId: hero-screen-inventory
@@ -8056,6 +8319,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-inventory-scroll
       displayName: inventory-scroll
       parentId: hero-screen-inventory
@@ -8085,6 +8349,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-unit-card-available
       displayName: unit card available
       parentId: hero-screen-inventory-scroll
@@ -8114,6 +8379,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-inventory-message
       displayName: inventory message
       parentId: hero-screen-inventory
@@ -8143,6 +8409,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-inventory-story-title
       displayName: inventory story title
       parentId: hero-screen-inventory
@@ -8172,6 +8439,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-inventory-story
       displayName: inventory story
       parentId: hero-screen-inventory
@@ -8201,6 +8469,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-unit-card-development
       displayName: unit card development
       parentId: hero-screen-unit-card
@@ -8230,6 +8499,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-growth-main
       displayName: growth-main
       parentId: hero-screen-unit-card-development
@@ -8259,6 +8529,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-growth-choice-panel
       displayName: growth-choice-panel
       parentId: hero-screen-growth-main
@@ -8288,6 +8559,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-growth-choice-title
       displayName: growth-choice-title
       parentId: hero-screen-growth-choice-panel
@@ -8317,6 +8589,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-growth-choice-toolbar
       displayName: growth-choice-toolbar
       parentId: hero-screen-growth-choice-panel
@@ -8346,6 +8619,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-growth-filter-all
       displayName: growth-filter-all
       parentId: hero-screen-growth-choice-toolbar
@@ -8375,6 +8649,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-growth-filter-personal
       displayName: growth-filter-personal
       parentId: hero-screen-growth-choice-toolbar
@@ -8404,6 +8679,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-growth-filter-learn
       displayName: growth-filter-learn
       parentId: hero-screen-growth-choice-toolbar
@@ -8433,6 +8709,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-growth-filter-neutral
       displayName: growth-filter-neutral
       parentId: hero-screen-growth-choice-toolbar
@@ -8462,6 +8739,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-growth-choice-scroll
       displayName: growth-choice-scroll
       parentId: hero-screen-growth-choice-panel
@@ -8491,6 +8769,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-unit-card-choice
       displayName: unit card choice
       parentId: hero-screen-growth-choice-scroll
@@ -8520,6 +8799,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-growth-features-panel
       displayName: growth-features-panel
       parentId: hero-screen-growth-main
@@ -8549,6 +8829,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-growth-features-title
       displayName: growth-features-title
       parentId: hero-screen-growth-features-panel
@@ -8578,6 +8859,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-growth-features-scroll
       displayName: growth-features-scroll
       parentId: hero-screen-growth-features-panel
@@ -8607,6 +8889,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-unit-card-features
       displayName: unit card features
       parentId: hero-screen-growth-features-scroll
@@ -8636,6 +8919,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-growth-competencies-panel
       displayName: growth-competencies-panel
       parentId: hero-screen-unit-card-development
@@ -8665,6 +8949,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-growth-competencies-title
       displayName: growth-competencies-title
       parentId: hero-screen-growth-competencies-panel
@@ -8694,6 +8979,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-growth-competency-toolbar
       displayName: growth-competency-toolbar
       parentId: hero-screen-growth-competencies-panel
@@ -8723,6 +9009,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-growth-sort-rank
       displayName: growth-sort-rank
       parentId: hero-screen-growth-competency-toolbar
@@ -8752,6 +9039,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-growth-sort-practice
       displayName: growth-sort-practice
       parentId: hero-screen-growth-competency-toolbar
@@ -8781,6 +9069,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-growth-sort-name
       displayName: growth-sort-name
       parentId: hero-screen-growth-competency-toolbar
@@ -8810,6 +9099,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-growth-competency-scroll
       displayName: growth-competency-scroll
       parentId: hero-screen-growth-competencies-panel
@@ -8839,6 +9129,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-unit-card-competencies
       displayName: unit card competencies
       parentId: hero-screen-growth-competency-scroll
@@ -8868,6 +9159,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-page-journey
       displayName: page-journey
       parentId: hero-screen-pages
@@ -8897,6 +9189,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: journey-summary-block
       displayName: block
       parentId: hero-screen-page-journey
@@ -8926,6 +9219,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: journey-summary-block-title
       displayName: block title
       parentId: journey-summary-block
@@ -8955,6 +9249,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: journey-summary-scroll
       displayName: scroll
       parentId: journey-summary-block
@@ -8984,6 +9279,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: journey-summary-list
       displayName: list
       parentId: journey-summary-scroll
@@ -9013,6 +9309,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-stat-tooltip
       displayName: stat tooltip
       parentId: hero-screen-overlay
@@ -9042,6 +9339,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-stat-tooltip-title
       displayName: stat tooltip title
       parentId: hero-screen-stat-tooltip
@@ -9071,6 +9369,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-stat-tooltip-text
       displayName: stat tooltip text
       parentId: hero-screen-stat-tooltip
@@ -9100,6 +9399,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-tag-tooltip
       displayName: tag tooltip
       parentId: hero-screen-overlay
@@ -9129,6 +9429,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-tag-tooltip-title
       displayName: tag tooltip title
       parentId: hero-screen-tag-tooltip
@@ -9158,6 +9459,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-tag-tooltip-text
       displayName: tag tooltip text
       parentId: hero-screen-tag-tooltip
@@ -9187,6 +9489,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-gear-doll
       displayName: gear-doll
       parentId: hero-screen-unit-card-profile
@@ -9216,6 +9519,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-gear-doll-row
       displayName: gear-doll-row
       parentId: hero-screen-gear-doll
@@ -9245,6 +9549,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-gear-doll-left
       displayName: gear-doll-left
       parentId: hero-screen-gear-doll-row
@@ -9274,6 +9579,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-equipment-slot-1-icon
       displayName: equipment-slot-1-icon
       parentId: hero-screen-equipment-slot-1
@@ -9303,6 +9609,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-gear-doll-right
       displayName: gear-doll-right
       parentId: hero-screen-gear-doll-row
@@ -9332,6 +9639,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-equipment-slot-2-icon
       displayName: equipment-slot-2-icon
       parentId: hero-screen-equipment-slot-2
@@ -9361,6 +9669,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-gear-doll-bottom
       displayName: gear-doll-bottom
       parentId: hero-screen-gear-doll
@@ -9390,6 +9699,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-equipment-slot-3-icon
       displayName: equipment-slot-3-icon
       parentId: hero-screen-equipment-slot-3
@@ -9419,6 +9729,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-bag-details
       displayName: bag-details
       parentId: hero-screen-inventory
@@ -9448,6 +9759,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-bag-details-name
       displayName: bag-details-name
       parentId: hero-screen-bag-details
@@ -9477,6 +9789,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-bag-details-text
       displayName: bag-details-text
       parentId: hero-screen-bag-details
@@ -9506,6 +9819,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-bag-details-actions
       displayName: bag-details-actions
       parentId: hero-screen-bag-details
@@ -9535,6 +9849,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-item-popup
       displayName: item-popup
       parentId: hero-screen-overlay
@@ -9564,6 +9879,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-item-popup-box
       displayName: item-popup-box
       parentId: hero-screen-item-popup
@@ -9593,6 +9909,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-item-popup-icon
       displayName: item-popup-icon
       parentId: hero-screen-item-popup-box
@@ -9622,6 +9939,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-item-popup-name
       displayName: item-popup-name
       parentId: hero-screen-item-popup-box
@@ -9651,6 +9969,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-item-popup-kind
       displayName: item-popup-kind
       parentId: hero-screen-item-popup-box
@@ -9680,6 +9999,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-item-popup-text
       displayName: item-popup-text
       parentId: hero-screen-item-popup-box
@@ -9709,6 +10029,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-item-popup-close
       displayName: item-popup-close
       parentId: hero-screen-item-popup-box
@@ -9738,6 +10059,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: hero-screen-equipment-panel
       displayName: "\u041F\u0430\u043D\u0435\u043B\u044C \u044D\u043A\u0438\u043F\u0438\u0440\u043E\u0432\u043A\u0438"
       parentId: hero-screen-unit-card-profile
@@ -10101,6 +10423,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: camp-header
       displayName: "\u0417\u0430\u0433\u043E\u043B\u043E\u0432\u043E\u043A \u043B\u0430\u0433\u0435\u0440\u044F"
       parentId: camp-screen
@@ -10130,6 +10453,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: camp-title
       displayName: "\u0417\u0430\u0433\u043E\u043B\u043E\u0432\u043E\u043A \xAB\u041B\u0410\u0413\u0415\u0420\u042C\xBB"
       parentId: camp-header
@@ -10159,6 +10483,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: camp-time-label
       displayName: "\u0414\u0435\u043D\u044C \u0438 \u0432\u0440\u0435\u043C\u044F"
       parentId: camp-header
@@ -10188,6 +10513,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: camp-location-label
       displayName: "\u0422\u0435\u043A\u0443\u0449\u0435\u0435 \u043C\u0435\u0441\u0442\u043E"
       parentId: camp-header
@@ -10217,6 +10543,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 2
       verticalAlignment: 0
+      keepSquare: 1
     - id: camp-close-button
       displayName: "\u041A\u043D\u043E\u043F\u043A\u0430 \xAB\u0417\u0410\u041A\u0420\u042B\u0422\u042C\xBB"
       parentId: camp-header
@@ -10246,6 +10573,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: camp-body
       displayName: "\u0422\u0440\u0438 \u043A\u043E\u043B\u043E\u043D\u043A\u0438
         \u043B\u0430\u0433\u0435\u0440\u044F"
@@ -10276,6 +10604,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: camp-party-panel
       displayName: "\u041F\u0430\u043D\u0435\u043B\u044C \u043E\u0442\u0440\u044F\u0434\u0430"
       parentId: camp-body
@@ -10305,6 +10634,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: camp-commander-slot
       displayName: "\u0421\u043B\u043E\u0442 \u043A\u043E\u043C\u0430\u043D\u0434\u0438\u0440\u0430"
       parentId: camp-party-panel
@@ -10334,6 +10664,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: camp-commander-name
       displayName: "\u0418\u043C\u044F \u043A\u043E\u043C\u0430\u043D\u0434\u0438\u0440\u0430"
       parentId: camp-commander-slot
@@ -10363,6 +10694,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: camp-commander-status
       displayName: "\u0421\u043E\u0441\u0442\u043E\u044F\u043D\u0438\u0435 \u043A\u043E\u043C\u0430\u043D\u0434\u0438\u0440\u0430"
       parentId: camp-commander-slot
@@ -10392,6 +10724,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: camp-fighter-slot-1
       displayName: "\u0421\u043B\u043E\u0442 \u0431\u043E\u0439\u0446\u0430 1"
       parentId: camp-party-panel
@@ -10421,6 +10754,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: camp-fighter-name-1
       displayName: "\u0418\u043C\u044F \u0431\u043E\u0439\u0446\u0430 1"
       parentId: camp-fighter-slot-1
@@ -10450,6 +10784,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: camp-fighter-status-1
       displayName: "\u0421\u043E\u0441\u0442\u043E\u044F\u043D\u0438\u0435 \u0431\u043E\u0439\u0446\u0430
         1"
@@ -10480,6 +10815,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: camp-fighter-slot-2
       displayName: "\u0421\u043B\u043E\u0442 \u0431\u043E\u0439\u0446\u0430 2"
       parentId: camp-party-panel
@@ -10509,6 +10845,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: camp-fighter-name-2
       displayName: "\u0418\u043C\u044F \u0431\u043E\u0439\u0446\u0430 2"
       parentId: camp-fighter-slot-2
@@ -10538,6 +10875,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: camp-fighter-status-2
       displayName: "\u0421\u043E\u0441\u0442\u043E\u044F\u043D\u0438\u0435 \u0431\u043E\u0439\u0446\u0430
         2"
@@ -10568,6 +10906,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: camp-fighter-slot-3
       displayName: "\u0421\u043B\u043E\u0442 \u0431\u043E\u0439\u0446\u0430 3"
       parentId: camp-party-panel
@@ -10597,6 +10936,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: camp-fighter-name-3
       displayName: "\u0418\u043C\u044F \u0431\u043E\u0439\u0446\u0430 3"
       parentId: camp-fighter-slot-3
@@ -10626,6 +10966,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: camp-fighter-status-3
       displayName: "\u0421\u043E\u0441\u0442\u043E\u044F\u043D\u0438\u0435 \u0431\u043E\u0439\u0446\u0430
         3"
@@ -10656,6 +10997,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: camp-fighter-slot-4
       displayName: "\u0421\u043B\u043E\u0442 \u0431\u043E\u0439\u0446\u0430 4"
       parentId: camp-party-panel
@@ -10685,6 +11027,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: camp-fighter-name-4
       displayName: "\u0418\u043C\u044F \u0431\u043E\u0439\u0446\u0430 4"
       parentId: camp-fighter-slot-4
@@ -10714,6 +11057,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: camp-fighter-status-4
       displayName: "\u0421\u043E\u0441\u0442\u043E\u044F\u043D\u0438\u0435 \u0431\u043E\u0439\u0446\u0430
         4"
@@ -10744,6 +11088,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: camp-art
       displayName: "\u0418\u043B\u043B\u044E\u0441\u0442\u0440\u0430\u0446\u0438\u044F
         \u043B\u0430\u0433\u0435\u0440\u044F"
@@ -10774,6 +11119,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: camp-footer
       displayName: "\u041D\u0438\u0436\u043D\u044F\u044F \u043F\u0430\u043D\u0435\u043B\u044C
         \u043B\u0430\u0433\u0435\u0440\u044F"
@@ -10804,6 +11150,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: camp-status-panel
       displayName: "\u0421\u043E\u0441\u0442\u043E\u044F\u043D\u0438\u0435 \u043F\u043E\u0445\u043E\u0434\u0430"
       parentId: camp-footer
@@ -10833,6 +11180,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: camp-status-text
       displayName: "\u0422\u0435\u043A\u0441\u0442 \u0441\u043E\u0441\u0442\u043E\u044F\u043D\u0438\u044F
         \u043F\u043E\u0445\u043E\u0434\u0430"
@@ -10865,6 +11213,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: camp-actions-panel
       displayName: "\u0411\u0443\u0434\u0443\u0449\u0438\u0435 \u0434\u0435\u0439\u0441\u0442\u0432\u0438\u044F"
       parentId: camp-footer
@@ -10894,6 +11243,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: camp-actions-placeholder
       displayName: "\u0417\u0430\u0433\u043B\u0443\u0448\u043A\u0430 \u0431\u0443\u0434\u0443\u0449\u0438\u0445
         \u0434\u0435\u0439\u0441\u0442\u0432\u0438\u0439"
@@ -10925,6 +11275,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: camp-continue-button
       displayName: "\u041A\u043D\u043E\u043F\u043A\u0430 \xAB\u041F\u0420\u041E\u0414\u041E\u041B\u0416\u0418\u0422\u042C
         \u041F\u0423\u0422\u042C\xBB"
@@ -10955,6 +11306,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
   - id: journal
     displayName: "\u0416\u0443\u0440\u043D\u0430\u043B"
     description: "Fullscreen-\u0441\u043B\u043E\u0439 \u0436\u0443\u0440\u043D\u0430\u043B\u0430
@@ -11027,6 +11379,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: journal-header
       displayName: "\u0428\u0430\u043F\u043A\u0430"
       parentId: journal-overlay
@@ -11056,6 +11409,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: journal-title
       displayName: "\u0417\u0430\u0433\u043E\u043B\u043E\u0432\u043E\u043A"
       parentId: journal-header
@@ -11085,6 +11439,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: journal-close-button
       displayName: "\u041A\u043D\u043E\u043F\u043A\u0430 \xAB\u0417\u0430\u043A\u0440\u044B\u0442\u044C\xBB"
       parentId: journal-header
@@ -11114,6 +11469,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 1
       verticalAlignment: 0
+      keepSquare: 1
     - id: journal-tabs
       displayName: "\u0412\u043A\u043B\u0430\u0434\u043A\u0438"
       parentId: journal-overlay
@@ -11143,6 +11499,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: journal-tab-goals
       displayName: "\u0412\u043A\u043B\u0430\u0434\u043A\u0430 \xAB\u0426\u0435\u043B\u0438\xBB"
       parentId: journal-tabs
@@ -11172,6 +11529,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 1
       verticalAlignment: 0
+      keepSquare: 1
     - id: journal-tab-chronicle
       displayName: "\u0412\u043A\u043B\u0430\u0434\u043A\u0430 \xAB\u0425\u0440\u043E\u043D\u0438\u043A\u0430\xBB"
       parentId: journal-tabs
@@ -11201,6 +11559,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 1
       verticalAlignment: 0
+      keepSquare: 1
     - id: journal-columns
       displayName: "\u041A\u043E\u043B\u043E\u043D\u043A\u0438"
       parentId: journal-overlay
@@ -11230,6 +11589,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: journal-goals-column
       displayName: "\u041A\u043E\u043B\u043E\u043D\u043A\u0430 \u0446\u0435\u043B\u0435\u0439"
       parentId: journal-columns
@@ -11259,6 +11619,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: journal-goals-scroll
       displayName: "\u041F\u0440\u043E\u043A\u0440\u0443\u0442\u043A\u0430 \u0446\u0435\u043B\u0435\u0439"
       parentId: journal-goals-column
@@ -11288,6 +11649,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: journal-main-section
       displayName: "\u0421\u0435\u043A\u0446\u0438\u044F \xAB\u041E\u0441\u043D\u043E\u0432\u043D\u0430\u044F
         \u0446\u0435\u043B\u044C\xBB"
@@ -11318,6 +11680,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: journal-main-section-title
       displayName: "\u0417\u0430\u0433\u043E\u043B\u043E\u0432\u043E\u043A \u0441\u0435\u043A\u0446\u0438\u0438"
       parentId: journal-main-section
@@ -11347,6 +11710,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: journal-main-section-list
       displayName: "\u0421\u043F\u0438\u0441\u043E\u043A \u043E\u0441\u043D\u043E\u0432\u043D\u044B\u0445
         \u0446\u0435\u043B\u0435\u0439"
@@ -11377,6 +11741,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: journal-optional-section
       displayName: "\u0421\u0435\u043A\u0446\u0438\u044F \xAB\u0414\u043E\u043F\u043E\u043B\u043D\u0438\u0442\u0435\u043B\u044C\u043D\u044B\u0435\xBB"
       parentId: journal-goals-scroll
@@ -11406,6 +11771,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: journal-optional-section-title
       displayName: "\u0417\u0430\u0433\u043E\u043B\u043E\u0432\u043E\u043A \u0441\u0435\u043A\u0446\u0438\u0438"
       parentId: journal-optional-section
@@ -11435,6 +11801,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: journal-optional-section-list
       displayName: "\u0421\u043F\u0438\u0441\u043E\u043A \u0434\u043E\u043F. \u0446\u0435\u043B\u0435\u0439"
       parentId: journal-optional-section
@@ -11464,6 +11831,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: journal-completed-section
       displayName: "\u0421\u0435\u043A\u0446\u0438\u044F \xAB\u0417\u0430\u0432\u0435\u0440\u0448\u0451\u043D\u043D\u044B\u0435\xBB"
       parentId: journal-goals-scroll
@@ -11493,6 +11861,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: journal-completed-section-title
       displayName: "\u0417\u0430\u0433\u043E\u043B\u043E\u0432\u043E\u043A \u0441\u0435\u043A\u0446\u0438\u0438"
       parentId: journal-completed-section
@@ -11522,6 +11891,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: journal-completed-section-list
       displayName: "\u0421\u043F\u0438\u0441\u043E\u043A \u0437\u0430\u0432\u0435\u0440\u0448\u0451\u043D\u043D\u044B\u0445
         \u0446\u0435\u043B\u0435\u0439"
@@ -11552,6 +11922,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: journal-detail-column
       displayName: "\u041A\u043E\u043B\u043E\u043D\u043A\u0430 \u0434\u0435\u0442\u0430\u043B\u0435\u0439"
       parentId: journal-columns
@@ -11581,6 +11952,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: journal-detail-scroll
       displayName: "\u041F\u0440\u043E\u043A\u0440\u0443\u0442\u043A\u0430 \u0434\u0435\u0442\u0430\u043B\u0435\u0439"
       parentId: journal-detail-column
@@ -11610,6 +11982,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: journal-detail-panel
       displayName: "\u041F\u0430\u043D\u0435\u043B\u044C \u0434\u0435\u0442\u0430\u043B\u0435\u0439"
       parentId: journal-detail-scroll
@@ -11639,6 +12012,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: journal-detail-panel-title
       displayName: "\u041A\u0430\u0442\u0435\u0433\u043E\u0440\u0438\u044F \u0446\u0435\u043B\u0438"
       parentId: journal-detail-panel
@@ -11668,6 +12042,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: journal-detail-title
       displayName: "\u041D\u0430\u0437\u0432\u0430\u043D\u0438\u0435 \u0446\u0435\u043B\u0438"
       parentId: journal-detail-panel
@@ -11697,6 +12072,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: journal-detail-description
       displayName: "\u041E\u043F\u0438\u0441\u0430\u043D\u0438\u0435 \u0446\u0435\u043B\u0438"
       parentId: journal-detail-panel
@@ -11726,6 +12102,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: journal-detail-step-caption
       displayName: "\u041F\u043E\u0434\u043F\u0438\u0441\u044C \xAB\u0422\u0435\u043A\u0443\u0449\u0438\u0439
         \u0448\u0430\u0433\xBB"
@@ -11756,6 +12133,7 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
     - id: journal-detail-current-step
       displayName: "\u0422\u0435\u043A\u0443\u0449\u0438\u0439 \u0448\u0430\u0433"
       parentId: journal-detail-panel
@@ -11785,4 +12163,5 @@ MonoBehaviour:
       fontStyle: 0
       horizontalAlignment: 0
       verticalAlignment: 0
+      keepSquare: 1
   portraitPresetSchemaVersion: 1

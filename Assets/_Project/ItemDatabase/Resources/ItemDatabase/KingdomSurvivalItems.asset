@@ -14,6 +14,37 @@ MonoBehaviour:
   m_EditorClassIdentifier: KingdomSurvival.ItemDatabase::KingdomSurvival.ItemDatabase.ItemDatabaseAsset
   items:
   - Data:
+      Id: item.supplies
+      Name: "\u041F\u0440\u0438\u043F\u0430\u0441\u044B"
+      Description: "\u0425\u043B\u0435\u0431, \u0441\u0443\u0448\u0451\u043D\u0430\u044F \u0440\u044B\u0431\u0430
+        \u0438 \u0434\u0440\u0443\u0433\u0430\u044F \u0435\u0434\u0430.
+        \u041C\u0435\u0441\u0442\u0430 \u0432 \u0441\u0443\u043C\u043A\u0435
+        \u043D\u0435 \u0437\u0430\u043D\u0438\u043C\u0430\u044E\u0442."
+      Kind: 12
+      UnitTypes: []
+      TwoHanded: 0
+      Modifier:
+        MaxHitPoints: 0
+        Attack: 0
+        Defense: 0
+        Damage: 0
+        Movement: 0
+        Initiative: 0
+        AttackRange: 0
+      Uses: 0
+      Price: 0
+      CanSell: 0
+      CanBuy: 0
+      Unique: 0
+      Protected: 0
+      Artifact: 0
+      Origin:
+      UseVerb:
+      UseEffects: []
+      Tags: []
+    Icon: {fileID: 21300000, guid: 0af3081d8c0c495a8de44c3c45dfa587, type: 3}
+    AuthorNotes:
+  - Data:
       Id: item.sword
       Name: "\u041C\u0435\u0447"
       Description: "\u041F\u0440\u043E\u0441\u0442\u043E\u0439 \u043F\u0440\u044F\u043C\u043E\u0439

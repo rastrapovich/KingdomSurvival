@@ -20,6 +20,7 @@ using UnityEngine.UIElements;
 public sealed class SettlementScreenPlayModeTests
 {
     private const string MainScene = "Prototype_Main";
+    private const string MainScenePath = "Assets/_Project/Scenes/Prototype_Main.unity";
     private const BindingFlags AnyInstance = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
 
     [SetUp]
@@ -182,7 +183,11 @@ public sealed class SettlementScreenPlayModeTests
     [UnityTest]
     public IEnumerator Enter_Trade_Tavern_Board_Exit_InRealScene()
     {
+#if UNITY_EDITOR
+        UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(MainScenePath, new LoadSceneParameters(LoadSceneMode.Single));
+#else
         SceneManager.LoadScene(MainScene);
+#endif
         for (int i = 0; i < 600 && SceneManager.GetActiveScene().name != MainScene; i++)
             yield return null;
         yield return Frames(20);
@@ -228,21 +233,31 @@ public sealed class SettlementScreenPlayModeTests
         yield return Click(FindButton(screen.Q("settlement-actions"), "Лавка у торга"));
         VisualElement trade = root.Q("settlement-trade-page");
         Assert.AreEqual(DisplayStyle.Flex, trade.resolvedStyle.display);
+        VisualElement merchantSupplies = TradeRow(root, "trade-merchant-list", "Припасы");
+        VisualElement partySupplies = TradeRow(root, "trade-party-list", "Припасы");
+        Assert.AreEqual("Припасы", merchantSupplies.Q<Label>(className: "trade-row-name").text);
+        Assert.AreEqual("Припасы", partySupplies.Q<Label>(className: "trade-row-name").text);
+        Sprite suppliesIcon = merchantSupplies.Q(className: "trade-row-icon").style.backgroundImage.value.sprite;
+        if (File.Exists("Assets/_Project/ItemDatabase/Icons/Catalog/item.supplies.png"))
+            Assert.IsNotNull(suppliesIcon, "Приложенная иконка загружается из Базы предметов.");
+        Assert.AreEqual(suppliesIcon, partySupplies.Q(className: "trade-row-icon").style.backgroundImage.value.sprite);
         // Одиночный клик только подсвечивает; двойной — единица в сделку.
         yield return PointerPress(TradeRow(root, "trade-merchant-list", "Припасы"), 0, 1);
         Assert.AreEqual(0, root.Q<ScrollView>("trade-buy-offer").Query(className: "trade-row").ToList().Count, "Клик ничего не кладёт в сделку.");
         yield return PointerPress(TradeRow(root, "trade-merchant-list", "Припасы"), 0, 2);
         yield return PointerPress(TradeRow(root, "trade-merchant-list", "Припасы"), 0, 2);
         yield return PointerPress(TradeRow(root, "trade-merchant-list", "Припасы"), 0, 2);
-        Assert.AreEqual("Припасы в дорогу ×3", root.Q<ScrollView>("trade-buy-offer").Q<Label>(className: "trade-row-name").text);
+        Assert.AreEqual("Припасы ×3", root.Q<ScrollView>("trade-buy-offer").Q<Label>(className: "trade-row-name").text);
         // Двойной клик по строке сделки возвращает одну единицу.
         yield return PointerPress(root.Q<ScrollView>("trade-buy-offer").Q(className: "trade-row"), 0, 2);
-        Assert.AreEqual("Припасы в дорогу ×2", root.Q<ScrollView>("trade-buy-offer").Q<Label>(className: "trade-row-name").text);
+        Assert.AreEqual("Припасы ×2", root.Q<ScrollView>("trade-buy-offer").Q<Label>(className: "trade-row-name").text);
         StringAssert.StartsWith("Доплатить ", root.Q<Label>("trade-net").text);
         // Правая кнопка — сведения, без переноса.
         yield return PointerPress(TradeRow(root, "trade-merchant-list", "Припасы"), 1, 1);
         Assert.AreEqual(DisplayStyle.Flex, root.Q("trade-item-popup").resolvedStyle.display, "ПКМ открывает сведения.");
-        Assert.AreEqual("Припасы в дорогу ×2", root.Q<ScrollView>("trade-buy-offer").Q<Label>(className: "trade-row-name").text, "ПКМ ничего не переносит.");
+        Assert.AreEqual("Припасы", root.Q<Label>("trade-item-popup-name").text);
+        Assert.AreEqual(suppliesIcon != null ? suppliesIcon.texture : null, root.Q<Image>("trade-item-popup-icon").image);
+        Assert.AreEqual("Припасы ×2", root.Q<ScrollView>("trade-buy-offer").Q<Label>(className: "trade-row-name").text, "ПКМ ничего не переносит.");
         yield return CaptureBoth(main, "settlement_02b_trade_popup");
         yield return Click(root.Q<Button>("trade-item-popup-close"));
         Assert.AreEqual(DisplayStyle.None, root.Q("trade-item-popup").resolvedStyle.display);
@@ -267,9 +282,10 @@ public sealed class SettlementScreenPlayModeTests
         VisualElement goodsRow = root.Q<ScrollView>("trade-merchant-list").Query(className: "trade-row").ToList()
             .First(row => !row.Q<Label>(className: "trade-row-name").text.StartsWith("Припасы") && !row.ClassListContains("trade-row--disabled"));
         yield return PointerPress(goodsRow, 0, 2);
-        yield return PointerPress(TradeRow(root, "trade-party-list", "Припасы отряда"), 0, 2);
+        yield return PointerPress(TradeRow(root, "trade-party-list", "Припасы"), 0, 2);
         Assert.AreEqual(1, root.Q<ScrollView>("trade-buy-offer").Query(className: "trade-row").ToList().Count);
         Assert.AreEqual(1, root.Q<ScrollView>("trade-sell-offer").Query(className: "trade-row").ToList().Count);
+        Assert.AreEqual("Припасы", root.Q<ScrollView>("trade-sell-offer").Q<Label>(className: "trade-row-name").text);
         int goldMixed = campaign.ArmyGold;
         int supplyMixed = campaign.ArmySupply;
         string net = root.Q<Label>("trade-net").text;
@@ -301,10 +317,10 @@ public sealed class SettlementScreenPlayModeTests
         Assert.Less(sellZone.worldBound.xMax, root.Q("trade-party-list").worldBound.xMin + 1f, "Вещи героя — справа.");
         yield return PointerDrag(TradeRow(root, "trade-merchant-list", "Припасы"), buyZone.worldBound.center);
         Assert.AreEqual(1, root.Q<ScrollView>("trade-buy-offer").Query(className: "trade-row").ToList().Count, "Перетащенный товар — в покупках.");
-        yield return PointerDrag(TradeRow(root, "trade-party-list", "Припасы отряда"), sellZone.worldBound.center);
+        yield return PointerDrag(TradeRow(root, "trade-party-list", "Припасы"), sellZone.worldBound.center);
         Assert.AreEqual(1, root.Q<ScrollView>("trade-sell-offer").Query(className: "trade-row").ToList().Count, "Своя вещь — в продажах.");
         yield return PointerDrag(TradeRow(root, "trade-merchant-list", "Припасы"), sellZone.worldBound.center);
-        Assert.AreEqual("Припасы в дорогу", root.Q<ScrollView>("trade-buy-offer").Q<Label>(className: "trade-row-name").text,
+        Assert.AreEqual("Припасы", root.Q<ScrollView>("trade-buy-offer").Q<Label>(className: "trade-row-name").text,
             "Товар торговца в «Вы продаёте» не кладётся.");
         yield return CaptureBoth(main, "settlement_02d_trade_drag");
         // Правая кнопка — сведения и в частях сделки.
@@ -431,6 +447,12 @@ public sealed class SettlementScreenPlayModeTests
         yield return Click(root.Q<Button>("hero-screen-tab-gear"));
         Assert.Greater(root.Q<VisualElement>("hero-screen-unit-card-available").childCount, 30, "Припасы и 30 ячеек сумки.");
         yield return CaptureBoth(main, "hero_gear");
+        VisualElement suppliesCell = root.Q("hero-bag-cell-supplies");
+        Assert.AreEqual(suppliesIcon, suppliesCell.Q(className: "hero-bag-cell-icon").style.backgroundImage.value.sprite);
+        yield return PointerPress(suppliesCell, 1, 1);
+        Assert.AreEqual("Припасы", root.Q<Label>("hero-screen-item-popup-name").text);
+        Assert.AreEqual(suppliesIcon, root.Q("hero-screen-item-popup-icon").style.backgroundImage.value.sprite);
+        yield return Click(root.Q<Button>("hero-screen-item-popup-close"));
         Invoke(main, "CloseHeroScreen");
         yield return Frames(3);
 

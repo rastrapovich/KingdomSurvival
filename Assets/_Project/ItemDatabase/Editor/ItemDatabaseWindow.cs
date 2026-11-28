@@ -99,7 +99,7 @@ namespace KingdomSurvival.ItemDatabase.Editor
             GUILayout.Space(8f);
             if (GUILayout.Button("+ Новая вещь", EditorStyles.toolbarButton, GUILayout.Width(100f)))
                 CreateItem(null);
-            using (new EditorGUI.DisabledScope(FindIndex(selectedId) < 0))
+            using (new EditorGUI.DisabledScope(FindIndex(selectedId) < 0 || database.Find(selectedId).Data.IsSupplyResource))
             {
                 if (GUILayout.Button("Дублировать", EditorStyles.toolbarButton, GUILayout.Width(90f)))
                     CreateItem(database.Find(selectedId));
@@ -202,6 +202,17 @@ namespace KingdomSurvival.ItemDatabase.Editor
 
             EditorGUILayout.BeginVertical();
             EditorGUILayout.PropertyField(data.FindPropertyRelative("Name"), new GUIContent("Название"));
+            if (entry.Data.IsSupplyResource)
+            {
+                DrawLabeledText(data.FindPropertyRelative("Description"), "Описание (видит игрок)", 3);
+                EditorGUILayout.HelpBox("Общий запас отряда. Цены задаются в ассортименте торговцев.", MessageType.None);
+                EditorGUILayout.LabelField("ID", entry.Data.Id);
+                EditorGUILayout.EndVertical();
+                EditorGUILayout.EndHorizontal();
+                EditorGUILayout.EndScrollView();
+                EditorGUILayout.EndVertical();
+                return;
+            }
             DrawKindPopup(data.FindPropertyRelative("Kind"));
             EditorGUILayout.PropertyField(data.FindPropertyRelative("Artifact"), new GUIContent("Артефакт", "Авторская категория особой вещи со своей историей. Слота не добавляет."));
             DrawLabeledText(data.FindPropertyRelative("Description"), "Описание (видит игрок)", 3);
@@ -597,12 +608,13 @@ namespace KingdomSurvival.ItemDatabase.Editor
         // меняются: старые записи базы читаются как прежде).
         private static void DrawKindPopup(SerializedProperty kind)
         {
-            Array values = Enum.GetValues(typeof(ItemKind));
+            // «Общий запас» — единственная служебная запись, отдельная от экземпляров вещей.
+            ItemKind[] values = Array.FindAll((ItemKind[])Enum.GetValues(typeof(ItemKind)), value => value != ItemKind.Supplies);
             string[] labels = new string[values.Length];
             int current = 0;
-            for (int i = 0; i < values.Length; i++)
+            for (int i = 0; i < labels.Length; i++)
             {
-                ItemKind value = (ItemKind)values.GetValue(i);
+                ItemKind value = values[i];
                 labels[i] = EquipmentSlots.KindLabel(value);
                 if ((int)value == kind.intValue)
                     current = i;
@@ -611,7 +623,7 @@ namespace KingdomSurvival.ItemDatabase.Editor
                 new GUIContent("Вид", "Оружие, защита, особое, шлем, обувь, плащ, кольцо, амулет и щит надеваются в свои ячейки; расходуемое используют; товар только продают."),
                 current, Array.ConvertAll(labels, l => new GUIContent(l)));
             if (selected != current)
-                kind.intValue = (int)(ItemKind)values.GetValue(selected);
+                kind.intValue = (int)values[selected];
         }
 
         // Куда надевается: у героя и у бойца ячейки различаются.

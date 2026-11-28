@@ -366,7 +366,7 @@ namespace KingdomSurvival.SettlementDatabase.Editor
                 DrawList(merchant.FindPropertyRelative("Stock"), (line, j) =>
                 {
                     SerializedProperty supplies = line.FindPropertyRelative("IsSupplies");
-                    EditorGUILayout.PropertyField(supplies, new GUIContent("Припасы отряда", "Абстрактные припасы похода, не вещь в сумке."));
+                    EditorGUILayout.PropertyField(supplies, new GUIContent("Припасы", "Единицы общего запаса, цена за единицу."));
                     if (supplies.boolValue)
                         EditorGUILayout.PropertyField(line.FindPropertyRelative("SupplyUnitPrice"), new GUIContent("Цена за единицу, зол."));
                     else
@@ -666,7 +666,7 @@ namespace KingdomSurvival.SettlementDatabase.Editor
             }
             SerializedProperty supplies = item.FindPropertyRelative("IsSupplies");
             if (supplies != null && supplies.boolValue)
-                return (index + 1) + ". Припасы отряда";
+                return (index + 1) + ". Припасы";
             return (index + 1) + ".";
         }
 

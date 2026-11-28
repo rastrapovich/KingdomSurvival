@@ -323,6 +323,10 @@ public sealed class SettlementsTradeTavernTests
         state.ArmyGold = 20;
         ItemInstanceData wax = Give(state, ItemCatalog.Wax);
         TradeCart cart = Cart(state);
+        MerchantDefinition merchant = SettlementService.Profile(state, Here).FindMerchant(MerchantId);
+        TradeOfferView supplies = TradeService.Offers(state, merchant, Merchant(state)).Single(o => o.Kind == TradeLineKind.Supplies);
+        Assert.AreSame(ItemCatalog.Find(ItemCatalog.Supplies), supplies.Item);
+        Assert.AreEqual("Припасы", supplies.Name);
         cart.SetQuantity(TradeLineKind.Stock, ItemCatalog.SalveJar, 1);
         cart.SetQuantity(TradeLineKind.Supplies, string.Empty, 3);
         cart.ToggleSell(wax.InstanceId);
@@ -337,6 +341,7 @@ public sealed class SettlementsTradeTavernTests
         Assert.AreEqual(20 - quote.Net, state.ArmyGold);
         Assert.AreEqual(merchantMoney + quote.Net, Merchant(state).Money);
         Assert.AreEqual(supply + 3, state.ArmySupply, "Припасы — сразу в запас похода, не вещи в сумке.");
+        Assert.IsFalse(ItemService.Get(state).Items.Any(i => i.ItemId == ItemCatalog.Supplies));
         Assert.IsNotNull(ItemService.OwnedBy(state, Hero(state)).FirstOrDefault(i => i.ItemId == ItemCatalog.SalveJar));
         Assert.IsNull(ItemService.Find(state, wax.InstanceId));
         Assert.AreEqual(wax.InstanceId, Merchant(state).Buyback.Single().InstanceId, "Проданный экземпляр — в выкупе тем же.");

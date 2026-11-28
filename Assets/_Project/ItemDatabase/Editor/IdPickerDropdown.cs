@@ -98,7 +98,7 @@ namespace KingdomSurvival.ItemDatabase.Editor
                 return result;
             foreach (ItemDatabaseEntry entry in database.items)
             {
-                if (entry?.Data != null && !string.IsNullOrEmpty(entry.Data.Id))
+                if (entry?.Data != null && !entry.Data.IsSupplyResource && !string.IsNullOrEmpty(entry.Data.Id))
                     result.Add((entry.Data.Id, entry.Data.Name));
             }
             result.Sort((a, b) => string.Compare(a.Item2, b.Item2, StringComparison.CurrentCulture));
@@ -108,7 +108,8 @@ namespace KingdomSurvival.ItemDatabase.Editor
         public static bool ItemExists(string itemId)
         {
             ItemDatabaseAsset database = AssetDatabase.LoadAssetAtPath<ItemDatabaseAsset>(ItemDatabaseAsset.AssetPath);
-            return database != null && database.Find(itemId) != null;
+            ItemDefinition item = database != null ? database.Find(itemId)?.Data : null;
+            return item != null && !item.IsSupplyResource;
         }
     }
 }

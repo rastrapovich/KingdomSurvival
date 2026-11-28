@@ -244,7 +244,7 @@ public partial class PrototypeUIController
             tradeMerchantList.Add(CreateTradeEmpty(offers.Count == 0 ? "У торговца пусто — подвезут позже." : "Ничего под этот отбор."));
 
         tradePartyList.Clear();
-        if (gameState.ArmySupply > 0 && PassesTradeFilter(null, true, tradePartyFilter.index, tradePartySearch.value, "Припасы"))
+        if (gameState.ArmySupply > 0 && PassesTradeFilter(null, true, tradePartyFilter.index, tradePartySearch.value, ItemCatalog.SuppliesDefinition.Name))
             tradePartyList.Add(CreateTradeSuppliesSellRow(definition));
         foreach (TradeSellView sell in sellables)
         {
@@ -312,7 +312,7 @@ public partial class PrototypeUIController
             int unit = TradeService.SupplySellPrice(definition);
             int sum = unit * tradeCart.SellSupplies;
             total += sum;
-            tradeSellOffer.Add(CreateTradeOfferLine(null, "Припасы отряда", tradeCart.SellSupplies, sum, true,
+            tradeSellOffer.Add(CreateTradeOfferLine(ItemCatalog.Supplies, ItemCatalog.SuppliesDefinition.Name, tradeCart.SellSupplies, sum, true,
                 () => ChangeTradeSupplySale(-1), () => ChangeTradeSupplySale(1), () => ShowTradeSuppliesPopup(definition),
                 TradeDragSource.SellOffer, () => ChangeTradeSupplySale(-tradeCart.SellSupplies)));
         }
@@ -370,7 +370,7 @@ public partial class PrototypeUIController
         int left = Mathf.Max(0, offer.Available - inCart);
         string detail;
         if (offer.Kind == TradeLineKind.Supplies)
-            detail = "в общие припасы похода · есть: " + left;
+            detail = "есть: " + left;
         else if (offer.Kind == TradeLineKind.Buyback)
             detail = "выкуп проданного" + (offer.Item.Uses > 0 ? " · осталось применений: " + offer.Instance.UsesLeft : string.Empty);
         else
@@ -400,16 +400,17 @@ public partial class PrototypeUIController
         return row;
     }
 
-    // Припасы отряда на продажу — одной строкой вверху своей стороны.
+    // Припасы на продажу — одной строкой вверху своей стороны.
     private VisualElement CreateTradeSuppliesSellRow(MerchantDefinition definition)
     {
         int left = gameState.ArmySupply - tradeCart.SellSupplies;
-        VisualElement row = CreateTradeRow(null, "Припасы отряда", "есть: " + left + " · общий запас похода",
+        string name = ItemCatalog.SuppliesDefinition.Name;
+        VisualElement row = CreateTradeRow(ItemCatalog.Supplies, name, "есть: " + left,
             TradeService.SupplySellPrice(definition) + " зол.", tradeCart.SellSupplies > 0 ? "в сделке ×" + tradeCart.SellSupplies : string.Empty,
             tradeHighlightKey == "sell:supplies", tradeCart.SellSupplies > 0, false);
         row.AddToClassList("trade-row--supplies");
         WireTradeRow(row, "sell:supplies", () => ChangeTradeSupplySale(1), () => ShowTradeSuppliesPopup(definition),
-            TradeDragSource.Hero, "Припасы отряда");
+            TradeDragSource.Hero, name);
         return row;
     }
 
@@ -552,11 +553,7 @@ public partial class PrototypeUIController
     {
         if (offer.Kind == TradeLineKind.Supplies)
         {
-            ShowTradePopup(null, "Припасы в дорогу", "общий запас похода, не вещь в сумке",
-                "Крупа, сало, сухари — сразу в общие припасы отряда. Места в сумке не занимают.",
-                "+1 припас за единицу. Отряд ест " + gameState.ExpeditionSupplyConsumption + " в день.",
-                "Сейчас припасов: " + gameState.ArmySupply + ".",
-                "Цена: " + offer.UnitPrice + " зол. за единицу · есть: " + offer.Available);
+            ShowTradeSuppliesPopup("Цена: " + offer.UnitPrice + " зол. за единицу · есть: " + offer.Available);
             return;
         }
         ShowTradeItemPopup(offer.Item, offer.Instance, "Цена: " + offer.UnitPrice + " зол." +
@@ -571,11 +568,15 @@ public partial class PrototypeUIController
 
     private void ShowTradeSuppliesPopup(MerchantDefinition definition)
     {
-        ShowTradePopup(null, "Припасы отряда", "общий запас похода",
-            "Лишнее можно продать: торговец платит за единицу меньше, чем просит сам.",
+        ShowTradeSuppliesPopup("Торговец даст: " + TradeService.SupplySellPrice(definition) + " зол. за единицу");
+    }
+
+    private void ShowTradeSuppliesPopup(string price)
+    {
+        ItemDefinition supplies = ItemCatalog.SuppliesDefinition;
+        ShowTradePopup(supplies.Id, supplies.Name, "общий запас похода", supplies.Description,
             "Отряд ест " + gameState.ExpeditionSupplyConsumption + " в день.",
-            "Сейчас припасов: " + gameState.ArmySupply + ".",
-            "Торговец даст: " + TradeService.SupplySellPrice(definition) + " зол. за единицу");
+            "Сейчас припасов: " + gameState.ArmySupply + ".", price);
     }
 
     private void ShowTradeItemPopup(ItemDefinition item, ItemInstanceData instance, string price)

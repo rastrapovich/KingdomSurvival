@@ -147,8 +147,9 @@ public static class ItemService
         InventoryData inventory = Get(state);
         if (inventory.AppliedGrants.Contains(grantId))
             return null;
+        ItemInstanceData item = Create(state, itemId, ownerPersonId ?? string.Empty);
         inventory.AppliedGrants.Add(grantId);
-        return Create(state, itemId, ownerPersonId ?? string.Empty);
+        return item;
     }
 
     public static bool HasGrant(GameState state, string grantId)
@@ -190,6 +191,8 @@ public static class ItemService
         ItemDefinition definition = ItemCatalog.Find(itemId);
         if (definition == null)
             throw new ArgumentException("Неизвестная вещь: " + itemId, nameof(itemId));
+        if (definition.IsSupplyResource)
+            throw new ArgumentException("Припасы выдаются как общий запас.", nameof(itemId));
 
         InventoryData inventory = Get(state);
         // Находка без владельца — герою (кладовой нет).

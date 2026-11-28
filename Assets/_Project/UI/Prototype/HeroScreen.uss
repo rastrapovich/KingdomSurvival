@@ -1791,8 +1791,6 @@
 }
 
 .hero-bag-cell--supplies { background-color: rgb(44, 40, 28); justify-content: center; }
-.hero-bag-cell-caption { font-size: 10px; -unity-text-align: middle-center; color: rgb(184, 171, 143); }
-.hero-bag-cell-count { font-size: 18px; -unity-font-style: bold; -unity-text-align: middle-center; color: rgb(226, 219, 204); }
 
 .hero-bag-details {
     flex-shrink: 0;

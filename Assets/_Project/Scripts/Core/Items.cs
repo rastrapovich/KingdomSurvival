@@ -30,7 +30,8 @@ public enum ItemKind
     Ring,
     Amulet,
     // Только во вторую оружейную ячейку героя; боевых чисел пока не даёт.
-    Shield
+    Shield,
+    Supplies
 }
 
 // Конкретная ячейка, которую занимает экземпляр. Числа прежних значений не
@@ -160,6 +161,7 @@ public sealed class ItemDefinition
     public string[] Tags = new string[0];
 
     public bool IsStory => Kind == ItemKind.Story;
+    public bool IsSupplyResource => Id == ItemCatalog.Supplies || Kind == ItemKind.Supplies;
     public bool IsConsumable => Kind == ItemKind.Consumable;
     // Есть что «использовать»: расходуемая вещь с эффектами.
     public bool HasUse => IsConsumable && Uses > 0 && UseEffects != null && UseEffects.Count > 0;
@@ -260,6 +262,17 @@ public static class ItemCatalog
     // Дорожные вещи (ПР-08), продаются в поселениях.
     public const string RopeWithHooks = "item.rope_with_hooks";
     public const string DriedFish = "item.dried_fish";
+    public const string Supplies = "item.supplies";
+
+    private static readonly ItemDefinition DefaultSupplies = new ItemDefinition
+    {
+        Id = Supplies,
+        Name = "Припасы",
+        Description = "Хлеб, сушёная рыба и другая еда. Места в сумке не занимают.",
+        Kind = ItemKind.Supplies,
+        CanBuy = false,
+        CanSell = false
+    };
 
     // Канон v1.59: вещи удалённой кампании «Дом на чужой воде». ID не
     // переиспользуются; экземпляры в старых сохранениях снимаются при
@@ -314,6 +327,7 @@ public static class ItemCatalog
     }
 
     public static IEnumerable<ItemDefinition> All => Current.All;
+    public static ItemDefinition SuppliesDefinition => Find(Supplies) ?? DefaultSupplies;
 
     // Исходная база: перенесённые вещи ПР-08 (поведение и числа прежние) и
     // рабочие товары 12Т. Засев «Базы предметов» берёт отсюда только
@@ -322,6 +336,7 @@ public static class ItemCatalog
     {
         return new List<ItemDefinition>
         {
+            DefaultSupplies.Clone(),
             Weapon(Sword, "Меч", "Простой прямой меч — ухоженный, не парадный.", new StatModifier { Attack = 1 }, 12),
             Weapon(SwordAndShield, "Меч и щит", "Щит видел не один удар; кромка перебита заново.", new StatModifier { Defense = 1 }, 16),
             TwoHand(Weapon(Bow, "Лук", "Тугой лук на каждый день.", new StatModifier { Attack = 1 }, 12, Archers)),

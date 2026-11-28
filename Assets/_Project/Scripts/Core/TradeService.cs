@@ -89,7 +89,7 @@ public sealed class TradeOfferView
     public int SupplyUnits;
     public bool Enabled = true;
     public string Reason = string.Empty;
-    public string Name => Kind == TradeLineKind.Supplies ? "Припасы в дорогу" : Item != null ? Item.Name : Key;
+    public string Name => Item != null ? Item.Name : Key;
 }
 
 // Вещь отряда, которую можно (или нельзя) продать.
@@ -230,6 +230,7 @@ public static class TradeService
                 offers.Add(new TradeOfferView
                 {
                     Kind = TradeLineKind.Supplies,
+                    Item = ItemCatalog.SuppliesDefinition,
                     Available = count,
                     UnitPrice = Math.Max(1, line.SupplyUnitPrice),
                     SupplyUnits = 1
@@ -242,7 +243,7 @@ public static class TradeService
             listed.Add(item.Id);
             bool issued = item.Unique && SettlementService.IsUniqueIssued(state, item.Id);
             int available = (issued ? 0 : count) + PlainBuyback(merchant, item.Id).Count;
-            if (available <= 0 || !item.CanBuy || item.IsTradeProtected)
+            if (available <= 0 || !item.CanBuy || item.IsTradeProtected || item.IsSupplyResource)
                 continue;
             offers.Add(new TradeOfferView
             {
@@ -571,7 +572,7 @@ public static class TradeService
                         quote.Reason = "Этого у торговца нет.";
                         return false;
                     }
-                    if (!item.CanBuy || item.IsTradeProtected)
+                    if (!item.CanBuy || item.IsTradeProtected || item.IsSupplyResource)
                     {
                         quote.Reason = item.Name + " не продаётся.";
                         return false;

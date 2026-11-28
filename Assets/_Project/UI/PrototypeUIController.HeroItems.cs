@@ -334,17 +334,19 @@ public partial class PrototypeUIController
     // в сумке не занимает.
     private VisualElement CreateHeroSuppliesCell()
     {
+        ItemDefinition supplies = ItemCatalog.SuppliesDefinition;
         VisualElement cell = new VisualElement { name = "hero-bag-cell-supplies" };
         cell.AddToClassList("hero-bag-cell");
         cell.AddToClassList("hero-bag-cell--supplies");
         cell.EnableInClassList("hero-bag-cell--selected", heroBagSelectedId == HeroSuppliesCellId);
-        Label caption = new Label("Припасы") { pickingMode = PickingMode.Ignore };
-        caption.AddToClassList("hero-bag-cell-caption");
-        cell.Add(caption);
+        VisualElement icon = new VisualElement { pickingMode = PickingMode.Ignore };
+        icon.AddToClassList("hero-bag-cell-icon");
+        SetHeroItemIcon(icon, supplies);
+        cell.Add(icon);
         Label count = new Label(gameState.ArmySupply.ToString()) { pickingMode = PickingMode.Ignore };
-        count.AddToClassList("hero-bag-cell-count");
+        count.AddToClassList("hero-bag-cell-badge");
         cell.Add(count);
-        cell.tooltip = "Припасы отряда: " + gameState.ArmySupply + ". Места в сумке не занимают.";
+        cell.tooltip = supplies.Name + ": " + gameState.ArmySupply;
         cell.RegisterCallback<PointerDownEvent>(evt =>
         {
             evt.StopPropagation();
@@ -365,7 +367,7 @@ public partial class PrototypeUIController
         heroBagDetailsActions.Clear();
         if (heroBagSelectedId == HeroSuppliesCellId)
         {
-            heroBagDetailsName.text = "Припасы отряда: " + gameState.ArmySupply;
+            heroBagDetailsName.text = ItemCatalog.SuppliesDefinition.Name;
             heroBagDetailsText.text = "Общий запас похода. Отряд ест " + gameState.ExpeditionSupplyConsumption +
                                       " в день. Купить и продать — у торговцев в поселениях; дома — панелью запасов.";
             return;
@@ -541,12 +543,13 @@ public partial class PrototypeUIController
     {
         if (heroItemPopup == null)
             return;
-        SetHeroItemIcon(heroItemPopupIcon, null);
+        ItemDefinition supplies = ItemCatalog.SuppliesDefinition;
+        SetHeroItemIcon(heroItemPopupIcon, supplies);
         heroItemPopupIcon.style.display = DisplayStyle.Flex;
-        heroItemPopupName.text = "Припасы отряда";
+        heroItemPopupName.text = supplies.Name;
         heroItemPopupKind.text = "общий запас похода";
-        heroItemPopupText.text = "Сейчас: " + gameState.ArmySupply + ". " + DescribePartyResources(gameState, out _) +
-                                 "\n\nКрупа, сало, сухари — едят все в походе. Места в сумке не занимают; покупаются и продаются у торговцев.";
+        heroItemPopupText.text = supplies.Description + "\n\nСейчас: " + gameState.ArmySupply +
+                                 ". Отряд ест " + gameState.ExpeditionSupplyConsumption + " в день.";
         heroItemPopup.style.display = DisplayStyle.Flex;
         heroItemPopup.BringToFront();
     }

@@ -351,4 +351,91 @@ public sealed class UILayoutDatabaseTests
             UnityEngine.Object.DestroyImmediate(texture);
         }
     }
+
+    // Канон §13.2 v1.72: панель экипировки героя и девять её ячеек.
+    private static readonly string[] HeroEquipmentSlotIds =
+    {
+        "helmet", "cloak", "amulet", "torso", "main-hand", "off-hand", "ring-1", "ring-2", "boots"
+    };
+
+    [Test]
+    public void HeroEquipment_Panel_HasNineSquareSlots_WithSpritesAndStableIds()
+    {
+        UILayoutDatabaseAsset database = Resources.Load<UILayoutDatabaseAsset>(UILayoutDatabaseAsset.ResourcesPath);
+        UILayoutScreenDefinition screen = database.FindScreen("hero-screen");
+        UILayoutElementDefinition panel = screen.FindElement("hero-screen-equipment-panel");
+
+        Assert.IsNotNull(panel);
+        Assert.IsTrue(panel.IsEquipmentPanel);
+        Assert.That(panel.Rect.width / panel.Rect.height, Is.EqualTo(1086f / 1448f).Within(0.001f), "Пропорция рисунка 3:4.");
+        Assert.IsFalse(UILayoutScreenBinder.ShouldApplyRect(panel), "Панель ставит экран героя, не общий байндер.");
+        foreach (string id in HeroEquipmentSlotIds)
+        {
+            UILayoutElementDefinition slot = screen.FindElement("hero-screen-equipment-" + id);
+            Assert.IsNotNull(slot, id);
+            Assert.IsTrue(slot.IsEquipmentSlot, id);
+            Assert.AreEqual(panel.Id, slot.ParentId, id);
+            Assert.IsTrue(slot.KeepSquare, id);
+            Assert.AreEqual(slot.Rect.width, slot.Rect.height, 0.001f, id);
+            Assert.IsFalse(UILayoutScreenBinder.ShouldApplyRect(slot), id);
+            Rect normalized = UILayoutEquipmentPanel.Normalized(panel, slot);
+            Assert.That(normalized.xMin, Is.GreaterThanOrEqualTo(0f), id);
+            Assert.That(normalized.yMin, Is.GreaterThanOrEqualTo(0f), id);
+            Assert.That(normalized.xMax, Is.LessThanOrEqualTo(1f), id);
+            Assert.That(normalized.yMax, Is.LessThanOrEqualTo(1f), id);
+        }
+    }
+
+    [Test]
+    public void HeroEquipment_InitialLayout_MatchesSlotLayoutJson()
+    {
+        UILayoutDatabaseAsset database = Resources.Load<UILayoutDatabaseAsset>(UILayoutDatabaseAsset.ResourcesPath);
+        UILayoutScreenDefinition screen = database.FindScreen("hero-screen");
+        UILayoutElementDefinition panel = screen.FindElement("hero-screen-equipment-panel");
+        UILayoutElementDefinition helmet = screen.FindElement("hero-screen-equipment-helmet");
+
+        // Центр шлема в JSON — (543, 113) при ячейке 144 на рисунке 1086 × 1448.
+        Rect normalized = UILayoutEquipmentPanel.Normalized(panel, helmet);
+        Assert.That(normalized.center.x * 1086f, Is.EqualTo(543f).Within(0.5f));
+        Assert.That(normalized.center.y * 1448f, Is.EqualTo(113f).Within(0.5f));
+        Assert.That(normalized.width * 1086f, Is.EqualTo(144f).Within(0.5f));
+    }
+
+    [Test]
+    public void HeroEquipment_Fit_KeepsAspect_AndCentersWithMargins()
+    {
+        float aspect = 1086f / 1448f;
+        Rect tall = UILayoutEquipmentPanel.Fit(new Vector2(600f, 1000f), aspect);
+        Assert.That(tall.width, Is.EqualTo(600f).Within(0.01f));
+        Assert.That(tall.height, Is.EqualTo(600f / aspect).Within(0.01f));
+        Assert.That(tall.y, Is.EqualTo((1000f - tall.height) * 0.5f).Within(0.01f), "Поля сверху и снизу учтены смещением.");
+
+        Rect wide = UILayoutEquipmentPanel.Fit(new Vector2(900f, 600f), aspect);
+        Assert.That(wide.height, Is.EqualTo(600f).Within(0.01f));
+        Assert.That(wide.x, Is.EqualTo((900f - wide.width) * 0.5f).Within(0.01f));
+
+        // Ячейка в долях панели — одно и то же место при любом размере контейнера.
+        VisualElement slot = new VisualElement();
+        UILayoutEquipmentPanel.ApplySlot(slot, new Rect(0.25f, 0.5f, 0.1f, 0.075f));
+        Assert.AreEqual(LengthUnit.Percent, slot.style.left.value.unit);
+        Assert.That(slot.style.left.value.value, Is.EqualTo(25f).Within(0.001f));
+        Assert.That(slot.style.top.value.value, Is.EqualTo(50f).Within(0.001f));
+    }
+
+    [Test]
+    public void HeroEquipment_SlotSquare_FollowsWidth()
+    {
+        UILayoutDatabaseAsset database = Resources.Load<UILayoutDatabaseAsset>(UILayoutDatabaseAsset.ResourcesPath);
+        UILayoutElementDefinition slot = database.FindScreen("hero-screen").FindElement("hero-screen-equipment-amulet");
+        Rect before = slot.Rect;
+        try
+        {
+            slot.SetRect(new Rect(before.x, before.y, 90f, 40f));
+            Assert.AreEqual(90f, slot.Rect.height, 0.001f, "Квадратная ячейка: высота следует за шириной.");
+        }
+        finally
+        {
+            slot.SetRect(before);
+        }
+    }
 }

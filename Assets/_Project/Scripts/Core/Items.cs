@@ -20,15 +20,35 @@ public enum ItemKind
     Story,
     Consumable,
     // 12Т: вещь для торговли — не надевается и не используется.
-    TradeGood
+    TradeGood,
+    // Экипировка героя (канон §13.2, редакция v1.72): девять ячеек
+    // Командира. Категория вещи — здесь; конкретная ячейка экземпляра —
+    // ItemInstanceData.Slot (EquipmentSlots решает, что куда подходит).
+    Helmet,
+    Boots,
+    Cloak,
+    Ring,
+    Amulet,
+    // Только во вторую оружейную ячейку героя; боевых чисел пока не даёт.
+    Shield
 }
 
+// Конкретная ячейка, которую занимает экземпляр. Числа прежних значений не
+// меняются: у Командира Weapon — «Оружие 1», Protection — «Торс», поэтому
+// старые сохранения читаются без перестановки. Новые значения — в конец.
 public enum ItemSlot
 {
     None,
     Weapon,
     Protection,
-    Special
+    Special,
+    Helmet,
+    Weapon2,
+    Boots,
+    Cloak,
+    Ring1,
+    Ring2,
+    Amulet
 }
 
 // Прибавки к боевым числам шаблона UnitDatabase.
@@ -143,19 +163,13 @@ public sealed class ItemDefinition
     public bool IsTradeProtected => IsStory || Protected;
     public string UseLabel => string.IsNullOrWhiteSpace(UseVerb) ? "Использовать" : UseVerb.Trim();
 
-    public ItemSlot Slot
-    {
-        get
-        {
-            switch (Kind)
-            {
-                case ItemKind.Weapon: return ItemSlot.Weapon;
-                case ItemKind.Protection: return ItemSlot.Protection;
-                case ItemKind.Special: return ItemSlot.Special;
-                default: return ItemSlot.None;
-            }
-        }
-    }
+    // Основная ячейка категории: куда вещь идёт, если цель не выбрана.
+    // Вторая ячейка той же категории (Оружие 2, Кольцо 2) выбирается явно —
+    // список подходящих ячеек человека даёт EquipmentSlots.
+    public ItemSlot Slot => EquipmentSlots.PrimarySlot(Kind);
+
+    // Вещь вообще надевается (хоть в одну ячейку).
+    public bool IsWearable => Slot != ItemSlot.None;
 
     public ItemDefinition Clone()
     {

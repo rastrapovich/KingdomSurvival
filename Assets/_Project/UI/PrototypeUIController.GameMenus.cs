@@ -362,6 +362,14 @@ public partial class PrototypeUIController
         if (!gameMenusBound || keyboard == null || !keyboard.escapeKey.wasPressedThisFrame)
             return;
 
+        // Esc сначала отменяет перетаскивание вещи на экране героя.
+        if (IsHeroEquipmentDragActive)
+        {
+            CancelHeroEquipmentDrag();
+            RefreshHeroScreen();
+            return;
+        }
+
         if (IsSettingsOpen)
         {
             CloseSettings();

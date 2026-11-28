@@ -14,8 +14,8 @@ using UnityEngine.UIElements;
 // и припасы) — на этом же экране. Все изменения — командами ItemService.
 public partial class PrototypeUIController
 {
+    // Три ячейки бойца (кукла); девять ячеек Командира — HeroEquipment.cs.
     private static readonly ItemSlot[] HeroItemSlots = { ItemSlot.Weapon, ItemSlot.Protection, ItemSlot.Special };
-    private static readonly string[] HeroItemSlotCaptions = { "Оружие", "Защита", "Особое" };
     private const string HeroSuppliesCellId = "supplies";
 
     private bool heroItemsBound;
@@ -80,6 +80,7 @@ public partial class PrototypeUIController
             ok &= heroItemSlotRoots[i] != null && heroItemSlotIcons[i] != null && heroItemSlotNames[i] != null &&
                   heroItemSlotEffects[i] != null && heroItemSlotActions[i] != null;
         }
+        ok &= BindHeroEquipment();
         if (!ok)
             return false;
 
@@ -89,9 +90,15 @@ public partial class PrototypeUIController
             int index = i;
             heroItemSlotRoots[i].RegisterCallback<PointerDownEvent>(evt =>
             {
+                ItemInstanceData item = ItemService.Equipped(gameState, HeroItemsTargetPersonId, HeroItemSlots[index]);
+                // Надетую вещь бойца можно перетащить в сумку или другую ячейку.
+                if (evt.button == 0 && item != null && !(evt.target is Button))
+                {
+                    BeginHeroEquipmentDragCandidate(evt, item.InstanceId, HeroItemSlots[index]);
+                    return;
+                }
                 if (evt.button != 1)
                     return;
-                ItemInstanceData item = ItemService.Equipped(gameState, HeroItemsTargetPersonId, HeroItemSlots[index]);
                 if (item != null)
                     ShowHeroItemPopup(item);
                 evt.StopPropagation();
@@ -122,14 +129,15 @@ public partial class PrototypeUIController
                PeopleService.IsInExpedition(gameState, resident.PersonId);
     }
 
-    // На кого надевать: на «Снаряжении» — всегда Командир (п. 8 брифа
-    // исправлений); на «Развитии» — выбранный в полосе людей.
+    // На кого надевать: выбранный в полосе людей (по умолчанию Командир).
+    // Канон §13.2 v1.72: на «Снаряжении» снова можно переключиться на бойца —
+    // у него три ячейки, у Командира девять.
     private string HeroItemsTargetPersonId
     {
         get
         {
             CommanderData commander = gameState.GetSelectedCommander();
-            if (heroScreenTab == HeroScreenTab.Gear || string.IsNullOrEmpty(heroCardPersonId))
+            if (string.IsNullOrEmpty(heroCardPersonId))
                 return commander != null ? commander.Id : null;
             return heroCardPersonId;
         }
@@ -282,17 +290,33 @@ public partial class PrototypeUIController
             heroItemsMessage = string.Empty;
             // Бриф правок п. 5: двойной клик надевает пригодную вещь в её
             // слот (прежняя — в сумку, тем же TryEquip с проверкой места).
-            // Расходники и неподходящее двойной клик не трогает.
+            // Канон §13.2 v1.72: цель — выбранная подходящая ячейка, иначе
+            // первая свободная подходящая. Расходники и неподходящее двойной
+            // клик не трогает.
+            ItemDefinition currentDefinition = ItemCatalog.Find(current.ItemId);
+            string personId = HeroItemsTargetPersonId;
             if (evt.clickCount >= 2)
             {
-                ItemDefinition currentDefinition = ItemCatalog.Find(current.ItemId);
-                string personId = HeroItemsTargetPersonId;
-                if (currentDefinition != null && currentDefinition.Slot != ItemSlot.None && !string.IsNullOrEmpty(personId))
+                if (currentDefinition != null && currentDefinition.IsWearable && !string.IsNullOrEmpty(personId))
                 {
-                    RunHeroCardCommand(ItemService.TryEquip(gameState, instanceId, personId, out string message), message);
+                    ItemSlot target = heroEquipmentSelectedSlot != ItemSlot.None &&
+                                      EquipmentSlots.HasSlot(gameState, personId, heroEquipmentSelectedSlot) &&
+                                      EquipmentSlots.Accepts(heroEquipmentSelectedSlot, currentDefinition.Kind)
+                        ? heroEquipmentSelectedSlot
+                        : ItemService.PreferredSlot(gameState, personId, currentDefinition);
+                    if (target == ItemSlot.None)
+                        target = currentDefinition.Slot;
+                    RunHeroEquipCommand(instanceId, personId, target);
                     return;
                 }
             }
+            // Надеваемую вещь можно тянуть в ячейку.
+            if (currentDefinition != null && currentDefinition.IsWearable)
+                BeginHeroEquipmentDragCandidate(evt, instanceId, ItemSlot.None);
+            // Выбранная ячейка остаётся целью, только если вещь в неё подходит.
+            if (currentDefinition == null || heroEquipmentSelectedSlot == ItemSlot.None ||
+                !EquipmentSlots.Accepts(heroEquipmentSelectedSlot, currentDefinition.Kind))
+                heroEquipmentSelectedSlot = ItemSlot.None;
             RefreshHeroScreen();
         });
         return cell;
@@ -351,8 +375,10 @@ public partial class PrototypeUIController
         if (definition == null || item.Slot != ItemSlot.None)
         {
             heroBagSelectedId = null;
+            if (RenderHeroEquipmentSlotDetails())
+                return;
             heroBagDetailsName.text = "Выберите вещь";
-            heroBagDetailsText.text = "Клик — выбрать, правая кнопка — подробные сведения.";
+            heroBagDetailsText.text = "Клик — выбрать, правая кнопка — подробные сведения. Вещь можно перетащить в ячейку.";
             return;
         }
 
@@ -367,8 +393,9 @@ public partial class PrototypeUIController
     {
         if (string.IsNullOrEmpty(personId))
             return false;
-        if (definition.Slot != ItemSlot.None)
-            return ItemService.CanUseSlotItem(gameState, personId, definition, out _);
+        if (definition.IsWearable)
+            return EquipmentSlots.CompatibleSlots(gameState, personId, definition.Kind).Count > 0 &&
+                   ItemService.CanUseSlotItem(gameState, personId, definition, out _);
         // 12Т: вещь, которую дают человеку (лечение, отвар), подходит тому,
         // кому она сейчас поможет, — тем же расчётом, что и применение.
         if (definition.HasUse && ItemUseService.NeedsTarget(definition))
@@ -384,41 +411,46 @@ public partial class PrototypeUIController
 
     private static string HeroItemKindLabel(ItemDefinition definition)
     {
-        switch (definition.Kind)
-        {
-            case ItemKind.Weapon: return "оружие";
-            case ItemKind.Protection: return "защита";
-            case ItemKind.Special: return definition.Artifact ? "особое, артефакт" : "особое";
-            case ItemKind.Consumable: return "расходное";
-            case ItemKind.TradeGood: return "товар";
-            default: return "сюжетное";
-        }
+        string kind = EquipmentSlots.KindLabel(definition.Kind);
+        return definition.Artifact ? kind + ", артефакт" : kind;
     }
 
-    // Что вещь значит для выбранного человека: заменит ли она надетое.
+    // Что вещь значит для выбранного человека: в какие его ячейки она
+    // подходит и что в них сейчас (канон §13.2 v1.72).
     private string DescribeFit(ItemDefinition definition, string personId)
     {
-        if (string.IsNullOrEmpty(personId) || definition.Slot == ItemSlot.None)
+        if (string.IsNullOrEmpty(personId) || !definition.IsWearable)
             return string.Empty;
+        List<ItemSlot> slots = EquipmentSlots.CompatibleSlots(gameState, personId, definition.Kind);
+        if (slots.Count == 0)
+        {
+            ResidentState resident = PeopleService.Find(gameState, personId);
+            return "у " + (resident != null ? resident.DisplayName : "него") + " нет ячейки для такой вещи";
+        }
         if (!ItemService.CanUseSlotItem(gameState, personId, definition, out string reason))
             return string.IsNullOrEmpty(reason) ? "не подходит" : reason;
-        ItemInstanceData current = ItemService.Equipped(gameState, personId, definition.Slot);
-        ItemDefinition currentDefinition = current != null ? ItemCatalog.Find(current.ItemId) : null;
-        return currentDefinition != null ? "заменит «" + currentDefinition.Name + "»" : "слот свободен";
+        List<string> parts = new List<string>();
+        foreach (ItemSlot slot in slots)
+        {
+            ItemInstanceData current = ItemService.Equipped(gameState, personId, slot);
+            ItemDefinition currentDefinition = current != null ? ItemCatalog.Find(current.ItemId) : null;
+            parts.Add("«" + EquipmentSlots.Caption(gameState, personId, slot) + "» — " +
+                      (currentDefinition != null ? "заменит «" + currentDefinition.Name + "»" : "свободна"));
+        }
+        return string.Join("; ", parts);
     }
 
-    // Действия с вещью для выбранного человека: надеть, дать отвар.
+    // Действия с вещью для выбранного человека: надеть (с выбором ячейки,
+    // если подходящих две), дать отвар.
     private void AddPersonItemActions(VisualElement parent, ItemInstanceData item, ItemDefinition definition, string personId)
     {
         if (string.IsNullOrEmpty(personId) || !FitsHeroPerson(definition, personId))
             return;
 
         string instanceId = item.InstanceId;
-        if (definition.Slot != ItemSlot.None)
+        if (definition.IsWearable)
         {
-            AddHeroItemButton(parent, "Надеть", () =>
-                RunHeroCardCommand(ItemService.TryEquip(gameState, instanceId, personId, out string message), message))
-                .AddToClassList("hero-item-button--primary");
+            AddHeroEquipTargetButtons(parent, item, definition, personId);
         }
         else if (definition.HasUse && ItemUseService.NeedsTarget(definition))
         {
@@ -462,7 +494,7 @@ public partial class PrototypeUIController
         heroItemPopupIcon.style.display = DisplayStyle.Flex;
         heroItemPopupName.text = definition.Name;
         heroItemPopupKind.text = HeroItemKindLabel(definition) +
-                                 (definition.Slot != ItemSlot.None ? " · слот: " + SlotCaption(definition.Slot) : string.Empty) +
+                                 (definition.IsWearable ? " · " + SlotCaption(definition) : string.Empty) +
                                  (definition.Unique ? " · одна на мир" : string.Empty);
         heroItemPopupText.text = string.Join("\n\n", ItemInfoLines(definition, item,
             definition.Price > 0 ? "Цена: " + definition.Price + " зол. (торговцы платят меньше)." : "Цены нет."));
@@ -520,17 +552,24 @@ public partial class PrototypeUIController
             heroItemPopup.style.display = DisplayStyle.None;
     }
 
-    private static string SlotCaption(ItemSlot slot)
+    // Куда вещь надевается: ячейки героя и бойца.
+    private static string SlotCaption(ItemDefinition definition)
     {
-        switch (slot)
+        List<string> hero = new List<string>();
+        foreach (ItemSlot slot in EquipmentSlots.HeroSlots)
         {
-            case ItemSlot.Weapon: return "оружие";
-            case ItemSlot.Protection: return "защита";
-            default: return "особый предмет";
+            if (EquipmentSlots.Accepts(slot, definition.Kind))
+                hero.Add(EquipmentSlots.Caption(slot, true));
         }
+        bool fighter = false;
+        foreach (ItemSlot slot in EquipmentSlots.FighterSlots)
+            fighter |= EquipmentSlots.Accepts(slot, definition.Kind);
+        if (hero.Count == 0)
+            return fighter ? "носит боец" : "не надевается";
+        return "ячейки героя: " + string.Join(", ", hero) + (fighter ? "; носит и боец" : string.Empty);
     }
 
-    // Вкладка «Герой»: что на Командире сейчас.
+    // Вкладка «Герой»: что на Командире сейчас — все девять ячеек.
     private void RefreshHeroGearSummary()
     {
         heroHeroGearList.Clear();
@@ -538,13 +577,15 @@ public partial class PrototypeUIController
         if (commander == null)
             return;
 
-        for (int i = 0; i < HeroItemSlots.Length; i++)
+        foreach (ItemSlot slot in EquipmentSlots.HeroSlots)
         {
-            ItemInstanceData item = ItemService.Equipped(gameState, commander.Id, HeroItemSlots[i]);
+            ItemInstanceData item = ItemService.Equipped(gameState, commander.Id, slot);
             ItemDefinition definition = item != null ? ItemCatalog.Find(item.ItemId) : null;
+            string effect = definition != null ? EffectText(definition) : string.Empty;
+            if (definition != null && !EquipmentSlots.AddsCombatStats(slot))
+                effect = Join(effect, "пока без боевых чисел");
             heroHeroGearList.Add(CreateHeroItemRow(
-                HeroItemSlotCaptions[i] + ": " + (definition != null ? definition.Name : "пусто"),
-                definition != null ? EffectText(definition) : string.Empty));
+                EquipmentSlots.Caption(slot, true) + ": " + (definition != null ? definition.Name : "пусто"), effect));
         }
     }
 

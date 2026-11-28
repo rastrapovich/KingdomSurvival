@@ -74,7 +74,9 @@ public static class ItemCatalogValidator
         }
 
         if (item.Slot == ItemSlot.None && !item.Modifier.IsZero)
-            problems.Add("Прибавки «пока надето» есть, но вещь не надевается (вид: " + item.Kind + ").");
+            problems.Add("Прибавки «пока надето» есть, но вещь не надевается (вид: " + EquipmentSlots.KindLabel(item.Kind) + ").");
+        if (item.Kind == ItemKind.Shield && !item.Modifier.IsZero)
+            problems.Add("Щит надевается только в «Оружие 2», а эта ячейка пока не даёт боевых чисел: прибавки щита не действуют.");
         if (item.IsStory && (item.CanSell || item.CanBuy))
             problems.Add("Сюжетную вещь нельзя продавать и покупать — снимите галочки.");
         if (item.Kind == ItemKind.TradeGood && item.Price <= 0)

@@ -19,7 +19,8 @@ namespace KingdomSurvival.ItemDatabase.Editor
     {
         private const float ListWidth = 300f;
         private static readonly string[] KindFilterLabels =
-            { "Все виды", "Оружие", "Защита", "Особые", "Сюжетные", "Расходуемые", "Товары", "Артефакты", "С ошибками" };
+            { "Все виды", "Оружие", "Защита", "Особые", "Сюжетные", "Расходуемые", "Товары", "Артефакты", "С ошибками",
+              "Шлемы", "Обувь", "Плащи", "Кольца", "Амулеты", "Щиты" };
 
         [SerializeField] private string selectedId = string.Empty;
         [SerializeField] private string search = string.Empty;
@@ -168,7 +169,8 @@ namespace KingdomSurvival.ItemDatabase.Editor
                 case 0: return true;
                 case 7: return data.Artifact;
                 case 8: return ItemCatalogValidator.Validate(data, AllDefinitions()).Count > 0;
-                default: return (int)data.Kind == kindFilter - 1;
+                // Категории экипировки героя (канон §13.2 v1.72) — после служебных фильтров.
+                default: return (int)data.Kind == (kindFilter >= 9 ? kindFilter - 3 : kindFilter - 1);
             }
         }
 
@@ -200,7 +202,7 @@ namespace KingdomSurvival.ItemDatabase.Editor
 
             EditorGUILayout.BeginVertical();
             EditorGUILayout.PropertyField(data.FindPropertyRelative("Name"), new GUIContent("Название"));
-            EditorGUILayout.PropertyField(data.FindPropertyRelative("Kind"), new GUIContent("Вид", "Оружие/защита/особое надеваются в свой слот; расходуемое используют; товар только продают."));
+            DrawKindPopup(data.FindPropertyRelative("Kind"));
             EditorGUILayout.PropertyField(data.FindPropertyRelative("Artifact"), new GUIContent("Артефакт", "Авторская категория особой вещи со своей историей. Слота не добавляет."));
             DrawLabeledText(data.FindPropertyRelative("Description"), "Описание (видит игрок)", 3);
             DrawLabeledText(data.FindPropertyRelative("Origin"), "Происхождение (видит игрок)", 2);
@@ -224,7 +226,7 @@ namespace KingdomSurvival.ItemDatabase.Editor
 
             if (definition.Slot != ItemSlot.None)
             {
-                Section("Пока надето (слот: " + SlotLabel(definition.Slot) + ")");
+                Section("Пока надето (ячейки: " + SlotLabel(definition) + ")");
                 SerializedProperty modifier = data.FindPropertyRelative("Modifier");
                 DrawModifier(modifier);
                 DrawLabeledText(data.FindPropertyRelative("UnitTypes"), null, 0, "Кому подходит (ID типов Базы существ; пусто — любому бойцу)");
@@ -585,28 +587,51 @@ namespace KingdomSurvival.ItemDatabase.Editor
 
         public static string KindLabel(ItemDefinition item)
         {
-            string kind;
-            switch (item.Kind)
-            {
-                case ItemKind.Weapon: kind = "оружие"; break;
-                case ItemKind.Protection: kind = "защита"; break;
-                case ItemKind.Special: kind = "особое"; break;
-                case ItemKind.Story: kind = "сюжетное"; break;
-                case ItemKind.Consumable: kind = "расходуемое"; break;
-                default: kind = "товар"; break;
-            }
+            string kind = EquipmentSlots.KindLabel(item.Kind);
             return item.Artifact ? kind + ", артефакт" : kind;
         }
 
-        private static string SlotLabel(ItemSlot slot)
+        // Вид — русским списком в порядке перечисления (числа значений не
+        // меняются: старые записи базы читаются как прежде).
+        private static void DrawKindPopup(SerializedProperty kind)
         {
-            switch (slot)
+            Array values = Enum.GetValues(typeof(ItemKind));
+            string[] labels = new string[values.Length];
+            int current = 0;
+            for (int i = 0; i < values.Length; i++)
             {
-                case ItemSlot.Weapon: return "оружие";
-                case ItemSlot.Protection: return "защита/одежда";
-                case ItemSlot.Special: return "особый предмет";
-                default: return "нет";
+                ItemKind value = (ItemKind)values.GetValue(i);
+                labels[i] = EquipmentSlots.KindLabel(value);
+                if ((int)value == kind.intValue)
+                    current = i;
             }
+            int selected = EditorGUILayout.Popup(
+                new GUIContent("Вид", "Оружие, защита, особое, шлем, обувь, плащ, кольцо, амулет и щит надеваются в свои ячейки; расходуемое используют; товар только продают."),
+                current, Array.ConvertAll(labels, l => new GUIContent(l)));
+            if (selected != current)
+                kind.intValue = (int)(ItemKind)values.GetValue(selected);
+        }
+
+        // Куда надевается: у героя и у бойца ячейки различаются.
+        private static string SlotLabel(ItemDefinition definition)
+        {
+            List<string> hero = new List<string>();
+            foreach (ItemSlot slot in EquipmentSlots.HeroSlots)
+            {
+                if (EquipmentSlots.Accepts(slot, definition.Kind))
+                    hero.Add(EquipmentSlots.Caption(slot, true));
+            }
+            List<string> fighter = new List<string>();
+            foreach (ItemSlot slot in EquipmentSlots.FighterSlots)
+            {
+                if (EquipmentSlots.Accepts(slot, definition.Kind))
+                    fighter.Add(EquipmentSlots.Caption(slot, false));
+            }
+            string text = "герой — " + (hero.Count > 0 ? string.Join(", ", hero) : "нет") +
+                          "; боец — " + (fighter.Count > 0 ? string.Join(", ", fighter) : "нет");
+            if (definition.Kind == ItemKind.Shield || definition.Kind == ItemKind.Weapon)
+                text += ". «Оружие 2» пока без боевых чисел";
+            return text;
         }
     }
 

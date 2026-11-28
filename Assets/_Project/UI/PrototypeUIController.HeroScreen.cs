@@ -457,6 +457,7 @@ public partial class PrototypeUIController
             return;
 
         bool wasOpen = IsHeroScreenOpen;
+        CancelHeroEquipmentDrag();
         HideHeroScreenStatTooltip();
         HideHeroScreenTagTooltip();
         heroScreenOverlay.style.display = DisplayStyle.None;

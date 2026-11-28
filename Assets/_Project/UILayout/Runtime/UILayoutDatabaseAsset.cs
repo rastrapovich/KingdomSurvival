@@ -37,7 +37,14 @@ namespace KingdomSurvival.UILayout
         Image,
         Button,
         Container,
-        Portrait
+        Portrait,
+        // Канон §13.2 v1.72: панель экипировки героя — рисунок с постоянной
+        // пропорцией; её ячейки задаются в координатах этой панели и в игре
+        // масштабируются вместе с видимым прямоугольником рисунка.
+        EquipmentPanel,
+        // Ячейка экипировки: свободный размер (по умолчанию квадрат), без
+        // портретных пресетов. Родитель — EquipmentPanel.
+        EquipmentSlot
     }
 
     public static class UILayoutPortraitRect
@@ -91,6 +98,8 @@ namespace KingdomSurvival.UILayout
         [SerializeField] private FontStyle fontStyle = FontStyle.Normal;
         [SerializeField] private UILayoutTextHorizontalAlignment horizontalAlignment = UILayoutTextHorizontalAlignment.Left;
         [SerializeField] private UILayoutTextVerticalAlignment verticalAlignment = UILayoutTextVerticalAlignment.Top;
+        [Tooltip("Ячейка экипировки: ширина равна высоте (поле «Размер»).")]
+        [SerializeField] private bool keepSquare = true;
 
         public string Id => id;
         public string DisplayName => string.IsNullOrWhiteSpace(displayName) ? id : displayName;
@@ -133,6 +142,27 @@ namespace KingdomSurvival.UILayout
         public bool IsTextual => kind == UILayoutElementKind.Text || kind == UILayoutElementKind.Button;
         public bool IsPortrait => kind == UILayoutElementKind.Portrait;
         public bool SupportsFreeResize => !IsPortrait;
+        public bool IsEquipmentPanel => kind == UILayoutElementKind.EquipmentPanel;
+        public bool IsEquipmentSlot => kind == UILayoutElementKind.EquipmentSlot;
+
+        /// <summary>
+        /// Геометрию панели экипировки и её ячеек применяет экран героя
+        /// относительно видимого прямоугольника рисунка, а не общий байндер
+        /// в координатах экрана 1920×1080.
+        /// </summary>
+        public bool IsEquipmentLayout => IsEquipmentPanel || IsEquipmentSlot;
+
+        /// <summary>
+        /// Квадратная рамка ячейки экипировки (по умолчанию включена).
+        /// </summary>
+        public bool KeepSquare => IsEquipmentSlot && keepSquare;
+
+        public void SetKeepSquare(bool value)
+        {
+            keepSquare = value;
+            if (KeepSquare)
+                rect.height = rect.width;
+        }
 
         public void SetKind(UILayoutElementKind value)
         {
@@ -158,6 +188,10 @@ namespace KingdomSurvival.UILayout
                 PortraitSizeDefinition definition = PortraitSizeTable.Get(portraitSize);
                 value.width = definition.Width;
                 value.height = definition.Height;
+            }
+            else if (KeepSquare)
+            {
+                value.height = value.width;
             }
 
             rect = value;
@@ -424,6 +458,12 @@ namespace KingdomSurvival.UILayout
                     issues.Add(
                         screen.Id + "/" + element.Id +
                         ": включено переопределение текста, но тип элемента не текстовый.");
+                }
+                if (element.IsEquipmentSlot)
+                {
+                    UILayoutElementDefinition panel = screen.FindElement(element.ParentId);
+                    if (panel == null || !panel.IsEquipmentPanel)
+                        issues.Add(screen.Id + "/" + element.Id + ": ячейка экипировки должна лежать в панели экипировки.");
                 }
             }
         }

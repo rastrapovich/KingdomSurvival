@@ -105,12 +105,14 @@ namespace KingdomSurvival.UILayout
         /// </summary>
         public static bool ShouldApplyRect(UILayoutElementDefinition element)
         {
-            return element != null && (element.IsPortrait || element.OverrideRect);
+            // Панель и ячейки экипировки размещает экран героя внутри видимого
+            // прямоугольника рисунка (HeroEquipment) — общий байндер их не трогает.
+            return element != null && !element.IsEquipmentLayout && (element.IsPortrait || element.OverrideRect);
         }
 
         public static bool ShouldApplyBackground(UILayoutElementDefinition element)
         {
-            return element != null && (element.IsPortrait || element.OverrideBackground);
+            return element != null && !element.IsEquipmentLayout && (element.IsPortrait || element.OverrideBackground);
         }
 
         private static VisualElement ResolveScope(

@@ -38,6 +38,48 @@ namespace KingdomSurvival.UILayout.Editor
                 database = Resources.Load<UILayoutDatabaseAsset>(UILayoutDatabaseAsset.ResourcesPath);
             if (dialogueDatabase == null)
                 dialogueDatabase = Resources.Load<DialogueDatabaseAsset>(DialogueDatabaseAsset.ResourcesPath);
+            Undo.undoRedoPerformed += Repaint;
+        }
+
+        private void OnDisable()
+        {
+            Undo.undoRedoPerformed -= Repaint;
+        }
+
+        // Щелчок по ячейке или панели экипировки на холсте выбирает её — так
+        // девять ячеек «Экрана героя» двигаются мышью без поиска в списке.
+        private void SelectEquipmentElementUnderMouse(Rect canvas, UILayoutScreenDefinition screen, float sx, float sy)
+        {
+            Event e = Event.current;
+            if (e.type != EventType.MouseDown || e.button != 0 || !canvas.Contains(e.mousePosition))
+                return;
+            UILayoutElementDefinition current = CurrentElement;
+            if (current != null && current.IsEquipmentSlot)
+            {
+                Rect selected = ToCanvasRect(canvas, current.Rect, sx, sy);
+                selected.xMax += 10f;
+                selected.yMax += 10f;
+                if (selected.Contains(e.mousePosition))
+                    return;
+            }
+            for (int pass = 0; pass < 2; pass++)
+            {
+                for (int i = screen.Elements.Count - 1; i >= 0; i--)
+                {
+                    UILayoutElementDefinition element = screen.Elements[i];
+                    bool wanted = pass == 0 ? element != null && element.IsEquipmentSlot : element != null && element.IsEquipmentPanel;
+                    if (!wanted || i == elementIndex || !ToCanvasRect(canvas, element.Rect, sx, sy).Contains(e.mousePosition))
+                        continue;
+                    elementIndex = i;
+                    dragging = true;
+                    dragStart = e.mousePosition;
+                    rectStart = element.Rect;
+                    GUI.FocusControl(null);
+                    e.Use();
+                    Repaint();
+                    return;
+                }
+            }
         }
 
         private void OnGUI()
@@ -191,6 +233,7 @@ namespace KingdomSurvival.UILayout.Editor
             {
                 float sx = canvas.width / Mathf.Max(1f, reference.x);
                 float sy = canvas.height / Mathf.Max(1f, reference.y);
+                SelectEquipmentElementUnderMouse(canvas, screen, sx, sy);
                 bool narrativePreview = showPreviewContent &&
                                         IsNarrativeDialogue(screen) &&
                                         CurrentPreviewDialogue != null;
@@ -574,18 +617,36 @@ namespace KingdomSurvival.UILayout.Editor
                 Vector2 delta = e.mousePosition - dragStart;
                 Undo.RecordObject(database, "Edit UI Layout");
                 Rect r = rectStart;
+                float dx = delta.x / Mathf.Max(0.001f, sx);
+                float dy = delta.y / Mathf.Max(0.001f, sy);
                 if (dragging)
                 {
-                    r.x += delta.x / Mathf.Max(0.001f, sx);
-                    r.y += delta.y / Mathf.Max(0.001f, sy);
+                    r.x += dx;
+                    r.y += dy;
+                }
+                else if (element.KeepSquare)
+                {
+                    // Квадратная ячейка: маркер меняет сторону.
+                    r.width = Mathf.Max(8f, r.width + (dx + dy) * 0.5f);
+                    r.height = r.width;
+                }
+                else if (element.IsEquipmentPanel && rectStart.height > 0f)
+                {
+                    // Пропорция рисунка панели постоянна.
+                    float aspect = rectStart.width / rectStart.height;
+                    r.width = Mathf.Max(40f, r.width + dx);
+                    r.height = r.width / aspect;
                 }
                 else
                 {
-                    r.width = Mathf.Max(8f, r.width + delta.x / Mathf.Max(0.001f, sx));
-                    r.height = Mathf.Max(8f, r.height + delta.y / Mathf.Max(0.001f, sy));
+                    r.width = Mathf.Max(8f, r.width + dx);
+                    r.height = Mathf.Max(8f, r.height + dy);
                 }
 
-                element.SetRect(r);
+                if (element.IsEquipmentPanel && CurrentScreen != null)
+                    TransformEquipmentPanel(CurrentScreen, element, r);
+                else
+                    element.SetRect(r);
                 EditorUtility.SetDirty(database);
                 Repaint();
                 e.Use();
@@ -610,7 +671,10 @@ namespace KingdomSurvival.UILayout.Editor
                     Undo.RecordObject(database, "Nudge UI Layout");
                     Rect r = element.Rect;
                     r.position += delta;
-                    element.SetRect(r);
+                    if (element.IsEquipmentPanel && CurrentScreen != null)
+                        TransformEquipmentPanel(CurrentScreen, element, r);
+                    else
+                        element.SetRect(r);
                     EditorUtility.SetDirty(database);
                     Repaint();
                     e.Use();
@@ -699,9 +763,23 @@ namespace KingdomSurvival.UILayout.Editor
             if (string.IsNullOrWhiteSpace(element.TargetName))
                 EditorGUILayout.HelpBox("Не задано имя элемента UXML — привязка невозможна.", MessageType.Warning);
 
+            bool isEquipment = editedKind == UILayoutElementKind.EquipmentPanel ||
+                               editedKind == UILayoutElementKind.EquipmentSlot;
+
             EditorGUILayout.Space(8f);
             EditorGUILayout.LabelField("ПРИМЕНЕНИЕ В ИГРЕ", EditorStyles.boldLabel);
-            if (isPortrait)
+            if (isEquipment)
+            {
+                EditorGUILayout.HelpBox(
+                    editedKind == UILayoutElementKind.EquipmentPanel
+                        ? "Панель экипировки: в игре рисунок вписывается в свой контейнер с этой же пропорцией, " +
+                          "ячейки ставятся долями панели. Перетаскивание и угловой маркер двигают и масштабируют " +
+                          "панель вместе с её ячейками."
+                        : "Ячейка экипировки: в игре стоит в той же доле рисунка, что здесь, и нажимается " +
+                          "в пределах своей рамки. Спрайт — пустая ячейка с силуэтом.",
+                    MessageType.None);
+            }
+            else if (isPortrait)
             {
                 EditorGUILayout.HelpBox(
                     "Portrait всегда применяет preset-рамку и настройки изображения. " +
@@ -739,6 +817,10 @@ namespace KingdomSurvival.UILayout.Editor
             EditorGUILayout.LabelField("ГЕОМЕТРИЯ", EditorStyles.boldLabel);
             if (isPortrait)
                 DrawPortraitGeometry(selected);
+            else if (editedKind == UILayoutElementKind.EquipmentSlot)
+                DrawEquipmentSlotGeometry(selected, currentScreen, element);
+            else if (editedKind == UILayoutElementKind.EquipmentPanel)
+                DrawEquipmentPanelGeometry(currentScreen, element);
             else
                 EditorGUILayout.PropertyField(selected.FindPropertyRelative("rect"), new GUIContent("Прямоугольник"));
 
@@ -840,6 +922,8 @@ namespace KingdomSurvival.UILayout.Editor
                 case UILayoutElementKind.Button: return "Кнопка";
                 case UILayoutElementKind.Container: return "Контейнер";
                 case UILayoutElementKind.Portrait: return "Портрет";
+                case UILayoutElementKind.EquipmentPanel: return "Панель экипировки";
+                case UILayoutElementKind.EquipmentSlot: return "Ячейка экипировки";
                 default: return kind.ToString();
             }
         }
@@ -858,6 +942,125 @@ namespace KingdomSurvival.UILayout.Editor
             int next = EditorGUILayout.Popup("Тип", selected, labels);
             if (next >= 0 && next < ElementKindValues.Length)
                 kindProperty.enumValueIndex = (int)ElementKindValues[next];
+        }
+
+        // ------------------------------------------------------------------
+        // Панель и ячейки экипировки (канон §13.2 v1.72)
+        // ------------------------------------------------------------------
+
+        // X/Y — в координатах рисунка панели (как в Slot_Layout.json, от его
+        // левого верхнего угла и в его исходных пикселях); «Размер» — сторона
+        // квадратной рамки. Под капотом хранится обычный Rect экрана.
+        private void DrawEquipmentSlotGeometry(
+            SerializedProperty selected,
+            UILayoutScreenDefinition screen,
+            UILayoutElementDefinition element)
+        {
+            SerializedProperty rectProperty = selected.FindPropertyRelative("rect");
+            SerializedProperty squareProperty = selected.FindPropertyRelative("keepSquare");
+            UILayoutElementDefinition panel = screen.FindElement(element.ParentId);
+            Rect r = rectProperty.rectValue;
+            float scale = EquipmentArtScale(panel);
+            Vector2 origin = panel != null ? panel.Rect.position : Vector2.zero;
+
+            EditorGUILayout.PropertyField(squareProperty, new GUIContent("Квадрат", "Ширина равна высоте."));
+            Vector2 local = (r.position - origin) / scale;
+            Vector2 localCenter = local + r.size / scale * 0.5f;
+            Vector2 newCenter = EditorGUILayout.Vector2Field(
+                new GUIContent(panel != null ? "Центр X/Y (пиксели рисунка)" : "Центр X/Y", "Центр ячейки от левого верхнего угла рисунка."),
+                new Vector2(Mathf.Round(localCenter.x * 10f) / 10f, Mathf.Round(localCenter.y * 10f) / 10f));
+            Vector2 size = r.size / scale;
+            if (squareProperty.boolValue)
+            {
+                float side = EditorGUILayout.FloatField(new GUIContent("Размер", "Сторона рамки в пикселях рисунка."), Mathf.Round(size.x * 10f) / 10f);
+                size = new Vector2(side, side);
+            }
+            else
+            {
+                size = EditorGUILayout.Vector2Field("Ширина/высота", size);
+            }
+
+            size = Vector2.Max(size, new Vector2(4f, 4f));
+            if (squareProperty.boolValue)
+                size.y = size.x;
+            Vector2 center = newCenter;
+            Rect next = new Rect(origin + (center - size * 0.5f) * scale, size * scale);
+            if (!RectsApproximatelyEqual(next, r))
+                rectProperty.rectValue = next;
+        }
+
+        private void DrawEquipmentPanelGeometry(UILayoutScreenDefinition screen, UILayoutElementDefinition panel)
+        {
+            Rect r = panel.Rect;
+            EditorGUILayout.LabelField("Положение в превью", Mathf.Round(r.x) + ", " + Mathf.Round(r.y));
+            EditorGUILayout.LabelField("Размер в превью", Mathf.Round(r.width) + " × " + Mathf.Round(r.height));
+            Vector2 art = EquipmentArtSize(panel);
+            if (art != Vector2.zero)
+                EditorGUILayout.LabelField("Рисунок", art.x + " × " + art.y + " (пропорция сохраняется)");
+
+            Rect moved = EditorGUILayout.RectField("Прямоугольник", r);
+            if (!RectsApproximatelyEqual(moved, r))
+            {
+                Undo.RecordObject(database, "Edit Equipment Panel");
+                // Пропорция рисунка постоянна: ширина ведёт высоту.
+                float aspect = r.height > 0f ? r.width / r.height : 1f;
+                if (!Mathf.Approximately(moved.width, r.width))
+                    moved.height = moved.width / aspect;
+                else
+                    moved.width = moved.height * aspect;
+                TransformEquipmentPanel(screen, panel, moved);
+                EditorUtility.SetDirty(database);
+            }
+        }
+
+        private static Vector2 EquipmentArtSize(UILayoutElementDefinition panel)
+        {
+            if (panel == null)
+                return Vector2.zero;
+            if (panel.Sprite != null)
+                return UILayoutRuntimeApplier.ResolveSpriteSize(panel.Sprite);
+            return panel.Texture != null ? new Vector2(panel.Texture.width, panel.Texture.height) : Vector2.zero;
+        }
+
+        // Во сколько раз рамка панели в превью меньше рисунка.
+        private static float EquipmentArtScale(UILayoutElementDefinition panel)
+        {
+            Vector2 art = EquipmentArtSize(panel);
+            if (panel == null || art.x <= 0f || panel.Rect.width <= 0f)
+                return 1f;
+            return panel.Rect.width / art.x;
+        }
+
+        // Панель двигается и масштабируется вместе со всеми своими ячейками:
+        // их доли рисунка не меняются (так же их ставит игра).
+        private static void TransformEquipmentPanel(
+            UILayoutScreenDefinition screen,
+            UILayoutElementDefinition panel,
+            Rect next)
+        {
+            Rect previous = panel.Rect;
+            if (previous.width <= 0f || previous.height <= 0f)
+            {
+                panel.SetRect(next);
+                return;
+            }
+
+            float sx = next.width / previous.width;
+            float sy = next.height / previous.height;
+            for (int i = 0; i < screen.Elements.Count; i++)
+            {
+                UILayoutElementDefinition child = screen.Elements[i];
+                if (child == null || child == panel || child.ParentId != panel.Id)
+                    continue;
+                Rect c = child.Rect;
+                child.SetRect(new Rect(
+                    next.x + (c.x - previous.x) * sx,
+                    next.y + (c.y - previous.y) * sy,
+                    c.width * sx,
+                    c.height * sy));
+            }
+
+            panel.SetRect(next);
         }
 
         private static readonly PortraitSize[] PortraitSizeValues =

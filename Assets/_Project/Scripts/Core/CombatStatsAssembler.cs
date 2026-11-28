@@ -80,6 +80,9 @@ public static class CombatStatsAssembler
 
         ApplyProgression(state, personId, ref stats, result);
 
+        // Канон §13.2 v1.72, рабочее правило этапа: каждая надетая вещь
+        // учитывается один раз; вещь во второй оружейной ячейке только лежит
+        // на месте и боевых чисел не даёт, пока не утверждены правила хвата.
         foreach (ItemInstanceData item in ItemService.OwnedBy(state, personId))
         {
             if (item.Slot == ItemSlot.None)
@@ -87,6 +90,11 @@ public static class CombatStatsAssembler
             ItemDefinition definition = ItemCatalog.Find(item.ItemId);
             if (definition == null || definition.Modifier.IsZero)
                 continue;
+            if (!EquipmentSlots.AddsCombatStats(item.Slot))
+            {
+                result.Sources.Add(definition.Name + " (оружие 2): боевых чисел пока не даёт");
+                continue;
+            }
             Apply(ref stats, definition.Modifier);
             result.Sources.Add(definition.Name + ": " + definition.Modifier.Describe());
             AddContributions(result, definition.Name, definition.Modifier, true);

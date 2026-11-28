@@ -134,6 +134,8 @@ public partial class PrototypeUIController
 
     private void SwitchHeroScreenTab(HeroScreenTab tab)
     {
+        CancelHeroEquipmentDrag();
+        bool enteringGear = tab == HeroScreenTab.Gear && (heroScreenTab != HeroScreenTab.Gear || !IsHeroCardOpen);
         heroScreenTab = tab;
         HideHeroScreenStatTooltip();
         HideHeroScreenTagTooltip();
@@ -150,10 +152,10 @@ public partial class PrototypeUIController
         // Рабочее место человека — одна страница на две вкладки; display
         // выставляется явно, по нему открытость читают IsHeroCardOpen и тесты.
         heroScreenUnitCard.style.display = IsHeroPersonTab ? DisplayStyle.Flex : DisplayStyle.None;
-        // Бриф исправлений п. 8: «Снаряжение» — временно только Командир,
-        // полоса людей скрыта (отряд и вещи бойцов в игре остаются).
+        // «Снаряжение» открывается на Командире (девять ячеек); канон §13.2
+        // v1.72 — полосой людей можно перейти к бойцу (его три ячейки).
         heroScreenUnitCard.EnableInClassList("hero-screen-unit-card--gear", tab == HeroScreenTab.Gear);
-        if (tab == HeroScreenTab.Gear && gameState?.GetSelectedCommander() != null)
+        if (enteringGear && gameState?.GetSelectedCommander() != null)
             SelectHeroPerson(gameState.GetSelectedCommander().Id);
         else if (IsHeroPersonTab)
             EnsureHeroPersonSelected();
@@ -182,17 +184,23 @@ public partial class PrototypeUIController
         if (!heroScreenUiBound || gameState == null || string.IsNullOrEmpty(personId))
             return;
 
-        SelectHeroPerson(personId);
         if (!IsHeroScreenOpen)
             OpenHeroScreenOnTab(tab);
         else
             SwitchHeroScreenTab(tab);
+        // Человек выбирается после вкладки: «Снаряжение» само открывается на
+        // Командире, а здесь явно просят другого.
+        SelectHeroPerson(personId);
+        RefreshHeroScreen();
     }
 
     private void SelectHeroPerson(string personId)
     {
         if (heroCardPersonId != personId)
         {
+            CancelHeroEquipmentDrag();
+            heroEquipmentSelectedSlot = ItemSlot.None;
+            heroBagSelectedId = null;
             heroCardMessage = string.Empty;
             heroItemsMessage = string.Empty;
         }
@@ -386,9 +394,9 @@ public partial class PrototypeUIController
             CycleHeroScreenTab(-1);
         else if (keyboard.eKey.wasPressedThisFrame)
             CycleHeroScreenTab(1);
-        else if (heroScreenTab == HeroScreenTab.Growth && keyboard.leftArrowKey.wasPressedThisFrame)
+        else if (IsHeroPersonTab && keyboard.leftArrowKey.wasPressedThisFrame)
             CycleHeroPerson(-1);
-        else if (heroScreenTab == HeroScreenTab.Growth && keyboard.rightArrowKey.wasPressedThisFrame)
+        else if (IsHeroPersonTab && keyboard.rightArrowKey.wasPressedThisFrame)
             CycleHeroPerson(1);
     }
 }

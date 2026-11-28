@@ -689,13 +689,20 @@ public partial class PrototypeUIController
         CommanderData commander = gameState.GetSelectedCommander();
         if (commander == null)
             return string.Empty;
-        ItemInstanceData current = ItemService.Equipped(gameState, commander.Id, item.Slot);
+        // Канон §13.2 v1.72: у Командира свои девять ячеек; особый предмет
+        // ему некуда надеть — он для бойцов.
+        ItemSlot slot = ItemService.PreferredSlot(gameState, commander.Id, item);
+        if (slot == ItemSlot.None)
+            return "У Командира нет ячейки для такой вещи — её носит боец.";
+        string caption = EquipmentSlots.Caption(slot, true);
+        ItemInstanceData current = ItemService.Equipped(gameState, commander.Id, slot);
         ItemDefinition currentDefinition = current != null ? ItemCatalog.Find(current.ItemId) : null;
         string fit = ItemService.CanUseSlotItem(gameState, commander.Id, item, out string reason) ? string.Empty : " (" + reason + ")";
+        string note = slot == ItemSlot.Weapon2 ? " Во второй руке пока без боевых чисел." : string.Empty;
         if (currentDefinition == null)
-            return "У Командира этот слот свободен" + fit + ".";
+            return "У Командира «" + caption + "» свободна" + fit + "." + note;
         string mod = currentDefinition.Modifier.Describe();
-        return "Сейчас у Командира: " + currentDefinition.Name + (mod.Length > 0 ? " (" + mod + ")" : string.Empty) + fit + ".";
+        return "Сейчас у Командира в «" + caption + "»: " + currentDefinition.Name + (mod.Length > 0 ? " (" + mod + ")" : string.Empty) + fit + "." + note;
     }
 
     // Подтверждение: та же сумма, что на экране; повторный клик по уже
@@ -739,9 +746,12 @@ public partial class PrototypeUIController
             return filter == 4;
         switch (filter)
         {
+            // Канон §13.2 v1.72: шлем, обувь, плащ и щит — к защите; кольца и
+            // амулеты — к особым вещам.
             case 1: return item.Kind == ItemKind.Weapon;
-            case 2: return item.Kind == ItemKind.Protection;
-            case 3: return item.Kind == ItemKind.Special;
+            case 2: return item.Kind == ItemKind.Protection || item.Kind == ItemKind.Helmet || item.Kind == ItemKind.Boots ||
+                           item.Kind == ItemKind.Cloak || item.Kind == ItemKind.Shield;
+            case 3: return item.Kind == ItemKind.Special || item.Kind == ItemKind.Ring || item.Kind == ItemKind.Amulet;
             case 4: return item.Kind == ItemKind.Consumable;
             case 5: return item.Kind == ItemKind.TradeGood;
             default: return true;
@@ -759,16 +769,7 @@ public partial class PrototypeUIController
 
     private static string TradeKindLabel(ItemDefinition item)
     {
-        string kind;
-        switch (item.Kind)
-        {
-            case ItemKind.Weapon: kind = "оружие"; break;
-            case ItemKind.Protection: kind = "защита"; break;
-            case ItemKind.Special: kind = "особое"; break;
-            case ItemKind.Consumable: kind = "расходное"; break;
-            case ItemKind.TradeGood: kind = "товар"; break;
-            default: kind = "сюжетное"; break;
-        }
+        string kind = EquipmentSlots.KindLabel(item.Kind);
         return item.Artifact ? kind + ", артефакт" : kind;
     }
 }

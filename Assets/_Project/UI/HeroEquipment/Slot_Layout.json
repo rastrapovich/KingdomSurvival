@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "coordinateSpace": {
+    "origin": "top-left",
+    "referenceWidth": 1086,
+    "referenceHeight": 1448,
+    "units": "reference canvas pixels"
+  },
+  "background": "Assets/Hero_Equipment_Background.png",
+  "occupiedFrame": "Assets/Slots/Slot_Frame.png",
+  "defaultSlotSize": 144,
+  "slots": [
+    { "id": "helmet",    "centerX": 543, "centerY": 113,  "accepts": ["helmet"],            "placeholder": "Assets/Slots/Slot_Helmet.png" },
+    { "id": "cloak",     "centerX": 386, "centerY": 438,  "accepts": ["cloak"],             "placeholder": "Assets/Slots/Slot_Cloak.png" },
+    { "id": "amulet",    "centerX": 609, "centerY": 487,  "accepts": ["amulet"],            "placeholder": "Assets/Slots/Slot_Amulet.png" },
+    { "id": "torso",     "centerX": 543, "centerY": 647,  "accepts": ["torso"],             "placeholder": "Assets/Slots/Slot_Torso.png" },
+    { "id": "main-hand", "centerX": 320, "centerY": 787,  "accepts": ["weapon"],            "placeholder": "Assets/Slots/Slot_MainHand.png" },
+    { "id": "off-hand",  "centerX": 793, "centerY": 778,  "accepts": ["weapon", "shield"],  "placeholder": "Assets/Slots/Slot_OffHand.png" },
+    { "id": "ring-1",    "centerX": 220, "centerY": 934,  "accepts": ["ring"],              "placeholder": "Assets/Slots/Slot_Ring1.png" },
+    { "id": "ring-2",    "centerX": 890, "centerY": 934,  "accepts": ["ring"],              "placeholder": "Assets/Slots/Slot_Ring2.png" },
+    { "id": "boots",     "centerX": 449, "centerY": 1219, "accepts": ["boots"],             "placeholder": "Assets/Slots/Slot_Boots.png" }
+  ]
+}

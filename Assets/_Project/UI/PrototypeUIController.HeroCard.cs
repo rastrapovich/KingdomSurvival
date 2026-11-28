@@ -156,6 +156,8 @@ heroCardSubtitle != null && heroCardLevel != null && heroCardExperienceLabel != 
         ItemService.EnsureInventory(gameState);
         for (int i = 0; i < HeroItemSlots.Length; i++)
             FillHeroItemSlot(i, personId, HeroItemSlots[i]);
+        // Канон §13.2 v1.72: у Командира девять ячеек поверх рисунка.
+        RefreshHeroEquipment(personId, isCommander);
         heroCardMessageLabel.text = heroCardMessage;
 
         RefreshHeroCardDevelopment(personId);

@@ -47,7 +47,55 @@ public static class ItemService
         }
 
         SyncStoryItems(state);
+        NormalizeEquipment(state);
         RefreshAllMaxHitPoints(state);
+    }
+
+    // Канон §13.2 v1.72: раскладка по ячейкам. Старые сохранения уже лежат
+    // правильно для оружия (Weapon — «Оружие 1») и защиты (Protection —
+    // «Торс»): числа ячеек не менялись. Здесь — то, что не подходит
+    // владельцу: особый предмет Командира, вещь не своей категории, двойное
+    // занятие ячейки. Такая вещь садится в свободную подходящую ячейку, а если
+    // её нет — остаётся при владельце неэкипированной (у Командира — в сумке,
+    // даже сверх лимита: при миграции вещи не теряются; обычные ограничения
+    // на добавление вещей продолжают действовать). Идемпотентно.
+    public static void NormalizeEquipment(GameState state)
+    {
+        if (state?.Inventory?.Items == null || state.GetSelectedCommander() == null)
+            return;
+
+        HashSet<string> taken = new HashSet<string>(StringComparer.Ordinal);
+        List<ItemInstanceData> misplaced = new List<ItemInstanceData>();
+        foreach (ItemInstanceData item in state.Inventory.Items)
+        {
+            if (item == null || item.Slot == ItemSlot.None)
+                continue;
+            ItemDefinition definition = ItemCatalog.Find(item.ItemId);
+            if (definition == null)
+                continue;
+            bool fits = !string.IsNullOrEmpty(item.OwnerPersonId) &&
+                        EquipmentSlots.HasSlot(state, item.OwnerPersonId, item.Slot) &&
+                        EquipmentSlots.Accepts(item.Slot, definition.Kind) &&
+                        taken.Add(item.OwnerPersonId + "|" + (int)item.Slot);
+            if (!fits)
+                misplaced.Add(item);
+        }
+
+        foreach (ItemInstanceData item in misplaced)
+        {
+            ItemDefinition definition = ItemCatalog.Find(item.ItemId);
+            item.Slot = ItemSlot.None;
+            if (string.IsNullOrEmpty(item.OwnerPersonId))
+                continue;
+            foreach (ItemSlot slot in EquipmentSlots.CompatibleSlots(state, item.OwnerPersonId, definition.Kind))
+            {
+                if (taken.Add(item.OwnerPersonId + "|" + (int)slot))
+                {
+                    item.Slot = slot;
+                    break;
+                }
+            }
+        }
     }
 
     // Сюжетная метка из диалогов/исходов главы становится вещью у героя.
@@ -149,11 +197,21 @@ public static class ItemService
         return instance;
     }
 
+    // Засев комплекта: в первую свободную подходящую ячейку владельца; если
+    // такой нет, вещь остаётся при нём.
     private static void Equip(GameState state, ItemInstanceData instance)
     {
         ItemDefinition definition = ItemCatalog.Find(instance.ItemId);
-        if (definition != null && definition.Slot != ItemSlot.None)
-            instance.Slot = definition.Slot;
+        if (definition == null || !definition.IsWearable)
+            return;
+        foreach (ItemSlot slot in EquipmentSlots.CompatibleSlots(state, instance.OwnerPersonId, definition.Kind))
+        {
+            if (Equipped(state, instance.OwnerPersonId, slot) == null)
+            {
+                instance.Slot = slot;
+                return;
+            }
+        }
     }
 
     // Снаряжение принятого человека (CharacterTemplate.KitItemIds) — один
@@ -220,12 +278,14 @@ public static class ItemService
         return null;
     }
 
+    // Сумма эффектов надетого — по тем же правилам, что CombatStatsAssembler:
+    // вторая оружейная ячейка боевых чисел не даёт.
     public static StatModifier EquippedModifier(GameState state, string personId)
     {
         StatModifier total = new StatModifier();
         foreach (ItemInstanceData item in Get(state).Items)
         {
-            if (item.OwnerPersonId != personId || item.Slot == ItemSlot.None)
+            if (item.OwnerPersonId != personId || !EquipmentSlots.AddsCombatStats(item.Slot))
                 continue;
             ItemDefinition definition = ItemCatalog.Find(item.ItemId);
             if (definition == null)
@@ -339,53 +399,188 @@ public static class ItemService
     // Команды
     // ------------------------------------------------------------------
 
-    // Надеть вещь на человека. Прежняя вещь из того же слота уходит туда,
-    // откуда пришла новая, либо в сумку героя.
+    // Надеть вещь на человека в основную подходящую ячейку: первую свободную,
+    // а если все заняты — первую по порядку (прежнее поведение «Надеть»).
     public static bool TryEquip(GameState state, string instanceId, string personId, out string message)
     {
         ItemInstanceData item = Find(state, instanceId);
         ItemDefinition definition = item != null ? ItemCatalog.Find(item.ItemId) : null;
+        ItemSlot slot = definition != null ? PreferredSlot(state, personId, definition) : ItemSlot.None;
+        if (definition != null && slot == ItemSlot.None)
+            slot = definition.Slot;
+        return TryEquip(state, instanceId, personId, slot, out message);
+    }
+
+    // Куда наденется вещь без явной цели: первая свободная подходящая ячейка
+    // человека, иначе первая подходящая; None — подходящих нет.
+    public static ItemSlot PreferredSlot(GameState state, string personId, ItemDefinition definition)
+    {
+        if (definition == null || !definition.IsWearable)
+            return ItemSlot.None;
+        List<ItemSlot> slots = EquipmentSlots.CompatibleSlots(state, personId, definition.Kind);
+        foreach (ItemSlot slot in slots)
+        {
+            if (Equipped(state, personId, slot) == null)
+                return slot;
+        }
+        return slots.Count > 0 ? slots[0] : ItemSlot.None;
+    }
+
+    // Что произойдёт при надевании в выбранную ячейку. Одна проверка для
+    // команды, подсветки цели при перетаскивании и подсказок интерфейса.
+    public sealed class EquipPlan
+    {
+        public bool Allowed;
+        public string Reason = string.Empty;
+        public ItemInstanceData Item;
+        public ItemDefinition Definition;
+        public string PersonId;
+        public ItemSlot Slot;
+        // Уже лежит в этой ячейке — делать нечего.
+        public bool AlreadyThere;
+        // Вещь, которую снимут из ячейки, и куда она уйдёт.
+        public ItemInstanceData Replaced;
+        public ItemDefinition ReplacedDefinition;
+        // Обмен: снятая вещь садится в прежнюю ячейку новой (тот же человек).
+        public ItemSlot ReplacedToSlot = ItemSlot.None;
+        // Иначе — неэкипированной к этому человеку (Командир — в сумку).
+        public string ReplacedToOwner = string.Empty;
+        public string ReplacedDestination = string.Empty;
+    }
+
+    public static EquipPlan PlanEquip(GameState state, string instanceId, string personId, ItemSlot slot)
+    {
+        EquipPlan plan = new EquipPlan { PersonId = personId, Slot = slot };
+        ItemInstanceData item = Find(state, instanceId);
+        ItemDefinition definition = item != null ? ItemCatalog.Find(item.ItemId) : null;
+        plan.Item = item;
+        plan.Definition = definition;
         if (definition == null)
-        {
-            message = "Такой вещи нет.";
-            return false;
-        }
-        if (definition.Slot == ItemSlot.None)
-        {
-            message = definition.Name + " не надевают.";
-            return false;
-        }
+            return Deny(plan, "Такой вещи нет.");
+        if (!definition.IsWearable)
+            return Deny(plan, definition.Name + " не надевают.");
+
+        ResidentState resident = PeopleService.Find(state, personId);
+        string who = resident != null ? resident.DisplayName : personId;
+        string caption = EquipmentSlots.Caption(state, personId, slot);
+        if (!EquipmentSlots.HasSlot(state, personId, slot))
+            return Deny(plan, slot == ItemSlot.None
+                ? definition.Name + ": для неё нет ячейки."
+                : "У " + who + " нет ячейки «" + caption + "».");
+        if (!EquipmentSlots.Accepts(slot, definition.Kind))
+            return Deny(plan, "«" + caption + "» принимает " + EquipmentSlots.AcceptsLabel(slot) +
+                              ", а " + definition.Name + " — " + EquipmentSlots.KindLabel(definition.Kind) + ".");
         if (!IsReachable(state, item) || !IsWithHero(state, personId))
+            return Deny(plan, "Вещь и человек должны быть рядом.");
+        if (!CanUseSlotItem(state, personId, definition, out string reason))
+            return Deny(plan, reason);
+
+        if (item.OwnerPersonId == personId && item.Slot == slot)
         {
-            message = "Вещь и человек должны быть рядом.";
+            plan.Allowed = true;
+            plan.AlreadyThere = true;
+            return plan;
+        }
+
+        ItemInstanceData previous = Equipped(state, personId, slot);
+        if (previous == null)
+        {
+            plan.Allowed = true;
+            return plan;
+        }
+
+        plan.Replaced = previous;
+        plan.ReplacedDefinition = ItemCatalog.Find(previous.ItemId);
+        string previousName = plan.ReplacedDefinition != null ? plan.ReplacedDefinition.Name : previous.ItemId;
+        ItemKind previousKind = plan.ReplacedDefinition != null ? plan.ReplacedDefinition.Kind : ItemKind.TradeGood;
+
+        // Перестановка между своими ячейками: снятая вещь встаёт на место
+        // переносимой, если та ячейка её принимает.
+        if (item.OwnerPersonId == personId && item.Slot != ItemSlot.None &&
+            EquipmentSlots.Accepts(item.Slot, previousKind))
+        {
+            plan.Allowed = true;
+            plan.ReplacedToSlot = item.Slot;
+            plan.ReplacedDestination = "в «" + EquipmentSlots.Caption(state, personId, item.Slot) + "»";
+            return plan;
+        }
+
+        // Иначе — туда, откуда пришла новая (если она лежала у кого-то), или в
+        // сумку героя; сумка проверяется с учётом места, которое освободит
+        // перекладываемая вещь.
+        CommanderData commander = state.GetSelectedCommander();
+        string sourceOwner = item.Slot == ItemSlot.None ? item.OwnerPersonId : null;
+        string owner = string.IsNullOrEmpty(sourceOwner) ? commander?.Id : sourceOwner;
+        if (!string.IsNullOrEmpty(owner) && commander != null && owner == commander.Id)
+        {
+            int packAfter = HeroPackCount(state) + 1;
+            if (item.OwnerPersonId == commander.Id && item.Slot == ItemSlot.None)
+                packAfter--;
+            if (packAfter > HeroPackSize)
+                return Deny(plan, "Сумка героя полна: «" + previousName + "» некуда снять. Сначала освободите место.");
+        }
+
+        plan.Allowed = true;
+        plan.ReplacedToOwner = owner ?? string.Empty;
+        ResidentState ownerResident = PeopleService.Find(state, owner);
+        plan.ReplacedDestination = commander != null && owner == commander.Id
+            ? "в сумку героя"
+            : "к " + (ownerResident != null ? ownerResident.DisplayName : owner);
+        return plan;
+    }
+
+    private static EquipPlan Deny(EquipPlan plan, string reason)
+    {
+        plan.Allowed = false;
+        plan.Reason = string.IsNullOrEmpty(reason) ? "Сюда нельзя." : reason;
+        return plan;
+    }
+
+    // Надеть вещь в выбранную ячейку. При отказе ни одна вещь не двигается.
+    public static bool TryEquip(GameState state, string instanceId, string personId, ItemSlot slot, out string message)
+    {
+        EquipPlan plan = PlanEquip(state, instanceId, personId, slot);
+        if (!plan.Allowed)
+        {
+            message = plan.Reason;
             return false;
         }
-        if (!CanUseSlotItem(state, personId, definition, out message))
-            return false;
-        if (item.OwnerPersonId == personId && item.Slot == definition.Slot)
+        if (plan.AlreadyThere)
         {
             message = string.Empty;
             return true;
         }
 
-        ItemInstanceData previous = Equipped(state, personId, definition.Slot);
+        ItemInstanceData item = plan.Item;
         string sourceOwner = item.OwnerPersonId;
-        bool sourceWasSlot = item.Slot != ItemSlot.None;
-
-        if (previous != null)
+        if (plan.Replaced != null)
         {
-            if (!TryPlaceUnequipped(state, previous, sourceWasSlot ? null : sourceOwner, item, out message))
-                return false;
+            if (plan.ReplacedToSlot != ItemSlot.None)
+            {
+                plan.Replaced.Slot = plan.ReplacedToSlot;
+            }
+            else
+            {
+                plan.Replaced.OwnerPersonId = plan.ReplacedToOwner;
+                plan.Replaced.Slot = ItemSlot.None;
+            }
         }
 
         item.OwnerPersonId = personId;
-        item.Slot = definition.Slot;
+        item.Slot = slot;
         RefreshMaxHitPoints(state, personId);
         if (!string.IsNullOrEmpty(sourceOwner) && sourceOwner != personId)
             RefreshMaxHitPoints(state, sourceOwner);
+        if (plan.Replaced != null && !string.IsNullOrEmpty(plan.ReplacedToOwner) && plan.ReplacedToOwner != personId)
+            RefreshMaxHitPoints(state, plan.ReplacedToOwner);
 
         ResidentState resident = PeopleService.Find(state, personId);
-        message = (resident != null ? resident.DisplayName : personId) + ": " + definition.Name + ".";
+        message = (resident != null ? resident.DisplayName : personId) + ": " + plan.Definition.Name +
+                  " — «" + EquipmentSlots.Caption(state, personId, slot) + "».";
+        if (plan.Replaced != null && plan.ReplacedDefinition != null)
+            message += " " + plan.ReplacedDefinition.Name + " — " + plan.ReplacedDestination + ".";
+        if (slot == ItemSlot.Weapon2)
+            message += " Во второй руке боевых чисел пока не даёт.";
         return true;
     }
 

@@ -1666,7 +1666,6 @@
     display: none;
 }
 
-.hero-screen-unit-card--gear .hero-screen-people-rail { display: none; }
 .hero-screen-unit-card--gear .hero-screen-unit-card-profile { width: 540px; margin-right: 14px; }
 .hero-screen-unit-card--gear .hero-gear-doll-side { display: flex; }
 .hero-screen-unit-card--gear .hero-gear-doll-bottom { display: flex; }
@@ -1928,3 +1927,146 @@
 .hero-revision-qualities > * { min-height: 0px; height: auto; padding-top: 4px; padding-bottom: 4px; margin-bottom: 4px; }
 /* Бриф правок (19 пунктов) п. 7: показатель, усиленный надетой вещью. */
 .hero-stat-value--boosted { color: rgb(140, 214, 128); }
+
+/* ================================================================
+   Канон §13.2 v1.72: экипировка Командира — девять ячеек поверх
+   рисунка героя (панель 3:4, PrototypeUIController.HeroEquipment.cs).
+   Положение и размер панели и ячеек ставит код по базе «UI Конструктора»;
+   здесь — только вид. У бойца остаётся кукла из трёх ячеек.
+   ================================================================ */
+
+.hero-equipment-host,
+.hero-equipment-hint {
+    display: none;
+}
+
+.hero-screen-unit-card--gear.hero-screen-unit-card--commander .hero-equipment-host {
+    display: flex;
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-height: 240px;
+    position: relative;
+    margin-bottom: 4px;
+}
+
+.hero-screen-unit-card--gear.hero-screen-unit-card--commander .hero-equipment-hint {
+    display: flex;
+    font-size: 12px;
+    white-space: normal;
+    -unity-text-align: middle-center;
+    min-height: 32px;
+    margin-bottom: 2px;
+}
+
+.hero-screen-unit-card--gear.hero-screen-unit-card--commander .hero-gear-doll-row,
+.hero-screen-unit-card--gear.hero-screen-unit-card--commander .hero-gear-doll-bottom {
+    display: none;
+}
+
+.hero-equipment-hint--ok { color: rgb(232, 190, 110); }
+.hero-equipment-hint--bad { color: rgb(196, 112, 98); }
+
+.hero-equipment-panel {
+    position: absolute;
+    -unity-background-scale-mode: stretch-to-fill;
+}
+
+.hero-equipment-slot {
+    position: absolute;
+    overflow: visible;
+    justify-content: center;
+    align-items: center;
+    -unity-background-scale-mode: stretch-to-fill;
+    border-left-width: 2px; border-right-width: 2px; border-top-width: 2px; border-bottom-width: 2px;
+    border-left-color: rgba(0, 0, 0, 0); border-right-color: rgba(0, 0, 0, 0);
+    border-top-color: rgba(0, 0, 0, 0); border-bottom-color: rgba(0, 0, 0, 0);
+    border-top-left-radius: 9px; border-top-right-radius: 9px;
+    border-bottom-left-radius: 9px; border-bottom-right-radius: 9px;
+    transition-property: scale;
+    transition-duration: 0.12s;
+}
+
+/* Пустая ячейка — приглушённый силуэт. */
+.hero-equipment-slot--empty { -unity-background-image-tint-color: rgb(196, 188, 176); }
+.hero-equipment-slot:hover { -unity-background-image-tint-color: rgb(255, 255, 255); }
+
+.hero-equipment-slot-icon {
+    width: 74%;
+    height: 74%;
+    -unity-background-scale-mode: scale-to-fit;
+    justify-content: center;
+    align-items: center;
+}
+
+.hero-equipment-slot-caption {
+    position: absolute;
+    margin-top: 1px;
+    font-size: 11px;
+    -unity-text-align: upper-center;
+    color: rgb(222, 206, 172);
+    -unity-font-style: bold;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.9);
+    white-space: nowrap;
+}
+
+.hero-equipment-slot--selected {
+    border-left-color: rgb(221, 181, 99); border-right-color: rgb(221, 181, 99);
+    border-top-color: rgb(221, 181, 99); border-bottom-color: rgb(221, 181, 99);
+}
+
+/* Вещь во второй руке лежит на месте, но боевых чисел пока не даёт. */
+.hero-equipment-slot--inert .hero-equipment-slot-icon { opacity: 0.72; }
+
+/* Перетаскивание: подходящие цели — тёплый янтарный контур, цель под
+   курсором — ярче и крупнее; неподходящая — приглушённый красный. */
+.hero-equipment-slot--can-drop {
+    border-left-color: rgba(221, 168, 82, 0.55); border-right-color: rgba(221, 168, 82, 0.55);
+    border-top-color: rgba(221, 168, 82, 0.55); border-bottom-color: rgba(221, 168, 82, 0.55);
+}
+
+.hero-equipment-slot--drop-ok {
+    border-left-width: 3px; border-right-width: 3px; border-top-width: 3px; border-bottom-width: 3px;
+    border-left-color: rgb(240, 186, 92); border-right-color: rgb(240, 186, 92);
+    border-top-color: rgb(240, 186, 92); border-bottom-color: rgb(240, 186, 92);
+    scale: 1.06 1.06;
+}
+
+.hero-equipment-slot--drop-bad {
+    border-left-color: rgb(150, 70, 60); border-right-color: rgb(150, 70, 60);
+    border-top-color: rgb(150, 70, 60); border-bottom-color: rgb(150, 70, 60);
+    -unity-background-image-tint-color: rgb(170, 130, 120);
+}
+
+/* Короткая вспышка после успешного размещения. */
+.hero-equipment-slot--placed {
+    border-left-color: rgb(255, 214, 140); border-right-color: rgb(255, 214, 140);
+    border-top-color: rgb(255, 214, 140); border-bottom-color: rgb(255, 214, 140);
+    scale: 1.08 1.08;
+}
+
+.hero-equipment-drag-ghost {
+    position: absolute;
+    width: 56px;
+    height: 56px;
+    opacity: 0.85;
+    background-color: rgba(42, 34, 26, 0.85);
+    -unity-background-scale-mode: scale-to-fit;
+    justify-content: center;
+    align-items: center;
+    border-left-width: 1px; border-right-width: 1px; border-top-width: 1px; border-bottom-width: 1px;
+    border-left-color: rgb(221, 168, 82); border-right-color: rgb(221, 168, 82);
+    border-top-color: rgb(221, 168, 82); border-bottom-color: rgb(221, 168, 82);
+    border-top-left-radius: 8px; border-top-right-radius: 8px;
+    border-bottom-left-radius: 8px; border-bottom-right-radius: 8px;
+}
+
+/* Сумка как цель: снять вещь из ячейки. */
+.hero-bag-drop {
+    border-left-color: rgba(221, 168, 82, 0.45); border-right-color: rgba(221, 168, 82, 0.45);
+    border-top-color: rgba(221, 168, 82, 0.45); border-bottom-color: rgba(221, 168, 82, 0.45);
+}
+
+.hero-bag-drop--hover {
+    border-left-color: rgb(240, 186, 92); border-right-color: rgb(240, 186, 92);
+    border-top-color: rgb(240, 186, 92); border-bottom-color: rgb(240, 186, 92);
+}

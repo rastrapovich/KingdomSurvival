@@ -11,7 +11,7 @@ using UnityEngine.UIElements;
 // превью конструктора и игра совпадают при равном размере контейнера.
 //
 // Ввод: щелчок — выбрать ячейку (цель для вещи из сумки), ПКМ — сведения о
-// надетой вещи, двойной щелчок — снять. Перетаскивание из сумки в ячейку,
+// ячейке или надетой вещи, двойной щелчок — снять. Перетаскивание из сумки в ячейку,
 // из ячейки в ячейку и из ячейки в сумку начинается после небольшого порога
 // движения. Подсветка цели и отпускание проверяются одним
 // ItemService.PlanEquip — интерфейс не держит своих правил. Esc, уход курсора
@@ -33,7 +33,6 @@ public partial class PrototypeUIController
         public ItemSlot Slot;
         public VisualElement Root;
         public VisualElement Icon;
-        public Label Caption;
         public Sprite Placeholder;
     }
 
@@ -75,7 +74,6 @@ public partial class PrototypeUIController
 
         heroEquipmentFrame = Resources.Load<Sprite>(HeroEquipmentResources + "Slot_Frame");
         heroEquipmentSlots.Clear();
-        List<Label> captions = new List<Label>();
         foreach (ItemSlot slot in EquipmentSlots.HeroSlots)
         {
             VisualElement root = BindRequiredElement<VisualElement>(interfaceRoot, HeroScreenName, HeroEquipmentSlotPrefix + EquipmentSlots.LayoutId(slot));
@@ -85,35 +83,17 @@ public partial class PrototypeUIController
             VisualElement icon = new VisualElement { name = root.name + "-icon", pickingMode = PickingMode.Ignore };
             icon.AddToClassList("hero-equipment-slot-icon");
             root.Add(icon);
-            Label caption = new Label(EquipmentSlots.Caption(slot, true)) { name = root.name + "-caption", pickingMode = PickingMode.Ignore };
-            caption.AddToClassList("hero-equipment-slot-caption");
-            // Подписи — отдельным слоем над всеми ячейками (добавляются в
-            // панель после цикла), чтобы соседняя ячейка их не закрывала.
-            captions.Add(caption);
 
             HeroEquipmentSlotView view = new HeroEquipmentSlotView
             {
                 Slot = slot,
                 Root = root,
                 Icon = icon,
-                Caption = caption,
                 Placeholder = Resources.Load<Sprite>(HeroEquipmentResources + HeroEquipmentPlaceholderName(slot))
             };
             heroEquipmentSlots.Add(view);
             root.RegisterCallback<PointerDownEvent>(evt => OnHeroEquipmentSlotPointerDown(evt, view));
-            root.RegisterCallback<PointerEnterEvent>(_ =>
-            {
-                if (!heroDragging)
-                    ShowHeroEquipmentHint(DescribeHeroEquipmentSlot(view.Slot));
-            });
-            root.RegisterCallback<PointerLeaveEvent>(_ =>
-            {
-                if (!heroDragging)
-                    ShowHeroEquipmentHint(null);
-            });
         }
-        foreach (Label caption in captions)
-            heroEquipmentPanel.Add(caption);
 
         heroEquipmentHost.RegisterCallback<GeometryChangedEvent>(_ => ApplyHeroEquipmentLayout());
         if (heroScreenUnitCard != null)
@@ -195,9 +175,6 @@ public partial class PrototypeUIController
                     c.z / HeroEquipmentArtWidth, c.z / HeroEquipmentArtHeight);
             }
             UILayoutEquipmentPanel.ApplySlot(view.Root, normalized);
-            // Подпись — под ячейкой, по её центру, шире самой ячейки.
-            UILayoutEquipmentPanel.ApplySlot(view.Caption, new Rect(normalized.center.x - 0.16f, normalized.yMax, 0.32f, 0.03f));
-            view.Caption.style.height = StyleKeyword.Auto;
         }
     }
 
@@ -232,10 +209,7 @@ public partial class PrototypeUIController
             view.Root.style.backgroundImage = frame != null ? new StyleBackground(frame) : new StyleBackground(StyleKeyword.None);
             view.Icon.style.display = filled ? DisplayStyle.Flex : DisplayStyle.None;
             SetHeroItemIcon(view.Icon, definition);
-            view.Root.tooltip = DescribeHeroEquipmentSlot(view.Slot) + "\nЛКМ — выбрать ячейку, ПКМ — сведения, двойной щелчок — снять.";
         }
-        if (!heroDragging)
-            ShowHeroEquipmentHint(null);
     }
 
     private bool IsTwoHandedInMainHand(string personId)
@@ -245,37 +219,25 @@ public partial class PrototypeUIController
         return definition != null && definition.TwoHanded;
     }
 
-    private string HeroEquipmentDefaultHint()
-    {
-        string selected = heroEquipmentSelectedSlot != ItemSlot.None
-            ? "Выбрана ячейка «" + EquipmentSlots.Caption(heroEquipmentSelectedSlot, true) + "» — выберите для неё вещь в сумке. "
-            : string.Empty;
-        return selected + "Перетащите вещь из сумки в подходящую ячейку или выберите ячейку и вещь. «Оружие 2» пока без боевых чисел.";
-    }
-
     private void ShowHeroEquipmentHint(string text, string state = null)
     {
         if (heroEquipmentHint == null)
             return;
-        heroEquipmentHint.text = string.IsNullOrEmpty(text) ? HeroEquipmentDefaultHint() : text;
+        heroEquipmentHint.text = text;
+        heroEquipmentHint.style.display = string.IsNullOrEmpty(text) ? DisplayStyle.None : DisplayStyle.Flex;
         heroEquipmentHint.EnableInClassList("hero-equipment-hint--ok", state == "ok");
         heroEquipmentHint.EnableInClassList("hero-equipment-hint--bad", state == "bad");
     }
 
-    // Что в ячейке и что она принимает — для подсказки по наведению.
-    private string DescribeHeroEquipmentSlot(ItemSlot slot)
+    private void ShowEmptyHeroEquipmentSlotPopup(ItemSlot slot, string personId)
     {
-        string caption = EquipmentSlots.Caption(slot, true);
-        CommanderData commander = gameState?.GetSelectedCommander();
-        ItemInstanceData item = commander != null ? ItemService.Equipped(gameState, commander.Id, slot) : null;
-        ItemDefinition definition = item != null ? ItemCatalog.Find(item.ItemId) : null;
-        string inert = slot == ItemSlot.Weapon2 ? " Пока без боевых чисел: в бою действует «Оружие 1»." : string.Empty;
-        if (definition == null && slot == ItemSlot.Weapon2 && commander != null && IsTwoHandedInMainHand(commander.Id))
-            return caption + " — занята: в первой руке двуручное оружие.";
-        if (definition == null)
-            return caption + " — пусто. Принимает " + EquipmentSlots.AcceptsLabel(slot) + "." + inert;
-        string effect = EffectText(definition);
-        return caption + ": " + definition.Name + (effect.Length > 0 ? " (" + effect + ")" : string.Empty) + "." + inert;
+        bool blocked = slot == ItemSlot.Weapon2 && IsTwoHandedInMainHand(personId);
+        string text = blocked
+            ? "В первой руке двуручное оружие."
+            : "Принимает " + EquipmentSlots.AcceptsLabel(slot) + ".";
+        if (slot == ItemSlot.Weapon2 && !blocked)
+            text += " Боевые числа берутся из «Оружия 1».";
+        ShowHeroInfoPopup(EquipmentSlots.Caption(slot, true), blocked ? "Ячейка занята" : "Пустая ячейка", text);
     }
 
     // ------------------------------------------------------------------
@@ -293,7 +255,9 @@ public partial class PrototypeUIController
         if (evt.button == 1)
         {
             if (item != null)
-                ShowHeroItemPopup(item);
+                ShowHeroItemPopup(item, view.Slot);
+            else
+                ShowEmptyHeroEquipmentSlotPopup(view.Slot, commander.Id);
             return;
         }
         if (evt.button != 0)
@@ -322,8 +286,8 @@ public partial class PrototypeUIController
         RefreshHeroScreen();
     }
 
-    // Подробности выбранной ячейки — в блоке под сумкой.
-    private bool RenderHeroEquipmentSlotDetails()
+    // Под сумкой остаются выбор цели и действие для надетой вещи.
+    private bool RenderSelectedHeroEquipmentSlot()
     {
         CommanderData commander = gameState.GetSelectedCommander();
         if (heroEquipmentSelectedSlot == ItemSlot.None || commander == null || HeroItemsTargetPersonId != commander.Id)
@@ -331,18 +295,11 @@ public partial class PrototypeUIController
 
         ItemSlot slot = heroEquipmentSelectedSlot;
         ItemInstanceData item = ItemService.Equipped(gameState, commander.Id, slot);
-        ItemDefinition definition = item != null ? ItemCatalog.Find(item.ItemId) : null;
-        string caption = EquipmentSlots.Caption(slot, true);
-        string inert = slot == ItemSlot.Weapon2 ? " Пока без боевых чисел: в бою действует «Оружие 1»." : string.Empty;
-        if (definition == null)
-        {
-            heroBagDetailsName.text = caption + " — пусто";
-            heroBagDetailsText.text = "Принимает " + EquipmentSlots.AcceptsLabel(slot) + ". Выберите вещь в сумке — она наденется сюда, или перетащите её в ячейку." + inert;
+        heroBagDetailsName.text = "Выбрана ячейка «" + EquipmentSlots.Caption(slot, true) + "»";
+        heroBagDetailsText.text = "ПКМ — сведения о ячейке.";
+        if (item == null)
             return true;
-        }
 
-        heroBagDetailsName.text = caption + ": " + definition.Name;
-        heroBagDetailsText.text = Join(HeroItemKindLabel(definition) + ". " + EffectText(definition), inert.Trim());
         string instanceId = item.InstanceId;
         AddHeroItemButton(heroBagDetailsActions, "Снять", () =>
             RunHeroCardCommand(ItemService.TryUnequip(gameState, instanceId, out string message), message));

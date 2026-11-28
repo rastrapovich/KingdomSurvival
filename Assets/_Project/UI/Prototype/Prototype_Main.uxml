@@ -554,8 +554,8 @@
                                 <ui:VisualElement name="hero-screen-equipment-ring-2" class="hero-equipment-slot" />
                                 <ui:VisualElement name="hero-screen-equipment-boots" class="hero-equipment-slot" />
                             </ui:VisualElement>
+                            <ui:Label name="hero-screen-equipment-hint" class="hero-equipment-hint ks-muted-text" picking-mode="Ignore" />
                         </ui:VisualElement>
-                        <ui:Label name="hero-screen-equipment-hint" class="hero-equipment-hint ks-muted-text" />
                         <ui:VisualElement name="hero-screen-gear-doll" class="hero-gear-doll">
                             <ui:VisualElement name="hero-screen-gear-doll-row" class="hero-gear-doll-row">
                                 <ui:VisualElement name="hero-screen-gear-doll-left" class="hero-gear-doll-side hero-gear-doll-side--hand">

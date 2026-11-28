@@ -375,7 +375,7 @@ public partial class PrototypeUIController
         if (definition == null || item.Slot != ItemSlot.None)
         {
             heroBagSelectedId = null;
-            if (RenderHeroEquipmentSlotDetails())
+            if (RenderSelectedHeroEquipmentSlot())
                 return;
             heroBagDetailsName.text = "Выберите вещь";
             heroBagDetailsText.text = "Клик — выбрать, правая кнопка — подробные сведения. Вещь можно перетащить в ячейку.";
@@ -487,7 +487,7 @@ public partial class PrototypeUIController
     // предметов, — вид, описание, происхождение, механика, применения, цена.
     // ------------------------------------------------------------------
 
-    private void ShowHeroItemPopup(ItemInstanceData item)
+    private void ShowHeroItemPopup(ItemInstanceData item, ItemSlot equippedHeroSlot = ItemSlot.None)
     {
         ItemDefinition definition = item != null ? ItemCatalog.Find(item.ItemId) : null;
         if (definition == null || heroItemPopup == null)
@@ -496,10 +496,13 @@ public partial class PrototypeUIController
         heroItemPopupIcon.style.display = DisplayStyle.Flex;
         heroItemPopupName.text = definition.Name;
         heroItemPopupKind.text = HeroItemKindLabel(definition) +
-                                 (definition.IsWearable ? " · " + SlotCaption(definition) : string.Empty) +
+                                 (equippedHeroSlot != ItemSlot.None ? " · " + EquipmentSlots.Caption(equippedHeroSlot, true) :
+                                     definition.IsWearable ? " · " + SlotCaption(definition) : string.Empty) +
                                  (definition.Unique ? " · одна на мир" : string.Empty);
         heroItemPopupText.text = string.Join("\n\n", ItemInfoLines(definition, item,
             definition.Price > 0 ? "Цена: " + definition.Price + " зол. (торговцы платят меньше)." : "Цены нет."));
+        if (equippedHeroSlot == ItemSlot.Weapon2)
+            heroItemPopupText.text = "В этой ячейке вещь не даёт боевых чисел. В бою действует «Оружие 1».\n\n" + heroItemPopupText.text;
         heroItemPopup.style.display = DisplayStyle.Flex;
         heroItemPopup.BringToFront();
     }

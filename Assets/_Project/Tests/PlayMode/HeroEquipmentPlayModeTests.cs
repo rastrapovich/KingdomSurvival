@@ -10,8 +10,8 @@ using UnityEngine.TestTools;
 using UnityEngine.UIElements;
 
 // Канон §13.2 v1.72: экипировка Командира на настоящей сцене. Девять
-// подписанных ячеек поверх рисунка 3:4, кликабельность по прямоугольнику
-// ячейки при 1920×1080 и 1280×720, перетаскивание настоящими событиями
+// ячеек поверх рисунка 3:4, стабильность при наведении, сведения по ПКМ,
+// кликабельность при 1920×1080 и 1280×720, перетаскивание событиями
 // указателя (из сумки в ячейку, в неподходящую ячейку, из ячейки в сумку),
 // отмена мимо цели, карточка бойца с тремя ячейками и повторное применение
 // раскладки. Снимки — при KS_SCREENSHOT_DIR.
@@ -68,9 +68,9 @@ public sealed class HeroEquipmentPlayModeTests
 
     // Настоящие события указателя через панель: цель выбирает поиск
     // элемента под курсором, как при работе мышью.
-    private static void SendMouse(VisualElement root, EventType type, Vector2 position, int clickCount = 1)
+    private static void SendMouse(VisualElement root, EventType type, Vector2 position, int button = 0)
     {
-        Event system = new Event { type = type, mousePosition = position, button = 0, clickCount = clickCount };
+        Event system = new Event { type = type, mousePosition = position, button = button, clickCount = 1 };
         EventBase evt;
         if (type == EventType.MouseDown)
             evt = PointerDownEvent.GetPooled(system);
@@ -109,13 +109,13 @@ public sealed class HeroEquipmentPlayModeTests
             VisualElement slot = Slot(root, id);
             Rect r = slot.worldBound;
             Assert.AreEqual(DisplayStyle.Flex, slot.resolvedStyle.display, label + ": " + id);
-            Assert.Greater(r.width, 10f, label + ": " + id + " имеет размер.");
-            Assert.AreEqual(r.width, r.height, 0.6f, label + ": " + id + " квадратная.");
+            Assert.Greater(r.width, 10f, label + ": " + id + " имеет ширину.");
+            Assert.Greater(r.height, 10f, label + ": " + id + " имеет высоту.");
             Assert.That(art.Contains(r.center), label + ": " + id + " на рисунке.");
             VisualElement picked = root.panel.Pick(r.center);
             Assert.IsTrue(picked == slot || slot.Contains(picked), label + ": щелчок в центр попадает в " + id + " (попал в " + picked?.name + ").");
-            Label caption = root.Q<Label>(slot.name + "-caption");
-            Assert.IsFalse(string.IsNullOrEmpty(caption?.text), label + ": у " + id + " есть подпись.");
+            Assert.IsNull(root.Q<Label>(slot.name + "-caption"), label + ": у " + id + " нет подписи.");
+            Assert.IsTrue(string.IsNullOrEmpty(slot.tooltip), label + ": у " + id + " нет подсказки по наведению.");
         }
     }
 
@@ -201,12 +201,47 @@ public sealed class HeroEquipmentPlayModeTests
         yield return Click(root.Q<Button>("hero-screen-tab-gear"));
         yield return Frames(4);
 
-        // Девять подписанных ячеек на рисунке; у Командира кукла бойца скрыта.
+        // Девять ячеек на рисунке; у Командира кукла бойца скрыта.
         Assert.AreEqual(DisplayStyle.None, root.Q("hero-screen-gear-doll-row").resolvedStyle.display, "Кукла из трёх ячеек скрыта.");
         AssertSlotsOnArt(root, "окно");
         Assert.IsTrue(Slot(root, "main-hand").ClassListContains("hero-equipment-slot--filled"), "Меч в первой руке.");
         Assert.IsTrue(Slot(root, "helmet").ClassListContains("hero-equipment-slot--empty"), "Шлем пуст — силуэт.");
         Dictionary<string, Rect> before = NormalizedSlots(root);
+
+        VisualElement panel = root.Q("hero-screen-equipment-panel");
+        VisualElement hint = root.Q("hero-screen-equipment-hint");
+        VisualElement popup = root.Q("hero-screen-item-popup");
+        Label popupName = root.Q<Label>("hero-screen-item-popup-name");
+        Label popupText = root.Q<Label>("hero-screen-item-popup-text");
+        Rect artBeforeHover = panel.worldBound;
+        Dictionary<string, Rect> slotsBeforeHover = SlotIds.ToDictionary(id => id, id => Slot(root, id).worldBound);
+        foreach (string id in SlotIds)
+        {
+            SendMouse(root, EventType.MouseMove, slotsBeforeHover[id].center);
+            yield return Frames(3);
+            Assert.AreEqual(artBeforeHover, panel.worldBound, id + ": наведение не сдвигает рисунок.");
+            Assert.AreEqual(slotsBeforeHover[id], Slot(root, id).worldBound, id + ": наведение не сдвигает ячейку.");
+            Assert.AreEqual(DisplayStyle.None, hint.resolvedStyle.display, id + ": под рисунком нет подсказки.");
+            Assert.AreEqual(DisplayStyle.None, popup.resolvedStyle.display, id + ": окно сведений закрыто.");
+        }
+
+        Vector2 helmetCenter = slotsBeforeHover["helmet"].center;
+        SendMouse(root, EventType.MouseDown, helmetCenter, button: 1);
+        SendMouse(root, EventType.MouseUp, helmetCenter, button: 1);
+        yield return Frames(3);
+        Assert.AreEqual(DisplayStyle.Flex, popup.resolvedStyle.display, "ПКМ открывает сведения о пустой ячейке.");
+        Assert.AreEqual("Шлем", popupName.text);
+        StringAssert.Contains("Принимает", popupText.text);
+        Assert.AreEqual(artBeforeHover, panel.worldBound, "Окно сведений не сдвигает рисунок.");
+        yield return Click(root.Q<Button>("hero-screen-item-popup-close"));
+
+        Vector2 swordCenter = slotsBeforeHover["main-hand"].center;
+        SendMouse(root, EventType.MouseDown, swordCenter, button: 1);
+        SendMouse(root, EventType.MouseUp, swordCenter, button: 1);
+        yield return Frames(3);
+        Assert.AreEqual(DisplayStyle.Flex, popup.resolvedStyle.display, "ПКМ открывает сведения о надетой вещи.");
+        Assert.AreEqual(ItemCatalog.Find(sword.ItemId).Name, popupName.text);
+        yield return Click(root.Q<Button>("hero-screen-item-popup-close"));
 
         foreach ((int width, int height) in new[] { (1920, 1080), (1280, 720) })
         {
@@ -215,9 +250,22 @@ public sealed class HeroEquipmentPlayModeTests
                 AssertSlotsOnArt(r, width + "×" + height);
                 Dictionary<string, Rect> now = NormalizedSlots(r);
                 foreach (string id in SlotIds)
-                    Assert.AreEqual(before[id].center.x, now[id].center.x, 0.01f, id + ": ячейка не уехала по X при " + width + "×" + height);
+                {
+                    string slotAtResolution = id + " при " + width + "×" + height;
+                    Assert.AreEqual(before[id].center.x, now[id].center.x, 0.01f, slotAtResolution + ": центр X.");
+                    Assert.AreEqual(before[id].center.y, now[id].center.y, 0.01f, slotAtResolution + ": центр Y.");
+                    Assert.AreEqual(before[id].width, now[id].width, 0.01f, slotAtResolution + ": ширина.");
+                    Assert.AreEqual(before[id].height, now[id].height, 0.01f, slotAtResolution + ": высота.");
+                }
             });
         }
+
+        SendMouse(root, EventType.MouseDown, Slot(root, "helmet").worldBound.center);
+        SendMouse(root, EventType.MouseUp, Slot(root, "helmet").worldBound.center);
+        yield return Frames(3);
+        Assert.IsTrue(Slot(root, "helmet").ClassListContains("hero-equipment-slot--selected"), "ЛКМ выбирает ячейку.");
+        Assert.AreEqual(DisplayStyle.None, popup.resolvedStyle.display, "ЛКМ сохраняет окно сведений закрытым.");
+        Assert.AreEqual(DisplayStyle.None, hint.resolvedStyle.display, "ЛКМ не показывает описание под рисунком.");
 
         // Перетаскивание топора из сумки во вторую руку.
         VisualElement axeCell = root.Q("hero-bag-cell-" + axe.InstanceId);
@@ -237,6 +285,7 @@ public sealed class HeroEquipmentPlayModeTests
         // подсвечена и подсказка называет действие.
         VisualElement ringCell = root.Q("hero-bag-cell-" + ring.InstanceId);
         Vector2 ringTo = Slot(root, "ring-2").worldBound.center;
+        Rect artBeforeDrag = panel.worldBound;
         SendMouse(root, EventType.MouseDown, ringCell.worldBound.center);
         yield return Frames(1);
         SendMouse(root, EventType.MouseDrag, (ringCell.worldBound.center + ringTo) * 0.5f);
@@ -245,6 +294,7 @@ public sealed class HeroEquipmentPlayModeTests
         yield return Frames(2);
         Assert.IsTrue(Slot(root, "ring-2").ClassListContains("hero-equipment-slot--drop-ok"), "Подходящая цель подсвечена.");
         Assert.IsTrue(Slot(root, "helmet").ClassListContains("hero-equipment-slot--can-drop") == false, "Шлем кольцо не принимает.");
+        Assert.AreEqual(artBeforeDrag, panel.worldBound, "Подсказка при перетаскивании не меняет размер рисунка.");
         StringAssert.Contains("Кольцо 2", root.Q<Label>("hero-screen-equipment-hint").text);
         yield return AtResolution(main, 1920, 1080, "hero_gear_drag_ring", _ => { });
         SendMouse(root, EventType.MouseUp, ringTo);
@@ -259,7 +309,7 @@ public sealed class HeroEquipmentPlayModeTests
 
         // Отпускание мимо — ничего не меняется, подсветки не остаётся.
         ringCell = root.Q("hero-bag-cell-" + ring.InstanceId);
-        yield return Drag(root, ringCell.worldBound.center, root.Q("hero-screen-equipment-hint").worldBound.center + new Vector2(0f, -400f));
+        yield return Drag(root, ringCell.worldBound.center, root.Q("hero-screen-tab-gear").worldBound.center);
         Assert.AreEqual(ItemSlot.None, ring.Slot, "Мимо цели — вещь на месте.");
         Assert.IsNull(root.Q("hero-equipment-drag-ghost"), "Иконка перетаскивания убрана.");
         foreach (string id in SlotIds)

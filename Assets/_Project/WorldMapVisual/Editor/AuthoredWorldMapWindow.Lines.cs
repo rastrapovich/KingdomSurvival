@@ -75,6 +75,7 @@ namespace KingdomSurvival.WorldMapVisual.Editor
             if (tool == next)
                 return;
             FinishLine();
+            FinishRandomRelief();
             tool = next;
             selectedVillage = -1;
             selectedLine = -1;

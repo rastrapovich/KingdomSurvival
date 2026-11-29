@@ -118,6 +118,7 @@ namespace KingdomSurvival.WorldMapVisual.Editor
             if (asset == null)
                 return;
             asset.Data.Invalidate();
+            randomSource = null;
             MarkChanged(false);
             Repaint();
         }
@@ -237,7 +238,12 @@ namespace KingdomSurvival.WorldMapVisual.Editor
 
         private void DrawReliefInspector()
         {
-            reliefLedgeMode = GUILayout.Toolbar(reliefLedgeMode ? 1 : 0, new[] { "Кисть", "Уступ" }) == 1;
+            SetReliefMode(GUILayout.Toolbar(ReliefModeIndex, new[] { "Кисть", "Уступ", "Случайно" }));
+            if (reliefRandomMode)
+            {
+                DrawRandomReliefInspector();
+                return;
+            }
             if (reliefLedgeMode)
             {
                 DrawLedgeInspector();
@@ -451,6 +457,7 @@ namespace KingdomSurvival.WorldMapVisual.Editor
             DrawLines(local);
             DrawPlaces(local);
             DrawStories(local);
+            DrawRandomArea(local);
             DrawMarkers(local);
             DrawBrushCursor();
             GUI.EndClip();
@@ -555,7 +562,7 @@ namespace KingdomSurvival.WorldMapVisual.Editor
 
         private void DrawBrushCursor()
         {
-            if (!(tool == Tool.Relief && !reliefLedgeMode) && !(tool == Tool.Terrain && !fillMode) && !(tool == Tool.Zones && zoneBrush != ZoneBrush.Fill) && !(tool == Tool.Places && placeMode == PlaceMode.Decor && scatterBrush))
+            if (!(tool == Tool.Relief && !reliefLedgeMode && !reliefRandomMode) && !(tool == Tool.Terrain && !fillMode) && !(tool == Tool.Zones && zoneBrush != ZoneBrush.Fill) && !(tool == Tool.Places && placeMode == PlaceMode.Decor && scatterBrush))
                 return;
             Vector2 mouse = Event.current.mousePosition;
             if (!canvasRect.Contains(mouse) || texture == null)
@@ -653,6 +660,7 @@ namespace KingdomSurvival.WorldMapVisual.Editor
                 draggingFord = false;
                 draggingObject = false;
                 draggingStory = false;
+                RandomPointerUp();
                 GUIUtility.hotControl = 0;
                 Undo.CollapseUndoOperations(strokeGroup);
                 e.Use();
@@ -723,6 +731,11 @@ namespace KingdomSurvival.WorldMapVisual.Editor
         {
             WorldMapHexCell cell = Data.Grid.CellAtPixel(px, py);
             int index = Data.Grid.IndexOf(cell);
+            if (IsRandomReliefMode)
+            {
+                RandomPointerDown(px, py);
+                return;
+            }
             if (IsLineTool)
             {
                 LinePointerDown(px, py, e);
@@ -805,6 +818,11 @@ namespace KingdomSurvival.WorldMapVisual.Editor
         private void OnPointerDrag(double px, double py, Event e)
         {
             WorldMapHexCell cell = Data.Grid.CellAtPixel(px, py);
+            if (IsRandomReliefMode)
+            {
+                RandomPointerDrag(px, py);
+                return;
+            }
             if (IsLineTool)
             {
                 LinePointerDrag(px, py, e);

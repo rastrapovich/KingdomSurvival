@@ -716,7 +716,7 @@ public sealed class WorldMapGroupsWindow : EditorWindow
                 recolorOriginal = new Texture2D(w, h, TextureFormat.RGBA32, false) { hideFlags = HideFlags.HideAndDontSave };
                 recolorOriginal.SetPixels32(pixels);
                 recolorOriginal.Apply();
-                WorldMapFigureRecolor.RecolorPixels(pixels, recipe);
+                WorldMapFigureRecolor.RecolorPixels(pixels, w, recipe);
                 recolorPreview = new Texture2D(w, h, TextureFormat.RGBA32, false) { hideFlags = HideFlags.HideAndDontSave };
                 recolorPreview.SetPixels32(pixels);
                 recolorPreview.Apply();

@@ -135,10 +135,65 @@ namespace KingdomSurvival.AnimationDatabase.Editor
             return Color.HSVToRGB(nh, ns, nv);
         }
 
-        public static void RecolorPixels(Color32[] pixels, WorldMapRecolorRecipe recipe)
+        public static void RecolorPixels(Color32[] pixels, WorldMapRecolorRecipe recipe) =>
+            RecolorPixels(pixels, 0, recipe);
+
+        // width > 0 — второй проход по соседству: тёплые переходные пиксели
+        // между тушевым контуром и тканью (оттенок 9…24°, как у кожи обуви)
+        // по цвету от кожи не отличить, но вокруг них — перекрашенная ткань.
+        // Пиксель, у которого не меньше трёх из восьми соседей — плащ,
+        // получает цвет плаща пропорционально их доле. Обувь и перчатки
+        // отделены от плаща контуром и окружены своей кожей.
+        public static void RecolorPixels(Color32[] pixels, int width, WorldMapRecolorRecipe recipe)
         {
+            Color32[] source = width > 0 ? (Color32[])pixels.Clone() : null;
             for (int i = 0; i < pixels.Length; i++)
                 pixels[i] = RecolorPixel(pixels[i], recipe);
+            if (width <= 0)
+                return;
+
+            int height = pixels.Length / width;
+            bool[] cloth = new bool[pixels.Length];
+            for (int i = 0; i < pixels.Length; i++)
+                cloth[i] = source[i].a > 0 && IsCloakTone(source[i]) && Recolored(source[i], pixels[i]);
+            for (int y = 1; y < height - 1; y++)
+            for (int x = 1; x < width - 1; x++)
+            {
+                int i = y * width + x;
+                Color32 s = source[i];
+                if (s.a == 0 || cloth[i])
+                    continue;
+                Color.RGBToHSV(s, out float h, out float sat, out float v);
+                float hueDeg = Mathf.Repeat(h * 360f + 180f, 360f) - 180f;
+                if (hueDeg < -6f || hueDeg > 24f || sat < 0.25f || v < 0.12f)
+                    continue;
+                int count = 0;
+                for (int dy = -1; dy <= 1; dy++)
+                for (int dx = -1; dx <= 1; dx++)
+                    if ((dx != 0 || dy != 0) && cloth[i + dy * width + dx])
+                        count++;
+                if (count < 3)
+                    continue;
+                Color target = Remap(h, sat, v, CloakHue, CloakSat, CloakVal, recipe.Cloak, recipe.HueVariation);
+                Color32 output = Color.Lerp(pixels[i], target, Mathf.Clamp01(count / 5f));
+                output.a = s.a;
+                pixels[i] = output;
+            }
+        }
+
+        // Перекрас заметно сдвинул цвет (больше половины веса ткани).
+        private static bool Recolored(Color32 before, Color32 after)
+        {
+            int d = Mathf.Abs(before.r - after.r) + Mathf.Abs(before.g - after.g) + Mathf.Abs(before.b - after.b);
+            return d > 40;
+        }
+
+        // Пиксель ткани плаща (а не поддёвки): красно-тёплый диапазон.
+        private static bool IsCloakTone(Color32 c)
+        {
+            Color.RGBToHSV(c, out float h, out float s, out float _);
+            float hueDeg = Mathf.Repeat(h * 360f + 180f, 360f) - 180f;
+            return hueDeg > -10f && hueDeg < 25f && s > 0.18f;
         }
 
         // Новый набор карты: копия source с перекрашенными атласами в папке
@@ -261,7 +316,7 @@ namespace KingdomSurvival.AnimationDatabase.Editor
                 if (!texture.LoadImage(bytes, false))
                     throw new InvalidOperationException("Не удалось прочитать " + sourcePath);
                 Color32[] pixels = texture.GetPixels32();
-                RecolorPixels(pixels, recipe);
+                RecolorPixels(pixels, texture.width, recipe);
                 texture.SetPixels32(pixels);
                 texture.Apply(false, false);
                 File.WriteAllBytes(targetPath, texture.EncodeToPNG());
@@ -307,6 +362,119 @@ namespace KingdomSurvival.AnimationDatabase.Editor
         {
             int created = CreateDefaults();
             Debug.Log("[WorldMapFigureRecolor] перекрашено наборов: " + created);
+        }
+
+        // Проверка перекрасов: размеры и альфа каждого атласа совпадают с
+        // исходными попиксельно; лист «герой | облики» (первый кадр ходьбы
+        // вперёд) — Library/WorldMapRecolorCheck.png.
+        // Unity.exe -batchmode -executeMethod ...WorldMapFigureRecolor.VerifyDefaultsBatch
+        public static void VerifyDefaultsBatch()
+        {
+            WorldMapAnimationDatabaseAsset database = AssetDatabase.LoadAssetAtPath<WorldMapAnimationDatabaseAsset>(WorldMapAnimationDatabaseAsset.AssetPath);
+            WorldMapAnimationSetData hero = database != null ? database.FindSet(database.HeroSetId) : null;
+            if (hero == null)
+                throw new InvalidOperationException("Нет набора героя.");
+            int atlases = 0, mismatches = 0;
+            List<string> problems = new List<string>();
+            foreach (WorldMapRecolorRecipe recipe in DefaultRecipes())
+            {
+                WorldMapAnimationSetData set = database.FindSet(recipe.SetId);
+                if (set == null)
+                {
+                    problems.Add("нет набора " + recipe.SetId);
+                    continue;
+                }
+                HashSet<string> seen = new HashSet<string>(StringComparer.Ordinal);
+                foreach (Sprite frame in EnumerateFrames(hero.Animation))
+                {
+                    string source = AssetDatabase.GetAssetPath(frame);
+                    if (!seen.Add(source))
+                        continue;
+                    string target = AnimationsFolder + "/" + recipe.SetId + "/" + Path.GetFileName(source);
+                    Color32[] a = ReadPixels(source, out int aw, out int ah);
+                    Color32[] b = File.Exists(target) ? ReadPixels(target, out int bw, out int bh) : null;
+                    atlases++;
+                    if (b == null || a.Length != b.Length)
+                    {
+                        problems.Add(target + ": нет файла или другой размер");
+                        continue;
+                    }
+                    for (int i = 0; i < a.Length; i++)
+                        if (a[i].a != b[i].a)
+                            mismatches++;
+                }
+            }
+
+            // Лист сравнения.
+            Sprite first = hero.Animation.FindFrames(CreatureAnimationAction.Walk, CreatureAnimationDirection.Front)?.Frames[0] ?? hero.Animation.FindFirstFrame();
+            string firstPath = AssetDatabase.GetAssetPath(first);
+            Rect r = first.rect;
+            // Обрезка по силуэту кадра (с полями) и увеличение ×3 —
+            // детали ткани и контура видны.
+            {
+                Color32[] src = ReadPixels(firstPath, out int sw, out int _);
+                int x0 = int.MaxValue, y0 = int.MaxValue, x1 = -1, y1 = -1;
+                for (int y = 0; y < (int)r.height; y++)
+                for (int x = 0; x < (int)r.width; x++)
+                {
+                    if (src[((int)r.y + y) * sw + (int)r.x + x].a == 0)
+                        continue;
+                    x0 = Mathf.Min(x0, x); x1 = Mathf.Max(x1, x);
+                    y0 = Mathf.Min(y0, y); y1 = Mathf.Max(y1, y);
+                }
+                if (x1 >= 0)
+                {
+                    x0 = Mathf.Max(0, x0 - 6); y0 = Mathf.Max(0, y0 - 6);
+                    x1 = Mathf.Min((int)r.width - 1, x1 + 6); y1 = Mathf.Min((int)r.height - 1, y1 + 6);
+                    r = new Rect(r.x + x0, r.y + y0, x1 - x0 + 1, y1 - y0 + 1);
+                }
+            }
+            const int zoom = 3;
+            WorldMapRecolorRecipe[] recipes = DefaultRecipes();
+            int w = (int)r.width, h = (int)r.height, n = recipes.Length + 1;
+            Texture2D sheet = new Texture2D(w * n * zoom, h * zoom, TextureFormat.RGBA32, false);
+            Color32 paper = new Color32(212, 199, 168, 255);
+            Color32[] fill = new Color32[w * n * h * zoom * zoom];
+            for (int i = 0; i < fill.Length; i++)
+                fill[i] = paper;
+            sheet.SetPixels32(fill);
+            for (int k = 0; k < n; k++)
+            {
+                string path = k == 0 ? firstPath : AnimationsFolder + "/" + recipes[k - 1].SetId + "/" + Path.GetFileName(firstPath);
+                Color32[] px = ReadPixels(path, out int tw, out int th);
+                for (int y = 0; y < h; y++)
+                for (int x = 0; x < w; x++)
+                {
+                    Color32 c = px[((int)r.y + y) * tw + (int)r.x + x];
+                    Color32 bg = paper;
+                    float t = c.a / 255f;
+                    Color mixed = Color.Lerp(bg, c, t);
+                    for (int dy = 0; dy < zoom; dy++)
+                    for (int dx = 0; dx < zoom; dx++)
+                        sheet.SetPixel((k * w + x) * zoom + dx, y * zoom + dy, mixed);
+                }
+            }
+            sheet.Apply();
+            File.WriteAllBytes("Library/WorldMapRecolorCheck.png", sheet.EncodeToPNG());
+            UnityEngine.Object.DestroyImmediate(sheet);
+            Debug.Log("[WorldMapFigureRecolor] проверено атласов: " + atlases + ", расхождений альфы: " + mismatches +
+                      (problems.Count > 0 ? ", проблемы: " + string.Join("; ", problems) : ", проблем нет"));
+        }
+
+        private static Color32[] ReadPixels(string path, out int width, out int height)
+        {
+            Texture2D texture = new Texture2D(2, 2, TextureFormat.RGBA32, false, false);
+            try
+            {
+                texture.LoadImage(File.ReadAllBytes(path), false);
+                width = texture.width;
+                height = texture.height;
+                return texture.GetPixels32();
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(texture);
+            }
         }
 
         public static int CreateDefaults()

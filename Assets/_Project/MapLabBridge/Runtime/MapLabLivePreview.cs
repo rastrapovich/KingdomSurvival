@@ -28,6 +28,13 @@ namespace KingdomSurvival.MapLabBridge
         public string Stage = string.Empty;
         public double BuildMs;
         public bool Done;
+        // Покраска этой сборки (пиксели тайлов сохранены) — для следующей.
+        public MapLabTiledPainter.Result Paint;
+        // Сколько тайлов перекрашено (-1 — полная покраска) и всего тайлов.
+        public int RepaintedTiles = -1;
+        public int TotalTiles;
+        // Этапы сборки MapLab (мс) — для замеров.
+        public string Phases = string.Empty;
 
         private GameObject cameraObject, mapObject;
         private MapLabSettings settings;
@@ -40,8 +47,15 @@ namespace KingdomSurvival.MapLabBridge
 
         public float Progress => view != null ? view.BuildProgress : 0f;
 
-        // Начать сборку. texelsPerUnit — плотность снимка (ниже — быстрее снимок).
-        public static MapLabLivePreview Start(GeneratedWorldMap plan, float texelsPerUnit = 3f)
+        // Плотность покраски предпросмотра (ниже игровой: быстрее полная сборка).
+        public const float PaintTexelsPerUnit = 4f;
+
+        // Начать сборку. texelsPerUnit — плотность снимка. reuse — покраска
+        // прошлой сборки той же карты: перекрашивается только участок
+        // dirtyPercent (проценты полотна карты), прочее копируется. ink —
+        // тушевые линии (дольше на ~3,5 с; без неё дороги рисуются краской).
+        public static MapLabLivePreview Start(GeneratedWorldMap plan, float texelsPerUnit = 3f,
+            MapLabTiledPainter.Result reuse = null, Rect dirtyPercent = default, bool ink = false)
         {
             MapLabLivePreview p = new MapLabLivePreview { watch = Stopwatch.StartNew() };
             MapLabGameAssets assets = MapLabGameAssets.Load();
@@ -60,6 +74,11 @@ namespace KingdomSurvival.MapLabBridge
                 // покраска — обзорной плотности, без alpha-to-coverage.
                 p.settings.General.Quality = MapLabQuality.Samples129;
                 p.settings.Stage05.AlphaToCoverage = false;
+                // Без подгрузки участков: покраска целиком в тайлах, их можно
+                // переиспользовать (и подгрузка переживала бы сборку потоками).
+                p.settings.Stage05.PaintStreaming = MapLabPaintStreaming.Off;
+                p.settings.Stage03.PaintTexelsPerUnit = PaintTexelsPerUnit;
+                p.settings.Stage03.Ink = ink;
                 p.pitch = Mathf.Clamp(assets.PitchDegrees, 20f, 80f);
                 p.texels = Mathf.Clamp(texelsPerUnit, 1f, 8f);
                 p.tileSize = Mathf.Clamp(assets.TileSize, 256, 2048) / 4 * 4;
@@ -84,6 +103,15 @@ namespace KingdomSurvival.MapLabBridge
                 assets.ApplyTo(p.view);
                 p.view.CameraRig = rig;
                 p.view.Settings = p.settings;
+                p.view.KeepTilePixels = true;
+                if (reuse != null && dirtyPercent.width > 0f && dirtyPercent.height > 0f)
+                {
+                    MapLabRegionPlan.Mapping m = MapLabRegionPlan.MappingFor(plan, p.settings);
+                    Vector2 a = m.ToWorld(dirtyPercent.xMin, dirtyPercent.yMin);
+                    Vector2 b = m.ToWorld(dirtyPercent.xMax, dirtyPercent.yMax);
+                    p.view.ReusePaint = reuse;
+                    p.view.ReuseDirtyWorld = Rect.MinMaxRect(Mathf.Min(a.x, b.x), Mathf.Min(a.y, b.y), Mathf.Max(a.x, b.x), Mathf.Max(a.y, b.y));
+                }
                 p.pending = p.view.GenerateStepwise();
             }
             catch (Exception exception)
@@ -104,6 +132,13 @@ namespace KingdomSurvival.MapLabBridge
                 if (pending != null && pending.MoveNext())
                     return false;
                 pending = null;
+                Paint = view.LastTiledPaint;
+                RepaintedTiles = view.LastRepaintedTiles;
+                TotalTiles = Paint != null ? Paint.Tiles.Count : 0;
+                Phases = "пятна " + view.LastWashMs.ToString("0") + "; покраска тайлов " + (Paint != null ? Paint.Milliseconds : 0f).ToString("0") + " (поля " + (Paint != null ? Paint.FieldsMs : 0f).ToString("0") + "); ";
+                foreach (System.Collections.Generic.KeyValuePair<string, float> phase in view.Phases)
+                    if (phase.Value >= 50f)
+                        Phases += phase.Key + " " + phase.Value.ToString("0") + "; ";
                 Capture();
             }
             catch (Exception exception)

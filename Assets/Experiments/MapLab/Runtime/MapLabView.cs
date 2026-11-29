@@ -111,6 +111,19 @@ namespace KingdomSurvival.MapLab
 
         public MapLabData Data => data;
         public MapLabTiledPainter.Result LastTiledPaint { get; private set; }
+
+        // 12Ф-8 (Редактор карты): переиспользование покраски. KeepTilePixels —
+        // не выбрасывать пиксели тайлов после загрузки в текстуры (их берёт
+        // следующая сборка); ReusePaint + ReuseDirtyWorld — пошаговая сборка
+        // без подгрузки красит заново только тайлы, задевающие участок мира
+        // (x, z), остальные копирует из прежней покраски той же раскладки.
+        // По умолчанию выключено: игра и арена красят как раньше.
+        public bool KeepTilePixels;
+        public MapLabTiledPainter.Result ReusePaint;
+        public Rect ReuseDirtyWorld;
+        public int LastRepaintedTiles { get; private set; } = -1;
+        // Замер шага покраски пошаговой сборки: раскладка акварельных пятен, мс.
+        public float LastWashMs { get; private set; }
         public MapLabInk.Stats InkStats { get; private set; }
         public int ShadowShapes { get; private set; }
         public int ShadowResolution { get; private set; }
@@ -745,7 +758,8 @@ namespace KingdomSurvival.MapLab
             foreach (MapLabTiledPainter.Tile tile in result.Tiles)
             {
                 Texture2D t = MakeTileTexture(tile);
-                tile.Pixels = null;
+                if (!KeepTilePixels)
+                    tile.Pixels = null;
                 paintTiles.Add(t);
                 paintRects.Add(tile.Rect);
             }

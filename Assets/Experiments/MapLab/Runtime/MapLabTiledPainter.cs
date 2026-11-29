@@ -70,6 +70,9 @@ namespace KingdomSurvival.MapLab
             // Поверхности поверх луга (боевая арена: лёд, грязь, снег…) — в
             // базовом слое, до мазков: мазки кладутся уже их цветом.
             public IMapLabSurfacePaint Surfaces;
+            // 12Ф-8: поля покраски лениво — блоки по требованию тайлов, без
+            // предрасчёта всей карты (частичная перекраска).
+            public bool LazyFields;
         }
 
         // 12У-C: сессия покраски — общие поля, дороги и параметры; тайлы можно
@@ -99,7 +102,7 @@ namespace KingdomSurvival.MapLab
                 Settings = settings,
                 Palette = palette,
                 Options = options,
-                Fields = fields ?? new MapLabPaintFields(data, settings, palette),
+                Fields = fields ?? new MapLabPaintFields(data, settings, palette, !options.LazyFields),
                 TileWorld = tileWorld,
                 TilesPerSide = Mathf.Max(1, Mathf.CeilToInt(data.Size / tileWorld - 1e-4f)),
             };
@@ -183,6 +186,47 @@ namespace KingdomSurvival.MapLab
             // а не число тайлов.
             ParallelOptions parallel = new ParallelOptions { MaxDegreeOfParallelism = Mathf.Clamp(System.Environment.ProcessorCount, 1, 16) };
             Parallel.For(0, result.Tiles.Count, parallel, i => result.Tiles[i].Pixels = PaintTile(session, result.Tiles[i], result));
+            BuildOverview(session.Data, result);
+            result.Milliseconds = (float)watch.Elapsed.TotalMilliseconds;
+            return result;
+        }
+
+        // 12Ф-8: покраска с переиспользованием — тайлы, задевающие участок
+        // мира dirty (с запасом на мазки соседей), красятся заново; прочие
+        // копируются из previous той же раскладки (тот же шаг, число и
+        // плотность тайлов, пиксели сохранены). Раскладка другая — полная
+        // покраска. repainted — сколько тайлов покрашено.
+        public static Result PaintReusing(Session session, float texelsPerUnit, Result previous, Rect dirty, out int repainted)
+        {
+            System.Diagnostics.Stopwatch watch = System.Diagnostics.Stopwatch.StartNew();
+            Result result = new Result { Fields = session.Fields, FieldsMs = session.Fields.Milliseconds };
+            int tiles = session.TilesPerSide;
+            result.TilesPerSide = tiles;
+            result.TileWorld = session.TileWorld;
+            result.MarginUnits = session.MarginUnits;
+            for (int z = 0; z < tiles; z++)
+                for (int x = 0; x < tiles; x++)
+                    result.Tiles.Add(MakeTile(session, x, z, texelsPerUnit));
+            result.TexelsPerUnit = result.Tiles[0].Core / session.TileWorld;
+            bool compatible = previous != null && previous.TilesPerSide == tiles && previous.Tiles.Count == result.Tiles.Count &&
+                              Mathf.Abs(previous.TileWorld - session.TileWorld) < 1e-3f && previous.Tiles.Count > 0 &&
+                              previous.Tiles[0].Core == result.Tiles[0].Core;
+            float reach = session.MarginUnits + 0.5f;
+            List<int> paint = new List<int>();
+            for (int i = 0; i < result.Tiles.Count; i++)
+            {
+                Tile t = result.Tiles[i];
+                bool touched = t.Origin.x - reach <= dirty.xMax && t.Origin.x + session.TileWorld + reach >= dirty.xMin &&
+                               t.Origin.y - reach <= dirty.yMax && t.Origin.y + session.TileWorld + reach >= dirty.yMin;
+                Color32[] old = compatible ? previous.Tiles[i].Pixels : null;
+                if (!touched && old != null && old.Length == t.Size * t.Size)
+                    t.Pixels = old;
+                else
+                    paint.Add(i);
+            }
+            repainted = paint.Count;
+            ParallelOptions parallel = new ParallelOptions { MaxDegreeOfParallelism = Mathf.Clamp(System.Environment.ProcessorCount, 1, 16) };
+            Parallel.For(0, paint.Count, parallel, k => result.Tiles[paint[k]].Pixels = PaintTile(session, result.Tiles[paint[k]], result));
             BuildOverview(session.Data, result);
             result.Milliseconds = (float)watch.Elapsed.TotalMilliseconds;
             return result;

@@ -1,3 +1,4 @@
+using KingdomSurvival.MapLab;
 using KingdomSurvival.MapLabBridge;
 using UnityEditor;
 using UnityEngine;
@@ -5,37 +6,61 @@ using UnityEngine;
 namespace KingdomSurvival.WorldMapVisual.Editor
 {
     // 12Ф-8: вид «🎨 Рисунок» — живописная карта MapLab под полупрозрачной
-    // схемой. После правки (пауза PaintDelay) рисунок пересобирается в фоне
-    // по шагам (MapLabLivePreview): окно не замирает, рисовать можно дальше;
-    // готовый рисунок подменяет прежний, новая правка во время сборки
-    // запускает следующую сразу после неё. Схема по-прежнему мгновенна.
+    // схемой.
+    //  • Мгновенно: клетки, изменённые после показанного рисунка, сразу видны
+    //    схемой поверх живописи (заплатка, AuthoredWorldMapDiff).
+    //  • В фоне: через PaintDelay после правки рисунок пересобирается по шагам
+    //    (MapLabLivePreview); покраска переиспользуется вне изменённого
+    //    участка — перекрашиваются только тайлы вокруг правки. Первая сборка
+    //    и сборка после изменения размера карты — полные.
+    // Окно не замирает; новая правка во время сборки — следующая сборка сразу
+    // после неё.
     public sealed partial class AuthoredWorldMapWindow
     {
-        private const double PaintDelay = 0.8;
+        private const double PaintDelay = 0.6;
 
         private bool showPainting;
         private float schemaAlpha = 0.35f;
+        private bool paintInk;
         private MapLabLivePreview paintBuild;
+        private GeneratedWorldMap paintBuildPlan;
         private MapLabLivePreview paintShown;
+        private GeneratedWorldMap paintShownPlan;
+        private bool[] paintStale;
         private bool paintDirty = true;
         private double paintChangedAt;
         private string paintNote = string.Empty;
 
+        private bool Painted => showPainting && paintShown != null && paintShown.Tiles.Count > 0;
+
         private void DrawPaintingToolbar()
         {
-            bool on = GUILayout.Toggle(showPainting, new GUIContent("🎨 Рисунок", "Живописная карта MapLab под схемой; после правки обновляется сама в фоне"), EditorStyles.toolbarButton);
+            bool on = GUILayout.Toggle(showPainting, new GUIContent("🎨 Рисунок", "Живописная карта MapLab под схемой; правка видна сразу заплаткой схемы, живопись догоняет в фоне"), EditorStyles.toolbarButton);
             if (on != showPainting)
             {
                 showPainting = on;
+                textureDirty = true;
                 if (on && paintShown == null)
                     paintDirty = true;
                 if (on && SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Direct3D12)
                     ShowNotification(new GUIContent("Direct3D 12: после «Рисунка» Unity иногда падает при закрытии.\nНадёжно — Direct3D 11 (см. руководство Редактора карты)."), 4.0);
             }
-            if (showPainting)
+            if (!showPainting)
+                return;
+            GUILayout.Label("схема", EditorStyles.miniLabel, GUILayout.Width(36f));
+            float alpha = GUILayout.HorizontalSlider(schemaAlpha, 0f, 1f, GUILayout.Width(70f));
+            if (!Mathf.Approximately(alpha, schemaAlpha))
             {
-                GUILayout.Label("схема", EditorStyles.miniLabel, GUILayout.Width(36f));
-                schemaAlpha = GUILayout.HorizontalSlider(schemaAlpha, 0f, 1f, GUILayout.Width(70f));
+                schemaAlpha = alpha;
+                textureDirty = true;
+            }
+            bool ink = GUILayout.Toggle(paintInk, new GUIContent("тушь", "Тушевые линии в рисунке: красивее, но каждая сборка дольше на 3–4 с"), EditorStyles.toolbarButton);
+            if (ink != paintInk)
+            {
+                paintInk = ink;
+                // Другая настройка рисунка — покраску прежней сборки не переиспользовать.
+                paintShownPlan = null;
+                NotifyPaintingChanged();
             }
         }
 
@@ -43,6 +68,33 @@ namespace KingdomSurvival.WorldMapVisual.Editor
         {
             paintDirty = true;
             paintChangedAt = EditorApplication.timeSinceStartup;
+            if (showPainting)
+                RefreshStale();
+        }
+
+        // Заплатка: клетки, которые отличаются от показанного рисунка.
+        private void RefreshStale()
+        {
+            if (paintShownPlan == null)
+            {
+                paintStale = null;
+                return;
+            }
+            Data.Commit();
+            AuthoredWorldMapDiff.Result diff = AuthoredWorldMapDiff.Compare(paintShownPlan, AuthoredWorldMapBuilder.Build(Data, previewSeed), 0f);
+            paintStale = diff.Incomparable ? null : diff.Changed;
+            textureDirty = true;
+        }
+
+        // Прозрачность схемы в клетке: поверх рисунка — по ползунку, на
+        // изменённых клетках — непрозрачно.
+        private float SchemaAlphaAt(int cell)
+        {
+            if (!Painted)
+                return 1f;
+            if (paintStale == null && paintShownPlan == null)
+                return 1f;
+            return paintStale != null && cell < paintStale.Length && paintStale[cell] ? 1f : schemaAlpha;
         }
 
         private string PaintingStatus
@@ -76,7 +128,11 @@ namespace KingdomSurvival.WorldMapVisual.Editor
                 {
                     paintShown?.DestroyTiles();
                     paintShown = paintBuild;
-                    paintNote = $"Рисунок обновлён за {paintBuild.BuildMs / 1000.0:0.0} с";
+                    paintShownPlan = paintBuildPlan;
+                    paintNote = paintBuild.RepaintedTiles >= 0
+                        ? $"Рисунок обновлён за {paintBuild.BuildMs / 1000.0:0.0} с (перекрашено {paintBuild.RepaintedTiles} из {paintBuild.TotalTiles} участков)"
+                        : $"Рисунок построен за {paintBuild.BuildMs / 1000.0:0.0} с";
+                    RefreshStale();
                 }
                 else
                 {
@@ -85,6 +141,7 @@ namespace KingdomSurvival.WorldMapVisual.Editor
                     paintDirty = false;
                 }
                 paintBuild = null;
+                paintBuildPlan = null;
                 Repaint();
                 return;
             }
@@ -94,7 +151,28 @@ namespace KingdomSurvival.WorldMapVisual.Editor
             Data.Commit();
             WorldMapGeneratorAsset generator = WorldMapVisualRuntime.LoadGenerator();
             GeneratedWorldMap plan = AuthoredWorldMapStories.BuildPopulated(Data, previewSeed, generator != null ? generator.Settings : null);
-            paintBuild = MapLabLivePreview.Start(plan);
+
+            // Участок для перекраски — что изменилось с показанного рисунка.
+            MapLabTiledPainter.Result reuse = null;
+            Rect dirty = default;
+            if (paintShown?.Paint != null && paintShownPlan != null)
+            {
+                AuthoredWorldMapDiff.Result diff = AuthoredWorldMapDiff.Compare(paintShownPlan, plan);
+                if (!diff.Incomparable)
+                {
+                    if (diff.Count == 0)
+                    {
+                        // Географию правка не меняла (название, заметка) — рисунок тот же.
+                        paintShownPlan = plan;
+                        RefreshStale();
+                        return;
+                    }
+                    reuse = paintShown.Paint;
+                    dirty = Rect.MinMaxRect(diff.XMin, diff.YMin, diff.XMax, diff.YMax);
+                }
+            }
+            paintBuildPlan = plan;
+            paintBuild = MapLabLivePreview.Start(plan, 3f, reuse, dirty, paintInk);
             Repaint();
         }
 
@@ -105,13 +183,14 @@ namespace KingdomSurvival.WorldMapVisual.Editor
             paintBuild = null;
             paintShown?.DestroyTiles();
             paintShown = null;
+            paintShownPlan = null;
         }
 
-        // Холст: рисунок (если включён) и поверх — схема.
+        // Холст: рисунок (если включён) и поверх — схема (прозрачность по
+        // клеткам задана в её пикселях, SchemaAlphaAt).
         private void DrawCanvasImage(Rect local)
         {
-            bool painted = showPainting && paintShown != null && paintShown.Tiles.Count > 0;
-            if (painted && Event.current.type == EventType.Repaint)
+            if (Painted && Event.current.type == EventType.Repaint)
             {
                 foreach ((Texture2D tile, Rect percent) in paintShown.Tiles)
                 {
@@ -122,12 +201,7 @@ namespace KingdomSurvival.WorldMapVisual.Editor
                     GUI.DrawTexture(r, tile, ScaleMode.StretchToFill, false);
                 }
             }
-            Color previous = GUI.color;
-            if (painted)
-                GUI.color = new Color(1f, 1f, 1f, schemaAlpha);
-            if (!painted || schemaAlpha > 0.01f)
-                GUI.DrawTexture(local, texture, ScaleMode.StretchToFill, true);
-            GUI.color = previous;
+            GUI.DrawTexture(local, texture, ScaleMode.StretchToFill, true);
         }
     }
 }

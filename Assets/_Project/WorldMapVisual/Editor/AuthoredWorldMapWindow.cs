@@ -995,6 +995,7 @@ namespace KingdomSurvival.WorldMapVisual.Editor
                 color.a = 1f;
                 color = TintZone(color, i);
                 color = TintTravel(color, i);
+                color.a = SchemaAlphaAt(i);
                 cellColors[i] = color;
             }
             int w = texture.width;
@@ -1003,7 +1004,7 @@ namespace KingdomSurvival.WorldMapVisual.Editor
                 int cell = pixelCell[p];
                 Color32 color = cell >= 0 && cell < count ? cellColors[cell] : new Color32(0, 0, 0, 255);
                 if (showGrid && ((p % w > 0 && pixelCell[p - 1] != cell) || (p >= w && pixelCell[p - w] != cell)))
-                    color = new Color32((byte)(color.r * 0.7f), (byte)(color.g * 0.7f), (byte)(color.b * 0.7f), 255);
+                    color = new Color32((byte)(color.r * 0.7f), (byte)(color.g * 0.7f), (byte)(color.b * 0.7f), color.a);
                 pixels[p] = color;
             }
             texture.SetPixels32(pixels);

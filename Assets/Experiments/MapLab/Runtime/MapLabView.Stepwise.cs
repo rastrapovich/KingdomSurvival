@@ -163,18 +163,33 @@ namespace KingdomSurvival.MapLab
                 MapLabTiledPainter.Result painted = null;
                 Task paint = Offload(true, () =>
                 {
+                    Stopwatch washWatch = Stopwatch.StartNew();
                     if (washes)
                     {
                         washLayer = MapLabWash.Place(data, Settings, washSources);
                         options.Washes = washLayer;
                     }
+                    LastWashMs = (float)washWatch.Elapsed.TotalMilliseconds;
                     if (streaming)
                     {
                         session = MapLabTiledPainter.Prepare(data, Settings, Palette, tileWorld, options);
                         painted = MapLabTiledPainter.PaintAll(session, low);
                     }
                     else
-                        painted = MapLabTiledPainter.Paint(data, Settings, Palette, tileWorld, options);
+                    {
+                        if (ReusePaint != null)
+                        {
+                            options.LazyFields = true;
+                            MapLabTiledPainter.Session partial = MapLabTiledPainter.Prepare(data, Settings, Palette, tileWorld, options);
+                            painted = MapLabTiledPainter.PaintReusing(partial, Settings.Stage03.PaintTexelsPerUnit, ReusePaint, ReuseDirtyWorld, out int repainted);
+                            LastRepaintedTiles = repainted;
+                        }
+                        else
+                        {
+                            painted = MapLabTiledPainter.Paint(data, Settings, Palette, tileWorld, options);
+                            LastRepaintedTiles = -1;
+                        }
+                    }
                 });
                 while (!paint.IsCompleted)
                     yield return null;

@@ -79,7 +79,7 @@ namespace KingdomSurvival.MapLab
         public int ResidentBlocks => residentCount;
         public int TotalBlocks => blocks.Length;
 
-        public MapLabPaintFields(MapLabData data, MapLabSettings settings, MapLabPalette pal)
+        public MapLabPaintFields(MapLabData data, MapLabSettings settings, MapLabPalette pal, bool eager = true)
         {
             System.Diagnostics.Stopwatch watch = System.Diagnostics.Stopwatch.StartNew();
             this.data = data;
@@ -112,7 +112,7 @@ namespace KingdomSurvival.MapLab
             mainRoadLimit = (stage04 ? settings.Stage04.JunctionLength : 0f) + 1f;
             if (stage05)
                 Shore = new MapLabShore(data, settings.Stage05.ShoreSmoothing);
-            if (blocks.Length <= maxResident)
+            if (eager && blocks.Length <= maxResident)
                 Parallel.For(0, blocks.Length, b => Ensure(b));
             Milliseconds = (float)watch.Elapsed.TotalMilliseconds;
         }

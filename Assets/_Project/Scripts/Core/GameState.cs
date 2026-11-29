@@ -956,7 +956,7 @@ public class GameState
         ExpeditionPreparation.RememberExpeditionRoster(this);
         ActiveExpedition.IsActive = false;
 
-        return "Припасы похода остаются у отряда: " + ArmySupply + ".";
+        return "Припасы остаются у отряда: " + ArmySupply + ".";
     }
 
     public LocationData FindFirstHiddenLocationAlongLastTravel()

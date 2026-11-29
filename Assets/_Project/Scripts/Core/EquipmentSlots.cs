@@ -208,7 +208,7 @@ public static class EquipmentSlots
             case ItemKind.Ring: return "кольцо";
             case ItemKind.Amulet: return "амулет";
             case ItemKind.Shield: return "щит";
-            case ItemKind.Supplies: return "общий запас";
+            case ItemKind.Supplies: return "припасы";
             default: return kind.ToString();
         }
     }

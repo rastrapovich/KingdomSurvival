@@ -808,7 +808,7 @@ namespace KingdomSurvival.WorldMapVisual.Editor
                     new GUIContent("Золото отряда"));
                 EditorGUILayout.PropertyField(
                     location.FindPropertyRelative("rewardArmySupply"),
-                    new GUIContent("Припасы отряда"));
+                    new GUIContent("Припасы"));
 
                 EditorGUILayout.Space(4f);
                 EditorGUILayout.LabelField("Появление", EditorStyles.miniBoldLabel);

@@ -256,7 +256,7 @@ public partial class PrototypeUIController
             ResidentState current = PeopleService.Find(gameState, personId);
             if (current != null)
                 ShowHeroInfoPopup(current.DisplayName, current.RoleLabel, current.ShortDescription +
-                                  "\n\nВ бой не идёт, ест из припасов похода.");
+                                  "\n\nВ бой не идёт, ест из припасов.");
         });
         return card;
     }

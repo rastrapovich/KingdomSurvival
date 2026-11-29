@@ -1621,7 +1621,7 @@ namespace KingdomSurvival.DialogueDatabase.Editor
                 case NarrativeEffectType.GrantItem: return "Дать предмет";
                 case NarrativeEffectType.RemoveItem: return "Забрать предмет";
                 case NarrativeEffectType.RemovedChangeFood: return "Удалено: еда Дома (не действует)";
-                case NarrativeEffectType.ChangeSupplies: return "Изменить припасы похода";
+                case NarrativeEffectType.ChangeSupplies: return "Изменить припасы";
                 case NarrativeEffectType.ShortcutRouteCells: return "Сократить путь (клеток)";
                 case NarrativeEffectType.GrantExperience: return "Дать опыт (герой и бойцы похода)";
                 case NarrativeEffectType.GrantCompetencyPractice: return "Практика компетенции героя";

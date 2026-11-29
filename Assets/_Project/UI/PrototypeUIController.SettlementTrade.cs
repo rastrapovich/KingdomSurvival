@@ -574,7 +574,7 @@ public partial class PrototypeUIController
     private void ShowTradeSuppliesPopup(string price)
     {
         ItemDefinition supplies = ItemCatalog.SuppliesDefinition;
-        ShowTradePopup(supplies.Id, supplies.Name, "общий запас похода", supplies.Description,
+        ShowTradePopup(supplies.Id, supplies.Name, string.Empty, supplies.Description,
             "Отряд ест " + gameState.ExpeditionSupplyConsumption + " в день.",
             "Сейчас припасов: " + gameState.ArmySupply + ".", price);
     }

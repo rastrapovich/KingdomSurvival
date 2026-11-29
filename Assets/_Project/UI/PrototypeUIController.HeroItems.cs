@@ -368,7 +368,7 @@ public partial class PrototypeUIController
         if (heroBagSelectedId == HeroSuppliesCellId)
         {
             heroBagDetailsName.text = ItemCatalog.SuppliesDefinition.Name;
-            heroBagDetailsText.text = "Общий запас похода. Отряд ест " + gameState.ExpeditionSupplyConsumption +
+            heroBagDetailsText.text = "Отряд ест " + gameState.ExpeditionSupplyConsumption +
                                       " в день. Купить и продать — у торговцев в поселениях; дома — панелью запасов.";
             return;
         }
@@ -547,7 +547,7 @@ public partial class PrototypeUIController
         SetHeroItemIcon(heroItemPopupIcon, supplies);
         heroItemPopupIcon.style.display = DisplayStyle.Flex;
         heroItemPopupName.text = supplies.Name;
-        heroItemPopupKind.text = "общий запас похода";
+        heroItemPopupKind.text = string.Empty;
         heroItemPopupText.text = supplies.Description + "\n\nСейчас: " + gameState.ArmySupply +
                                  ". Отряд ест " + gameState.ExpeditionSupplyConsumption + " в день.";
         heroItemPopup.style.display = DisplayStyle.Flex;

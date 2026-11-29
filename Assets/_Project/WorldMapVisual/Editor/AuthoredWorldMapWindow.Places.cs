@@ -237,13 +237,28 @@ namespace KingdomSurvival.WorldMapVisual.Editor
                             f.Visual = visual;
                             MarkChanged(true);
                         }
+                        DrawViewSlots(f.Visual, id =>
+                        {
+                            Undo.RecordObject(asset, "Редактор карты: ракурс детали");
+                            f.Visual = id;
+                            MarkChanged(true);
+                        });
                     }
                     break;
                 case PlaceMode.Decor:
                     if (selectedObject < 0 || selectedObject >= Data.Decor.Count)
                         return;
                     Header("Рисунок");
-                    EditorGUILayout.LabelField(Data.Decor[selectedObject].Visual);
+                    {
+                        AuthoredDecor d = Data.Decor[selectedObject];
+                        EditorGUILayout.LabelField(d.Visual);
+                        DrawViewSlots(d.Visual, id =>
+                        {
+                            Undo.RecordObject(asset, "Редактор карты: ракурс рисунка");
+                            d.Visual = id;
+                            MarkChanged(true);
+                        });
+                    }
                     break;
             }
             if (GUILayout.Button("Удалить (Del)"))
@@ -285,6 +300,14 @@ namespace KingdomSurvival.WorldMapVisual.Editor
                 place.Visual = visual;
                 MarkChanged(true);
             }
+            if (string.IsNullOrWhiteSpace(place.Visual))
+                EditorGUILayout.HelpBox("Чтобы выбрать или подгрузить ракурсы, впишите ID рисунка (например, Cave_Entrance_A).", MessageType.None);
+            DrawViewSlots(place.Visual, id =>
+            {
+                Undo.RecordObject(asset, "Редактор карты: ракурс места");
+                place.Visual = id;
+                MarkChanged(true);
+            });
             if (custom)
                 EditorGUILayout.HelpBox("Описание места не утверждает его историю: новые факты мира — сначала в LORE.", MessageType.None);
         }

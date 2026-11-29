@@ -57,6 +57,7 @@ namespace KingdomSurvival.MapLab
                 {
                     MapLabTiledPainter.Tile tile = MapLabTiledPainter.MakeTile(session, tx, tz, texels);
                     tile.Pixels = MapLabTiledPainter.PaintTile(session, tile);
+                    tile.MipData = MapLabTiledPainter.BuildMipChain(tile.Pixels, tile.Size);
                     if (epoch == repaintEpoch)
                         repaintReady.Enqueue((index, order, tile));
                 });
@@ -77,6 +78,7 @@ namespace KingdomSurvival.MapLab
                 paintTiles[item.Index] = MakeTileTexture(item.Tile);
                 paintRects[item.Index] = item.Tile.Rect;
                 item.Tile.Pixels = null;
+                item.Tile.MipData = null;
                 if (old != null)
                 {
                     owned.Remove(old);

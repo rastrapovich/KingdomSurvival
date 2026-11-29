@@ -151,35 +151,7 @@ namespace KingdomSurvival.WorldMapVisual.Editor
                 if (string.IsNullOrEmpty(role))
                     variant = GUILayout.Toolbar(Mathf.Clamp(variant, 0, 1), new[] { "Солома", "Тёс" });
             }
-            MapLabArtEntry chosen = ArtEntry(sel.Art);
             string art = sel.Art;
-            if (kind != 2)
-            {
-                EditorGUILayout.LabelField(new GUIContent("Ракурс", "Куда смотрит вход здания на рисунке"));
-                if (chosen != null && IsHouseArt(chosen))
-                {
-                    // Только ракурсы, которые нарисованы у этой избы/амбара.
-                    List<MapLabArtEntry> views = GroupViews(chosen.VariantGroup);
-                    string[] titles = new string[views.Count];
-                    int current = 0;
-                    for (int k = 0; k < views.Count; k++)
-                    {
-                        titles[k] = ViewTitle(views[k].ViewTag);
-                        if (views[k].Id == chosen.Id)
-                            current = k;
-                    }
-                    int picked = GUILayout.SelectionGrid(current, titles, 2);
-                    if (picked != current)
-                    {
-                        art = views[picked].Id;
-                        view = Mathf.Max(0, MapLabHouseViews.Index(views[picked].ViewTag));
-                    }
-                }
-                else if (chosen != null)
-                    EditorGUILayout.HelpBox("У этого рисунка один ракурс: " + ViewTitle(ViewTagOf(chosen.Id)) + ".", MessageType.None);
-                else
-                    view = GUILayout.SelectionGrid(Mathf.Clamp(view, 0, 3), ViewTitles, 2);
-            }
             if (EditorGUI.EndChangeCheck())
             {
                 Undo.RecordObject(asset, "Редактор карты: здание");
@@ -194,7 +166,30 @@ namespace KingdomSurvival.WorldMapVisual.Editor
                 MarkChanged(true);
             }
             if (kind != 2)
+            {
+                // Ракурсы рисунка здания: выбрать нарисованный или подгрузить PNG.
+                string baseArt = BaseArtOf(sel);
+                if (baseArt != null)
+                    DrawViewSlots(baseArt, id =>
+                    {
+                        Undo.RecordObject(asset, "Редактор карты: ракурс здания");
+                        ApplyArt(sel, id);
+                        MarkChanged(true);
+                    });
+                else
+                {
+                    EditorGUILayout.LabelField(new GUIContent("Ракурс", "Куда смотрит вход здания на рисунке"));
+                    EditorGUI.BeginChangeCheck();
+                    int picked = GUILayout.SelectionGrid(Mathf.Clamp(sel.View, 0, 3), ViewTitles, 2);
+                    if (EditorGUI.EndChangeCheck())
+                    {
+                        Undo.RecordObject(asset, "Редактор карты: ракурс здания");
+                        sel.View = picked;
+                        MarkChanged(true);
+                    }
+                }
                 DrawArtGallery(sel);
+            }
             if (GUILayout.Button("Удалить здание (Del)"))
                 DeleteSelectedBuilding();
         }
@@ -352,6 +347,28 @@ namespace KingdomSurvival.WorldMapVisual.Editor
                 return g != 0 ? g : MapLabHouseViews.Index(a.ViewTag).CompareTo(MapLabHouseViews.Index(b.ViewTag));
             });
             placeArt.Sort((a, b) => string.CompareOrdinal(a.Id, b.Id));
+        }
+
+        // Рисунок, от которого показываются ракурсы: свой рисунок здания, иначе —
+        // рисунок услуги или изба/амбар набора этапа 05 по варианту и ракурсу.
+        private string BaseArtOf(AuthoredBuilding b)
+        {
+            EnsureArt();
+            if (ArtEntry(b.Art) != null)
+                return b.Art;
+            if (b.Kind == AuthoredBuilding.House && !string.IsNullOrEmpty(b.Role))
+            {
+                string service = MapLabPlacer.ServiceArt(b.Role);
+                if (ArtEntry(service) != null)
+                    return service;
+            }
+            string group = b.Kind == AuthoredBuilding.Barn ? "Barn_A" : b.Variant == 1 ? "House_Shingle_A" : "House_Thatch_A";
+            string tag = MapLabHouseViews.Tags[Mathf.Clamp(b.View, 0, 3)];
+            MapLabArtEntry best = null;
+            foreach (MapLabArtEntry e in houseArt)
+                if (e.VariantGroup == group && (best == null || e.ViewTag == tag))
+                    best = e;
+            return best?.Id;
         }
 
         private MapLabArtEntry ArtEntry(string id)

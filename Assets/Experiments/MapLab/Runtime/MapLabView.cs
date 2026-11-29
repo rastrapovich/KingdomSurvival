@@ -759,6 +759,7 @@ namespace KingdomSurvival.MapLab
             foreach (MapLabTiledPainter.Tile tile in result.Tiles)
             {
                 Texture2D t = MakeTileTexture(tile);
+                tile.MipData = null;
                 if (!KeepTilePixels)
                     tile.Pixels = null;
                 paintTiles.Add(t);

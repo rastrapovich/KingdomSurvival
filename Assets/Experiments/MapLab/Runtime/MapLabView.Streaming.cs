@@ -128,6 +128,7 @@ namespace KingdomSurvival.MapLab
                     int n = session.TilesPerSide;
                     MapLabTiledPainter.Tile tile = MapLabTiledPainter.MakeTile(session, missing[k] % n, missing[k] / n, detail);
                     tile.Pixels = MapLabTiledPainter.PaintTile(session, tile);
+                    tile.MipData = MapLabTiledPainter.BuildMipChain(tile.Pixels, tile.Size);
                     tiles[k] = tile;
                 });
                 for (int k = 0; k < missing.Count; k++)
@@ -146,6 +147,7 @@ namespace KingdomSurvival.MapLab
                     {
                         MapLabTiledPainter.Tile tile = MapLabTiledPainter.MakeTile(session, index % n, index / n, detail);
                         tile.Pixels = MapLabTiledPainter.PaintTile(session, tile);
+                        tile.MipData = MapLabTiledPainter.BuildMipChain(tile.Pixels, tile.Size);
                         detailReady.Enqueue((index, revision, tile));
                     });
                 }
@@ -154,7 +156,9 @@ namespace KingdomSurvival.MapLab
             // Применение: по нескольку за кадр (загрузка текстур — на главном потоке).
             int apply = blocking ? int.MaxValue : Mathf.Max(1, s5.DetailTilesPerFrame);
             bool changed = false;
-            while (apply-- > 0 && detailReady.TryDequeue(out (int Index, int Revision, MapLabTiledPainter.Tile Tile) item))
+            // Не дольше нескольких миллисекунд за кадр (кроме первого тайла).
+            System.Diagnostics.Stopwatch applyWatch = System.Diagnostics.Stopwatch.StartNew();
+            while (apply-- > 0 && (blocking || !changed || applyWatch.Elapsed.TotalMilliseconds < 4.0) && detailReady.TryDequeue(out (int Index, int Revision, MapLabTiledPainter.Tile Tile) item))
             {
                 detailPending.Remove(item.Index);
                 if (item.Revision != streamRevision || item.Index >= paintTiles.Count)
@@ -164,6 +168,7 @@ namespace KingdomSurvival.MapLab
                 paintTiles[item.Index] = MakeTileTexture(item.Tile);
                 paintRects[item.Index] = item.Tile.Rect;
                 item.Tile.Pixels = null;
+                item.Tile.MipData = null;
                 detailUsed[item.Index] = streamClock;
                 changed = true;
             }
@@ -209,6 +214,13 @@ namespace KingdomSurvival.MapLab
                 filterMode = FilterMode.Trilinear,
                 anisoLevel = Settings.IsStage05 ? Mathf.Clamp(Settings.Stage05.GroundAniso, 1, 16) : 8,
             });
+            // Мипы посчитаны в фоне — только загрузить; иначе — прежний расчёт.
+            if (tile.MipData != null && t.GetRawTextureData<byte>().Length == tile.MipData.Length)
+            {
+                t.LoadRawTextureData(tile.MipData);
+                t.Apply(false, true);
+                return t;
+            }
             t.SetPixels32(tile.Pixels);
             t.Apply(true, true);
             return t;

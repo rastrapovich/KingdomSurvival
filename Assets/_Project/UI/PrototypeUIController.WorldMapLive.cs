@@ -75,6 +75,11 @@ public partial class PrototypeUIController
         if (gameState == null || !gameState.HasGeneratedMap)
             return;
         worldMapLiveBuilding = MapLabGameLive.Begin(gameState.GeneratedMap, MapLabSettlementServices());
+        // Прогрев арены боя — сразу, за экраном загрузки карты: на готовой
+        // карте его шаги давали редкие кадры по 50–80 мс.
+        MapLabArenaPrewarm.Hidden = () => IsLoadingScreenOpen;
+        MapLabArenaPrewarm.Begin();
+        QueueWorldMapFigureAtlases();
         PollWorldMapLiveBuild();
     }
 
@@ -137,9 +142,57 @@ public partial class PrototypeUIController
         return result;
     }
 
+    // Атласы фигур карты (герой и группы с привязанным набором) — загрузить
+    // заранее, по одному за кадр, пока карта строится за экраном загрузки:
+    // иначе каждый ракурс каждого набора читался с диска при первом показе
+    // (кадры по 50–80 мс, когда группа впервые появлялась или поворачивала).
+    private readonly Queue<Sprite> worldMapFigureAtlasQueue = new Queue<Sprite>();
+
+    private void QueueWorldMapFigureAtlases()
+    {
+        worldMapFigureAtlasQueue.Clear();
+        WorldMapAnimationDatabaseAsset database = WorldMapAnimationDatabaseAsset.Current;
+        if (database == null)
+            return;
+        List<WorldMapAnimationSetData> sets = new List<WorldMapAnimationSetData>();
+        if (database.HeroSet != null)
+            sets.Add(database.HeroSet);
+        foreach (WorldMapGroupFigureBinding binding in database.GroupFigures)
+        {
+            WorldMapAnimationSetData set = binding != null ? database.FindSet(binding.SetId) : null;
+            if (set != null && !sets.Contains(set))
+                sets.Add(set);
+        }
+        // По одному кадру на каждую последовательность: атлас у неё общий.
+        foreach (WorldMapAnimationSetData set in sets)
+            foreach (CreatureAnimationClipData clip in set.Animation.Clips)
+                if (clip?.Directions != null)
+                    foreach (CreatureAnimationFrames frames in clip.Directions)
+                        if (frames?.Frames != null)
+                        {
+                            Sprite last = null;
+                            foreach (Sprite sprite in frames.Frames)
+                                if (sprite != null && (last == null || sprite.texture != last.texture))
+                                {
+                                    worldMapFigureAtlasQueue.Enqueue(sprite);
+                                    last = sprite;
+                                }
+                        }
+    }
+
+    private void PumpWorldMapFigureAtlases()
+    {
+        if (worldMapFigureAtlasQueue.Count == 0)
+            return;
+        Sprite sprite = worldMapFigureAtlasQueue.Dequeue();
+        if (sprite != null)
+            _ = sprite.texture.width;
+    }
+
     // Каждый кадр: камера MapLab рисует видимую часть полотна.
     private void TickWorldMapLive()
     {
+        PumpWorldMapFigureAtlases();
         PollWorldMapLiveBuild();
         MapLabGameLive.World world = MapLabGameLive.Current;
         bool active = worldMapMapLab != null && world != null && world.Ready && gameState != null && gameState.HasGeneratedMap

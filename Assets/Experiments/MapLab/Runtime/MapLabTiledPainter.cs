@@ -35,8 +35,53 @@ namespace KingdomSurvival.MapLab
             public int Core;            // текселей ядра по стороне
             public int Size;            // текселей текстуры (ядро + 2 × Gutter)
             public Color32[] Pixels;
+            // Готовая цепочка мип-уровней RGBA32 (фоновый поток): главному потоку
+            // остаётся загрузить её в текстуру без расчёта мипов.
+            public byte[] MipData;
             // Прямоугольник текстуры в мире для шейдера: uv = (xz - xy) * zw.
             public Vector4 Rect;
+        }
+
+        // Мип-уровни квадратного тайла (среднее 2 × 2, края — повтор крайних
+        // текселей), уровни подряд, как в данных текстуры RGBA32 с мипами.
+        public static byte[] BuildMipChain(Color32[] pixels, int size)
+        {
+            if (pixels == null || size <= 0 || pixels.Length != size * size)
+                return null;
+            int levels = 1;
+            for (int s = size; s > 1; s = Mathf.Max(1, s >> 1))
+                levels++;
+            long total = 0;
+            for (int l = 0, s = size; l < levels; l++, s = Mathf.Max(1, s >> 1))
+                total += (long)s * s * 4;
+            byte[] data = new byte[total];
+            int offset = 0;
+            for (int i = 0; i < pixels.Length; i++)
+            {
+                Color32 c = pixels[i];
+                data[offset++] = c.r; data[offset++] = c.g; data[offset++] = c.b; data[offset++] = c.a;
+            }
+            int srcOffset = 0, src = size;
+            for (int l = 1; l < levels; l++)
+            {
+                int dst = Mathf.Max(1, src >> 1);
+                int dstOffset = offset;
+                for (int y = 0; y < dst; y++)
+                {
+                    int y0 = Mathf.Min(src - 1, y * 2), y1 = Mathf.Min(src - 1, y * 2 + 1);
+                    for (int x = 0; x < dst; x++)
+                    {
+                        int x0 = Mathf.Min(src - 1, x * 2), x1 = Mathf.Min(src - 1, x * 2 + 1);
+                        int a = srcOffset + (y0 * src + x0) * 4, b = srcOffset + (y0 * src + x1) * 4;
+                        int c = srcOffset + (y1 * src + x0) * 4, d = srcOffset + (y1 * src + x1) * 4;
+                        for (int k = 0; k < 4; k++)
+                            data[offset++] = (byte)((data[a + k] + data[b + k] + data[c + k] + data[d + k] + 2) >> 2);
+                    }
+                }
+                srcOffset = dstOffset;
+                src = dst;
+            }
+            return data;
         }
 
         public sealed class Result

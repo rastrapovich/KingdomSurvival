@@ -190,6 +190,9 @@ namespace KingdomSurvival.MapLab
                             LastRepaintedTiles = -1;
                         }
                     }
+                    // Мип-уровни тайлов — здесь же, в фоне (главному потоку — только загрузка).
+                    if (painted?.Tiles != null)
+                        System.Threading.Tasks.Parallel.ForEach(painted.Tiles, t => t.MipData = t.MipData ?? MapLabTiledPainter.BuildMipChain(t.Pixels, t.Size));
                 });
                 while (!paint.IsCompleted)
                     yield return null;

@@ -60,11 +60,11 @@ public partial class PrototypeUIController
     {
         if (source == null)
             return null;
-        if (figureOutlines.TryGetValue(source, out Texture2D cached) && cached != null)
+        if (figureOutlines.TryGetValue(source, out Texture2D cached))
             return cached;
-        Texture2D outline = BuildFigureOutline(source, Vector2.one, Vector2.zero, source.width, source.height, source.name);
-        figureOutlines[source] = outline;
-        return outline;
+        // Пока считается (асинхронно) — без контура; потом — из кэша.
+        RequestFigureOutline(source, Vector2.one, Vector2.zero, source.width, source.height, source.name, t => figureOutlines[source] = t, () => figureOutlines.Remove(source));
+        return figureOutlines.TryGetValue(source, out cached) ? cached : null;
     }
 
     // Контуры кадров анимации (кадры лежат в атласах): по прямоугольнику кадра
@@ -76,7 +76,7 @@ public partial class PrototypeUIController
     {
         if (sprite == null || sprite.texture == null)
             return null;
-        if (frameOutlines.TryGetValue(sprite, out Texture2D cached) && cached != null)
+        if (frameOutlines.TryGetValue(sprite, out Texture2D cached))
             return cached;
         Texture2D atlas = sprite.texture;
         // Холст кадра — sprite.rect (textureRect обрезан по прозрачным полям).
@@ -85,9 +85,59 @@ public partial class PrototypeUIController
         int w = Mathf.Max(8, Mathf.RoundToInt(r.width * k)), h = Mathf.Max(8, Mathf.RoundToInt(r.height * k));
         Vector2 scale = new Vector2(r.width / atlas.width, r.height / atlas.height);
         Vector2 offset = new Vector2(r.x / atlas.width, r.y / atlas.height);
-        Texture2D outline = BuildFigureOutline(atlas, scale, offset, w, h, sprite.name);
-        frameOutlines[sprite] = outline;
-        return outline;
+        RequestFigureOutline(atlas, scale, offset, w, h, sprite.name, t => frameOutlines[sprite] = t, () => frameOutlines.Remove(sprite));
+        return frameOutlines.TryGetValue(sprite, out cached) ? cached : null;
+    }
+
+    // Контур — асинхронным чтением с видеокарты: синхронный ReadPixels на
+    // каждом новом кадре анимации героя и групп давал рывки при ходьбе и
+    // повороте. Пока ответа нет, в кэше null (контура нет пару кадров); не
+    // больше OutlineRequestsPerFrame новых запросов за кадр. Без поддержки
+    // асинхронного чтения — прежний синхронный расчёт.
+    private const int OutlineRequestsPerFrame = 4;
+    private static int outlineRequestFrame = -1, outlineRequestsThisFrame;
+
+    private static void RequestFigureOutline(Texture2D source, Vector2 uvScale, Vector2 uvOffset, int w, int h, string name,
+        System.Action<Texture2D> store, System.Action forget)
+    {
+        if (!SystemInfo.supportsAsyncGPUReadback)
+        {
+            store(BuildFigureOutline(source, uvScale, uvOffset, w, h, name));
+            return;
+        }
+        if (outlineRequestFrame != Time.frameCount)
+        {
+            outlineRequestFrame = Time.frameCount;
+            outlineRequestsThisFrame = 0;
+        }
+        if (outlineRequestsThisFrame >= OutlineRequestsPerFrame)
+            return;
+        outlineRequestsThisFrame++;
+        store(null);
+        RenderTexture rt = new RenderTexture(w, h, 0, RenderTextureFormat.ARGB32) { name = name + " · контур (чтение)" };
+        Graphics.Blit(source, rt, uvScale, uvOffset);
+        UnityEngine.Rendering.AsyncGPUReadback.Request(rt, 0, TextureFormat.RGBA32, request =>
+        {
+            try
+            {
+                if (request.hasError)
+                {
+                    forget();
+                    return;
+                }
+                Color32[] pixels = request.GetData<Color32>().ToArray();
+                store(OutlineFromPixels(pixels, w, h, name));
+            }
+            catch (System.Exception)
+            {
+                forget();
+            }
+            finally
+            {
+                rt.Release();
+                Object.Destroy(rt);
+            }
+        });
     }
 
     // Светлый контур силуэта области (uvScale, uvOffset) текстуры source в
@@ -105,6 +155,11 @@ public partial class PrototypeUIController
         RenderTexture.ReleaseTemporary(rt);
         Color32[] pixels = readable.GetPixels32();
         Object.Destroy(readable);
+        return OutlineFromPixels(pixels, w, h, name);
+    }
+
+    private static Texture2D OutlineFromPixels(Color32[] pixels, int w, int h, string name)
+    {
 
         bool[] mask = new bool[w * h];
         for (int i = 0; i < mask.Length; i++)

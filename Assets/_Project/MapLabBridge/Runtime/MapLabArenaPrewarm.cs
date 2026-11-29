@@ -12,6 +12,11 @@ namespace KingdomSurvival.MapLabBridge
     public sealed class MapLabArenaPrewarm : MonoBehaviour
     {
         private const double StepBudgetMs = 4.0;
+        // Пока прогрев скрыт (экран загрузки карты) — шаги крупнее: рывков не видно.
+        private const double HiddenBudgetMs = 24.0;
+
+        // true — экран сейчас закрыт загрузкой (задаёт игра).
+        public static System.Func<bool> Hidden;
         private static MapLabArenaPrewarm running;
         private static bool done;
 
@@ -48,7 +53,8 @@ namespace KingdomSurvival.MapLabBridge
                 return;
             }
             System.Diagnostics.Stopwatch watch = System.Diagnostics.Stopwatch.StartNew();
-            while (arena.Building && watch.Elapsed.TotalMilliseconds < StepBudgetMs)
+            double budget = Hidden != null && Hidden() ? HiddenBudgetMs : StepBudgetMs;
+            while (arena.Building && watch.Elapsed.TotalMilliseconds < budget)
                 arena.Advance();
             if (arena.Building)
                 return;

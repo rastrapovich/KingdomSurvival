@@ -227,7 +227,7 @@ public partial class PrototypeUIController
         if (IsCampScreenOpen) reasons.Add("лагерь");
         if (!string.IsNullOrEmpty(settlementSuspendedLocationId)) reasons.Add("поселение за разговором");
         if (IsJournalOpen) reasons.Add("журнал");
-        if (LocalExplorationService.IsActive(gameState)) reasons.Add("исследуемое место");
+        if (ExplorationService.IsInsidePlace(gameState)) reasons.Add("исследуемое место");
         if (userTimePaused) reasons.Add("пауза игрока");
         return string.Join(", ", reasons);
     }

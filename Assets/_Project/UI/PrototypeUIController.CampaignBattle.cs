@@ -109,7 +109,7 @@ public partial class PrototypeUIController
 
         // Бриф «Живое население»: выбран бой с группой карты — тот же
         // состав и HP, штатный дорожный бой; контакт помечается начатым.
-        if (gameState.Population != null && !IsNarrativeDialogueActive && !HasBlockingModalWork() && !IsLocalScreenOpen)
+        if (gameState.Population != null && !IsNarrativeDialogueActive && !HasBlockingModalWork() && !IsLocalScreenOpen && !IsTextExplorationOpen)
         {
             PopulationContactState contact = WorldPopulationService.BattleToStart(gameState);
             if (contact == null)
@@ -146,6 +146,12 @@ public partial class PrototypeUIController
         }
         // ПР-12К: в исследуемом месте бой после сцены начинается на месте —
         // отдельная арена здесь не грузится.
+        // Текстовое исследование: итог сцены действия или начало схватки.
+        if (IsTextExplorationOpen && !textBattleHosting)
+        {
+            OnTextExplorationDialogueCompleted(dialogueId);
+            return;
+        }
         if (IsLocalScreenOpen)
         {
             OnLocalDialogueCompleted(dialogueId);

@@ -1,0 +1,950 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4b06d8646a6639f4ab6aa92125c0a04c, type: 3}
+  m_Name: KingdomSurvivalExploration
+  m_EditorClassIdentifier: KingdomSurvival.BattlefieldDatabase::KingdomSurvival.BattlefieldDatabase.ExplorationDatabaseAsset
+  schemes:
+  - Id: local.old_mine
+    DisplayName: "\u0421\u0442\u0430\u0440\u0430\u044F \u0448\u0430\u0445\u0442\u0430"
+    ModeId: freeplay.home_region
+    WorldLocationId: mine
+    LocalLocationId: local.old_mine
+    SandboxOnly: 0
+    BackgroundResource: ExplorationArt/old_mine
+    ImageAspect: 1.5
+    PlaceholderArt: 0
+    EntryStageId: mine.entry
+    DefaultActionMinutes: 15
+    EmptyResultText: "\u0412\u044B \u043D\u0438\u0447\u0435\u0433\u043E \u043D\u0435
+      \u043D\u0430\u0448\u043B\u0438."
+    SharedPoolIds: []
+    Stages:
+    - Id: mine.entry
+      Title: "\u0412\u0445\u043E\u0434 \u0432 \u0448\u0430\u0445\u0442\u0443"
+      ShortName: "\u0412\u0445\u043E\u0434"
+      Icon: 
+      X: 0.27
+      Y: 0.92
+      LinkedFrom: []
+      CountsForProgress: 0
+      HiddenAtStart: 0
+      RevealWhen:
+        Combinator: 0
+        Conditions: []
+      CompletedWhen:
+        Combinator: 0
+        Conditions: []
+      Description: "\u0423\u0441\u0442\u044C\u0435 \u0441\u0442\u0430\u0440\u043E\u0439
+        \u0448\u0430\u0445\u0442\u044B \u0432 \u0441\u043B\u0430\u043D\u0446\u0435\u0432\u043E\u043C
+        \u0441\u043A\u043B\u043E\u043D\u0435: \u0434\u043E\u0449\u0430\u0442\u0430\u044F
+        \u0440\u0430\u043C\u0430 \u043D\u0430\u0434 \u0432\u0445\u043E\u0434\u043E\u043C,
+        \u0443 \u0432\u0445\u043E\u0434\u0430 \u2014 \u0431\u0438\u0442\u044B\u0439
+        \u043A\u0430\u043C\u0435\u043D\u044C \u0438 \u0437\u0430\u0440\u043E\u0441\u0448\u0438\u0435
+        \u043E\u0442\u0432\u0430\u043B\u044B. \u0428\u0442\u043E\u043B\u044C\u043D\u0438
+        \u0441\u0443\u0445\u0438\u0435, \u043A\u0430\u043A \u0438 \u0433\u043E\u0432\u043E\u0440\u0438\u043B\u0438.
+        \u041E\u0442\u0441\u044E\u0434\u0430 \u0442\u0440\u0438 \u0434\u0435\u043B\u0430:
+        \u043E\u0442\u0432\u0430\u043B\u044B, \u0441\u0442\u0430\u0440\u0430\u044F
+        \u043A\u0440\u0435\u043F\u044C \u0438 \u043F\u0440\u043E\u0445\u043E\u0434
+        \u0432 \u0434\u0430\u043B\u044C\u043D\u044E\u044E \u0448\u0442\u043E\u043B\u044C\u043D\u044E."
+      RiskText: 
+      LimitText: 
+      CompletedTexts: []
+      Actions: []
+    - Id: mine.dumps
+      Title: "\u041E\u0442\u0432\u0430\u043B\u044B"
+      ShortName: 
+      Icon: 
+      X: 0.41
+      Y: 0.73
+      LinkedFrom:
+      - mine.entry
+      CountsForProgress: 1
+      HiddenAtStart: 0
+      RevealWhen:
+        Combinator: 0
+        Conditions: []
+      CompletedWhen:
+        Combinator: 0
+        Conditions:
+        - Type: 0
+          StringParam: freeplay.mine.entered
+          QualityParam: 0
+          IntParam: 0
+          Negate: 0
+      Description: "\u0417\u0430\u0440\u043E\u0441\u0448\u0438\u0435 \u0438\u0432\u0430\u043D-\u0447\u0430\u0435\u043C
+        \u043E\u0442\u0432\u0430\u043B\u044B, \u0438\u0437 \u043D\u0438\u0445 \u0442\u043E\u0440\u0447\u0438\u0442
+        \u0441\u0442\u0430\u0440\u043E\u0435 \u0436\u0435\u043B\u0435\u0437\u043E:
+        \u0433\u0434\u0435 \u0441\u043A\u043E\u0431\u0430, \u0433\u0434\u0435 \u043E\u0431\u0443\u0445."
+      RiskText: 
+      LimitText: "\u041F\u0435\u0440\u0435\u0431\u0440\u0430\u0442\u044C \u043C\u043E\u0436\u043D\u043E
+        \u043E\u0434\u0438\u043D \u0440\u0430\u0437 \u2014 \u0447\u0442\u043E \u0440\u0430\u0441\u0441\u044B\u043F\u043B\u0435\u0442\u0441\u044F,
+        \u0442\u043E \u0440\u0430\u0441\u0441\u044B\u043F\u043B\u0435\u0442\u0441\u044F."
+      CompletedTexts:
+      - When:
+          Combinator: 0
+          Conditions:
+          - Type: 0
+            StringParam: freeplay.mine.iron_dumps
+            QualityParam: 0
+            IntParam: 0
+            Negate: 0
+        Text: "\u041F\u043E\u0434 \u0440\u0436\u0430\u0432\u0447\u0438\u043D\u043E\u0439
+          \u043D\u0430\u0448\u043B\u0430\u0441\u044C \u0434\u043E\u0431\u0440\u0430\u044F
+          \u043F\u043E\u043B\u043E\u0441\u0430 \u0436\u0435\u043B\u0435\u0437\u0430
+          \u043D\u0430 \u0442\u0440\u0438-\u0447\u0435\u0442\u044B\u0440\u0435 \u043F\u043E\u043A\u043E\u0432\u043A\u0438.
+          \u041D\u0430\u0445\u043E\u0434\u043A\u0430 \u0437\u0430\u043F\u0438\u0441\u0430\u043D\u0430
+          \u0432 \u0425\u0440\u043E\u043D\u0438\u043A\u0443."
+      - When:
+          Combinator: 0
+          Conditions: []
+        Text: "\u0416\u0435\u043B\u0435\u0437\u043E \u0432 \u043E\u0442\u0432\u0430\u043B\u0430\u0445
+          \u0440\u0430\u0441\u0441\u044B\u043F\u0430\u043B\u043E\u0441\u044C \u0440\u044B\u0436\u0435\u0439
+          \u0447\u0435\u0448\u0443\u0451\u0439 \u2014 \u0433\u043E\u0434\u043D\u043E\u0433\u043E
+          \u043D\u0435 \u043D\u0430\u0448\u043B\u043E\u0441\u044C."
+      Actions:
+      - Id: mine.dumps.search
+        Label: "\u041F\u0435\u0440\u0435\u0431\u0440\u0430\u0442\u044C \u043E\u0442\u0432\u0430\u043B\u044B"
+        Kind: 0
+        SituationId: mine.dumps.search
+        EncounterId: 
+        Minutes: -1
+        AvailableWhen:
+          Combinator: 0
+          Conditions: []
+        RepeatUntilFlag: 
+        CompletesStage: 1
+        LegacyInteractionId: mine.dumps
+        ConfirmText: 
+        VictoryText: 
+        RetreatText: 
+    - Id: mine.mark
+      Title: "\u0421\u0442\u0430\u0440\u0430\u044F \u043A\u0440\u0435\u043F\u044C"
+      ShortName: "\u041A\u0440\u0435\u043F\u044C"
+      Icon: 
+      X: 0.145
+      Y: 0.6
+      LinkedFrom:
+      - mine.entry
+      CountsForProgress: 1
+      HiddenAtStart: 0
+      RevealWhen:
+        Combinator: 0
+        Conditions: []
+      CompletedWhen:
+        Combinator: 0
+        Conditions:
+        - Type: 0
+          StringParam: freeplay.mine.mark
+          QualityParam: 0
+          IntParam: 0
+          Negate: 0
+      Description: "\u041A\u043E\u0432\u0430\u043D\u044B\u0435 \u0441\u043A\u043E\u0431\u044B
+        \u0432 \u0441\u0442\u0430\u0440\u043E\u0439 \u043A\u0440\u0435\u043F\u0438
+        \u0443 \u0432\u0445\u043E\u0434\u0430. \u041D\u0430 \u043A\u0430\u0436\u0434\u043E\u0439
+        \u0447\u0442\u043E-\u0442\u043E \u0432\u044B\u0431\u0438\u0442\u043E."
+      RiskText: 
+      LimitText: "\u041A\u043B\u0435\u0439\u043C\u043E \u0447\u0438\u0442\u0430\u0435\u0442
+        \u0437\u043D\u0430\u044E\u0449\u0438\u0439 \u0433\u043B\u0430\u0437: \u0441\u043F\u0443\u0442\u043D\u0438\u043A,
+        \u0440\u0430\u0437\u0431\u0438\u0440\u0430\u044E\u0449\u0438\u0439\u0441\u044F
+        \u0432 \u043C\u0435\u0442\u043A\u0430\u0445, \u0438\u043B\u0438 \u043E\u0434\u043D\u0430
+        \u0441\u0432\u043E\u044F \u043F\u043E\u043F\u044B\u0442\u043A\u0430 \u0420\u0430\u0441\u0441\u043B\u0435\u0434\u043E\u0432\u0430\u043D\u0438\u044F."
+      CompletedTexts:
+      - When:
+          Combinator: 0
+          Conditions:
+          - Type: 0
+            StringParam: freeplay.mine.mark
+            QualityParam: 0
+            IntParam: 0
+            Negate: 0
+        Text: "\u041D\u0430 \u0441\u043A\u043E\u0431\u0430\u0445 \u043E\u0434\u043D\u043E
+          \u043A\u043B\u0435\u0439\u043C\u043E: \u0434\u0432\u0430 \u0443\u0433\u043B\u0430,
+          \u0432\u043F\u0438\u0441\u0430\u043D\u043D\u044B\u0435 \u043E\u0434\u0438\u043D
+          \u0432 \u0434\u0440\u0443\u0433\u043E\u0439. \u041A\u0442\u043E-\u0442\u043E
+          \u043C\u0435\u0442\u0438\u043B \u0441\u0432\u043E\u0451 \u0436\u0435\u043B\u0435\u0437\u043E,
+          \u0447\u0442\u043E\u0431\u044B \u0435\u0433\u043E \u0443\u0437\u043D\u0430\u0432\u0430\u043B\u0438."
+      - When:
+          Combinator: 0
+          Conditions: []
+        Text: "\u041A\u043B\u0435\u0439\u043C\u043E \u2014 \u0434\u0432\u0430 \u0443\u0433\u043B\u0430,
+          \u0432\u043F\u0438\u0441\u0430\u043D\u043D\u044B\u0435 \u043E\u0434\u0438\u043D
+          \u0432 \u0434\u0440\u0443\u0433\u043E\u0439. \u0411\u0435\u0437 \u0437\u043D\u0430\u044E\u0449\u0435\u0433\u043E
+          \u0433\u043B\u0430\u0437\u0430 \u044D\u0442\u043E \u043F\u0440\u043E\u0441\u0442\u043E
+          \u0446\u0430\u0440\u0430\u043F\u0438\u043D\u044B; \u0432\u0435\u0440\u043D\u0443\u0442\u044C\u0441\u044F
+          \u043C\u043E\u0436\u043D\u043E \u0441 \u043F\u043E\u0434\u0445\u043E\u0434\u044F\u0449\u0435\u0439
+          \u043F\u043E\u0434\u0433\u043E\u0442\u043E\u0432\u043A\u043E\u0439."
+      Actions:
+      - Id: mine.mark.inspect
+        Label: "\u041E\u0441\u043C\u043E\u0442\u0440\u0435\u0442\u044C \u0441\u043A\u043E\u0431\u044B"
+        Kind: 0
+        SituationId: mine.mark.inspect
+        EncounterId: 
+        Minutes: -1
+        AvailableWhen:
+          Combinator: 0
+          Conditions: []
+        RepeatUntilFlag: freeplay.mine.mark
+        CompletesStage: 1
+        LegacyInteractionId: 
+        ConfirmText: 
+        VictoryText: 
+        RetreatText: 
+    - Id: mine.shaft
+      Title: "\u0414\u0430\u043B\u044C\u043D\u044F\u044F \u0448\u0442\u043E\u043B\u044C\u043D\u044F"
+      ShortName: "\u0428\u0442\u043E\u043B\u044C\u043D\u044F"
+      Icon: 
+      X: 0.235
+      Y: 0.665
+      LinkedFrom:
+      - mine.entry
+      CountsForProgress: 1
+      HiddenAtStart: 0
+      RevealWhen:
+        Combinator: 0
+        Conditions: []
+      CompletedWhen:
+        Combinator: 0
+        Conditions:
+        - Type: 0
+          StringParam: freeplay.mine.lair_cleared
+          QualityParam: 0
+          IntParam: 0
+          Negate: 0
+      Description: "\u041F\u0440\u043E\u0445\u043E\u0434 \u0432 \u0433\u043B\u0443\u0431\u0438\u043D\u0443.
+        \u0421\u0432\u043E\u0434 \u0434\u0435\u0440\u0436\u0438\u0442\u0441\u044F,
+        \u043F\u043E\u043B \u0441\u0443\u0445\u043E\u0439."
+      RiskText: "\u0418\u0437 \u0442\u0435\u043C\u043D\u043E\u0442\u044B \u0442\u044F\u043D\u0435\u0442
+        \u0442\u0435\u043F\u043B\u043E\u043C, \u043A\u0430\u043A \u0438\u0437 \u0445\u043B\u0435\u0432\u0430."
+      LimitText: "\u0421\u044E\u0434\u0430 \u043C\u043E\u0436\u043D\u043E \u0438
+        \u043D\u0435 \u0445\u043E\u0434\u0438\u0442\u044C: \u043E\u0442\u0432\u0430\u043B\u044B
+        \u0438 \u043A\u0440\u0435\u043F\u044C \u043E\u0442 \u0448\u0442\u043E\u043B\u044C\u043D\u0438
+        \u043D\u0435 \u0437\u0430\u0432\u0438\u0441\u044F\u0442."
+      CompletedTexts:
+      - When:
+          Combinator: 0
+          Conditions: []
+        Text: "\u0414\u0430\u043B\u044C\u043D\u044F\u044F \u0448\u0442\u043E\u043B\u044C\u043D\u044F
+          \u043E\u0447\u0438\u0449\u0435\u043D\u0430 \u043E\u0442 \u0437\u0432\u0435\u0440\u0435\u0439."
+      Actions:
+      - Id: mine.shaft.listen
+        Label: "\u041F\u0440\u0438\u0441\u043B\u0443\u0448\u0430\u0442\u044C\u0441\u044F"
+        Kind: 0
+        SituationId: mine.signs.listen
+        EncounterId: 
+        Minutes: -1
+        AvailableWhen:
+          Combinator: 0
+          Conditions:
+          - Type: 0
+            StringParam: freeplay.mine.lair_cleared
+            QualityParam: 0
+            IntParam: 0
+            Negate: 1
+        RepeatUntilFlag: 
+        CompletesStage: 0
+        LegacyInteractionId: mine.signs
+        ConfirmText: 
+        VictoryText: 
+        RetreatText: 
+      - Id: mine.shaft.enter
+        Label: "\u0412\u043E\u0439\u0442\u0438 \u0432 \u0448\u0442\u043E\u043B\u044C\u043D\u044E"
+        Kind: 1
+        SituationId: 
+        EncounterId: mine.lair
+        Minutes: 15
+        AvailableWhen:
+          Combinator: 0
+          Conditions: []
+        RepeatUntilFlag: 
+        CompletesStage: 1
+        LegacyInteractionId: 
+        ConfirmText: "\u0420\u0438\u0441\u043A: \u0432 \u0448\u0442\u043E\u043B\u044C\u043D\u0435
+          \u0437\u0432\u0435\u0440\u0438, \u0438, \u043F\u043E\u0445\u043E\u0436\u0435,
+          \u043D\u0435 \u043E\u0434\u0438\u043D. \u0411\u043E\u0439 \u043D\u0430\u0447\u043D\u0451\u0442\u0441\u044F
+          \u0441\u0440\u0430\u0437\u0443 \u0437\u0430 \u043F\u0440\u043E\u0445\u043E\u0434\u043E\u043C.
+          \u041E\u0442\u043E\u0439\u0442\u0438 \u043C\u043E\u0436\u043D\u043E: \u0437\u0432\u0435\u0440\u0438
+          \u0432\u0435\u0440\u043D\u0443\u0442\u0441\u044F \u0432 \u043B\u043E\u0433\u043E\u0432\u043E,
+          \u043D\u043E \u0440\u0430\u043D\u044B \u0443 \u043D\u0438\u0445 \u043E\u0441\u0442\u0430\u043D\u0443\u0442\u0441\u044F."
+        VictoryText: "\u0414\u0430\u043B\u044C\u043D\u044F\u044F \u0448\u0442\u043E\u043B\u044C\u043D\u044F
+          \u043E\u0447\u0438\u0449\u0435\u043D\u0430 \u043E\u0442 \u0437\u0432\u0435\u0440\u0435\u0439.
+          \u0412 \u0433\u043B\u0443\u0431\u0438\u043D\u0435 \u2014 \u0441\u0443\u0445\u043E\u0439
+          \u0437\u0430\u0431\u043E\u0439."
+        RetreatText: "\u041E\u0442\u0440\u044F\u0434 \u043E\u0442\u043E\u0448\u0451\u043B
+          \u043A \u0432\u044B\u0445\u043E\u0434\u0443. \u0417\u0432\u0435\u0440\u0438
+          \u043E\u0441\u0442\u0430\u043B\u0438\u0441\u044C \u0432 \u0434\u0430\u043B\u044C\u043D\u0435\u0439
+          \u0448\u0442\u043E\u043B\u044C\u043D\u0435 \u2014 \u0442\u0443\u0434\u0430
+          \u043C\u043E\u0436\u043D\u043E \u0432\u0435\u0440\u043D\u0443\u0442\u044C\u0441\u044F."
+    - Id: mine.face
+      Title: "\u0421\u0443\u0445\u043E\u0439 \u0437\u0430\u0431\u043E\u0439"
+      ShortName: "\u0417\u0430\u0431\u043E\u0439"
+      Icon: 
+      X: 0.25
+      Y: 0.3
+      LinkedFrom:
+      - mine.shaft
+      CountsForProgress: 1
+      HiddenAtStart: 1
+      RevealWhen:
+        Combinator: 0
+        Conditions:
+        - Type: 0
+          StringParam: freeplay.mine.lair_cleared
+          QualityParam: 0
+          IntParam: 0
+          Negate: 0
+      CompletedWhen:
+        Combinator: 0
+        Conditions: []
+      Description: "\u0417\u0430 \u043B\u043E\u0433\u043E\u0432\u043E\u043C \u0448\u0442\u043E\u043B\u044C\u043D\u044F
+        \u0441\u0443\u0445\u0430\u044F \u0438 \u0442\u0438\u0445\u0430\u044F. \u0412
+        \u0433\u043B\u0443\u0431\u0438\u043D\u0435 \u2014 \u0437\u0430\u0431\u043E\u0439."
+      RiskText: 
+      LimitText: 
+      CompletedTexts: []
+      Actions:
+      - Id: mine.face.inspect
+        Label: "\u041E\u0441\u043C\u043E\u0442\u0440\u0435\u0442\u044C \u0437\u0430\u0431\u043E\u0439"
+        Kind: 0
+        SituationId: mine.face.inspect
+        EncounterId: 
+        Minutes: -1
+        AvailableWhen:
+          Combinator: 0
+          Conditions: []
+        RepeatUntilFlag: 
+        CompletesStage: 1
+        LegacyInteractionId: mine.dry_face
+        ConfirmText: 
+        VictoryText: 
+        RetreatText: 
+  - Id: local.abandoned_camp
+    DisplayName: "\u0411\u0440\u043E\u0448\u0435\u043D\u043D\u044B\u0439 \u043B\u0430\u0433\u0435\u0440\u044C"
+    ModeId: freeplay.home_region
+    WorldLocationId: 
+    LocalLocationId: 
+    SandboxOnly: 1
+    BackgroundResource: 
+    ImageAspect: 1.5
+    PlaceholderArt: 1
+    EntryStageId: camp.entry
+    DefaultActionMinutes: 15
+    EmptyResultText: "\u0412\u044B \u043D\u0438\u0447\u0435\u0433\u043E \u043D\u0435
+      \u043D\u0430\u0448\u043B\u0438."
+    SharedPoolIds: []
+    Stages:
+    - Id: camp.entry
+      Title: "\u041A\u0440\u0430\u0439 \u043F\u043E\u043B\u044F\u043D\u044B"
+      ShortName: "\u0412\u0445\u043E\u0434"
+      Icon: 
+      X: 0.5
+      Y: 0.9
+      LinkedFrom: []
+      CountsForProgress: 0
+      HiddenAtStart: 0
+      RevealWhen:
+        Combinator: 0
+        Conditions: []
+      CompletedWhen:
+        Combinator: 0
+        Conditions: []
+      Description: "\u0421\u0442\u043E\u044F\u043D\u043A\u0443 \u0431\u0440\u043E\u0441\u0438\u043B\u0438
+        \u043D\u0435\u0434\u0430\u0432\u043D\u043E: \u0437\u043E\u043B\u0430 \u0435\u0449\u0451
+        \u043F\u0430\u0445\u043D\u0435\u0442 \u0434\u044B\u043C\u043E\u043C, \u043D\u0430\u0432\u0435\u0441
+        \u043D\u0435 \u0441\u043D\u044F\u0442. \u041B\u044E\u0434\u0435\u0439 \u043D\u0435\u0442.
+        \u041E\u0441\u043C\u043E\u0442\u0440\u0435\u0442\u044C \u043C\u043E\u0436\u043D\u043E
+        \u0447\u0442\u043E \u0443\u0433\u043E\u0434\u043D\u043E \u0438 \u0432 \u043B\u044E\u0431\u043E\u043C
+        \u043F\u043E\u0440\u044F\u0434\u043A\u0435."
+      RiskText: 
+      LimitText: 
+      CompletedTexts: []
+      Actions: []
+    - Id: camp.fire
+      Title: "\u041A\u043E\u0441\u0442\u0440\u0438\u0449\u0435"
+      ShortName: 
+      Icon: 
+      X: 0.14
+      Y: 0.56
+      LinkedFrom:
+      - camp.entry
+      CountsForProgress: 1
+      HiddenAtStart: 0
+      RevealWhen:
+        Combinator: 0
+        Conditions: []
+      CompletedWhen:
+        Combinator: 0
+        Conditions: []
+      Description: "\u041A\u0440\u0443\u0433 \u0437\u0430\u043A\u043E\u043F\u0447\u0451\u043D\u043D\u044B\u0445
+        \u043A\u0430\u043C\u043D\u0435\u0439, \u0445\u043E\u043B\u043E\u0434\u043D\u0430\u044F
+        \u0437\u043E\u043B\u0430."
+      RiskText: 
+      LimitText: 
+      CompletedTexts: []
+      Actions:
+      - Id: search
+        Label: "\u0420\u0430\u0437\u0433\u0440\u0435\u0441\u0442\u0438 \u0437\u043E\u043B\u0443"
+        Kind: 0
+        SituationId: camp.fire.empty
+        EncounterId: 
+        Minutes: -1
+        AvailableWhen:
+          Combinator: 0
+          Conditions: []
+        RepeatUntilFlag: 
+        CompletesStage: 1
+        LegacyInteractionId: 
+        ConfirmText: 
+        VictoryText: 
+        RetreatText: 
+    - Id: camp.awning
+      Title: "\u041D\u0430\u0432\u0435\u0441"
+      ShortName: 
+      Icon: 
+      X: 0.32
+      Y: 0.34
+      LinkedFrom:
+      - camp.entry
+      CountsForProgress: 1
+      HiddenAtStart: 0
+      RevealWhen:
+        Combinator: 0
+        Conditions: []
+      CompletedWhen:
+        Combinator: 0
+        Conditions: []
+      Description: "\u0425\u043E\u043B\u0441\u0442\u0438\u043D\u0430 \u043D\u0430
+        \u0436\u0435\u0440\u0434\u044F\u0445 \u043F\u0440\u043E\u0432\u0438\u0441\u043B\u0430
+        \u043F\u043E\u0434 \u0440\u043E\u0441\u043E\u0439."
+      RiskText: 
+      LimitText: 
+      CompletedTexts: []
+      Actions:
+      - Id: search
+        Label: "\u041E\u0441\u043C\u043E\u0442\u0440\u0435\u0442\u044C \u043D\u0430\u0432\u0435\u0441"
+        Kind: 0
+        SituationId: camp.awning.silver
+        EncounterId: 
+        Minutes: -1
+        AvailableWhen:
+          Combinator: 0
+          Conditions: []
+        RepeatUntilFlag: 
+        CompletesStage: 1
+        LegacyInteractionId: 
+        ConfirmText: 
+        VictoryText: 
+        RetreatText: 
+    - Id: camp.bales
+      Title: "\u0422\u044E\u043A\u0438"
+      ShortName: 
+      Icon: 
+      X: 0.5
+      Y: 0.52
+      LinkedFrom:
+      - camp.entry
+      CountsForProgress: 1
+      HiddenAtStart: 0
+      RevealWhen:
+        Combinator: 0
+        Conditions: []
+      CompletedWhen:
+        Combinator: 0
+        Conditions: []
+      Description: "\u041D\u0435\u0441\u043A\u043E\u043B\u044C\u043A\u043E \u0442\u044E\u043A\u043E\u0432,
+        \u0431\u0440\u043E\u0448\u0435\u043D\u043D\u044B\u0445 \u043A\u0430\u043A
+        \u043F\u043E\u043F\u0430\u043B\u043E."
+      RiskText: 
+      LimitText: "\u0427\u0442\u043E \u043F\u043E\u043F\u0430\u0434\u0451\u0442\u0441\u044F
+        \u2014 \u043D\u0435 \u0443\u0433\u0430\u0434\u0430\u0442\u044C \u0437\u0430\u0440\u0430\u043D\u0435\u0435."
+      CompletedTexts: []
+      Actions:
+      - Id: search
+        Label: "\u041F\u0435\u0440\u0435\u0431\u0440\u0430\u0442\u044C \u0442\u044E\u043A\u0438"
+        Kind: 0
+        SituationId: 
+        EncounterId: 
+        Minutes: -1
+        AvailableWhen:
+          Combinator: 0
+          Conditions: []
+        RepeatUntilFlag: 
+        CompletesStage: 1
+        LegacyInteractionId: 
+        ConfirmText: 
+        VictoryText: 
+        RetreatText: 
+    - Id: camp.tether
+      Title: "\u041F\u0440\u0438\u0432\u044F\u0437\u044C"
+      ShortName: 
+      Icon: 
+      X: 0.68
+      Y: 0.34
+      LinkedFrom:
+      - camp.entry
+      CountsForProgress: 1
+      HiddenAtStart: 0
+      RevealWhen:
+        Combinator: 0
+        Conditions: []
+      CompletedWhen:
+        Combinator: 0
+        Conditions: []
+      Description: "\u041A\u043E\u043B\u044B\u0448\u0435\u043A \u043A\u043E\u043D\u043E\u0432\u044F\u0437\u0438
+        \u0438 \u043E\u0431\u0440\u044B\u0432\u043E\u043A \u0432\u0435\u0440\u0451\u0432\u043A\u0438."
+      RiskText: 
+      LimitText: 
+      CompletedTexts: []
+      Actions:
+      - Id: search
+        Label: "\u041E\u0441\u043C\u043E\u0442\u0440\u0435\u0442\u044C \u043F\u0440\u0438\u0432\u044F\u0437\u044C"
+        Kind: 0
+        SituationId: camp.tether.post
+        EncounterId: 
+        Minutes: -1
+        AvailableWhen:
+          Combinator: 0
+          Conditions: []
+        RepeatUntilFlag: 
+        CompletesStage: 1
+        LegacyInteractionId: 
+        ConfirmText: 
+        VictoryText: 
+        RetreatText: 
+    - Id: camp.edge
+      Title: "\u041A\u0440\u0430\u0439 \u0441\u0442\u043E\u044F\u043D\u043A\u0438"
+      ShortName: 
+      Icon: 
+      X: 0.86
+      Y: 0.56
+      LinkedFrom:
+      - camp.entry
+      CountsForProgress: 1
+      HiddenAtStart: 0
+      RevealWhen:
+        Combinator: 0
+        Conditions: []
+      CompletedWhen:
+        Combinator: 0
+        Conditions: []
+      Description: "\u041F\u0440\u0438\u043C\u044F\u0442\u0430\u044F \u0442\u0440\u0430\u0432\u0430
+        \u0443 \u043A\u0443\u0441\u0442\u043E\u0432, \u0434\u0430\u043B\u044C\u0448\u0435
+        \u2014 \u043F\u043E\u0434\u043B\u0435\u0441\u043E\u043A."
+      RiskText: 
+      LimitText: 
+      CompletedTexts: []
+      Actions:
+      - Id: search
+        Label: "\u041F\u0440\u043E\u0439\u0442\u0438 \u0432\u0434\u043E\u043B\u044C
+          \u043A\u0440\u0430\u044F"
+        Kind: 0
+        SituationId: camp.edge.drag
+        EncounterId: 
+        Minutes: -1
+        AvailableWhen:
+          Combinator: 0
+          Conditions: []
+        RepeatUntilFlag: 
+        CompletesStage: 1
+        LegacyInteractionId: 
+        ConfirmText: 
+        VictoryText: 
+        RetreatText: 
+    - Id: camp.trail
+      Title: "\u0411\u043E\u0440\u043E\u0437\u0434\u0430"
+      ShortName: 
+      Icon: 
+      X: 0.9
+      Y: 0.2
+      LinkedFrom:
+      - camp.edge
+      CountsForProgress: 1
+      HiddenAtStart: 1
+      RevealWhen:
+        Combinator: 0
+        Conditions: []
+      CompletedWhen:
+        Combinator: 0
+        Conditions: []
+      Description: "\u0411\u043E\u0440\u043E\u0437\u0434\u0430 \u0443\u0445\u043E\u0434\u0438\u0442
+        \u0432 \u043F\u043E\u0434\u043B\u0435\u0441\u043E\u043A."
+      RiskText: 
+      LimitText: 
+      CompletedTexts: []
+      Actions:
+      - Id: search
+        Label: "\u041F\u043E\u0439\u0442\u0438 \u043F\u043E \u0431\u043E\u0440\u043E\u0437\u0434\u0435"
+        Kind: 0
+        SituationId: camp.trail.inspect
+        EncounterId: 
+        Minutes: -1
+        AvailableWhen:
+          Combinator: 0
+          Conditions: []
+        RepeatUntilFlag: 
+        CompletesStage: 1
+        LegacyInteractionId: 
+        ConfirmText: 
+        VictoryText: 
+        RetreatText: 
+  situations:
+  - Id: mine.dumps.search
+    Title: "\u041E\u0442\u0432\u0430\u043B\u044B: \u0441\u0442\u0430\u0440\u043E\u0435
+      \u0436\u0435\u043B\u0435\u0437\u043E"
+    Enabled: 1
+    LocationId: local.old_mine
+    StageId: mine.dumps
+    AllowedStageIds: []
+    Mode: 0
+    Conditions:
+      Combinator: 0
+      Conditions: []
+    Weight: 1
+    Teaser: "\u0421\u0442\u0430\u0440\u043E\u0435 \u0436\u0435\u043B\u0435\u0437\u043E
+      \u0432 \u043E\u0442\u0432\u0430\u043B\u0430\u0445"
+    Description: 
+    ResultText: 
+    ResultVariants:
+    - When:
+        Combinator: 0
+        Conditions:
+        - Type: 0
+          StringParam: freeplay.mine.iron_dumps
+          QualityParam: 0
+          IntParam: 0
+          Negate: 0
+      Text: "\u041F\u043E\u0434 \u0440\u0436\u0430\u0432\u0447\u0438\u043D\u043E\u0439
+        \u043D\u0430\u0448\u043B\u0430\u0441\u044C \u0434\u043E\u0431\u0440\u0430\u044F
+        \u043F\u043E\u043B\u043E\u0441\u0430 \u0436\u0435\u043B\u0435\u0437\u0430
+        \u043D\u0430 \u0442\u0440\u0438-\u0447\u0435\u0442\u044B\u0440\u0435 \u043F\u043E\u043A\u043E\u0432\u043A\u0438.
+        \u041D\u0430\u0445\u043E\u0434\u043A\u0430 \u0437\u0430\u043F\u0438\u0441\u0430\u043D\u0430
+        \u0432 \u0425\u0440\u043E\u043D\u0438\u043A\u0443."
+    - When:
+        Combinator: 0
+        Conditions: []
+      Text: "\u0416\u0435\u043B\u0435\u0437\u043E \u0432 \u043E\u0442\u0432\u0430\u043B\u0430\u0445
+        \u0440\u0430\u0441\u0441\u044B\u043F\u0430\u043B\u043E\u0441\u044C \u0440\u044B\u0436\u0435\u0439
+        \u0447\u0435\u0448\u0443\u0451\u0439 \u2014 \u0433\u043E\u0434\u043D\u043E\u0433\u043E
+        \u043D\u0435 \u043D\u0430\u0448\u043B\u043E\u0441\u044C."
+    DialogueId: freeplay_mine_local_dumps
+    Minutes: -1
+    Effect: 0
+    Amount: 0
+    EffectParam: 
+    Repeat: 0
+    AuthorNote: "\u041F\u0440\u0435\u0436\u043D\u044F\u044F \u0441\u0446\u0435\u043D\u0430:
+      \u041D\u0430\u0431\u043B\u044E\u0434\u0430\u0442\u0435\u043B\u044C\u043D\u043E\u0441\u0442\u044C
+      13, \u0442\u043E\u0442 \u0436\u0435 CheckId. \u0416\u0435\u043B\u0435\u0437\u043E
+      \u0438 \u0425\u0440\u043E\u043D\u0438\u043A\u0430 \u2014 \u0444\u043B\u0430\u0433\u043E\u043C
+      freeplay.mine.iron_dumps."
+  - Id: mine.mark.inspect
+    Title: "\u041A\u0440\u0435\u043F\u044C: \u043A\u043B\u0435\u0439\u043C\u043E
+      \u043D\u0430 \u0441\u043A\u043E\u0431\u0430\u0445"
+    Enabled: 1
+    LocationId: local.old_mine
+    StageId: mine.mark
+    AllowedStageIds: []
+    Mode: 0
+    Conditions:
+      Combinator: 0
+      Conditions: []
+    Weight: 1
+    Teaser: "\u041A\u043B\u0435\u0439\u043C\u043E \u043D\u0430 \u0441\u043A\u043E\u0431\u0430\u0445"
+    Description: 
+    ResultText: 
+    ResultVariants:
+    - When:
+        Combinator: 0
+        Conditions:
+        - Type: 0
+          StringParam: freeplay.mine.mark
+          QualityParam: 0
+          IntParam: 0
+          Negate: 0
+      Text: "\u041D\u0430 \u0441\u043A\u043E\u0431\u0430\u0445 \u043E\u0434\u043D\u043E
+        \u043A\u043B\u0435\u0439\u043C\u043E: \u0434\u0432\u0430 \u0443\u0433\u043B\u0430,
+        \u0432\u043F\u0438\u0441\u0430\u043D\u043D\u044B\u0435 \u043E\u0434\u0438\u043D
+        \u0432 \u0434\u0440\u0443\u0433\u043E\u0439. \u041A\u0442\u043E-\u0442\u043E
+        \u043C\u0435\u0442\u0438\u043B \u0441\u0432\u043E\u0451 \u0436\u0435\u043B\u0435\u0437\u043E,
+        \u0447\u0442\u043E\u0431\u044B \u0435\u0433\u043E \u0443\u0437\u043D\u0430\u0432\u0430\u043B\u0438."
+    - When:
+        Combinator: 0
+        Conditions: []
+      Text: "\u041A\u043B\u0435\u0439\u043C\u043E \u2014 \u0434\u0432\u0430 \u0443\u0433\u043B\u0430,
+        \u0432\u043F\u0438\u0441\u0430\u043D\u043D\u044B\u0435 \u043E\u0434\u0438\u043D
+        \u0432 \u0434\u0440\u0443\u0433\u043E\u0439. \u0411\u0435\u0437 \u0437\u043D\u0430\u044E\u0449\u0435\u0433\u043E
+        \u0433\u043B\u0430\u0437\u0430 \u044D\u0442\u043E \u043F\u0440\u043E\u0441\u0442\u043E
+        \u0446\u0430\u0440\u0430\u043F\u0438\u043D\u044B; \u0432\u0435\u0440\u043D\u0443\u0442\u044C\u0441\u044F
+        \u043C\u043E\u0436\u043D\u043E \u0441 \u043F\u043E\u0434\u0445\u043E\u0434\u044F\u0449\u0435\u0439
+        \u043F\u043E\u0434\u0433\u043E\u0442\u043E\u0432\u043A\u043E\u0439."
+    DialogueId: freeplay_mine_local_mark
+    Minutes: -1
+    Effect: 0
+    Amount: 0
+    EffectParam: 
+    Repeat: 0
+    AuthorNote: "\u041E\u0441\u0442\u0430\u0444\u0438\u0439 \u0447\u0438\u0442\u0430\u0435\u0442
+      \u043F\u0440\u0438 \u043F\u0440\u0438\u0441\u0443\u0442\u0441\u0442\u0432\u0438\u0438;
+      \u0441\u0432\u043E\u044F \u043F\u043E\u043F\u044B\u0442\u043A\u0430 \u0420\u0430\u0441\u0441\u043B\u0435\u0434\u043E\u0432\u0430\u043D\u0438\u044F
+      \u043E\u0434\u043D\u0430 (\u0443\u0441\u043B\u043E\u0432\u0438\u0435 \u0441\u0446\u0435\u043D\u044B)."
+  - Id: mine.signs.listen
+    Title: "\u0428\u0442\u043E\u043B\u044C\u043D\u044F: \u043F\u0440\u0438\u0437\u043D\u0430\u043A\u0438
+      \u0437\u0432\u0435\u0440\u0435\u0439"
+    Enabled: 1
+    LocationId: local.old_mine
+    StageId: mine.shaft
+    AllowedStageIds: []
+    Mode: 0
+    Conditions:
+      Combinator: 0
+      Conditions: []
+    Weight: 1
+    Teaser: "\u041F\u0440\u0438\u0437\u043D\u0430\u043A\u0438 \u043E\u043F\u0430\u0441\u043D\u043E\u0441\u0442\u0438"
+    Description: 
+    ResultText: "\u0423 \u043F\u0440\u043E\u0445\u043E\u0434\u0430 \u0441\u0432\u0435\u0436\u0438\u0435
+      \u0441\u043B\u0435\u0434\u044B, \u043A\u0440\u0443\u043F\u043D\u044B\u0435,
+      \u0432 \u0434\u0432\u0435 \u0446\u0435\u043F\u043E\u0447\u043A\u0438. \u0418\u0437
+      \u0433\u043B\u0443\u0431\u0438\u043D\u044B \u0442\u044F\u043D\u0435\u0442 \u0442\u0435\u043F\u043B\u043E\u043C
+      \u0438 \u0437\u0432\u0435\u0440\u0435\u043C."
+    ResultVariants: []
+    DialogueId: freeplay_mine_local_signs
+    Minutes: -1
+    Effect: 0
+    Amount: 0
+    EffectParam: 
+    Repeat: 0
+    AuthorNote: "\u041F\u043E\u0434\u0441\u043A\u0430\u0437\u043A\u0430 \u043E \u0437\u0432\u0435\u0440\u044F\u0445
+      \u043F\u0435\u0440\u0435\u0434 \u0440\u0430\u0437\u0432\u0438\u043B\u043A\u043E\u0439
+      (OLD_DND_CLASSICS_ADAPTATION.md \xA712). \u0412\u043A\u043B\u0430\u0434\u0430
+      \u043D\u0435 \u0434\u0430\u0451\u0442."
+  - Id: mine.face.inspect
+    Title: "\u0421\u0443\u0445\u043E\u0439 \u0437\u0430\u0431\u043E\u0439"
+    Enabled: 1
+    LocationId: local.old_mine
+    StageId: mine.face
+    AllowedStageIds: []
+    Mode: 0
+    Conditions:
+      Combinator: 0
+      Conditions: []
+    Weight: 1
+    Teaser: "\u0417\u0430\u0431\u043E\u0439 \u0437\u0430 \u043B\u043E\u0433\u043E\u0432\u043E\u043C"
+    Description: 
+    ResultText: "\u0421\u0443\u0445\u043E\u0439 \u0437\u0430\u0431\u043E\u0439. \u041F\u0443\u0441\u0442\u043E."
+    ResultVariants:
+    - When:
+        Combinator: 0
+        Conditions:
+        - Type: 0
+          StringParam: freeplay.mine.lair_cleared
+          QualityParam: 0
+          IntParam: 0
+          Negate: 0
+      Text: "\u0421\u0443\u0445\u043E\u0439 \u0437\u0430\u0431\u043E\u0439 \u0438
+        \u0436\u0435\u043B\u0435\u0437\u043E, \u0441\u043B\u043E\u0436\u0435\u043D\u043D\u043E\u0435
+        \u0430\u043A\u043A\u0443\u0440\u0430\u0442\u043D\u043E, \u0431\u0443\u0434\u0442\u043E
+        \u0435\u0433\u043E \u043E\u0441\u0442\u0430\u0432\u0438\u043B\u0438 \u0434\u043E
+        \u0437\u0430\u0432\u0442\u0440\u0430. \u041D\u0430\u0445\u043E\u0434\u043A\u0430
+        \u0443\u0436\u0435 \u0432 \u0425\u0440\u043E\u043D\u0438\u043A\u0435 \u2014
+        \xAB\u041B\u043E\u0433\u043E\u0432\u043E \u0432 \u0448\u0442\u043E\u043B\u044C\u043D\u0435\xBB."
+    DialogueId: 
+    Minutes: -1
+    Effect: 0
+    Amount: 0
+    EffectParam: 
+    Repeat: 0
+    AuthorNote: "\u0416\u0435\u043B\u0435\u0437\u043E \u0438 \u0437\u0430\u043F\u0438\u0441\u044C
+      \u0425\u0440\u043E\u043D\u0438\u043A\u0438 \u0434\u0430\u043B\u0430 \u043F\u043E\u0431\u0435\u0434\u0430
+      (FreePlayMineStory.BattleApplied); \u0437\u0434\u0435\u0441\u044C \u0442\u043E\u043B\u044C\u043A\u043E
+      \u043E\u0441\u043C\u043E\u0442\u0440."
+  - Id: camp.fire.empty
+    Title: "\u041F\u0443\u0441\u0442\u043E\u0435 \u043A\u043E\u0441\u0442\u0440\u0438\u0449\u0435"
+    Enabled: 1
+    LocationId: local.abandoned_camp
+    StageId: camp.fire
+    AllowedStageIds: []
+    Mode: 0
+    Conditions:
+      Combinator: 0
+      Conditions: []
+    Weight: 1
+    Teaser: "\u0425\u043E\u043B\u043E\u0434\u043D\u0430\u044F \u0437\u043E\u043B\u0430"
+    Description: 
+    ResultText: "\u041F\u043E\u0434 \u0445\u043E\u043B\u043E\u0434\u043D\u043E\u0439
+      \u0437\u043E\u043B\u043E\u0439 \u043D\u0438\u0447\u0435\u0433\u043E \u043D\u0435\u0442.
+      \u0412\u044B \u043D\u0438\u0447\u0435\u0433\u043E \u043D\u0435 \u043D\u0430\u0448\u043B\u0438."
+    ResultVariants: []
+    DialogueId: 
+    Minutes: -1
+    Effect: 0
+    Amount: 0
+    EffectParam: 
+    Repeat: 0
+    AuthorNote: "\u041F\u0443\u0441\u0442\u043E\u0439 \u043E\u0441\u043C\u043E\u0442\u0440:
+      \u0442\u043E\u043B\u044C\u043A\u043E \u0432\u043A\u043B\u0430\u0434 \u0432
+      \u043F\u0440\u043E\u0433\u0440\u0435\u0441\u0441."
+  - Id: camp.awning.silver
+    Title: "\u041C\u043E\u043D\u0435\u0442\u044B \u0432 \u0441\u043A\u043B\u0430\u0434\u043A\u0435
+      \u043D\u0430\u0432\u0435\u0441\u0430"
+    Enabled: 1
+    LocationId: local.abandoned_camp
+    StageId: camp.awning
+    AllowedStageIds: []
+    Mode: 0
+    Conditions:
+      Combinator: 0
+      Conditions: []
+    Weight: 1
+    Teaser: "\u0421\u043A\u043B\u0430\u0434\u043A\u0438 \u0445\u043E\u043B\u0441\u0442\u0438\u043D\u044B"
+    Description: 
+    ResultText: "\u0418\u0437 \u0441\u043A\u043B\u0430\u0434\u043A\u0438 \u043D\u0430\u0432\u0435\u0441\u0430
+      \u0432\u044B\u043F\u0430\u043B\u0438 \u0434\u0432\u0435 \u043C\u043E\u043D\u0435\u0442\u044B."
+    ResultVariants: []
+    DialogueId: 
+    Minutes: -1
+    Effect: 1
+    Amount: 2
+    EffectParam: 
+    Repeat: 0
+    AuthorNote: "\u041E\u0434\u043D\u043E\u043A\u0440\u0430\u0442\u043D\u043E\u0435
+      \u043D\u0430\u0447\u0438\u0441\u043B\u0435\u043D\u0438\u0435 \u0447\u0435\u0440\u0435\u0437
+      NarrativeEffect.ChangeArmyGold; \u0432\u0430\u043B\u044E\u0442\u0430 \u2014
+      \u043A\u0430\u043A \u0432 \u0438\u043D\u0442\u0435\u0440\u0444\u0435\u0439\u0441\u0435
+      (\xAB\u0437\u043E\u043B.\xBB)."
+  - Id: camp.bales.knots
+    Title: "\u0422\u044E\u043A\u0438: \u0440\u0430\u0441\u043F\u0443\u0449\u0435\u043D\u043D\u044B\u0435
+      \u0443\u0437\u043B\u044B"
+    Enabled: 1
+    LocationId: local.abandoned_camp
+    StageId: camp.bales
+    AllowedStageIds: []
+    Mode: 1
+    Conditions:
+      Combinator: 0
+      Conditions: []
+    Weight: 1
+    Teaser: 
+    Description: 
+    ResultText: "\u0423\u0437\u043B\u044B \u043D\u0430 \u0442\u044E\u043A\u0430\u0445
+      \u0440\u0430\u0441\u043F\u0443\u0449\u0435\u043D\u044B, \u0430 \u043D\u0435
+      \u0440\u0430\u0437\u0440\u0435\u0437\u0430\u043D\u044B: \u0442\u043E\u0440\u043E\u043F\u0438\u043B\u0438\u0441\u044C,
+      \u043D\u043E \u0432\u0435\u0440\u0451\u0432\u043A\u0443 \u0431\u0435\u0440\u0435\u0433\u043B\u0438."
+    ResultVariants: []
+    DialogueId: 
+    Minutes: -1
+    Effect: 0
+    Amount: 0
+    EffectParam: 
+    Repeat: 0
+    AuthorNote: 
+  - Id: camp.bales.hay
+    Title: "\u0422\u044E\u043A\u0438: \u0441\u0435\u043D\u043E"
+    Enabled: 1
+    LocationId: local.abandoned_camp
+    StageId: camp.bales
+    AllowedStageIds: []
+    Mode: 1
+    Conditions:
+      Combinator: 0
+      Conditions: []
+    Weight: 1
+    Teaser: 
+    Description: 
+    ResultText: "\u0422\u044E\u043A\u0438 \u043F\u0435\u0440\u0435\u0440\u044B\u0442\u044B.
+      \u0412\u043D\u0443\u0442\u0440\u0438 \u2014 \u0442\u043E\u043B\u044C\u043A\u043E
+      \u0441\u0435\u043D\u043E \u0434\u043B\u044F \u043F\u043E\u0441\u0442\u0435\u043B\u0438.
+      \u0412\u044B \u043D\u0438\u0447\u0435\u0433\u043E \u043D\u0435 \u043D\u0430\u0448\u043B\u0438."
+    ResultVariants: []
+    DialogueId: 
+    Minutes: -1
+    Effect: 0
+    Amount: 0
+    EffectParam: 
+    Repeat: 0
+    AuthorNote: 
+  - Id: camp.tether.post
+    Title: "\u041F\u0440\u0438\u0432\u044F\u0437\u044C: \u0441\u043F\u0435\u0448\u043D\u044B\u0439
+      \u0443\u0445\u043E\u0434"
+    Enabled: 1
+    LocationId: local.abandoned_camp
+    StageId: camp.tether
+    AllowedStageIds: []
+    Mode: 0
+    Conditions:
+      Combinator: 0
+      Conditions: []
+    Weight: 1
+    Teaser: 
+    Description: 
+    ResultText: "\u041A\u043E\u043B\u044B\u0448\u0435\u043A \u0432\u044B\u0434\u0435\u0440\u043D\u0443\u0442,
+      \u0432\u0435\u0440\u0451\u0432\u043A\u0430 \u043E\u0431\u043E\u0440\u0432\u0430\u043D\u0430,
+      \u0430 \u043D\u0435 \u043E\u0442\u0432\u044F\u0437\u0430\u043D\u0430: \u0443\u0445\u043E\u0434\u0438\u043B\u0438
+      \u0441\u043F\u0435\u0448\u043D\u043E."
+    ResultVariants: []
+    DialogueId: 
+    Minutes: -1
+    Effect: 0
+    Amount: 0
+    EffectParam: 
+    Repeat: 0
+    AuthorNote: 
+  - Id: camp.edge.drag
+    Title: "\u041A\u0440\u0430\u0439: \u0431\u043E\u0440\u043E\u0437\u0434\u0430"
+    Enabled: 1
+    LocationId: local.abandoned_camp
+    StageId: camp.edge
+    AllowedStageIds: []
+    Mode: 0
+    Conditions:
+      Combinator: 0
+      Conditions: []
+    Weight: 1
+    Teaser: 
+    Description: 
+    ResultText: "\u0423 \u043A\u0440\u0430\u044F \u0441\u0442\u043E\u044F\u043D\u043A\u0438
+      \u2014 \u0431\u043E\u0440\u043E\u0437\u0434\u0430, \u0431\u0443\u0434\u0442\u043E
+      \u0447\u0442\u043E-\u0442\u043E \u0442\u044F\u0436\u0451\u043B\u043E\u0435
+      \u0432\u043E\u043B\u043E\u043A\u043B\u0438 \u0432 \u043F\u043E\u0434\u043B\u0435\u0441\u043E\u043A."
+    ResultVariants: []
+    DialogueId: 
+    Minutes: -1
+    Effect: 5
+    Amount: 0
+    EffectParam: camp.trail
+    Repeat: 0
+    AuthorNote: "\u0422\u0435\u0441\u0442\u043E\u0432\u0430\u044F \u0441\u043A\u0440\u044B\u0442\u0430\u044F
+      \u0442\u043E\u0447\u043A\u0430: \u0440\u0430\u0441\u043A\u0440\u044B\u0432\u0430\u0435\u0442
+      \xAB\u0411\u043E\u0440\u043E\u0437\u0434\u0443\xBB."
+  - Id: camp.trail.inspect
+    Title: "\u0411\u043E\u0440\u043E\u0437\u0434\u0430: \u043E\u0431\u0440\u044B\u0432
+      \u0441\u043B\u0435\u0434\u0430"
+    Enabled: 1
+    LocationId: local.abandoned_camp
+    StageId: camp.trail
+    AllowedStageIds: []
+    Mode: 0
+    Conditions:
+      Combinator: 0
+      Conditions: []
+    Weight: 1
+    Teaser: 
+    Description: 
+    ResultText: "\u0411\u043E\u0440\u043E\u0437\u0434\u0430 \u043E\u0431\u0440\u044B\u0432\u0430\u0435\u0442\u0441\u044F
+      \u0443 \u0440\u0443\u0447\u044C\u044F. \u0414\u0430\u043B\u044C\u0448\u0435
+      \u0441\u043B\u0435\u0434\u0430 \u043D\u0435\u0442."
+    ResultVariants: []
+    DialogueId: 
+    Minutes: -1
+    Effect: 0
+    Amount: 0
+    EffectParam: 
+    Repeat: 0
+    AuthorNote: 

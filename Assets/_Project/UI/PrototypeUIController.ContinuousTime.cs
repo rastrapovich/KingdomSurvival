@@ -180,6 +180,8 @@ public partial class PrototypeUIController
     private void Update()
     {
         RefreshNarrativePresentationFrame();
+        // Текстовое исследование — до локальной карты: схема и хозяин её боя.
+        TickTextExploration();
         // ПР-12К: исследуемое место — и закрытие его экрана, когда партии нет.
         TickLocalExploration(Time.unscaledDeltaTime);
         // 12Т: экран поселения — пока командир внутри и поверх ничего нет.
@@ -380,7 +382,7 @@ public partial class PrototypeUIController
 
         // ПР-12К (канон v1.53 §28.3): в исследуемом месте мировые часы стоят —
         // время тратят шаги и действия (ContinuousSimulationSystem.AdvanceLocalHours).
-        if (LocalExplorationService.IsActive(gameState))
+        if (ExplorationService.IsInsidePlace(gameState))
         {
             ContinuousSimulationSystem.SetPaused(gameState, true);
             return;

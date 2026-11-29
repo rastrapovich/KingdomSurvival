@@ -304,7 +304,7 @@ public partial class PrototypeUIController
         string key = VisibleBuildingSettlementsKey();
         if (key != worldMapBuildingsShownFor || !ReferenceEquals(worldMapBuildingsShownResult, worldMapMapLab))
             BuildWorldMapBuildingTargets(key);
-        bool screen = IsSettlementScreenOpen || IsLocalScreenOpen;
+        bool screen = IsSettlementScreenOpen || IsLocalScreenOpen || IsTextExplorationOpen;
         bool show = !string.IsNullOrEmpty(key) && !screen && !isGameOver;
         // Слой общий с деталями мест (по глубине): виден на живой карте, пока
         // нет окна поселения или места.

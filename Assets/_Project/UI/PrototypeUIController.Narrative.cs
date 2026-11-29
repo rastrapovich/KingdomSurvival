@@ -116,6 +116,8 @@ public partial class PrototypeUIController
     {
         // ПР-12К: правленые в Inspector исследуемые места поверх значений по умолчанию.
         KingdomSurvival.BattlefieldDatabase.LocalLocationDatabaseAsset.ApplyToCatalog();
+        // Текстовое исследование: схемы и ситуации, правленые в Unity.
+        KingdomSurvival.BattlefieldDatabase.ExplorationDatabaseAsset.ApplyToCatalog();
         narrativeDialogueSession = new NarrativeDialogueRuntimeSession();
         narrativeDialogueDatabase = DialogueDatabaseRuntime.LoadDefaultDatabase();
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
@@ -521,6 +523,12 @@ public partial class PrototypeUIController
     // портрет говорящего с его кадрировкой (NarrativeDialogueRendering).
     private void ApplyNarrativeSpeakerPortrait(string dialogueId, string speakerId)
     {
+        // Разговор в правой панели исследования — своя небольшая рамка.
+        if (narrativeDocked)
+        {
+            ApplyDockedNarrativePortrait(dialogueId, speakerId);
+            return;
+        }
         NarrativeDialogueRendering.ApplySpeakerPortrait(
             narrativePortrait, narrativePortraitPlaceholder, narrativeDialogueDatabase,
             dialogueId, speakerId, GetNarrativeScreenSize());

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!-- Кнопка действия этапа: текст действия и цена во времени. -->
+<ui:UXML
+    xmlns:ui="UnityEngine.UIElements"
+    xmlns:uie="UnityEditor.UIElements"
+    editor-extension-mode="False">
+
+    <ui:Button name="exploration-action" class="ks-button exploration-action">
+        <ui:Label name="exploration-action-label" text="" class="exploration-action-label" picking-mode="Ignore" />
+        <ui:Label name="exploration-action-cost" text="" class="exploration-action-cost" picking-mode="Ignore" />
+    </ui:Button>
+</ui:UXML>

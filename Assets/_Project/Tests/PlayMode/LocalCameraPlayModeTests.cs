@@ -121,7 +121,7 @@ public sealed class LocalCameraPlayModeTests
         Assert.IsTrue(campaign.TryStartExpedition("mine", new List<string> { "garrick", "torvin" }, out string message, "ostafiy"), message);
         campaign.ActiveExpedition.Phase = CommanderState.AtLocation;
         yield return null;
-        Assert.IsTrue((bool)Invoke(main, "TryOpenLocationInteraction", "mine"));
+        Assert.IsTrue((bool)Invoke(main, "TryEnterLocalExploration", campaign.FindLocation("mine")));
         yield return Frames(10);
 
         VisualElement root = main.GetComponent<UIDocument>().rootVisualElement;

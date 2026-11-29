@@ -151,7 +151,7 @@ public partial class PrototypeUIController
             return;
         if (!ReferenceEquals(world, worldMapFeaturesWorld))
             BuildWorldMapFeatureTargets(active ? world : null);
-        bool screen = IsSettlementScreenOpen || IsLocalScreenOpen;
+        bool screen = IsSettlementScreenOpen || IsLocalScreenOpen || IsTextExplorationOpen;
         TickWorldMapFeatureArrival();
         if (!active || screen)
         {

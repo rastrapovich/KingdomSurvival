@@ -183,7 +183,7 @@ public sealed class LocalExplorationPlayModeTests
         yield return null;
 
         // Вход: локальная карта вместо текстового окна.
-        Assert.IsTrue((bool)Invoke(main, "TryOpenLocationInteraction", "mine"));
+        Assert.IsTrue((bool)Invoke(main, "TryEnterLocalExploration", campaign.FindLocation("mine")));
         yield return Frames(5);
         VisualElement root = main.GetComponent<UIDocument>().rootVisualElement;
         Assert.AreEqual(DisplayStyle.Flex, root.Q("local-exploration-screen").resolvedStyle.display);
@@ -313,7 +313,7 @@ public sealed class LocalExplorationPlayModeTests
         Assert.AreEqual(CommanderState.AtLocation, campaign.ActiveExpedition.Phase, "Поход продолжается у входа.");
 
         // Повторный вход: звери и находки не возвращаются.
-        Assert.IsTrue((bool)Invoke(main, "TryOpenLocationInteraction", "mine"));
+        Assert.IsTrue((bool)Invoke(main, "TryEnterLocalExploration", campaign.FindLocation("mine")));
         yield return Frames(5);
         Assert.IsFalse(HasActor(main, "mine.beast.1") || HasActor(main, "mine.beast.2"), "Зверей нет.");
         Assert.AreEqual(4, Mover(main).Members.Count, "Отряд на месте.");

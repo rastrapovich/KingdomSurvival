@@ -194,7 +194,7 @@ public partial class PrototypeUIController
     {
         if (gameState == null || isGameOver || !narrativeUiBound || pendingStoryBattle != null)
             return false;
-        if (IsNarrativeDialogueActive || IsLocationInteractionActive || IsLocalScreenOpen || IsCampScreenOpen || IsGameMenuOpen)
+        if (IsNarrativeDialogueActive || IsLocationInteractionActive || IsLocalScreenOpen || IsTextExplorationOpen || IsCampScreenOpen || IsGameMenuOpen)
             return false;
         if (gameState.HasPendingExpeditionDecision || openedIncident != null || openedDecision != null ||
             activeQueuedModal != null || queuedModals.Count > 0)
@@ -203,7 +203,7 @@ public partial class PrototypeUIController
         // идут общим временем без экрана.
         return gameState.HasActiveExpedition &&
                (!gameState.ActiveExpedition.HasTimedActivity || CampRest.IsResting(gameState)) &&
-               !LocalExplorationService.IsActive(gameState);
+               !ExplorationService.IsInsidePlace(gameState);
     }
 
     // restoring — возвращение после разговора: та же страница (корчма,

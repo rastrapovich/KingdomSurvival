@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace KingdomSurvival.UILayout.Editor
 {
-    public sealed class UILayoutEditorWindow : EditorWindow
+    public sealed partial class UILayoutEditorWindow : EditorWindow
     {
         private const float LeftWidth = 240f;
         private const float RightWidth = 320f;
@@ -201,6 +201,8 @@ namespace KingdomSurvival.UILayout.Editor
             showPreviewContent = EditorGUILayout.ToggleLeft("Показывать содержимое preview", showPreviewContent);
             if (screen != null && IsNarrativeDialogue(screen) && showPreviewContent)
                 DrawNarrativePreviewToolbar();
+            if (screen != null && screen.Id == UILayoutExplorationArt.ScreenId && showPreviewContent)
+                DrawExplorationPreviewToolbar();
 
             Rect host = GUILayoutUtility.GetRect(
                 100f,
@@ -279,6 +281,9 @@ namespace KingdomSurvival.UILayout.Editor
                     DrawNarrativeContentPreview(canvas, screen, sx, sy);
                 else if (showPreviewContent)
                     DrawGenericContentPreview(canvas, screen, sx, sy);
+                // Исследование места: образцы шахты и лагеря поверх рамки рисунка.
+                if (showPreviewContent && screen.Id == UILayoutExplorationArt.ScreenId)
+                    DrawExplorationPreview(canvas, screen, sx, sy);
             }
 
             EditorGUILayout.EndVertical();

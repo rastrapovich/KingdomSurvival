@@ -31,6 +31,9 @@ namespace KingdomSurvival.FreePlay
             });
             // ПР-12К: исследуемые места (пилот — Старая шахта).
             LocalLocationCatalog.RegisterDefault(FreePlayMineLocal.Create());
+            // Бриф 30.11.2026: текстовое исследование — шахта и пример лагеря.
+            ExplorationCatalog.RegisterDefault(FreePlayMineExploration.CreateScheme(), FreePlayMineExploration.CreateSituations());
+            ExplorationCatalog.RegisterDefault(FreePlayCampExploration.CreateScheme(), FreePlayCampExploration.CreateSituations());
             // 12Т: область поиска тайника у старого русла.
             WorldMapSearchAreas.Register(FreePlayCacheStory.SearchAreas);
         }

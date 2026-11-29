@@ -631,6 +631,10 @@ public partial class PrototypeUIController
             return;
         }
 
+        // Схватка со схемы текстового исследования — итог на схему.
+        if (ReturnFromTextBattle(result))
+            return;
+
         // Исследование продолжается на том же месте: выжившие там, где
         // закончили бой; при отходе — у безопасной точки; павших нет.
         localRenderer.ActorsVisible = true;

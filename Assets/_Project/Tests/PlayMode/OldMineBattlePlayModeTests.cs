@@ -242,7 +242,7 @@ public sealed class OldMineBattlePlayModeTests
             campaign.ActiveExpedition.Phase = CommanderState.AtLocation;
         }
         yield return null;
-        Assert.IsTrue((bool)Invoke(main, "TryOpenLocationInteraction", "mine"), "Шахта не открылась: диалог " + DialogueActive(main) +
+        Assert.IsTrue((bool)Invoke(main, "TryEnterLocalExploration", campaign.FindLocation("mine")), "Шахта не открылась: диалог " + DialogueActive(main) +
             ", окно места " + Member(main, "IsLocationInteractionActive") + ", поселение " + Member(main, "IsSettlementScreenOpen") +
             ", модальное " + Invoke(main, "HasBlockingModalWorkExceptCamp") + ": меню " + Member(main, "IsGameMenuOpen") +
             ", герой " + Member(main, "IsHeroScreenOpen") + ", решение " + campaign.HasPendingExpeditionDecision + ", инцидент " + Field(main, "openedIncident") +

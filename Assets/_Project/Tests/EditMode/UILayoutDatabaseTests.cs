@@ -98,6 +98,39 @@ public sealed class UILayoutDatabaseTests
     // (XS/S/M/ML/L/XL) — важно только то, что это действительно Portrait с
     // размером из PortraitSizeTable (5:7), а не свободный Rect и не
     // рассинхронизированные width/height.
+    // Бриф 30.11.2026: экран «Исследование места» зарегистрирован в
+    // конструкторе, его элементы есть в Prototype_Main.uxml.
+    [Test]
+    public void LocationExploration_Screen_IsRegistered_AndTargetsExistInUxml()
+    {
+        UILayoutDatabaseAsset database = Resources.Load<UILayoutDatabaseAsset>(UILayoutDatabaseAsset.ResourcesPath);
+        UILayoutScreenDefinition screen = database.FindScreen(UILayoutExplorationArt.ScreenId);
+        Assert.IsNotNull(screen, "Экран «Исследование места» есть в UI Конструкторе.");
+        Assert.IsTrue(screen.AutoApply);
+        Assert.AreEqual("text-exploration-screen", screen.RootName);
+        foreach (string id in new[] { "art-column", "panel", UILayoutExplorationArt.ArtElementId, UILayoutExplorationArt.NodeElementId, UILayoutExplorationArt.RouteElementId })
+            Assert.IsNotNull(screen.FindElement(id), id);
+        string uxml = System.IO.File.ReadAllText("Assets/_Project/UI/Prototype/Prototype_Main.uxml");
+        foreach (UILayoutElementDefinition element in screen.Elements)
+            StringAssert.Contains("name=\"" + element.TargetName + "\"", uxml, element.Id);
+        Assert.IsNotNull(Resources.Load<VisualTreeAsset>("Templates/ExplorationStageNode"), "Шаблон кружка этапа.");
+        Assert.IsNotNull(Resources.Load<VisualTreeAsset>("Templates/ExplorationActionButton"), "Шаблон кнопки действия.");
+    }
+
+    [Test]
+    public void ExplorationArt_Fit_KeepsVisiblePointsInsideFrame()
+    {
+        Vector2 frame = new Vector2(800f, 1000f);
+        List<Vector2> points = new List<Vector2> { new Vector2(0.05f, 0.9f), new Vector2(0.95f, 0.1f) };
+        Rect rect = UILayoutExplorationArt.Fit(frame, 1.5f, UILayoutImageMode.Cover, 1f, Vector2.zero, points, 56f);
+        foreach (Vector2 point in points)
+        {
+            Vector2 p = UILayoutExplorationArt.PointIn(rect, point);
+            Assert.IsTrue(p.x >= 0f && p.x <= frame.x && p.y >= 0f && p.y <= frame.y, "Точка " + point + " в рамке: " + p);
+        }
+        Assert.AreEqual(1.5f, rect.width / rect.height, 0.001f, "Пропорция рисунка не искажается.");
+    }
+
     [Test]
     public void Narrative_Portrait_UsesCanonicalPreset_And_Is_Always_Applied()
     {

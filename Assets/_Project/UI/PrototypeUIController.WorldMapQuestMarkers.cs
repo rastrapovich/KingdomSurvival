@@ -251,7 +251,7 @@ public partial class PrototypeUIController
     {
         if (worldMapQuestMarkerLayer == null)
             return;
-        bool shown = gameState != null && !isGameOver && IsWorldMapScreenOpen && !IsSettlementScreenOpen && !IsLocalScreenOpen &&
+        bool shown = gameState != null && !isGameOver && IsWorldMapScreenOpen && !IsSettlementScreenOpen && !IsLocalScreenOpen && !IsTextExplorationOpen &&
                      worldMapQuestMarkers.Count > 0;
         worldMapQuestMarkerLayer.style.display = shown ? DisplayStyle.Flex : DisplayStyle.None;
         if (!shown || worldMapViewport == null)

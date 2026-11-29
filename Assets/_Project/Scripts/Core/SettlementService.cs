@@ -251,7 +251,7 @@ public static class SettlementService
             reason = "Отряд занят: " + expedition.ActiveActivity.DisplayName + ".";
             return false;
         }
-        if (LocalExplorationService.IsActive(state))
+        if (ExplorationService.IsInsidePlace(state))
         {
             reason = "Сначала выйдите из места.";
             return false;

@@ -48,7 +48,7 @@ public partial class PrototypeUIController
 
         // ПР-12К (канон v1.53 §28.3): место с локальной картой открывается
         // исследованием, а не текстовым входом; оба сразу не показываются.
-        if (IsLocalScreenOpen)
+        if (IsLocalScreenOpen || IsTextExplorationOpen)
             return false;
 
         // 12Т: поселение — сначала вход (лагерь, группа), внутри — экран
@@ -78,6 +78,9 @@ public partial class PrototypeUIController
                 return IsSettlementScreenOpen || SettlementCampService.IsCommanderInside(gameState);
             }
         }
+        // Бриф 30.11.2026: текстовая схема места — прежде локальной карты.
+        else if (TryEnterTextExploration(location))
+            return true;
         else if (TryEnterLocalExploration(location))
             return true;
 

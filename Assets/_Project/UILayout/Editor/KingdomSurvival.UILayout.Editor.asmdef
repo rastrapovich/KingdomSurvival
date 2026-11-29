@@ -4,7 +4,8 @@
   "references": [
     "KingdomSurvival.Core",
     "KingdomSurvival.UILayout",
-    "KingdomSurvival.DialogueDatabase"
+    "KingdomSurvival.DialogueDatabase",
+    "KingdomSurvival.BattlefieldDatabase"
   ],
   "includePlatforms": ["Editor"],
   "excludePlatforms": [],

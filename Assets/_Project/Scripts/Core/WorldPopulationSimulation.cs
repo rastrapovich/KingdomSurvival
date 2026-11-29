@@ -55,7 +55,7 @@ public static partial class WorldPopulationService
     }
 
     public static bool HeroOnMap(GameState state) =>
-        state != null && state.HasActiveExpedition && !LocalExplorationService.IsActive(state);
+        state != null && state.HasActiveExpedition && !ExplorationService.IsInsidePlace(state);
 
     // Главный вход из часов мира: продвигает население от последнего
     // обработанного часа до toHour. Позиция героя на отрезке подшага

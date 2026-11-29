@@ -35,6 +35,25 @@ public sealed class LocalLocationStateData
     public List<string> ResolvedEncounterIds = new List<string>();
     // Применённые к месту итоги боёв (BattleId): повтор не меняет место.
     public List<string> AppliedBattleIds = new List<string>();
+    // Текстовое исследование (бриф 30.11.2026): завершённые и раскрытые
+    // этапы, выбранные ситуации и итоги действий. Пусто у прежних партий —
+    // их итоги читаются из флагов и записей выше.
+    public List<ExplorationRecordData> ExplorationRecords = new List<ExplorationRecordData>();
+}
+
+// Запись текстового исследования. ActionId пуст — запись этапа (завершён,
+// раскрыт); иначе — запись действия: выбранная ситуация, итог, число раз.
+[Serializable]
+public sealed class ExplorationRecordData
+{
+    public string StageId = string.Empty;
+    public string ActionId = string.Empty;
+    public bool Completed;
+    public bool Revealed;
+    // Действие: ID ситуации фиксируется, как только итог может стать известен.
+    public string SituationId = string.Empty;
+    public string ResultText = string.Empty;
+    public int Count;
 }
 
 [Serializable]
@@ -52,4 +71,14 @@ public sealed class LocalExplorationStateData
     public List<LocalActorStateData> Party = new List<LocalActorStateData>();
     // Сообщение игроку после восстановления (место недоступно и т. п.).
     public string PendingNotice = string.Empty;
+
+    // Текстовое исследование: открытый экран места (пусто — его нет).
+    public string TextLocationId = string.Empty;
+    public string TextSelectedStageId = string.Empty;
+    // Подтверждённое, но ещё не завершённое действие (идёт сцена).
+    public string TextPendingStageId = string.Empty;
+    public string TextPendingActionId = string.Empty;
+    // Схватка, начатая со схемы: бой идёт на поле места, итог — на схему.
+    public string TextBattleStageId = string.Empty;
+    public string TextBattleActionId = string.Empty;
 }

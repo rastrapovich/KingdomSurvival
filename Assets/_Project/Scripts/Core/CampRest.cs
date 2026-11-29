@@ -162,7 +162,7 @@ public static class CampRest
             reason = "Сначала вернитесь к лагерю у поселения.";
             return false;
         }
-        if (LocalExplorationService.IsActive(state))
+        if (ExplorationService.IsInsidePlace(state))
         {
             reason = "Сначала выйдите из места.";
             return false;

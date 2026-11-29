@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using KingdomSurvival.MapLab;
 using UnityEditor;
 using UnityEngine;
 
@@ -91,6 +92,7 @@ namespace KingdomSurvival.WorldMapVisual.Editor
                 }
                 EditorGUILayout.EndHorizontal();
             }
+            DrawArtGallery(null);
             EditorGUILayout.HelpBox(buildingBrush != null
                 ? "Клик по карте — поставить. Ещё раз по кнопке — снять выбор."
                 : "Клик по зданию — выбрать, тянуть — двигать, Del — удалить. Клик по пустому месту — выбрать деревню или поставить новую.", MessageType.None);
@@ -149,10 +151,34 @@ namespace KingdomSurvival.WorldMapVisual.Editor
                 if (string.IsNullOrEmpty(role))
                     variant = GUILayout.Toolbar(Mathf.Clamp(variant, 0, 1), new[] { "Солома", "Тёс" });
             }
+            MapLabArtEntry chosen = ArtEntry(sel.Art);
+            string art = sel.Art;
             if (kind != 2)
             {
-                EditorGUILayout.LabelField(new GUIContent("Ракурс", "Куда смотрит вход избы на рисунке"));
-                view = GUILayout.SelectionGrid(Mathf.Clamp(view, 0, 3), ViewTitles, 2);
+                EditorGUILayout.LabelField(new GUIContent("Ракурс", "Куда смотрит вход здания на рисунке"));
+                if (chosen != null && IsHouseArt(chosen))
+                {
+                    // Только ракурсы, которые нарисованы у этой избы/амбара.
+                    List<MapLabArtEntry> views = GroupViews(chosen.VariantGroup);
+                    string[] titles = new string[views.Count];
+                    int current = 0;
+                    for (int k = 0; k < views.Count; k++)
+                    {
+                        titles[k] = ViewTitle(views[k].ViewTag);
+                        if (views[k].Id == chosen.Id)
+                            current = k;
+                    }
+                    int picked = GUILayout.SelectionGrid(current, titles, 2);
+                    if (picked != current)
+                    {
+                        art = views[picked].Id;
+                        view = Mathf.Max(0, MapLabHouseViews.Index(views[picked].ViewTag));
+                    }
+                }
+                else if (chosen != null)
+                    EditorGUILayout.HelpBox("У этого рисунка один ракурс: " + ViewTitle(ViewTagOf(chosen.Id)) + ".", MessageType.None);
+                else
+                    view = GUILayout.SelectionGrid(Mathf.Clamp(view, 0, 3), ViewTitles, 2);
             }
             if (EditorGUI.EndChangeCheck())
             {
@@ -161,8 +187,14 @@ namespace KingdomSurvival.WorldMapVisual.Editor
                 sel.Role = kind == 0 ? role : string.Empty;
                 sel.Variant = variant;
                 sel.View = view;
+                // Смена вида (изба / амбар / колодец) снимает рисунок другого вида.
+                MapLabArtEntry keep = ArtEntry(art);
+                bool mismatch = keep != null && IsHouseArt(keep) && IsBarnArt(keep) != (kind == 1);
+                sel.Art = kind == 2 || mismatch ? string.Empty : art ?? string.Empty;
                 MarkChanged(true);
             }
+            if (kind != 2)
+                DrawArtGallery(sel);
             if (GUILayout.Button("Удалить здание (Del)"))
                 DeleteSelectedBuilding();
         }
@@ -199,6 +231,8 @@ namespace KingdomSurvival.WorldMapVisual.Editor
                 added.Kind = AuthoredBuilding.Well;
             else if (buildingBrush.StartsWith("role:"))
                 added.Role = buildingBrush.Substring(5);
+            else if (buildingBrush.StartsWith("art:"))
+                ApplyArt(added, buildingBrush.Substring(4));
             village.Buildings.Add(added);
             selectedBuilding = village.Buildings.Count - 1;
             draggingBuilding = true;
@@ -249,7 +283,14 @@ namespace KingdomSurvival.WorldMapVisual.Editor
                     Color fill = b.Kind == AuthoredBuilding.Well ? new Color(0.35f, 0.6f, 0.9f)
                         : b.Kind == AuthoredBuilding.Barn ? new Color(0.55f, 0.5f, 0.45f)
                         : string.IsNullOrEmpty(b.Role) ? new Color(0.8f, 0.6f, 0.4f) : new Color(1f, 0.8f, 0.3f);
-                    if (Event.current.type == EventType.Repaint)
+                    MapLabArtEntry drawn = hexPx > 10f ? ArtEntry(b.Art) : null;
+                    if (drawn != null && drawn.Texture != null && Event.current.type == EventType.Repaint)
+                    {
+                        // Рисунок из Базы ассетов — сама картинка, опора внизу.
+                        float side = Mathf.Max(10f, hexPx * (IsHouseArt(drawn) ? 0.9f : 1.1f));
+                        GUI.DrawTexture(new Rect(p.x - side * 0.5f, p.y - side * 0.8f, side, side), drawn.Texture, ScaleMode.ScaleToFit, true);
+                    }
+                    else if (Event.current.type == EventType.Repaint)
                     {
                         if (b.Kind == AuthoredBuilding.Well)
                         {
@@ -271,6 +312,174 @@ namespace KingdomSurvival.WorldMapVisual.Editor
                         GUI.Label(new Rect(p.x - 60f, p.y + size * 0.45f, 120f, 14f), AuthoredWorldMapVillage.RoleTitle(b.Role), label);
                 }
             }
+        }
+
+        // ---------------- Рисунки из Базы ассетов ----------------
+
+        private const string ArtSet05Path = "Assets/_Project/Art/MapLabStage05/MapLabArtSet_Stage05.asset";
+        private const string ArtSetPoiPath = "Assets/_Project/Art/MapLabPoi/MapLabArtSet_Poi.asset";
+        private MapLabArtSet artSet05, artSetPoi;
+        private Dictionary<string, MapLabArtEntry> artById;
+        private List<MapLabArtEntry> houseArt, placeArt;
+        private bool galleryPlaces;
+
+        private void EnsureArt()
+        {
+            if (artById != null && artSet05 != null)
+                return;
+            artSet05 = AssetDatabase.LoadAssetAtPath<MapLabArtSet>(ArtSet05Path);
+            artSetPoi = AssetDatabase.LoadAssetAtPath<MapLabArtSet>(ArtSetPoiPath);
+            artById = new Dictionary<string, MapLabArtEntry>();
+            houseArt = new List<MapLabArtEntry>();
+            placeArt = new List<MapLabArtEntry>();
+            if (artSet05 != null)
+                foreach (MapLabArtEntry e in artSet05.Entries)
+                    if (e != null && e.HasTexture && e.Category == MapLabArtCategory.Building && !string.IsNullOrEmpty(e.VariantGroup) && !string.IsNullOrEmpty(e.ViewTag))
+                    {
+                        artById[e.Id] = e;
+                        houseArt.Add(e);
+                    }
+            if (artSetPoi != null)
+                foreach (MapLabArtEntry e in artSetPoi.Entries)
+                    if (e != null && e.HasTexture && e.Category == MapLabArtCategory.Building && !artById.ContainsKey(e.Id))
+                    {
+                        artById[e.Id] = e;
+                        placeArt.Add(e);
+                    }
+            houseArt.Sort((a, b) =>
+            {
+                int g = string.CompareOrdinal(a.VariantGroup, b.VariantGroup);
+                return g != 0 ? g : MapLabHouseViews.Index(a.ViewTag).CompareTo(MapLabHouseViews.Index(b.ViewTag));
+            });
+            placeArt.Sort((a, b) => string.CompareOrdinal(a.Id, b.Id));
+        }
+
+        private MapLabArtEntry ArtEntry(string id)
+        {
+            if (string.IsNullOrEmpty(id))
+                return null;
+            EnsureArt();
+            return artById.TryGetValue(id, out MapLabArtEntry e) ? e : null;
+        }
+
+        private bool IsHouseArt(MapLabArtEntry e) => e != null && houseArt != null && houseArt.Contains(e);
+
+        private static bool IsBarnArt(MapLabArtEntry e) =>
+            e != null && (e.Kind == MapLabObjectKind.Barn || (e.VariantGroup ?? string.Empty).StartsWith("Barn"));
+
+        private List<MapLabArtEntry> GroupViews(string group)
+        {
+            EnsureArt();
+            return houseArt.FindAll(e => e.VariantGroup == group);
+        }
+
+        private static string ViewTagOf(string id)
+        {
+            foreach (string tag in MapLabHouseViews.Tags)
+                if (!string.IsNullOrEmpty(id) && id.EndsWith(tag))
+                    return tag;
+            return string.Empty;
+        }
+
+        private static string ViewTitle(string tag)
+        {
+            int i = MapLabHouseViews.Index(tag);
+            return i >= 0 ? ViewTitles[i] : "свой";
+        }
+
+        // Рисунок → здание: изба/амбар — вид, вариант и ракурс по записи;
+        // здание набора мест — изба со своим рисунком (услуга не меняется).
+        private void ApplyArt(AuthoredBuilding b, string id)
+        {
+            MapLabArtEntry e = ArtEntry(id);
+            if (e == null)
+                return;
+            b.Art = id;
+            if (IsHouseArt(e))
+            {
+                b.Kind = IsBarnArt(e) ? AuthoredBuilding.Barn : AuthoredBuilding.House;
+                if (b.Kind == AuthoredBuilding.Barn)
+                    b.Role = string.Empty;
+                b.Variant = (e.VariantGroup ?? string.Empty).Contains("Shingle") ? 1 : 0;
+                b.View = Mathf.Max(0, MapLabHouseViews.Index(e.ViewTag));
+            }
+            else
+            {
+                b.Kind = AuthoredBuilding.House;
+                int view = MapLabHouseViews.Index(ViewTagOf(id));
+                if (view >= 0)
+                    b.View = view;
+            }
+        }
+
+        // Галерея: target — выбранное здание (клик меняет его рисунок) или null
+        // (клик выбирает рисунок для новой постройки).
+        private void DrawArtGallery(AuthoredBuilding target)
+        {
+            EnsureArt();
+            Header(target != null ? "Рисунок здания" : "…или рисунок из Базы ассетов");
+            if (artSet05 == null && artSetPoi == null)
+            {
+                EditorGUILayout.HelpBox("Наборы рисунков MapLab не найдены.", MessageType.Warning);
+                return;
+            }
+            galleryPlaces = GUILayout.Toolbar(galleryPlaces ? 1 : 0, new[] { "Избы и амбары", "Здания мест" }) == 1;
+            List<MapLabArtEntry> list = galleryPlaces ? placeArt : houseArt;
+            if (target != null && !string.IsNullOrEmpty(target.Art) &&
+                GUILayout.Button(new GUIContent("Без своего рисунка", "Рисунок по виду, варианту и ракурсу (здание услуги — рисунок услуги)")))
+            {
+                Undo.RecordObject(asset, "Редактор карты: рисунок здания");
+                target.Art = string.Empty;
+                MarkChanged(true);
+            }
+            const float cell = 62f;
+            int perRow = Mathf.Clamp(Mathf.FloorToInt((EditorGUIUtility.currentViewWidth - 40f) / (cell + 4f)), 1, 4);
+            for (int i = 0; i < list.Count; i += perRow)
+            {
+                EditorGUILayout.BeginHorizontal();
+                for (int j = i; j < Mathf.Min(list.Count, i + perRow); j++)
+                {
+                    MapLabArtEntry e = list[j];
+                    bool on = target != null ? target.Art == e.Id : buildingBrush == "art:" + e.Id;
+                    string tag = string.IsNullOrEmpty(e.ViewTag) ? ViewTagOf(e.Id) : e.ViewTag;
+                    string tip = e.Id + (string.IsNullOrEmpty(tag) ? string.Empty : " — " + ViewTitle(tag));
+                    Rect r = GUILayoutUtility.GetRect(cell, cell + 12f, GUILayout.Width(cell));
+                    if (GUI.Button(r, new GUIContent(string.Empty, tip)))
+                    {
+                        if (target != null)
+                        {
+                            Undo.RecordObject(asset, "Редактор карты: рисунок здания");
+                            ApplyArt(target, e.Id);
+                            MarkChanged(true);
+                        }
+                        else
+                        {
+                            buildingBrush = on ? null : "art:" + e.Id;
+                            selectedBuilding = -1;
+                        }
+                    }
+                    if (Event.current.type == EventType.Repaint)
+                    {
+                        if (on)
+                            EditorGUI.DrawRect(new Rect(r.x + 1f, r.y + 1f, r.width - 2f, r.height - 2f), new Color(1f, 0.85f, 0.3f, 0.45f));
+                        if (e.Texture != null)
+                            GUI.DrawTexture(new Rect(r.x + 3f, r.y + 2f, r.width - 6f, r.height - 16f), e.Texture, ScaleMode.ScaleToFit, true);
+                        GUI.Label(new Rect(r.x, r.yMax - 13f, r.width, 12f), ShortArtTitle(e), EditorStyles.centeredGreyMiniLabel);
+                    }
+                }
+                EditorGUILayout.EndHorizontal();
+            }
+        }
+
+        private static string ShortArtTitle(MapLabArtEntry e)
+        {
+            string tag = string.IsNullOrEmpty(e.ViewTag) ? ViewTagOf(e.Id) : e.ViewTag;
+            int view = MapLabHouseViews.Index(tag);
+            string arrow = view >= 0 ? ViewTitles[view].Substring(0, 1) + " " : string.Empty;
+            string name = e.Id;
+            if (!string.IsNullOrEmpty(tag) && name.EndsWith(tag))
+                name = name.Substring(0, name.Length - tag.Length).TrimEnd('_');
+            return arrow + name.Replace("House_", string.Empty).Replace("_A", string.Empty).Replace('_', ' ');
         }
     }
 }

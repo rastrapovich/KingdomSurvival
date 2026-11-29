@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using System.Diagnostics;
 using UnityEngine;
@@ -1054,6 +1055,17 @@ namespace KingdomSurvival.MapLab
         // наклона переключала их без перестройки.
         private void BuildObjects()
         {
+            IEnumerator steps = BuildObjectsSteps(false);
+            while (steps.MoveNext())
+            {
+            }
+        }
+
+        // Объекты карты. yieldSteps — пошаговая сборка (Редактор карты): между
+        // крупными частями (планы, меши растительности, дома) кадр редактора
+        // отпускается, чтобы окно не замирало на полсекунды.
+        private IEnumerator BuildObjectsSteps(bool yieldSteps)
+        {
             // Скалы считает BuildCliffs (он идёт раньше и не повторяется при пересборке объектов).
             List<MapLabArtEntry> stale = new List<MapLabArtEntry>();
             foreach (MapLabArtEntry e in usage.Keys)
@@ -1077,6 +1089,8 @@ namespace KingdomSurvival.MapLab
                 Phase("план домов");
                 MapLabArtBuilder.PlanDecor05(data, Settings, set05, paintFields != null ? paintFields.Shore : new MapLabShore(data, Settings.Stage05.ShoreSmoothing), decorPlan);
                 Phase("план мелочи");
+                if (yieldSteps)
+                    yield return null;
                 if (DrawnCliffs06)
                     MapLabArtBuilder.PlanCliffScree06(data, Settings, MapLabCliffs06.KitOf(ResolvedArtSet06), decorPlan);
                 MapLabArtBuilder.PlanFeatures(data, ResolvedArtSetPoi, decorPlan, set05, FeatureScaleNorm(set05), FeatureExtraSets);
@@ -1106,6 +1120,8 @@ namespace KingdomSurvival.MapLab
                 else if (Settings.Art.Buildings != MapLabBuildingDisplay.Geometry)
                     MapLabArtBuilder.PlanBuildings(data, Settings, set, housePlan);
             }
+            if (yieldSteps)
+                yield return null;
             artHouses03 = stage03 && !stage05 && housePlan.Count > 0;
             GameObject vegetation = Group("Vegetation");
             Phase("прочие планы");
@@ -1136,8 +1152,12 @@ namespace KingdomSurvival.MapLab
             AddRenderer(Group("Houses"), "Houses", MapLabMeshes.BuildHouses(data), solidMaterial);
             AddRenderer(Group("Boulders"), "Boulders", MapLabMeshes.BuildBoulders(data, artPlan.Replaced), solidMaterial);
             Phase("постройки и валуны");
+            if (yieldSteps)
+                yield return null;
             BuildArtGroup("ArtVegetation", artPlan, e => e.Category == MapLabArtCategory.Vegetation);
             Phase("меши растительности");
+            if (yieldSteps)
+                yield return null;
             BuildArtGroup("ArtBoulders", artPlan, e => e.Category == MapLabArtCategory.Rock);
             BuildArtGroup("ArtCliffDecor", artPlan, e => e.Category == MapLabArtCategory.Cliff);
             if (stage05)

@@ -940,9 +940,17 @@ namespace KingdomSurvival.WorldMapVisual.Editor
 
         // ---------------- Данные, сохранение, игра ----------------
 
+        // Во время мазка или перетаскивания проверка карты и заплатка рисунка
+        // (полная сборка и сравнение) — не чаще раза в HeavyInterval; последнее
+        // — сразу после отпускания мыши (FlushHeavy).
+        private const double HeavyInterval = 0.25;
+        private double heavyAt;
+        private bool heavyPending;
+
+        private bool PointerBusy => dragging || draggingBuilding;
+
         private void MarkChanged(bool commit)
         {
-            NotifyPaintingChanged();
             if (commit)
             {
                 Data.Commit();
@@ -950,8 +958,33 @@ namespace KingdomSurvival.WorldMapVisual.Editor
             }
             textureDirty = true;
             layout = AuthoredWorldMapLayout.Compute(Data);
-            problems = AuthoredWorldMapValidation.Check(Data, null, layout);
             travelHours = null;
+            if (PointerBusy && EditorApplication.timeSinceStartup - heavyAt < HeavyInterval)
+            {
+                // Рисунок всё равно ждёт паузы — отметить правку, но не сравнивать.
+                paintDirty = true;
+                paintChangedAt = EditorApplication.timeSinceStartup;
+                heavyPending = true;
+            }
+            else
+                RunHeavy();
+            Repaint();
+        }
+
+        private void RunHeavy()
+        {
+            heavyPending = false;
+            heavyAt = EditorApplication.timeSinceStartup;
+            NotifyPaintingChanged();
+            problems = AuthoredWorldMapValidation.Check(Data, null, layout);
+        }
+
+        private void FlushHeavy()
+        {
+            if (!heavyPending || PointerBusy || asset == null)
+                return;
+            RunHeavy();
+            textureDirty = true;
             Repaint();
         }
 

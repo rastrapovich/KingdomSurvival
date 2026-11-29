@@ -349,9 +349,25 @@ namespace KingdomSurvival.MapLab
                 }
                 bool barn = b.Kind == "barn";
                 List<MapLabHouseView> views = barn ? barnViews : houseViews[Mathf.Clamp(b.Variant, 0, 1)];
+                string tag = MapLabHouseViews.Tags[Mathf.Clamp(b.View, 0, 3)];
+                // Рисунок, выбранный автором: изба/амбар набора этапа 05 — своя
+                // группа и ракурс; иначе — здание набора мест (ниже, как услуга).
+                string group = null, chosenArt = null;
+                if (!string.IsNullOrEmpty(b.Art))
+                {
+                    MapLabArtEntry own = ManualHouseArt(s5.Art, b.Art);
+                    if (own != null)
+                    {
+                        group = own.VariantGroup;
+                        tag = own.ViewTag;
+                        barn = group == settings.Art.BarnGroup || own.Kind == MapLabObjectKind.Barn;
+                        views = MapLabHouseViews.For(s5.Art, group, barn);
+                    }
+                    else
+                        chosenArt = b.Art;
+                }
                 if (views.Count == 0)
                     continue;
-                string tag = MapLabHouseViews.Tags[Mathf.Clamp(b.View, 0, 3)];
                 MapLabHouseView view = views[0];
                 foreach (MapLabHouseView v in views)
                     if (v.Tag == tag)
@@ -370,11 +386,18 @@ namespace KingdomSurvival.MapLab
                     View = MapLabHouseViews.Index(view.Tag),
                     Entrance = view.Entrance,
                     Yard = yard,
+                    ArtGroup = group,
                 };
-                string art = !barn && !string.IsNullOrEmpty(b.Role) ? ServiceArt(b.Role) : null;
+                string art = chosenArt ?? (!barn && group == null && !string.IsNullOrEmpty(b.Role) ? ServiceArt(b.Role) : null);
                 if (art != null)
                 {
                     o.ArtId = art;
+                    o.SettlementId = st.Id;
+                    o.Role = b.Role ?? string.Empty;
+                }
+                else if (!string.IsNullOrEmpty(b.Role))
+                {
+                    // Услуга на избе обычного рисунка — та же роль для игры.
                     o.SettlementId = st.Id;
                     o.Role = b.Role;
                 }
@@ -426,6 +449,17 @@ namespace KingdomSurvival.MapLab
                 return null;
             data.Roads.Add(lane);
             return lane;
+        }
+
+        // Изба/амбар набора этапа 05 с ракурсом — по ID записи.
+        public static MapLabArtEntry ManualHouseArt(MapLabArtSet set, string id)
+        {
+            if (set == null || string.IsNullOrEmpty(id))
+                return null;
+            foreach (MapLabArtEntry e in set.Entries)
+                if (e != null && e.Id == id && e.Category == MapLabArtCategory.Building && !string.IsNullOrEmpty(e.VariantGroup) && !string.IsNullOrEmpty(e.ViewTag))
+                    return e;
+            return null;
         }
 
         private static Vector3 Ground(MapLabData data, Vector2 p) => new Vector3(p.x, data.SampleHeight(p.x, p.y), p.y);

@@ -314,6 +314,7 @@ namespace KingdomSurvival.MapLabBridge
                                 Role = b.Role,
                                 Variant = b.Variant,
                                 View = b.View,
+                                Art = b.Art,
                             });
                     c.Settlements.Add(settlement);
                     c.Flats.Add(new MapLabComposition.Zone { Center = m.ToWorld(site.XPercent, site.YPercent), Radius = radius * 1.4f, Strength = 0.7f });

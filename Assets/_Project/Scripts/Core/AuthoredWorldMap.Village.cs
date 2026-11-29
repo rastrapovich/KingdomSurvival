@@ -21,6 +21,9 @@ public sealed class AuthoredBuilding
     public int Variant;
     // Ракурс рисунка: 0 спереди слева, 1 спереди справа, 2 сзади слева, 3 сзади справа.
     public int View = 1;
+    // Рисунок из Базы ассетов MapLab (ID записи: изба/амбар нужного ракурса
+    // или здание мест); пусто — по виду, варианту и ракурсу.
+    public string Art = string.Empty;
 }
 
 // Здание деревни в карте партии (проценты полотна).
@@ -31,6 +34,7 @@ public sealed class GeneratedVillageBuilding
     public string Role = string.Empty;
     public int Variant;
     public int View = 1;
+    public string Art = string.Empty;
     public float XPercent;
     public float YPercent;
 }
@@ -110,6 +114,7 @@ public static class AuthoredWorldMapVillage
                 Role = b.Kind == AuthoredBuilding.House ? b.Role ?? string.Empty : string.Empty,
                 Variant = b.Variant,
                 View = Math.Max(0, Math.Min(3, b.View)),
+                Art = b.Kind == AuthoredBuilding.Well ? string.Empty : b.Art ?? string.Empty,
                 XPercent = Math.Max(0f, Math.Min(100f, g.PixelToPercentX(b.At.X))),
                 YPercent = Math.Max(0f, Math.Min(100f, g.PixelToPercentY(b.At.Y)))
             });

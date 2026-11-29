@@ -277,6 +277,8 @@ namespace KingdomSurvival.MapLab
         public static string HouseGroup(MapLabSettings settings, MapLabPlacement o)
         {
             MapLabArtSettings art = settings.Art;
+            if (!string.IsNullOrEmpty(o.ArtGroup))
+                return o.ArtGroup;
             if (o.Kind == MapLabObjectKind.Barn)
                 return art.BarnGroup;
             string[] groups = art.HouseGroupsByVariant;

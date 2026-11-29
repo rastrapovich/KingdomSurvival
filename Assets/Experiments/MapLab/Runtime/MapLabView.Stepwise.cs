@@ -224,7 +224,9 @@ namespace KingdomSurvival.MapLab
             deferObjectShadows = background;
             try
             {
-                BuildObjects();
+                IEnumerator objects = BuildObjectsSteps(background);
+                while (objects.MoveNext())
+                    yield return null;
             }
             finally
             {

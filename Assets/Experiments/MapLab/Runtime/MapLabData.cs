@@ -136,6 +136,9 @@ namespace KingdomSurvival.MapLab
         public string ArtId;
         public string SettlementId;
         public string Role;
+        // Редактор карты: группа рисунков избы/амбара (VariantGroup) вместо
+        // группы по варианту; пусто — по варианту.
+        public string ArtGroup;
     }
 
     // 12У-G: здание услуги на рисунке — опора, высота и ширина карточки,

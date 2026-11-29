@@ -79,6 +79,9 @@ namespace KingdomSurvival.MapLab
             public int Variant;
             // 0 FrontLeft, 1 FrontRight, 2 BackLeft, 3 BackRight.
             public int View;
+            // Редактор карты: ID рисунка из набора (изба/амбар этапа 05 или здание
+            // набора мест); пусто — по виду, варианту и ракурсу.
+            public string Art;
         }
 
         public sealed class Zone

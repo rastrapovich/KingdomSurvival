@@ -111,6 +111,7 @@ namespace KingdomSurvival.WorldMapVisual.Editor
 
         private void PaintingUpdate()
         {
+            FlushHeavy();
             if (!showPainting || asset == null || EditorApplication.isPlayingOrWillChangePlaymode)
                 return;
             if (paintBuild != null)

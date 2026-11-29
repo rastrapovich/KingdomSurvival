@@ -122,7 +122,7 @@ public static class AuthoredWorldMapDiff
                      "|" + site.XPercent.ToString("0.00") + "|" + site.YPercent.ToString("0.00");
         if (site.ManualLayout && site.Buildings != null)
             foreach (GeneratedVillageBuilding b in site.Buildings)
-                key += "|" + b.Kind + b.Role + b.Variant + b.View + b.XPercent.ToString("0.00") + "," + b.YPercent.ToString("0.00");
+                key += "|" + b.Kind + b.Role + b.Variant + b.View + b.Art + b.XPercent.ToString("0.00") + "," + b.YPercent.ToString("0.00");
         return key;
     }
 }

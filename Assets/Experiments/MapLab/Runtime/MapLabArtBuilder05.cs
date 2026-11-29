@@ -71,7 +71,9 @@ namespace KingdomSurvival.MapLab
                         plan.Add(art, instance);
                         anyHouse = true;
                         LastDecor05.Houses++;
-                        data.ServiceBuildings.Add(new MapLabServiceBuilding
+                        // Здание без услуги (выбрано автором карты) — только рисунок.
+                        if (!string.IsNullOrEmpty(o.Role))
+                            data.ServiceBuildings.Add(new MapLabServiceBuilding
                         {
                             SettlementId = o.SettlementId, Role = o.Role, ArtId = o.ArtId,
                             Base = o.Position, Height = instance.Height, Width = instance.Width, Pivot = instance.Pivot,
@@ -82,7 +84,15 @@ namespace KingdomSurvival.MapLab
                 if (entry == null)
                     continue;
                 if (o.Kind == MapLabObjectKind.House) { anyHouse = true; LastDecor05.Houses++; } else { anyBarn = true; LastDecor05.Barns++; }
-                plan.Add(entry, Make(entry, o.Position, scale, o.Brightness, 0f, 0.5f, i));
+                MapLabArtInstance plain = Make(entry, o.Position, scale, o.Brightness, 0f, 0.5f, i);
+                plan.Add(entry, plain);
+                // Редактор карты: услуга на избе обычного рисунка — игра находит её так же.
+                if (!string.IsNullOrEmpty(o.Role) && !string.IsNullOrEmpty(o.SettlementId))
+                    data.ServiceBuildings.Add(new MapLabServiceBuilding
+                    {
+                        SettlementId = o.SettlementId, Role = o.Role, ArtId = entry.Id,
+                        Base = o.Position, Height = plain.Height, Width = plain.Width, Pivot = plain.Pivot,
+                    });
             }
             if (anyHouse)
                 plan.Replaced.Add(MapLabObjectKind.House);

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using KingdomSurvival.AnimationDatabase;
 using KingdomSurvival.MapLabBridge;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -105,7 +106,9 @@ public partial class PrototypeUIController
             worldMapGroupMarkers.TryGetValue(id, out (VisualElement Marker, int Direction) entry);
             worldMapGroupLabels.TryGetValue(id, out Label hoverLabel);
             worldMapGroupAlerts.TryGetValue(id, out Label alert);
-            bool drawable = group.IsActive && actor != null && (!string.IsNullOrEmpty(actor.FigureSet) || WorldMapGroupSprite(actor) != null);
+            WorldMapAnimationSetData animatedSet = actor != null ? WorldMapGroupAnimationSet(group, actor) : null;
+            bool drawable = group.IsActive && actor != null &&
+                            (animatedSet != null || !string.IsNullOrEmpty(actor.FigureSet) || WorldMapGroupSprite(actor) != null);
             float dx = group.DirX, dy = group.DirY;
             bool waiting = false;
             MapPointData at = drawable
@@ -119,7 +122,7 @@ public partial class PrototypeUIController
                 continue;
             }
             bool sprite = string.IsNullOrEmpty(actor.FigureSet);
-            int direction = sprite ? 0 : waiting && entry.Marker != null ? entry.Direction : WorldMapActorMotion.DirectionIndex(dx, dy);
+            int direction = sprite ? 0 : waiting && entry.Marker != null && entry.Direction >= 0 ? entry.Direction : WorldMapActorMotion.DirectionIndex(dx, dy);
             if (entry.Marker == null)
             {
                 VisualElement marker = new VisualElement { name = "world-map-group-" + id, pickingMode = PickingMode.Position };
@@ -158,6 +161,21 @@ public partial class PrototypeUIController
                 worldMapGroupLayer.Add(marker);
                 entry = (marker, -1);
             }
+            if (animatedSet != null)
+            {
+                // Анимированная фигура (окно «Группы на карте»): прежняя
+                // фишка снимается, кадр выбирается по движению группы.
+                if (entry.Direction != -2)
+                {
+                    entry.Marker.style.backgroundImage = new StyleBackground(StyleKeyword.None);
+                    entry.Direction = -2;
+                }
+                float animatedHeight = TickWorldMapGroupAnimated(id, entry.Marker, animatedSet, live, at, dx, dy, hexPx);
+                worldMapGroupMarkers[id] = entry;
+                UpdateWorldMapGroupHud(group, at, distance, animatedHeight, hoverLabel, alert);
+                continue;
+            }
+            HideWorldMapGroupFigureImage(entry.Marker);
             if (entry.Direction != direction)
             {
                 if (sprite)
@@ -190,21 +208,7 @@ public partial class PrototypeUIController
             entry.Marker.style.unityBackgroundImageTintColor = inScene ? new Color(1f, 1f, 1f, 0f) : Color.white;
             PlaceGroupShadow(id, at.XPercent / 100f * worldMapCanvasWidth - height * 0.5f, at.YPercent / 100f * worldMapCanvasHeight - height * 0.97f, height, !inScene);
             worldMapGroupMarkers[id] = entry;
-
-            bool alerting = group.TargetId == WorldPopulationService.HeroTarget &&
-                            (group.Activity == PopulationGroupState.Chase || group.Activity == PopulationGroupState.Observe);
-            if (alert != null)
-                alert.style.display = alerting ? DisplayStyle.Flex : DisplayStyle.None;
-            if (hoverLabel != null)
-            {
-                hoverLabel.text = WorldPopulationService.HoverText(gameState, group, distance);
-                if (hoverLabel.style.display == DisplayStyle.Flex)
-                {
-                    Vector2 head = MapPercentToWorldMapViewport(at.XPercent, at.YPercent);
-                    float lw = float.IsNaN(hoverLabel.resolvedStyle.width) ? 0f : hoverLabel.resolvedStyle.width;
-                    hoverLabel.style.translate = new Translate(head.x - lw * 0.5f, head.y - height * worldMapZoom - 22f);
-                }
-            }
+            UpdateWorldMapGroupHud(group, at, distance, height, hoverLabel, alert);
         }
 
         // Группы, которых больше нет в состоянии (новая карта и т. п.).
@@ -216,6 +220,23 @@ public partial class PrototypeUIController
             worldMapGroupAlerts.TryGetValue(pair.Key, out Label alert);
             HideWorldMapGroup(pair.Key, pair.Value.Marker, label, alert, figureHeight);
         }
+    }
+
+    // «!» над фигурой и подпись наведения. height — рост фигуры на полотне.
+    private void UpdateWorldMapGroupHud(PopulationGroupState group, MapPointData at, double distance, float height, Label hoverLabel, Label alert)
+    {
+        bool alerting = group.TargetId == WorldPopulationService.HeroTarget &&
+                        (group.Activity == PopulationGroupState.Chase || group.Activity == PopulationGroupState.Observe);
+        if (alert != null)
+            alert.style.display = alerting ? DisplayStyle.Flex : DisplayStyle.None;
+        if (hoverLabel == null)
+            return;
+        hoverLabel.text = WorldPopulationService.HoverText(gameState, group, distance);
+        if (hoverLabel.style.display != DisplayStyle.Flex)
+            return;
+        Vector2 head = MapPercentToWorldMapViewport(at.XPercent, at.YPercent);
+        float lw = float.IsNaN(hoverLabel.resolvedStyle.width) ? 0f : hoverLabel.resolvedStyle.width;
+        hoverLabel.style.translate = new Translate(head.x - lw * 0.5f, head.y - height * worldMapZoom - 22f);
     }
 
     private void HideWorldMapGroup(string id, VisualElement marker, Label hoverLabel, Label alert, float figureHeight)

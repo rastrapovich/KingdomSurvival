@@ -765,6 +765,18 @@ public static partial class WorldPopulationService
     // ------------------------------------------------------------------
     // Гибель групп, источники, пополнение
 
+    // Окно редактора «Группы на карте» (Play Mode): автор снимает группу с
+    // карты. Это обычная гибель группы — источник может дать замену по
+    // своему резерву.
+    public static bool RemoveByAuthor(GameState state, string groupId, double now)
+    {
+        PopulationGroupState group = FindGroup(state, groupId);
+        if (group == null || !group.IsActive)
+            return false;
+        Destroy(state, group, now, "author");
+        return true;
+    }
+
     internal static void Destroy(GameState state, PopulationGroupState group, double now, string cause)
     {
         if (group == null || !group.IsActive)

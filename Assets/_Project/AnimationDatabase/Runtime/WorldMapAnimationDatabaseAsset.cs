@@ -151,6 +151,32 @@ namespace KingdomSurvival.AnimationDatabase
         }
     }
 
+    // Фигура группы мира на карте (окно «Группы на карте», 29.11.2026):
+    // ключ — ID правила группы (WorldMapGroupRule.Id), ID пресета населения
+    // (WorldPopulationPreset.Id) или имя прежней фишки (FigureSet); значение —
+    // набор этого раздела. Без привязки группа рисуется прежней фишкой.
+    [Serializable]
+    public sealed class WorldMapGroupFigureBinding
+    {
+        [SerializeField] private string key = string.Empty;
+        [SerializeField] private string setId = string.Empty;
+
+        public string Key => key ?? string.Empty;
+        public string SetId => setId ?? string.Empty;
+
+        public WorldMapGroupFigureBinding()
+        {
+        }
+
+        public WorldMapGroupFigureBinding(string key, string setId)
+        {
+            this.key = key ?? string.Empty;
+            this.setId = setId ?? string.Empty;
+        }
+
+        public void SetSetId(string value) { setId = value ?? string.Empty; }
+    }
+
     // Раздел «Глобальная карта» Базы анимаций — отдельный ассет: фигуры,
     // которые ходят по основной карте (сначала герой, затем группы мира).
     [CreateAssetMenu(
@@ -183,6 +209,63 @@ namespace KingdomSurvival.AnimationDatabase
                 WorldMapAnimationSetData set = FindSet(heroSetId);
                 return set != null && set.HasWalk ? set : null;
             }
+        }
+
+        // Анимированные фигуры групп мира (см. WorldMapGroupFigureBinding).
+        [SerializeField] private List<WorldMapGroupFigureBinding> groupFigures = new List<WorldMapGroupFigureBinding>();
+
+        public IReadOnlyList<WorldMapGroupFigureBinding> GroupFigures =>
+            groupFigures ?? (groupFigures = new List<WorldMapGroupFigureBinding>());
+
+        // ID набора, привязанного к ключу; пусто — привязки нет.
+        public string GroupFigureSetId(string key)
+        {
+            if (string.IsNullOrEmpty(key) || groupFigures == null)
+                return string.Empty;
+            foreach (WorldMapGroupFigureBinding binding in groupFigures)
+            {
+                if (binding != null && string.Equals(binding.Key, key, StringComparison.Ordinal))
+                    return binding.SetId;
+            }
+            return string.Empty;
+        }
+
+        // Набор группы по первому ключу с привязкой и кадрами ходьбы.
+        public WorldMapAnimationSetData FindGroupSet(params string[] keys)
+        {
+            if (keys == null)
+                return null;
+            foreach (string key in keys)
+            {
+                string setId = GroupFigureSetId(key);
+                if (string.IsNullOrEmpty(setId))
+                    continue;
+                WorldMapAnimationSetData set = FindSet(setId);
+                if (set != null && set.HasWalk)
+                    return set;
+            }
+            return null;
+        }
+
+        // Пустой setId снимает привязку.
+        public void SetGroupFigure(string key, string setId)
+        {
+            if (string.IsNullOrEmpty(key))
+                return;
+            groupFigures ??= new List<WorldMapGroupFigureBinding>();
+            groupFigures.RemoveAll(b => b == null || string.Equals(b.Key, key, StringComparison.Ordinal));
+            if (!string.IsNullOrEmpty(setId))
+                groupFigures.Add(new WorldMapGroupFigureBinding(key, setId));
+        }
+
+        public void AddSet(WorldMapAnimationSetData set)
+        {
+            if (set == null || string.IsNullOrWhiteSpace(set.Id))
+                throw new ArgumentException("Набор анимаций карты без ID.", nameof(set));
+            if (FindSet(set.Id) != null)
+                throw new InvalidOperationException("Набор анимаций карты " + set.Id + " уже есть.");
+            sets ??= new List<WorldMapAnimationSetData>();
+            sets.Add(set);
         }
 
         private static WorldMapAnimationDatabaseAsset cached;

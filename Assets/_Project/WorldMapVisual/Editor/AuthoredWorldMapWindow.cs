@@ -316,6 +316,7 @@ namespace KingdomSurvival.WorldMapVisual.Editor
                     if (selectedVillage != i)
                     {
                         selectedVillage = i;
+                        selectedBuilding = -1;
                         CenterOn(v.Column, v.Row);
                     }
                 }
@@ -338,6 +339,7 @@ namespace KingdomSurvival.WorldMapVisual.Editor
                 MarkChanged(true);
             }
             DrawVillageProfile(selected);
+            DrawVillageLayout(selected);
             EditorGUILayout.HelpBox("Название — ваше; новые факты мира — сначала в LORE.", MessageType.None);
             if (GUILayout.Button("Удалить деревню (Del)"))
                 DeleteSelectedVillage();
@@ -456,6 +458,7 @@ namespace KingdomSurvival.WorldMapVisual.Editor
             DrawCanvasImage(local);
             DrawLines(local);
             DrawPlaces(local);
+            DrawVillageBuildings(local);
             DrawStories(local);
             DrawRandomArea(local);
             DrawMarkers(local);
@@ -661,6 +664,7 @@ namespace KingdomSurvival.WorldMapVisual.Editor
                 draggingObject = false;
                 draggingStory = false;
                 RandomPointerUp();
+                draggingBuilding = false;
                 GUIUtility.hotControl = 0;
                 Undo.CollapseUndoOperations(strokeGroup);
                 e.Use();
@@ -702,7 +706,10 @@ namespace KingdomSurvival.WorldMapVisual.Editor
                 case KeyCode.F: fitPending = true; break;
                 case KeyCode.Delete:
                 case KeyCode.Backspace:
-                    if (tool == Tool.Villages && selectedVillage >= 0)
+                    if (tool == Tool.Villages && selectedVillage >= 0 && DeleteSelectedBuilding())
+                    {
+                    }
+                    else if (tool == Tool.Villages && selectedVillage >= 0)
                         DeleteSelectedVillage();
                     else if (IsLineTool && HasSelectedLine)
                     {
@@ -794,9 +801,13 @@ namespace KingdomSurvival.WorldMapVisual.Editor
                     break;
                 case Tool.Villages:
                 {
+                    if (VillageLayoutPointerDown(px, py))
+                        break;
                     int hit = VillageAt(cell);
                     if (hit >= 0)
                     {
+                        if (selectedVillage != hit)
+                            selectedBuilding = -1;
                         selectedVillage = hit;
                         break;
                     }
@@ -858,14 +869,19 @@ namespace KingdomSurvival.WorldMapVisual.Editor
                         StrokeTerrain(px, py);
                     break;
                 case Tool.Villages:
+                    if (VillageLayoutPointerDrag(px, py))
+                        break;
                     if (selectedVillage >= 0 && selectedVillage < Data.Villages.Count)
                     {
                         AuthoredVillage v = Data.Villages[selectedVillage];
                         if (v.Column != cell.Column || v.Row != cell.Row)
                         {
                             Undo.RecordObject(asset, "Редактор карты: деревня");
+                            int fromColumn = v.Column, fromRow = v.Row;
                             v.Column = cell.Column;
                             v.Row = cell.Row;
+                            // Здания ручной планировки — вместе с деревней.
+                            AuthoredWorldMapVillage.MoveBuildings(Data, v, fromColumn, fromRow);
                             MarkChanged(true);
                         }
                     }

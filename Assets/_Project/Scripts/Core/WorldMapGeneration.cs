@@ -552,6 +552,9 @@ public sealed class GeneratedMapSite
     public string ControllerFactionId = string.Empty;
     // 12Ф-4: профиль Базы поселений, выбранный автором (пусто — по весам).
     public string SettlementProfileId = string.Empty;
+    // Ручная планировка деревни автора: здания (иначе дворы раскладывает MapLab).
+    public bool ManualLayout;
+    public List<GeneratedVillageBuilding> Buildings = new List<GeneratedVillageBuilding>();
 
     // Место карты игры из правила (GeneratedMapPlaces): связанное место
     // Базы карты, скрытость до находки, описание, угроза, исследование.

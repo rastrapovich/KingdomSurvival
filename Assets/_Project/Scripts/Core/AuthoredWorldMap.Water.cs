@@ -89,6 +89,12 @@ public static class AuthoredWorldMapLines
             foreach (AuthoredDecor p in data.Decor)
                 if (p?.At != null)
                     yield return p.At;
+        if (data.Villages != null)
+            foreach (AuthoredVillage v in data.Villages)
+                if (v?.Buildings != null)
+                    foreach (AuthoredBuilding b in v.Buildings)
+                        if (b?.At != null)
+                            yield return b.At;
         if (data.Anchors != null)
             foreach (AuthoredAnchor p in data.Anchors)
                 if (p?.At != null)

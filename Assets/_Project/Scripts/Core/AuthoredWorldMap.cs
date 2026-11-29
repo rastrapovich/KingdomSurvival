@@ -231,6 +231,9 @@ public sealed class AuthoredVillage
     // планировка (GeneratedMapSite.Family*).
     public string ProfileId = string.Empty;
     public string Family = GeneratedMapSite.FamilyAlongRoad;
+    // Ручная планировка: здания ставит автор (иначе дворы раскладывает MapLab).
+    public bool ManualLayout;
+    public List<AuthoredBuilding> Buildings = new List<AuthoredBuilding>();
 }
 
 // Кисти и правка размера. Все операции меняют разобранные массивы; Commit —
@@ -569,7 +572,7 @@ public static class AuthoredWorldMapBuilder
                     Math.Max(0, Math.Min(g.Rows - 1, village.Row)));
                 g.CellCenter(cell, out double vx, out double vy);
                 int index = g.IndexOf(cell);
-                map.Villages.Add(new GeneratedMapSite
+                GeneratedMapSite villageSite = new GeneratedMapSite
                 {
                     Kind = GeneratedMapSite.VillageKind,
                     Name = village.Name ?? string.Empty,
@@ -580,7 +583,9 @@ public static class AuthoredWorldMapBuilder
                     Variant = unchecked(index * 7919 + seed),
                     Family = string.IsNullOrEmpty(village.Family) ? GeneratedMapSite.FamilyAlongRoad : village.Family,
                     SettlementProfileId = village.ProfileId ?? string.Empty
-                });
+                };
+                AuthoredWorldMapVillage.AddTo(data, village, villageSite);
+                map.Villages.Add(villageSite);
             }
         }
         return map;
@@ -645,6 +650,7 @@ public static class AuthoredWorldMapValidation
         }
 
         AuthoredWorldMapPlaces.Check(data, layout, reached, Passable, problems);
+        AuthoredWorldMapVillage.Check(data, layout, problems);
         AuthoredWorldMapTravel.Check(data, layout, rules, problems);
         AuthoredWorldMapStories.Check(data, reached, Passable, problems);
 

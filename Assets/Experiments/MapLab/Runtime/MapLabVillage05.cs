@@ -89,6 +89,11 @@ namespace KingdomSurvival.MapLab
         // одной деревней не меняются), следующие — свой поток по номеру.
         private static void PlaceVillage05At(MapLabData data, MapLabSettings settings, MapLabComposition.Settlement st, int index)
         {
+            if (st.ManualLayout)
+            {
+                PlaceManualVillage(data, settings, st, index);
+                return;
+            }
             MapLabStage05Settings s5 = settings.Stage05;
             MapLabSettlementSettings s = settings.Settlement;
             MapLabPolyline main = null;
@@ -309,6 +314,74 @@ namespace KingdomSurvival.MapLab
             data.YardRects.AddRange(yards);
             AssignServiceBuildings(data, st, plaza, objectsBefore);
             BuildFenceGraph(data, settings, outlines, placed);
+        }
+
+        // Редактор карты: деревня из зданий автора. Ракурс — выбранный автором
+        // рисунок избы или амбара; здание с услугой получает свой рисунок и
+        // роль (игра находит его, как у случайной деревни). Колодец — опора
+        // площади. Дворы, улицы и ограды не строятся.
+        private static void PlaceManualVillage(MapLabData data, MapLabSettings settings, MapLabComposition.Settlement st, int index)
+        {
+            MapLabStage05Settings s5 = settings.Stage05;
+            float scale = settings.Settlement.BuildingScale;
+            List<MapLabHouseView>[] houseViews =
+            {
+                MapLabHouseViews.For(s5.Art, settings.Art.HouseGroupsByVariant.Length > 0 ? settings.Art.HouseGroupsByVariant[0] : "House_Thatch_A", false),
+                MapLabHouseViews.For(s5.Art, settings.Art.HouseGroupsByVariant.Length > 2 ? settings.Art.HouseGroupsByVariant[2] : "House_Shingle_A", false),
+            };
+            List<MapLabHouseView> barnViews = MapLabHouseViews.For(s5.Art, settings.Art.BarnGroup, true);
+            MapLabRandom rng = MapLabRandom.ForStream(data.Seed, "village-manual-" + index, MapLabData.AlgorithmVersion);
+            bool plaza = false;
+            int yard = 0;
+            foreach (MapLabComposition.ManualBuilding b in st.Buildings)
+            {
+                if (!data.Contains(b.Position.x, b.Position.y))
+                    continue;
+                if (b.Kind == "well")
+                {
+                    data.Props.Add(new MapLabProp { Role = "village_well", Position = Ground(data, b.Position), Scale = 1f, Yard = 0 });
+                    Vector3 info = new Vector3(b.Position.x, b.Position.y, 3f);
+                    if (index == 0 && !plaza)
+                        data.Plaza = info;
+                    data.Plazas.Add(info);
+                    plaza = true;
+                    continue;
+                }
+                bool barn = b.Kind == "barn";
+                List<MapLabHouseView> views = barn ? barnViews : houseViews[Mathf.Clamp(b.Variant, 0, 1)];
+                if (views.Count == 0)
+                    continue;
+                string tag = MapLabHouseViews.Tags[Mathf.Clamp(b.View, 0, 3)];
+                MapLabHouseView view = views[0];
+                foreach (MapLabHouseView v in views)
+                    if (v.Tag == tag)
+                        view = v;
+                yard++;
+                MapLabPlacement o = new MapLabPlacement
+                {
+                    Kind = barn ? MapLabObjectKind.Barn : MapLabObjectKind.House,
+                    Position = Ground(data, b.Position),
+                    Yaw = view.Yaw,
+                    Scale = 1f,
+                    Size = view.Footprint * scale,
+                    Variant = barn ? 0 : (b.Variant == 1 ? 2 : 0),
+                    Brightness = rng.Range(0.94f, 1.05f),
+                    Tone = rng.Value(),
+                    View = MapLabHouseViews.Index(view.Tag),
+                    Entrance = view.Entrance,
+                    Yard = yard,
+                };
+                string art = !barn && !string.IsNullOrEmpty(b.Role) ? ServiceArt(b.Role) : null;
+                if (art != null)
+                {
+                    o.ArtId = art;
+                    o.SettlementId = st.Id;
+                    o.Role = b.Role;
+                }
+                data.Objects.Add(o);
+            }
+            if (!plaza)
+                data.Plazas.Add(new Vector3(st.Center.x, st.Center.y, 2f));
         }
 
         // Дворов по размеру поселения: среднее — диапазон профиля, малое — 3–6,

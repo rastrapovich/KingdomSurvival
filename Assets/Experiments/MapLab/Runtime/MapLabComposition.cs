@@ -62,6 +62,23 @@ namespace KingdomSurvival.MapLab
             // 12У-G: услуги поселения по порядку (tavern, merchant, board,
             // healer, elder) — ближайшие к площади дворы получают их здания.
             public readonly List<string> Services = new List<string>();
+            // Редактор карты: ручная планировка — здания ставятся ровно так
+            // (мир x, z), без случайных дворов, улиц и оград.
+            public bool ManualLayout;
+            public readonly List<ManualBuilding> Buildings = new List<ManualBuilding>();
+        }
+
+        public struct ManualBuilding
+        {
+            public Vector2 Position;
+            // house, barn, well.
+            public string Kind;
+            // Услуга избы (tavern, merchant, board, healer, elder, smithy) или пусто.
+            public string Role;
+            // Изба: 0 — солома, 1 — тёс.
+            public int Variant;
+            // 0 FrontLeft, 1 FrontRight, 2 BackLeft, 3 BackRight.
+            public int View;
         }
 
         public sealed class Zone

@@ -189,7 +189,12 @@ namespace KingdomSurvival.MapLabBridge
             if (plan.Villages != null)
                 foreach (GeneratedMapSite v in plan.Villages)
                     if (v != null)
+                    {
                         b.Append(v.Cell).Append(':').Append(v.Size).Append(v.IsStart ? 's' : 'v').Append(';');
+                        if (v.ManualLayout && v.Buildings != null)
+                            foreach (GeneratedVillageBuilding h in v.Buildings)
+                                b.Append(h.Kind).Append(h.Role).Append(h.Variant).Append(h.View).Append(h.XPercent.ToString("0.00")).Append(',').Append(h.YPercent.ToString("0.00")).Append(';');
+                    }
             // 12Ф-2: линии рек и уступов (сторона и высота обрыва).
             foreach (GeneratedMapLine r in plan.Rivers ?? new List<GeneratedMapLine>())
                 if (r?.Points != null)

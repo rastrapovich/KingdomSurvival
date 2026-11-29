@@ -293,7 +293,7 @@ namespace KingdomSurvival.MapLabBridge
                     }
                     int size = Mathf.Clamp(site.Size, 1, 3);
                     float radius = Mathf.Max(settings.Settlement.Radius * (0.7f + 0.2f * size), hexWorld * 2.5f);
-                    c.Settlements.Add(new MapLabComposition.Settlement
+                    MapLabComposition.Settlement settlement = new MapLabComposition.Settlement
                     {
                         Center = m.ToWorld(site.XPercent, site.YPercent),
                         Radius = radius,
@@ -302,7 +302,20 @@ namespace KingdomSurvival.MapLabBridge
                         // Тот же ID, что у места игры (GeneratedMapPlaces): стартовая деревня — не место.
                         Id = site.IsStart ? "start" : GeneratedMapPlaces.IdPrefix + GeneratedMapPlaces.VillageKind + "-" + v,
                         Family = site.Family ?? string.Empty,
-                    });
+                        ManualLayout = site.ManualLayout,
+                    };
+                    // Редактор карты: здания ручной деревни.
+                    if (site.ManualLayout && site.Buildings != null)
+                        foreach (GeneratedVillageBuilding b in site.Buildings)
+                            settlement.Buildings.Add(new MapLabComposition.ManualBuilding
+                            {
+                                Position = m.ToWorld(b.XPercent, b.YPercent),
+                                Kind = b.Kind,
+                                Role = b.Role,
+                                Variant = b.Variant,
+                                View = b.View,
+                            });
+                    c.Settlements.Add(settlement);
                     c.Flats.Add(new MapLabComposition.Zone { Center = m.ToWorld(site.XPercent, site.YPercent), Radius = radius * 1.4f, Strength = 0.7f });
                 }
             }

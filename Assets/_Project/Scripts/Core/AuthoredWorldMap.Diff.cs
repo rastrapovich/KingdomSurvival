@@ -116,7 +116,13 @@ public static class AuthoredWorldMapDiff
         return keys;
     }
 
-    private static string Key(GeneratedMapSite site) =>
-        site.Kind + "|" + site.Cell + "|" + site.Size + "|" + site.Visual + "|" + site.Family + "|" + site.Hidden +
-        "|" + site.XPercent.ToString("0.00") + "|" + site.YPercent.ToString("0.00");
+    private static string Key(GeneratedMapSite site)
+    {
+        string key = site.Kind + "|" + site.Cell + "|" + site.Size + "|" + site.Visual + "|" + site.Family + "|" + site.Hidden +
+                     "|" + site.XPercent.ToString("0.00") + "|" + site.YPercent.ToString("0.00");
+        if (site.ManualLayout && site.Buildings != null)
+            foreach (GeneratedVillageBuilding b in site.Buildings)
+                key += "|" + b.Kind + b.Role + b.Variant + b.View + b.XPercent.ToString("0.00") + "," + b.YPercent.ToString("0.00");
+        return key;
+    }
 }

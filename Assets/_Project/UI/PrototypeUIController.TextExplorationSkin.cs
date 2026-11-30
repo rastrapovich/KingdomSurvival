@@ -4,7 +4,7 @@ using UnityEngine.UIElements;
 // Оформление окна исследования места (набор «Старая шахта», 30.11.2026).
 // Только декоративные слои вокруг уже работающих элементов общего окна
 // диалога: матовый фон и фаска панели, тесьма у правой границы панели,
-// рамка и вышитый уголок врезки рассказчика, тень под именем. Картинки и
+// рамка, вышитый уголок и тень врезки рассказчика, вид имени. Картинки и
 // поля нарезки — TextExploration.uss (класс темы
 // .narrative-dialogue-overlay--exploration); здесь — только создание слоёв
 // один раз и их геометрия по живой раскладке. Позиции и размеры панели,
@@ -17,7 +17,6 @@ public partial class PrototypeUIController
     private const string SkinPanelFrameName = "text-exploration-skin-panel-frame";
     private const string SkinRailName = "text-exploration-skin-rail";
     private const string SkinPortraitName = "text-exploration-skin-portrait";
-    private const string SkinSpeakerShadowName = "text-exploration-skin-speaker-shadow";
 
     // Мерки выбранного макета (1677 × 938): по ним считается общий масштаб
     // декора относительно высоты окна.
@@ -29,8 +28,9 @@ public partial class PrototypeUIController
     private const float SkinEmbroideryHeight = 62f;
     private const float SkinEmbroideryInset = 8f;
     private const float SkinPortraitFrameMargin = 2f; // прозрачная кромка portrait_frame_9slice.png и полупрозрачный край фаски
-    private const float SkinShadowHeight = 58f;
-    private const float SkinShadowPad = 22f;
+    private const float SkinPortraitShadowBlur = 14f;   // размытие тени рамки, px макета
+    private const float SkinPortraitShadowOffsetX = 6f; // сдвиг вправо
+    private const float SkinPortraitShadowOffsetY = 9f; // сдвиг вниз
 
     private VisualElement skinPanelFill;
     private VisualElement skinPanelFrame;
@@ -39,7 +39,10 @@ public partial class PrototypeUIController
     private VisualElement skinPortrait;
     private VisualElement skinEmbroidery;
     private VisualElement skinPortraitFrame;
-    private VisualElement skinSpeakerShadow;
+    private VisualElement skinPortraitShadow;
+    private VisualElement skinSpeakerHalo;
+    private float skinSpeakerAppliedSize = -1f;
+    private const float SkinSpeakerHaloBlur = 22f; // мягкий край затемнения имени, px макета
     private bool skinLayoutScheduled;
     private int skinMotifCount = -1;
     private float skinMotifHeight = -1f;
@@ -98,11 +101,31 @@ public partial class PrototypeUIController
             narrativePortrait.RegisterCallback<GeometryChangedEvent>(_ => ScheduleExplorationSkinLayout());
         }
 
-        if (narrativeSpeakerLabel != null && (skinSpeakerShadow == null || skinSpeakerShadow.parent != narrativeDialogueOverlay))
+        // Тень рамки падает вниз-вправо на рисунок и панель: слой — перед
+        // врезкой (под картинкой и рамкой), но после панели (над ней).
+        if (narrativePortrait != null && (skinPortraitShadow == null || skinPortraitShadow.parent != narrativeDialogueOverlay))
         {
-            skinSpeakerShadow?.RemoveFromHierarchy();
-            skinSpeakerShadow = SkinLayer(SkinSpeakerShadowName, "text-exploration-skin-speaker-shadow");
-            narrativeDialogueOverlay.Insert(narrativeDialogueOverlay.IndexOf(narrativeSpeakerLabel), skinSpeakerShadow);
+            skinPortraitShadow?.RemoveFromHierarchy();
+            skinPortraitShadow = SkinLayer("text-exploration-skin-portrait-shadow", "text-exploration-skin-portrait-shadow");
+            skinPortraitShadow.style.backgroundImage = new StyleBackground(SoftShadowTexture());
+            skinPortraitShadow.style.unitySliceLeft = SoftShadowBlur;
+            skinPortraitShadow.style.unitySliceTop = SoftShadowBlur;
+            skinPortraitShadow.style.unitySliceRight = SoftShadowBlur;
+            skinPortraitShadow.style.unitySliceBottom = SoftShadowBlur;
+            narrativeDialogueOverlay.Insert(narrativeDialogueOverlay.IndexOf(narrativePortrait), skinPortraitShadow);
+        }
+
+        // Дымчатое затемнение за именем рассказчика (та же мягкая текстура).
+        if (narrativeSpeakerLabel != null && (skinSpeakerHalo == null || skinSpeakerHalo.parent != narrativeDialogueOverlay))
+        {
+            skinSpeakerHalo?.RemoveFromHierarchy();
+            skinSpeakerHalo = SkinLayer("text-exploration-skin-speaker-halo", "text-exploration-skin-speaker-halo");
+            skinSpeakerHalo.style.backgroundImage = new StyleBackground(SoftShadowTexture());
+            skinSpeakerHalo.style.unitySliceLeft = SoftShadowBlur;
+            skinSpeakerHalo.style.unitySliceTop = SoftShadowBlur;
+            skinSpeakerHalo.style.unitySliceRight = SoftShadowBlur;
+            skinSpeakerHalo.style.unitySliceBottom = SoftShadowBlur;
+            narrativeDialogueOverlay.Insert(narrativeDialogueOverlay.IndexOf(narrativeSpeakerLabel), skinSpeakerHalo);
             narrativeSpeakerLabel.RegisterCallback<GeometryChangedEvent>(_ => ScheduleExplorationSkinLayout());
         }
 
@@ -152,7 +175,50 @@ public partial class PrototypeUIController
 
         LayoutExplorationRail(panelRect, screen, scale);
         LayoutExplorationPortraitSkin(scale);
-        LayoutExplorationSpeakerShadow(scale);
+        LayoutExplorationSpeakerHalo(scale);
+    }
+
+    // Затемнение — по фактическому тексту имени и его выравниванию: сплошная
+    // середина чуть уже строки, мягкий край выходит за буквы.
+    private void LayoutExplorationSpeakerHalo(float scale)
+    {
+        if (skinSpeakerHalo == null || narrativeSpeakerLabel == null)
+            return;
+        Rect label = narrativeSpeakerLabel.layout;
+        string text = narrativeSpeakerLabel.text;
+        if (string.IsNullOrEmpty(text) || label.width < 1f || narrativeSpeakerLabel.resolvedStyle.display != DisplayStyle.Flex)
+        {
+            skinSpeakerHalo.style.display = DisplayStyle.None;
+            return;
+        }
+        Vector2 measured = narrativeSpeakerLabel.MeasureTextSize(text, 0f, VisualElement.MeasureMode.Undefined, 0f, VisualElement.MeasureMode.Undefined);
+        float textWidth = Mathf.Min(label.width, measured.x);
+        float textHeight = Mathf.Min(label.height, measured.y);
+        float x;
+        switch (narrativeSpeakerLabel.resolvedStyle.unityTextAlign)
+        {
+            case TextAnchor.UpperRight:
+            case TextAnchor.MiddleRight:
+            case TextAnchor.LowerRight:
+                x = label.xMax - textWidth;
+                break;
+            case TextAnchor.UpperCenter:
+            case TextAnchor.MiddleCenter:
+            case TextAnchor.LowerCenter:
+                x = label.center.x - textWidth * 0.5f;
+                break;
+            default:
+                x = label.x;
+                break;
+        }
+        float blur = SkinSpeakerHaloBlur * scale;
+        float coreInset = textHeight * 0.1f;
+        skinSpeakerHalo.style.display = StyleKeyword.Null;
+        skinSpeakerHalo.style.left = x + coreInset - blur;
+        skinSpeakerHalo.style.width = Mathf.Max(0f, textWidth - coreInset * 2f) + blur * 2f;
+        skinSpeakerHalo.style.top = label.center.y - textHeight * 0.4f - blur;
+        skinSpeakerHalo.style.height = textHeight * 0.8f + blur * 2f;
+        skinSpeakerHalo.style.unitySliceScale = blur / SoftShadowBlur;
     }
 
     // Тесьма — у правой границы панели, целиком в правом отступе до края окна.
@@ -205,6 +271,8 @@ public partial class PrototypeUIController
         if (!visible)
         {
             skinPortrait.style.display = DisplayStyle.None;
+            if (skinPortraitShadow != null)
+                skinPortraitShadow.style.display = DisplayStyle.None;
             return;
         }
         // У PNG рамки по внешнему краю прозрачная кромка, а угол скруглён:
@@ -221,45 +289,82 @@ public partial class PrototypeUIController
         skinEmbroidery.style.top = SkinEmbroideryInset * scale;
         skinEmbroidery.style.width = SkinEmbroideryWidth * scale;
         skinEmbroidery.style.height = SkinEmbroideryHeight * scale;
+
+        if (skinPortraitShadow != null)
+        {
+            // Сплошная часть совпадает с рамкой и сдвинута вниз-вправо; размытие —
+            // поля нарезки, растянутые на SkinPortraitShadowBlur.
+            float blur = SkinPortraitShadowBlur * scale;
+            float dx = SkinPortraitShadowOffsetX * scale;
+            float dy = SkinPortraitShadowOffsetY * scale;
+            skinPortraitShadow.style.display = StyleKeyword.Null;
+            skinPortraitShadow.style.left = frame.x - outset - blur + dx;
+            skinPortraitShadow.style.top = frame.y - outset - blur + dy;
+            skinPortraitShadow.style.width = frame.width + (outset + blur) * 2f;
+            skinPortraitShadow.style.height = frame.height + (outset + blur) * 2f;
+            skinPortraitShadow.style.unitySliceScale = blur / SoftShadowBlur;
+        }
     }
 
-    // Тень — под фактическим текстом имени, по его выравниванию.
-    private void LayoutExplorationSpeakerShadow(float scale)
+    // Мягкая тень: чёрный квадрат с гауссовым спадом альфы к краям; центр
+    // сплошной, поля нарезки — зона размытия. Создаётся один раз в памяти.
+    private const int SoftShadowBlur = 32;
+    private static Texture2D softShadowTexture;
+
+    private static Texture2D SoftShadowTexture()
     {
-        if (skinSpeakerShadow == null || narrativeSpeakerLabel == null)
-            return;
-        Rect label = narrativeSpeakerLabel.layout;
-        string text = narrativeSpeakerLabel.text;
-        if (string.IsNullOrEmpty(text) || label.width < 1f || narrativeSpeakerLabel.resolvedStyle.display != DisplayStyle.Flex)
+        if (softShadowTexture != null)
+            return softShadowTexture;
+        const int core = 8;
+        int size = SoftShadowBlur * 2 + core;
+        Texture2D texture = new Texture2D(size, size, TextureFormat.RGBA32, false)
         {
-            skinSpeakerShadow.style.display = DisplayStyle.None;
-            return;
-        }
-        float textWidth = Mathf.Min(label.width,
-            narrativeSpeakerLabel.MeasureTextSize(text, 0f, VisualElement.MeasureMode.Undefined, 0f, VisualElement.MeasureMode.Undefined).x);
-        float x;
-        switch (narrativeSpeakerLabel.resolvedStyle.unityTextAlign)
+            name = "ExplorationSoftShadow",
+            wrapMode = TextureWrapMode.Clamp,
+            filterMode = FilterMode.Bilinear,
+            hideFlags = HideFlags.DontSave
+        };
+        float sigma = SoftShadowBlur / 2.6f;
+        Color32[] pixels = new Color32[size * size];
+        for (int y = 0; y < size; y++)
         {
-            case TextAnchor.UpperRight:
-            case TextAnchor.MiddleRight:
-            case TextAnchor.LowerRight:
-                x = label.xMax - textWidth;
-                break;
-            case TextAnchor.UpperCenter:
-            case TextAnchor.MiddleCenter:
-            case TextAnchor.LowerCenter:
-                x = label.center.x - textWidth * 0.5f;
-                break;
-            default:
-                x = label.x;
-                break;
+            for (int x = 0; x < size; x++)
+            {
+                float cx = x + 0.5f, cy = y + 0.5f;
+                float dx = Mathf.Max(0f, Mathf.Max(SoftShadowBlur - cx, cx - (SoftShadowBlur + core)));
+                float dy = Mathf.Max(0f, Mathf.Max(SoftShadowBlur - cy, cy - (SoftShadowBlur + core)));
+                float d = Mathf.Sqrt(dx * dx + dy * dy);
+                float a = Mathf.Exp(-(d * d) / (2f * sigma * sigma));
+                pixels[y * size + x] = new Color32(0, 0, 0, (byte)Mathf.RoundToInt(a * 255f));
+            }
         }
-        float pad = SkinShadowPad * scale;
-        float height = Mathf.Max(label.height, SkinShadowHeight * scale);
-        skinSpeakerShadow.style.display = StyleKeyword.Null;
-        skinSpeakerShadow.style.left = x - pad;
-        skinSpeakerShadow.style.width = textWidth + pad * 2f;
-        skinSpeakerShadow.style.top = label.center.y - height * 0.5f;
-        skinSpeakerShadow.style.height = height;
+        texture.SetPixels32(pixels);
+        texture.Apply(false, true);
+        softShadowTexture = texture;
+        return texture;
     }
+
+    // Имя рассказчика в теме: чуть меньше и тоньше, льняной цвет. Размер
+    // берётся от значения раскладки (UI Конструктор) — правится там же.
+    // Мягкая тень букв — USS (text-shadow).
+    private const float SkinSpeakerFontFactor = 0.85f;
+
+    private void ApplyExplorationSpeakerStyle()
+    {
+        if (narrativeSpeakerLabel == null || narrativeDialogueOverlay == null ||
+            !narrativeDialogueOverlay.ClassListContains(ExplorationOverlayClass))
+            return;
+        // Уменьшается только свежий размер раскладки, а не уже уменьшенный.
+        StyleLength size = narrativeSpeakerLabel.style.fontSize;
+        if (size.keyword == StyleKeyword.Undefined && size.value.value > 1f &&
+            Mathf.Abs(size.value.value - skinSpeakerAppliedSize) > 0.01f)
+        {
+            skinSpeakerAppliedSize = size.value.value * SkinSpeakerFontFactor;
+            narrativeSpeakerLabel.style.fontSize = skinSpeakerAppliedSize;
+        }
+        narrativeSpeakerLabel.style.unityFontStyleAndWeight = FontStyle.Normal;
+        narrativeSpeakerLabel.style.color = new Color(231f / 255f, 212f / 255f, 173f / 255f);
+        ScheduleExplorationSkinLayout();
+    }
+
 }

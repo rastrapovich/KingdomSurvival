@@ -44,6 +44,8 @@ public partial class PrototypeUIController
             // Над схемой исследования затемнения нет: рисунок места виден.
             IsNarrativeOverExploration ? null : narrativeDialogueOverlay, narrativeSpeakerLabel, narrativeRoleLabel,
             narrativeHistoryContainer, narrativeChoicesContainer, GetNarrativeScreenSize());
+        // Тема окна исследования: вид имени рассказчика поверх раскладки.
+        ApplyExplorationSpeakerStyle();
     }
 
     // Дополнение к инструкции "новое отображение пассивных наблюдений и

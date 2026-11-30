@@ -241,10 +241,13 @@
     background-image: resource("ExplorationUI/Skin/portrait_frame_9slice");
     -unity-slice-left: 18; -unity-slice-top: 18; -unity-slice-right: 18; -unity-slice-bottom: 18;
 }
-.text-exploration-skin-speaker-shadow {
-    background-image: resource("ExplorationUI/Skin/speaker_name_shadow");
-    -unity-background-scale-mode: stretch-to-fill;
+/* Имя рассказчика: короткая тень букв; дымчатое затемнение за словом и размер — код темы. */
+.narrative-dialogue-overlay--exploration > .narrative-dialogue-speaker {
+    text-shadow: 1px 2px 3px rgba(0, 0, 0, 0.85);
 }
+/* Тень рамки врезки: текстуру мягкого края строит код. */
+.text-exploration-skin-portrait-shadow { opacity: 0.26; }
+.text-exploration-skin-speaker-halo { opacity: 0.9; }
 
 /* Строка места и шкала. Цвет и шрифт текста истории и кнопок задаёт раскладка. */
 .narrative-dialogue-overlay--exploration .text-exploration-place { color: rgb(231, 212, 173); }

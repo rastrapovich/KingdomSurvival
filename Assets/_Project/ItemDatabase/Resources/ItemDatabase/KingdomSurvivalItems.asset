@@ -42,6 +42,7 @@ MonoBehaviour:
       UseVerb:
       UseEffects: []
       Tags: []
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 0af3081d8c0c495a8de44c3c45dfa587, type: 3}
     AuthorNotes:
   - Data:
@@ -72,6 +73,7 @@ MonoBehaviour:
       UseVerb: 
       UseEffects: []
       Tags: []
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 5069bb955e1fad6468008a0b8c7bdb71, type: 3}
     AuthorNotes: 
   - Data:
@@ -102,6 +104,7 @@ MonoBehaviour:
       UseVerb: 
       UseEffects: []
       Tags: []
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: a2c8687c0f2f4504ca12f700a42d6eea, type: 3}
     AuthorNotes: 
   - Data:
@@ -133,6 +136,7 @@ MonoBehaviour:
       UseVerb: 
       UseEffects: []
       Tags: []
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: cb4421340935d4d459c5e4ef97444a02, type: 3}
     AuthorNotes: 
   - Data:
@@ -163,6 +167,7 @@ MonoBehaviour:
       UseVerb: 
       UseEffects: []
       Tags: []
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 5759fed93e1a9b14e821c4842948f80a, type: 3}
     AuthorNotes: 
   - Data:
@@ -193,6 +198,10 @@ MonoBehaviour:
       UseVerb: 
       UseEffects: []
       Tags: []
+      ExplorationPools:
+      - pool.mine
+      - pool.camp
+      - pool.cave
     Icon: {fileID: 21300000, guid: 17741ec18ebcb5341a54a9cc2bdc1cdc, type: 3}
     AuthorNotes: 
   - Data:
@@ -223,6 +232,8 @@ MonoBehaviour:
       UseVerb: 
       UseEffects: []
       Tags: []
+      ExplorationPools:
+      - pool.mine
     Icon: {fileID: 21300000, guid: 876efb80c876e7a43913a5b97d951dff, type: 3}
     AuthorNotes: 
   - Data:
@@ -252,6 +263,7 @@ MonoBehaviour:
       UseVerb: 
       UseEffects: []
       Tags: []
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 255eeae8c4588304584cbc6764dbb9a4, type: 3}
     AuthorNotes: 
   - Data:
@@ -280,6 +292,7 @@ MonoBehaviour:
       UseVerb: 
       UseEffects: []
       Tags: []
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 1bdf858384ff21d4986577cb48483b9e, type: 3}
     AuthorNotes: 
   - Data:
@@ -309,6 +322,7 @@ MonoBehaviour:
       UseVerb: 
       UseEffects: []
       Tags: []
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 1ebdb89aa7d1fe748bd38449bdb7fea6, type: 3}
     AuthorNotes: 
   - Data:
@@ -338,6 +352,8 @@ MonoBehaviour:
       UseVerb: 
       UseEffects: []
       Tags: []
+      ExplorationPools:
+      - pool.camp
     Icon: {fileID: 21300000, guid: b25be767842f0ea478f00dfd1fabcfe4, type: 3}
     AuthorNotes: 
   - Data:
@@ -369,6 +385,8 @@ MonoBehaviour:
       UseEffects: []
       Tags:
       - healer
+      ExplorationPools:
+      - pool.camp
     Icon: {fileID: 21300000, guid: 2d50febef64e2a34ca4298c0d363d673, type: 3}
     AuthorNotes: 
   - Data:
@@ -399,6 +417,10 @@ MonoBehaviour:
       UseEffects: []
       Tags:
       - rope
+      ExplorationPools:
+      - pool.mine
+      - pool.camp
+      - pool.cave
     Icon: {fileID: 21300000, guid: 1db43ae4ccaf6264fbc1348a577f2f42, type: 3}
     AuthorNotes: 
   - Data:
@@ -435,6 +457,8 @@ MonoBehaviour:
         StageFlagId: 
         KnowledgeText: 
       Tags: []
+      ExplorationPools:
+      - pool.camp
     Icon: {fileID: 21300000, guid: d70609fe189cb0247af1033e8a5435c4, type: 3}
     AuthorNotes: 
   - Data:
@@ -466,6 +490,8 @@ MonoBehaviour:
       UseVerb: 
       UseEffects: []
       Tags: []
+      ExplorationPools:
+      - pool.camp
     Icon: {fileID: 21300000, guid: 1f076dbb0c203d1478922dfd83c24962, type: 3}
     AuthorNotes: 
   - Data:
@@ -497,6 +523,8 @@ MonoBehaviour:
       UseVerb: 
       UseEffects: []
       Tags: []
+      ExplorationPools:
+      - pool.camp
     Icon: {fileID: 21300000, guid: d28c67260aef8b34897ac686885564d7, type: 3}
     AuthorNotes: 
   - Data:
@@ -534,6 +562,8 @@ MonoBehaviour:
         StageFlagId: 
         KnowledgeText: 
       Tags: []
+      ExplorationPools:
+      - pool.camp
     Icon: {fileID: 21300000, guid: 514cca930deb7b0468f184f54bd6e631, type: 3}
     AuthorNotes: 
   - Data:
@@ -571,6 +601,8 @@ MonoBehaviour:
         StageFlagId: 
         KnowledgeText: 
       Tags: []
+      ExplorationPools:
+      - pool.camp
     Icon: {fileID: 21300000, guid: 530065cef7047c447a2424f0faa212b2, type: 3}
     AuthorNotes: 
   - Data:
@@ -606,6 +638,10 @@ MonoBehaviour:
         StageFlagId: 
         KnowledgeText: 
       Tags: []
+      ExplorationPools:
+      - pool.mine
+      - pool.camp
+      - pool.cave
     Icon: {fileID: 21300000, guid: 05e941daa356a84429fe8b1e3c721d01, type: 3}
     AuthorNotes: 
   - Data:
@@ -637,6 +673,7 @@ MonoBehaviour:
       UseVerb: 
       UseEffects: []
       Tags: []
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: d01c90d7168de724284aa73b2bccf0eb, type: 3}
     AuthorNotes: 
   - Data:
@@ -668,6 +705,7 @@ MonoBehaviour:
       UseVerb: 
       UseEffects: []
       Tags: []
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 18da6bd6abf2bcd4d8b8683842e70bb1, type: 3}
     AuthorNotes: 
   - Data:
@@ -705,6 +743,7 @@ MonoBehaviour:
       UseVerb: 
       UseEffects: []
       Tags: []
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 771798f965278fa409a4ea88a3bfa8e5, type: 3}
     AuthorNotes: 
   - Data:
@@ -747,6 +786,7 @@ MonoBehaviour:
           \u2014 \u0442\u0440\u0438 \u0447\u0435\u0440\u0442\u044B: \u0442\u0430\u043C
           \u043F\u0440\u044F\u0442\u0430\u043B\u0438."
       Tags: []
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: ad0c05f572d6e814eb444653b6748d00, type: 3}
     AuthorNotes: 
   - Data:
@@ -780,6 +820,7 @@ MonoBehaviour:
       UseEffects: []
       Tags:
       - carter_token
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: b3c330162260bf647b694083d92ce4e6, type: 3}
     AuthorNotes: 
   - Data:
@@ -815,6 +856,8 @@ MonoBehaviour:
       - catalog
       - catalog.item
       - catalog.src.genesis-2
+      ExplorationPools:
+      - pool.mine
     Icon: {fileID: 21300000, guid: b92f505510c763f41a5a12333e1084d5, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u0414\u0430\u043D\u043D\u044B\u0435 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u0430
@@ -868,6 +911,7 @@ MonoBehaviour:
       - catalog
       - catalog.item
       - catalog.src.genesis-3
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 966db9d19ee2d6a4c8f834d5a314aade, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u0414\u0430\u043D\u043D\u044B\u0435 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u0430
@@ -918,6 +962,8 @@ MonoBehaviour:
       - catalog
       - catalog.item
       - catalog.src.genesis-6
+      ExplorationPools:
+      - pool.mine
     Icon: {fileID: 21300000, guid: 7c679da710b517e4d8991292f8e54bba, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u0414\u0430\u043D\u043D\u044B\u0435 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u0430
@@ -968,6 +1014,7 @@ MonoBehaviour:
       - catalog
       - catalog.item
       - catalog.src.genesis-10
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: b0388e57b4f1db1479d73ba01ce99b73, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u0414\u0430\u043D\u043D\u044B\u0435 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u0430
@@ -1019,6 +1066,7 @@ MonoBehaviour:
       - catalog
       - catalog.item
       - catalog.src.genesis-16
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 0c37824db4f902b4abdc3742133b95d9, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u0414\u0430\u043D\u043D\u044B\u0435 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u0430
@@ -1069,6 +1117,7 @@ MonoBehaviour:
       - catalog
       - catalog.item
       - catalog.src.genesis-22
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 155e6eb353863a84d9694376711e4251, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u0414\u0430\u043D\u043D\u044B\u0435 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u0430
@@ -1121,6 +1170,7 @@ MonoBehaviour:
       - catalog
       - catalog.item
       - catalog.src.genesis-24
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 7094a544fbd54754897821a54982b0ee, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u0414\u0430\u043D\u043D\u044B\u0435 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u0430
@@ -1172,6 +1222,7 @@ MonoBehaviour:
       - catalog
       - catalog.item
       - catalog.src.genesis-25
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 60a9542876af77141be4d2d51340635a, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u0414\u0430\u043D\u043D\u044B\u0435 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u0430
@@ -1221,6 +1272,8 @@ MonoBehaviour:
       - catalog
       - catalog.item
       - catalog.src.genesis-134
+      ExplorationPools:
+      - pool.mine
     Icon: {fileID: 21300000, guid: 13a6e73e956c6e1479bae8988d28fe4c, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u0414\u0430\u043D\u043D\u044B\u0435 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u0430
@@ -1269,6 +1322,7 @@ MonoBehaviour:
       - catalog
       - catalog.item
       - catalog.src.genesis-148
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: f90d9cd86604ae14fbdc3b2789a9e7ef, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u0414\u0430\u043D\u043D\u044B\u0435 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u0430
@@ -1324,6 +1378,7 @@ MonoBehaviour:
       - catalog
       - catalog.item
       - catalog.src.genesis-163
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 167f605bc42a064459e5c785b0aaa9d3, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u0414\u0430\u043D\u043D\u044B\u0435 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u0430
@@ -1378,6 +1433,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.nh-645
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 975e99d87c0c06e4faf8817fae0ce8dd, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -1445,6 +1501,7 @@ MonoBehaviour:
       - catalog
       - catalog.variant
       - catalog.src.genesis-12
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 1d583d4ecff6bbf41bd2ac75c536cc86, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u0412\u0430\u0440\u0438\u0430\u043D\u0442 \u0430\u0441\u0441\u043E\u0440\u0442\u0438\u043C\u0435\u043D\u0442\u0430
@@ -1488,6 +1545,9 @@ MonoBehaviour:
       - catalog
       - catalog.variant
       - catalog.src.genesis-21
+      ExplorationPools:
+      - pool.mine
+      - pool.cave
     Icon: {fileID: 21300000, guid: 0eedbbd3e0790e24596561909635f124, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u0412\u0430\u0440\u0438\u0430\u043D\u0442 \u0430\u0441\u0441\u043E\u0440\u0442\u0438\u043C\u0435\u043D\u0442\u0430
@@ -1534,6 +1594,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.genesis-135
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 6babf7d7b1befe5468f9b1d3e5fef209, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -1591,6 +1652,7 @@ MonoBehaviour:
       - catalog
       - catalog.variant
       - catalog.src.genesis-137
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: ca7c50d06f93936448bde977b02abc91, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u0412\u0430\u0440\u0438\u0430\u043D\u0442 \u0430\u0441\u0441\u043E\u0440\u0442\u0438\u043C\u0435\u043D\u0442\u0430
@@ -1640,6 +1702,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.genesis-138
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: fef8ab02a94c55448bf5941bd93284a4, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -1697,6 +1760,7 @@ MonoBehaviour:
       - catalog
       - catalog.variant
       - catalog.src.genesis-146
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 04a55a0fc9c852a46bff177dd9de87ee, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u0412\u0430\u0440\u0438\u0430\u043D\u0442 \u0430\u0441\u0441\u043E\u0440\u0442\u0438\u043C\u0435\u043D\u0442\u0430
@@ -1744,6 +1808,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.genesis-147
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 2199b6cf628c1604491f77b25d7e3830, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -1802,6 +1867,7 @@ MonoBehaviour:
       - catalog
       - catalog.variant
       - catalog.src.genesis-149
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 20910f77605b8834aba1826bc815ffab, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u0412\u0430\u0440\u0438\u0430\u043D\u0442 \u0430\u0441\u0441\u043E\u0440\u0442\u0438\u043C\u0435\u043D\u0442\u0430
@@ -1849,6 +1915,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.genesis-150
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: eb6ff5e6d72b3e041843a7065bec19d8, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -1906,6 +1973,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.genesis-151
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: dfc4b9266e761694896765bc86f36b96, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -1963,6 +2031,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.genesis-152
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 5c931433da12bcc41868c30bc33fd3eb, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -2021,6 +2090,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.genesis-153
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 8687b001c6c4fbf45982e8562ee9ebcd, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -2078,6 +2148,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.genesis-155
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 171805a8f00c14f4fba5dacaaf2d508c, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -2135,6 +2206,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.genesis-158
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 8d2bf29e5ce89994993b88f956c229d6, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -2191,6 +2263,7 @@ MonoBehaviour:
       - catalog
       - catalog.mechanic
       - catalog.src.genesis-160
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: b65307156da8ae04c9a4903742ebee03, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u043C\u0435\u0445\u0430\u043D\u0438\u043A\u0430
@@ -2256,6 +2329,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.genesis-165
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: b667e955656cf494a982dec0bb000da8, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -2310,6 +2384,7 @@ MonoBehaviour:
       - catalog
       - catalog.mechanic
       - catalog.src.genesis-169
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: c0f764f0dda44d040925f33b19ad9135, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u043C\u0435\u0445\u0430\u043D\u0438\u043A\u0430
@@ -2370,6 +2445,7 @@ MonoBehaviour:
       - catalog
       - catalog.mechanic
       - catalog.src.genesis-170
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 04897e285698c8f4ca81e96128f16d14, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u043C\u0435\u0445\u0430\u043D\u0438\u043A\u0430
@@ -2432,6 +2508,7 @@ MonoBehaviour:
       - catalog
       - catalog.mechanic
       - catalog.src.genesis-171
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 29c63c754083771478493a8bb48001d9, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u043C\u0435\u0445\u0430\u043D\u0438\u043A\u0430
@@ -2493,6 +2570,7 @@ MonoBehaviour:
       - catalog
       - catalog.variant
       - catalog.src.genesis-172
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 6c5f861582b32264d9b3cdc200b51ba7, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u0412\u0430\u0440\u0438\u0430\u043D\u0442 \u0430\u0441\u0441\u043E\u0440\u0442\u0438\u043C\u0435\u043D\u0442\u0430
@@ -2539,6 +2617,7 @@ MonoBehaviour:
       - catalog
       - catalog.variant
       - catalog.src.genesis-173
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 5b10a9f1edb86404d9dc02b812214f84, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u0412\u0430\u0440\u0438\u0430\u043D\u0442 \u0430\u0441\u0441\u043E\u0440\u0442\u0438\u043C\u0435\u043D\u0442\u0430
@@ -2589,6 +2668,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.genesis-174
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 9fa74bb02c0f52e458b4a6ca73837e82, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -2650,6 +2730,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.genesis-175
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: d7f657653bf2f6945a9394471c6cc666, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -2708,6 +2789,7 @@ MonoBehaviour:
       - catalog
       - catalog.variant
       - catalog.src.genesis-176
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 700a26272f629a845b899b8811f0efa2, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u0412\u0430\u0440\u0438\u0430\u043D\u0442 \u0430\u0441\u0441\u043E\u0440\u0442\u0438\u043C\u0435\u043D\u0442\u0430
@@ -2757,6 +2839,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.genesis-177
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 570a4c6c37091f449bc12102960dba39, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -2817,6 +2900,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.genesis-178
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: fe31e513b39dcfe42b482ab44429ef44, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -2876,6 +2960,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.genesis-179
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: b6364d49f4f8f074d92585fdfc8b62fe, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -2933,6 +3018,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.genesis-180
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 8734bd4ee87c41d46aba2991365e878d, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -2991,6 +3077,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.genesis-181
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: e75df2ecdbf36364cb94a4986b38268a, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -3049,6 +3136,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.nh-525
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 52b3d81fa562d53459fd8d763069325a, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -3107,6 +3195,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.nh-536
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 7f58b0977bfc7e74abd88c2f716f8778, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -3168,6 +3257,7 @@ MonoBehaviour:
       - catalog
       - catalog.item
       - catalog.src.genesis-30
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: e2b0362a8004f8d42ac9c6832108758d, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u0414\u0430\u043D\u043D\u044B\u0435 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u0430
@@ -3221,6 +3311,7 @@ MonoBehaviour:
       - catalog
       - catalog.item
       - catalog.src.genesis-32
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 789af3dad4016cc4bb84edbbba21aebe, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u0414\u0430\u043D\u043D\u044B\u0435 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u0430
@@ -3275,6 +3366,7 @@ MonoBehaviour:
       - catalog
       - catalog.item
       - catalog.src.genesis-190
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: b3e7f709da922c8479ad1ab0ba4c39c0, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u0414\u0430\u043D\u043D\u044B\u0435 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u0430
@@ -3331,6 +3423,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.genesis-194
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 1edac8e7af505de43945b92d10709de4, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -3395,6 +3488,7 @@ MonoBehaviour:
       - catalog
       - catalog.item
       - catalog.src.genesis-35
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: c439dc445c2b5fb43a6e514e8b484610, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u0414\u0430\u043D\u043D\u044B\u0435 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u0430
@@ -3452,6 +3546,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.nh-546
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: ae17a847cc673bf49a80cf48e0933105, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -3516,6 +3611,7 @@ MonoBehaviour:
       - catalog
       - catalog.variant
       - catalog.src.genesis-33
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 02000eb79dd3ddd4b83eb8ae342910a5, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u0412\u0430\u0440\u0438\u0430\u043D\u0442 \u0430\u0441\u0441\u043E\u0440\u0442\u0438\u043C\u0435\u043D\u0442\u0430
@@ -3565,6 +3661,7 @@ MonoBehaviour:
       - catalog
       - catalog.variant
       - catalog.src.genesis-34
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 75b2331b4c358184284bfbdb5e2439d9, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u0412\u0430\u0440\u0438\u0430\u043D\u0442 \u0430\u0441\u0441\u043E\u0440\u0442\u0438\u043C\u0435\u043D\u0442\u0430
@@ -3615,6 +3712,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.genesis-36
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 6be8bbfff2f5d7e4a8d125a3a608b126, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -3675,6 +3773,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.genesis-191
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 47a4204dbedacb546b81dbeb0a62547f, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -3734,6 +3833,7 @@ MonoBehaviour:
       - catalog
       - catalog.variant
       - catalog.src.genesis-192
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 579a23a8c68677241a94759cb10d3885, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u0412\u0430\u0440\u0438\u0430\u043D\u0442 \u0430\u0441\u0441\u043E\u0440\u0442\u0438\u043C\u0435\u043D\u0442\u0430
@@ -3783,6 +3883,7 @@ MonoBehaviour:
       - catalog
       - catalog.mechanic
       - catalog.src.genesis-195
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: c924aed3d787dc844b4efe26f7059137, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u043C\u0435\u0445\u0430\u043D\u0438\u043A\u0430
@@ -3847,6 +3948,7 @@ MonoBehaviour:
       - catalog
       - catalog.variant
       - catalog.src.genesis-196
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: d61da40c80ee1e348b99a46a84817718, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u0412\u0430\u0440\u0438\u0430\u043D\u0442 \u0430\u0441\u0441\u043E\u0440\u0442\u0438\u043C\u0435\u043D\u0442\u0430
@@ -3897,6 +3999,7 @@ MonoBehaviour:
       - catalog
       - catalog.variant
       - catalog.src.genesis-197
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 3d1fef775f3896341bef0853e40bd97d, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u0412\u0430\u0440\u0438\u0430\u043D\u0442 \u0430\u0441\u0441\u043E\u0440\u0442\u0438\u043C\u0435\u043D\u0442\u0430
@@ -3947,6 +4050,7 @@ MonoBehaviour:
       - catalog
       - catalog.variant
       - catalog.src.genesis-199
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 824752678fb3ad7438fd84fddeb58fb6, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u0412\u0430\u0440\u0438\u0430\u043D\u0442 \u0430\u0441\u0441\u043E\u0440\u0442\u0438\u043C\u0435\u043D\u0442\u0430
@@ -3997,6 +4101,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.genesis-200
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: bab274b46cf41294a8909a76c75bd770, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -4056,6 +4161,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.genesis-203
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 80b7a4de7b7357444a0a9ee2d655da62, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -4114,6 +4220,7 @@ MonoBehaviour:
       - catalog
       - catalog.mechanic
       - catalog.src.genesis-204
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: ade276e87fe6dfa4a936c76e58e2c7bd, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u043C\u0435\u0445\u0430\u043D\u0438\u043A\u0430
@@ -4179,6 +4286,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.nh-479
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: e8593fd1f9312894584efe482f3b890c, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -4239,6 +4347,7 @@ MonoBehaviour:
       - catalog
       - catalog.variant
       - catalog.src.nh-628
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 800291ec80c43e04ba93a4b247e7b0ed, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u0412\u0430\u0440\u0438\u0430\u043D\u0442 \u0430\u0441\u0441\u043E\u0440\u0442\u0438\u043C\u0435\u043D\u0442\u0430
@@ -4287,6 +4396,8 @@ MonoBehaviour:
       - catalog
       - catalog.slots
       - catalog.src.genesis-42
+      ExplorationPools:
+      - pool.camp
     Icon: {fileID: 21300000, guid: 52589e2d484378441b6b2fdc8d171fb1, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u0417\u0430\u0432\u0438\u0441\u0438\u0442 \u043E\u0442 \u0441\u043B\u043E\u0442\u0430
@@ -4348,6 +4459,7 @@ MonoBehaviour:
       - catalog
       - catalog.slots
       - catalog.src.genesis-44
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 67bcfa196516b9740a8c5da193cf6627, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u0417\u0430\u0432\u0438\u0441\u0438\u0442 \u043E\u0442 \u0441\u043B\u043E\u0442\u0430
@@ -4409,6 +4521,7 @@ MonoBehaviour:
       - catalog
       - catalog.item
       - catalog.src.genesis-59
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 40a238d6d866cf14e921c9b933c29b5a, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u0414\u0430\u043D\u043D\u044B\u0435 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u0430
@@ -4460,6 +4573,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.genesis-85
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 8973b6e4d84a3ad4f906cb0bb7a9d73e, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -4524,6 +4638,9 @@ MonoBehaviour:
       - catalog
       - catalog.slots
       - catalog.src.genesis-86
+      ExplorationPools:
+      - pool.mine
+      - pool.cave
     Icon: {fileID: 21300000, guid: d6e4f62a8c74dcb418b334ff127b6b81, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u0417\u0430\u0432\u0438\u0441\u0438\u0442 \u043E\u0442 \u0441\u043B\u043E\u0442\u0430
@@ -4583,6 +4700,7 @@ MonoBehaviour:
       - catalog
       - catalog.slots
       - catalog.src.genesis-89
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 7068050ad3581e44aa435275c1e4783d, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u0417\u0430\u0432\u0438\u0441\u0438\u0442 \u043E\u0442 \u0441\u043B\u043E\u0442\u0430
@@ -4641,6 +4759,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.genesis-247
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: cf90e05089dd3c745b8c5d8ed275f991, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -4705,6 +4824,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.genesis-252
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 60761c977196fda488a21aec6f5c4a02, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -4765,6 +4885,7 @@ MonoBehaviour:
       - catalog
       - catalog.slots
       - catalog.src.nh-532
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: c5b6dbd24de6f2e47a9a44cbc27449ad, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u0417\u0430\u0432\u0438\u0441\u0438\u0442 \u043E\u0442 \u0441\u043B\u043E\u0442\u0430
@@ -4829,6 +4950,8 @@ MonoBehaviour:
       - catalog
       - catalog.variant
       - catalog.src.genesis-64
+      ExplorationPools:
+      - pool.mine
     Icon: {fileID: 21300000, guid: ee4961650a437bd4cb9a0cd858f7cfa0, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u0412\u0430\u0440\u0438\u0430\u043D\u0442 \u0430\u0441\u0441\u043E\u0440\u0442\u0438\u043C\u0435\u043D\u0442\u0430
@@ -4873,6 +4996,8 @@ MonoBehaviour:
       - catalog
       - catalog.variant
       - catalog.src.genesis-65
+      ExplorationPools:
+      - pool.camp
     Icon: {fileID: 21300000, guid: 7d611dbe519594f45a28aaf7e5f0f7b0, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u0412\u0430\u0440\u0438\u0430\u043D\u0442 \u0430\u0441\u0441\u043E\u0440\u0442\u0438\u043C\u0435\u043D\u0442\u0430
@@ -4917,6 +5042,7 @@ MonoBehaviour:
       - catalog
       - catalog.slots
       - catalog.src.genesis-221
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 2f95dd883407fde4eb4c7a8ecaa4655e, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u0417\u0430\u0432\u0438\u0441\u0438\u0442 \u043E\u0442 \u0441\u043B\u043E\u0442\u0430
@@ -4975,6 +5101,7 @@ MonoBehaviour:
       - catalog
       - catalog.slots
       - catalog.src.genesis-223
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: a2c8687c0f2f4504ca12f700a42d6eea, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u0417\u0430\u0432\u0438\u0441\u0438\u0442 \u043E\u0442 \u0441\u043B\u043E\u0442\u0430
@@ -5037,6 +5164,7 @@ MonoBehaviour:
       - catalog
       - catalog.slots
       - catalog.src.genesis-226
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 46d23cdb6c37d9c44aeb262ef0a41cf9, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u0417\u0430\u0432\u0438\u0441\u0438\u0442 \u043E\u0442 \u0441\u043B\u043E\u0442\u0430
@@ -5098,6 +5226,7 @@ MonoBehaviour:
       - catalog
       - catalog.slots
       - catalog.src.genesis-227
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 8286db836c24cf940b938d32ceea4a7b, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u0417\u0430\u0432\u0438\u0441\u0438\u0442 \u043E\u0442 \u0441\u043B\u043E\u0442\u0430
@@ -5159,6 +5288,7 @@ MonoBehaviour:
       - catalog
       - catalog.slots
       - catalog.src.genesis-228
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: f74a3998fb8b3034a8292884fdb006d0, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u0417\u0430\u0432\u0438\u0441\u0438\u0442 \u043E\u0442 \u0441\u043B\u043E\u0442\u0430
@@ -5222,6 +5352,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.genesis-237
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: e546a707676e0fc40b9a8865a99ea577, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -5280,6 +5411,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.genesis-242
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 71d2334d751607d40abafed205a894a9, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -5336,6 +5468,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.genesis-244
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 6e557fc233b5b114287408dd8cc0afb9, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -5394,6 +5527,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.genesis-245
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: d69adf330fe8f1d449ce9ac415cd8e15, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -5453,6 +5587,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.genesis-246
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: aa28547332824324aa64f8200d05e767, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -5510,6 +5645,7 @@ MonoBehaviour:
       - catalog
       - catalog.variant
       - catalog.src.genesis-248
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: ffede9400c13ab74bbefade00e582053, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u0412\u0430\u0440\u0438\u0430\u043D\u0442 \u0430\u0441\u0441\u043E\u0440\u0442\u0438\u043C\u0435\u043D\u0442\u0430
@@ -5556,6 +5692,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.genesis-249
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 09e9fb6d2388f9442a87656f7082a69b, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -5613,6 +5750,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.genesis-254
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: cf4fc571d0944544e8ef32fe06e4c428, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -5671,6 +5809,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.genesis-256
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 16d715ae8c9c97043b3549a40a2ff89a, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -5728,6 +5867,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.genesis-257
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 754c5f24e46f7df46a33b3af623ae208, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -5785,6 +5925,7 @@ MonoBehaviour:
       - catalog
       - catalog.slots
       - catalog.src.genesis-291
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 648300ddcf427fa4ca92d20aec8fbfad, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u0417\u0430\u0432\u0438\u0441\u0438\u0442 \u043E\u0442 \u0441\u043B\u043E\u0442\u0430
@@ -5846,6 +5987,7 @@ MonoBehaviour:
       - catalog
       - catalog.slots
       - catalog.src.genesis-292
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 4289e78272da8e74c9fc1c6145a7657b, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u0417\u0430\u0432\u0438\u0441\u0438\u0442 \u043E\u0442 \u0441\u043B\u043E\u0442\u0430
@@ -5904,6 +6046,7 @@ MonoBehaviour:
       - catalog
       - catalog.slots
       - catalog.src.genesis-293
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: ef0d88c294e0b8c499124aa5e1a0dd4c, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u0417\u0430\u0432\u0438\u0441\u0438\u0442 \u043E\u0442 \u0441\u043B\u043E\u0442\u0430
@@ -5964,6 +6107,7 @@ MonoBehaviour:
       - catalog
       - catalog.slots
       - catalog.src.genesis-295
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: a466d20aa905c5044980b31312d5d2c1, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u0417\u0430\u0432\u0438\u0441\u0438\u0442 \u043E\u0442 \u0441\u043B\u043E\u0442\u0430
@@ -6026,6 +6170,7 @@ MonoBehaviour:
       - catalog
       - catalog.slots
       - catalog.src.genesis-296
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 9fdbe107c5c6e7c4ba14590f5074bfbd, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u0417\u0430\u0432\u0438\u0441\u0438\u0442 \u043E\u0442 \u0441\u043B\u043E\u0442\u0430
@@ -6088,6 +6233,7 @@ MonoBehaviour:
       - catalog
       - catalog.slots
       - catalog.src.genesis-297
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 4b60c01eaa424f74cb28812eee76855c, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u0417\u0430\u0432\u0438\u0441\u0438\u0442 \u043E\u0442 \u0441\u043B\u043E\u0442\u0430
@@ -6149,6 +6295,7 @@ MonoBehaviour:
       - catalog
       - catalog.slots
       - catalog.src.genesis-298
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: f502bcfd64726394cb13acbd77363805, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u0417\u0430\u0432\u0438\u0441\u0438\u0442 \u043E\u0442 \u0441\u043B\u043E\u0442\u0430
@@ -6211,6 +6358,7 @@ MonoBehaviour:
       - catalog
       - catalog.slots
       - catalog.src.genesis-302
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: a895a66a98a2c6b4891f9faaf6076bd9, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u0417\u0430\u0432\u0438\u0441\u0438\u0442 \u043E\u0442 \u0441\u043B\u043E\u0442\u0430
@@ -6273,6 +6421,7 @@ MonoBehaviour:
       - catalog
       - catalog.slots
       - catalog.src.genesis-303
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 39d6ad124f645eb4cafba68a79fb5098, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u0417\u0430\u0432\u0438\u0441\u0438\u0442 \u043E\u0442 \u0441\u043B\u043E\u0442\u0430
@@ -6333,6 +6482,7 @@ MonoBehaviour:
       - catalog
       - catalog.slots
       - catalog.src.genesis-401
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: f77cc256f9a462a4aa0e22805294bcea, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u0417\u0430\u0432\u0438\u0441\u0438\u0442 \u043E\u0442 \u0441\u043B\u043E\u0442\u0430
@@ -6396,6 +6546,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.genesis-402
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: dd1c5d66c9baab042a2360b78cbedde6, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -6454,6 +6605,7 @@ MonoBehaviour:
       - catalog
       - catalog.slots
       - catalog.src.nh-533
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 5797400aa25367a469c2183f9c735168, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u0417\u0430\u0432\u0438\u0441\u0438\u0442 \u043E\u0442 \u0441\u043B\u043E\u0442\u0430
@@ -6517,6 +6669,7 @@ MonoBehaviour:
       - catalog
       - catalog.slots
       - catalog.src.nh-534
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 0bfe4e73803b2494a9467fe273e35ced, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u0417\u0430\u0432\u0438\u0441\u0438\u0442 \u043E\u0442 \u0441\u043B\u043E\u0442\u0430
@@ -6579,6 +6732,7 @@ MonoBehaviour:
       - catalog
       - catalog.slots
       - catalog.src.nh-551
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 759a80c483a513c4cb380314893bbb5a, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u0417\u0430\u0432\u0438\u0441\u0438\u0442 \u043E\u0442 \u0441\u043B\u043E\u0442\u0430
@@ -6639,6 +6793,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.nh-611
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: e91774cfbac56c44084d35f444d4d2a0, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -6697,6 +6852,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.genesis-120
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: b84a8a30ccb1197459d35aa5e8c83356, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -6759,6 +6915,7 @@ MonoBehaviour:
       - catalog
       - catalog.item
       - catalog.src.genesis-121
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: f847ab4c15a24f24791acce4680922fc, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u0414\u0430\u043D\u043D\u044B\u0435 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u0430
@@ -6811,6 +6968,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.genesis-358
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 71ae3c68a573e8248a03b6cddf97daaf, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -6874,6 +7032,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.nh-547
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 90f4781734fc1e045bc86ce34b0f1f7b, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -6938,6 +7097,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.genesis-124
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: fb2428624e0423244b9aa8e0d471e042, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -7002,6 +7162,9 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.genesis-366
+      ExplorationPools:
+      - pool.mine
+      - pool.cave
     Icon: {fileID: 21300000, guid: c5539a46e2a399e43b6813dac2406721, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -7065,6 +7228,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.genesis-370
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: b7b5c549afd731b4295fbf77c6222de0, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -7131,6 +7295,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.genesis-368
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 8478bb32c05e8c3458b83c34ee3c23d4, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -7194,6 +7359,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.genesis-377
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 376476dd1d68b7d47b1d540f766dc55a, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -7257,6 +7423,7 @@ MonoBehaviour:
       - catalog
       - catalog.item
       - catalog.src.genesis-379
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: ba96b992b21198e4daf671b45d3db9f4, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u0414\u0430\u043D\u043D\u044B\u0435 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u0430
@@ -7307,6 +7474,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.genesis-385
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 24f2084d161b4e648a2f136564f1558c, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -7372,6 +7540,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.nh-602
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 498d54addf6bf464883b919e5ebd7947, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -7437,6 +7606,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.genesis-122
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 4dd61c0cfe451854eb0bfb37c1829a7f, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -7495,6 +7665,7 @@ MonoBehaviour:
       - catalog
       - catalog.variant
       - catalog.src.genesis-125
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: ca850e7bce7137f4d800c88b5cc60c5b, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u0412\u0430\u0440\u0438\u0430\u043D\u0442 \u0430\u0441\u0441\u043E\u0440\u0442\u0438\u043C\u0435\u043D\u0442\u0430
@@ -7545,6 +7716,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.genesis-126
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: e9e5d3133cae4d743aa3b16bedda5361, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -7602,6 +7774,9 @@ MonoBehaviour:
       - catalog
       - catalog.variant
       - catalog.src.genesis-127
+      ExplorationPools:
+      - pool.mine
+      - pool.cave
     Icon: {fileID: 21300000, guid: 3d878306a10687e46bcedea5356692fb, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u0412\u0430\u0440\u0438\u0430\u043D\u0442 \u0430\u0441\u0441\u043E\u0440\u0442\u0438\u043C\u0435\u043D\u0442\u0430
@@ -7646,6 +7821,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.genesis-128
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 5e31d6b3589b2bc42a70e50db7ef2654, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -7704,6 +7880,8 @@ MonoBehaviour:
       - catalog
       - catalog.variant
       - catalog.src.genesis-130
+      ExplorationPools:
+      - pool.camp
     Icon: {fileID: 21300000, guid: c6774bbca55701d4bb51149ee2ebdb70, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u0412\u0430\u0440\u0438\u0430\u043D\u0442 \u0430\u0441\u0441\u043E\u0440\u0442\u0438\u043C\u0435\u043D\u0442\u0430
@@ -7751,6 +7929,7 @@ MonoBehaviour:
       - catalog
       - catalog.variant
       - catalog.src.genesis-131
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: ec6e70300c63c83439558e0bcfb0e4ea, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u0412\u0430\u0440\u0438\u0430\u043D\u0442 \u0430\u0441\u0441\u043E\u0440\u0442\u0438\u043C\u0435\u043D\u0442\u0430
@@ -7799,6 +7978,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.genesis-355
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: b06e8476bc6334c408b8c4b0fa4b851e, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -7855,6 +8035,9 @@ MonoBehaviour:
       - catalog
       - catalog.variant
       - catalog.src.genesis-356
+      ExplorationPools:
+      - pool.mine
+      - pool.camp
     Icon: {fileID: 21300000, guid: 01a9048673362c24b846e1b99249cc15, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u0412\u0430\u0440\u0438\u0430\u043D\u0442 \u0430\u0441\u0441\u043E\u0440\u0442\u0438\u043C\u0435\u043D\u0442\u0430
@@ -7898,6 +8081,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.genesis-359
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: def9bb8d0e926194884489bb88d5d6d6, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -7956,6 +8140,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.genesis-361
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 97d92884ef04ac242af1d74a2291f897, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -8013,6 +8198,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.genesis-362
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: e35b0924a6bc9484e8a4ba111424e4ac, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -8071,6 +8257,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.genesis-363
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: c15c6c6f6cccdb64a8e5cde35ec80609, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -8130,6 +8317,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.genesis-364
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: e9a510a01c399394a82923dfc2ce8201, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -8189,6 +8377,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.genesis-365
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 78d9b8558e08e3f40b4a5b4ae20aeaf1, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -8246,6 +8435,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.genesis-367
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: a4acddff5dae3c546bcde46c406b0774, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -8305,6 +8495,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.genesis-369
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: b4181151b711fb44f91698b405c074ed, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -8361,6 +8552,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.genesis-372
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 9675016631e61d04b980865113de4dcb, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -8418,6 +8610,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.genesis-373
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 4b4c2fd966e05214cbe1a0d6b441ae0d, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -8477,6 +8670,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.genesis-374
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 540ea04b8bdd2e242a1be069e058fd0d, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -8535,6 +8729,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.genesis-375
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 3c384537ad2ded847adbf17aea59cb07, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -8594,6 +8789,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.genesis-376
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 8f35ee86877da134fab2c50f9d01ac5d, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -8654,6 +8850,7 @@ MonoBehaviour:
       - catalog
       - catalog.variant
       - catalog.src.genesis-378
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: ff2847bc78ff2644da08acdb0256a7a9, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u0412\u0430\u0440\u0438\u0430\u043D\u0442 \u0430\u0441\u0441\u043E\u0440\u0442\u0438\u043C\u0435\u043D\u0442\u0430
@@ -8702,6 +8899,7 @@ MonoBehaviour:
       - catalog
       - catalog.variant
       - catalog.src.genesis-380
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: fc193f6556856af42b827eab335e601e, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u0412\u0430\u0440\u0438\u0430\u043D\u0442 \u0430\u0441\u0441\u043E\u0440\u0442\u0438\u043C\u0435\u043D\u0442\u0430
@@ -8752,6 +8950,7 @@ MonoBehaviour:
       - catalog
       - catalog.variant
       - catalog.src.genesis-381
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 8634d54927a29bd41b0750a238639398, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u0412\u0430\u0440\u0438\u0430\u043D\u0442 \u0430\u0441\u0441\u043E\u0440\u0442\u0438\u043C\u0435\u043D\u0442\u0430
@@ -8798,6 +8997,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.genesis-382
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: cde54699207d5514cafe4f802cd5612c, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -8856,6 +9056,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.genesis-383
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: ba06650ca0dce674eba935564efea6aa, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -8913,6 +9114,7 @@ MonoBehaviour:
       - catalog
       - catalog.variant
       - catalog.src.genesis-384
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 752cdd0c5664d44499b93d42277988dd, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u0412\u0430\u0440\u0438\u0430\u043D\u0442 \u0430\u0441\u0441\u043E\u0440\u0442\u0438\u043C\u0435\u043D\u0442\u0430
@@ -8963,6 +9165,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.genesis-386
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 974ec00e87d09b9429ac6d591259bcac, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -9025,6 +9228,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.genesis-387
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: e4c960d1c723513469d6ac5de6e11fc4, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -9083,6 +9287,7 @@ MonoBehaviour:
       - catalog
       - catalog.mechanic
       - catalog.src.nh-530
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 7512e47bf481aef4ca4725f0f58adc69, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u043C\u0435\u0445\u0430\u043D\u0438\u043A\u0430
@@ -9147,6 +9352,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.nh-540
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 2bb99f0a998ab4e43aaf780adbe87bc1, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -9207,6 +9413,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.nh-596
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 53769098bceeefd4fa14712171488ae9, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -9267,6 +9474,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.nh-597
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: ade8fdce0e0cd654bb279142a7b20185, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -9327,6 +9535,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.nh-598
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: e2a6ab13513dc954a887f2a94c53a413, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -9385,6 +9594,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.nh-600
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: eee490e5fa959aa46a6be595a3bc8fd1, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -9444,6 +9654,7 @@ MonoBehaviour:
       - catalog
       - catalog.variant
       - catalog.src.nh-601
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: ec4b880244cc93847aa5fe904ac0ff97, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u0412\u0430\u0440\u0438\u0430\u043D\u0442 \u0430\u0441\u0441\u043E\u0440\u0442\u0438\u043C\u0435\u043D\u0442\u0430
@@ -9490,6 +9701,9 @@ MonoBehaviour:
       - catalog
       - catalog.variant
       - catalog.src.genesis-67
+      ExplorationPools:
+      - pool.mine
+      - pool.camp
     Icon: {fileID: 21300000, guid: 0f111e0a7252a5f41836193ab4a6307f, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u0412\u0430\u0440\u0438\u0430\u043D\u0442 \u0430\u0441\u0441\u043E\u0440\u0442\u0438\u043C\u0435\u043D\u0442\u0430
@@ -9540,6 +9754,7 @@ MonoBehaviour:
       - catalog
       - catalog.variant
       - catalog.src.genesis-72
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: a3577de80a9aa5d4fb32337125a82a6b, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u0412\u0430\u0440\u0438\u0430\u043D\u0442 \u0430\u0441\u0441\u043E\u0440\u0442\u0438\u043C\u0435\u043D\u0442\u0430
@@ -9588,6 +9803,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.genesis-73
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: f96027f68f7556b49881065b98e53f91, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -9646,6 +9862,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.genesis-74
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 081345b1da952304390ec1632ae85e9d, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -9703,6 +9920,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.genesis-266
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: a7c1a117138c16c4ba0bb500927b115c, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -9759,6 +9977,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.genesis-268
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 75ad8d809d6fc814b8d4e75016a32735, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -9814,6 +10033,7 @@ MonoBehaviour:
       - catalog
       - catalog.variant
       - catalog.src.genesis-270
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 427b4b8260e1cfa45aed55c7866a3239, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u0412\u0430\u0440\u0438\u0430\u043D\u0442 \u0430\u0441\u0441\u043E\u0440\u0442\u0438\u043C\u0435\u043D\u0442\u0430
@@ -9865,6 +10085,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.genesis-271
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: af148803bcd615d459a8173cc5dc6515, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -9925,6 +10146,7 @@ MonoBehaviour:
       - catalog
       - catalog.variant
       - catalog.src.genesis-272
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 1699b8534d03f854bbf8a00c6582a86e, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u0412\u0430\u0440\u0438\u0430\u043D\u0442 \u0430\u0441\u0441\u043E\u0440\u0442\u0438\u043C\u0435\u043D\u0442\u0430
@@ -9975,6 +10197,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.genesis-273
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: a2624685dbb6add42987a75e64646cbc, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -10032,6 +10255,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.genesis-274
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 976bc79dc072ed64cbbf762e1afcac5d, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -10090,6 +10314,9 @@ MonoBehaviour:
       - catalog
       - catalog.variant
       - catalog.src.genesis-275
+      ExplorationPools:
+      - pool.mine
+      - pool.cave
     Icon: {fileID: 21300000, guid: 356adfcd18aea0c4baa05688adba488e, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u0412\u0430\u0440\u0438\u0430\u043D\u0442 \u0430\u0441\u0441\u043E\u0440\u0442\u0438\u043C\u0435\u043D\u0442\u0430
@@ -10140,6 +10367,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.genesis-276
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 4aa60653d334d6f43a3af79a0b377809, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -10196,6 +10424,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.genesis-278
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 455d374b0adf0fc47842fa5025f12e40, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -10252,6 +10481,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.genesis-279
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: dd9fd6c254d8b7444aae35764dd4f6bf, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -10311,6 +10541,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.genesis-281
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: b3c4ae8ea9937794f8be8a1ff0af24c9, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -10367,6 +10598,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.nh-515
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 6540fcd81aed94f499e1a2362277a7c1, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -10424,6 +10656,9 @@ MonoBehaviour:
       - catalog
       - catalog.variant
       - catalog.src.genesis-80
+      ExplorationPools:
+      - pool.mine
+      - pool.camp
     Icon: {fileID: 21300000, guid: ea82ef202ff704b41a5dfeadbe721f7a, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u0412\u0430\u0440\u0438\u0430\u043D\u0442 \u0430\u0441\u0441\u043E\u0440\u0442\u0438\u043C\u0435\u043D\u0442\u0430
@@ -10471,6 +10706,8 @@ MonoBehaviour:
       - catalog
       - catalog.variant
       - catalog.src.genesis-82
+      ExplorationPools:
+      - pool.camp
     Icon: {fileID: 21300000, guid: 69a4a0bcaad648a4a97e50415972c739, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u0412\u0430\u0440\u0438\u0430\u043D\u0442 \u0430\u0441\u0441\u043E\u0440\u0442\u0438\u043C\u0435\u043D\u0442\u0430
@@ -10519,6 +10756,8 @@ MonoBehaviour:
       - catalog
       - catalog.variant
       - catalog.src.genesis-84
+      ExplorationPools:
+      - pool.camp
     Icon: {fileID: 21300000, guid: 9c81202cd0623e64089777b726481701, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u0412\u0430\u0440\u0438\u0430\u043D\u0442 \u0430\u0441\u0441\u043E\u0440\u0442\u0438\u043C\u0435\u043D\u0442\u0430
@@ -10567,6 +10806,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.genesis-285
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 9db7ddc783c19584693d40d811799121, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -10624,6 +10864,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.genesis-286
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: ecf01a067cc8ee741a6a4032c3d18bc0, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -10682,6 +10923,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.genesis-287
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 83c6f2dc931b6c94bb4da189442c5781, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -10738,6 +10980,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.genesis-288
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 88d72a3364eea2b4aa0b029b2087627a, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -10795,6 +11038,7 @@ MonoBehaviour:
       - catalog
       - catalog.variant
       - catalog.src.genesis-290
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 1bfa225ae16700d4191fe4cf6a6a3c62, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u0412\u0430\u0440\u0438\u0430\u043D\u0442 \u0430\u0441\u0441\u043E\u0440\u0442\u0438\u043C\u0435\u043D\u0442\u0430
@@ -10844,6 +11088,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.genesis-299
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 0d8c03b202586ba4a97ef148129ad6df, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -10901,6 +11146,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.nh-550
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: e838b17c11a59094dbb5e890be3c37d2, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -10961,6 +11207,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.nh-591
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: e27b068b243861543bea217223894fb2, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -11020,6 +11267,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.nh-621
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: d315e069b9d50f248ac6d8f31cad6b53, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -11078,6 +11326,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.genesis-405
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: c0d1f9336ad200d42a7d42ebd5f76596, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -11145,6 +11394,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.nh-449
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 2a8d43b24ef9ffc4986ca526acdc1768, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -11208,6 +11458,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.nh-450
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 7b4642c466c8e2e44ba55c286837518c, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -11277,6 +11528,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.nh-517
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: b2a0ce993343e014ea33d1f65af08054, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -11342,6 +11594,7 @@ MonoBehaviour:
       - catalog.mechanic
       - catalog.src.genesis-201
       - catalog.stationary
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 9ca7dcccb094c1e4ca7c10a6f97dd7b1, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u043C\u0435\u0445\u0430\u043D\u0438\u043A\u0430
@@ -11405,6 +11658,7 @@ MonoBehaviour:
       - catalog.episode
       - catalog.src.genesis-202
       - catalog.stationary
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: dcf39b2961cd30748a00d7168fb3dbce, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -11463,6 +11717,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.genesis-289
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 8b7e4b37d02b9324b871338cdef6b17e, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -11522,6 +11777,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.genesis-294
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 912ff00fe27e1b44c8b48a205bd92f49, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -11579,6 +11835,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.genesis-391
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 30678de6d05ef1748822777c594c566d, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -11637,6 +11894,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.genesis-392
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 511729f0f47e7d94ea04ca781af55e1d, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -11695,6 +11953,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.genesis-393
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: fea6f9dd71b38af419460f623f302ac4, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -11752,6 +12011,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.genesis-394
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: e28a34d4b5c911548b24489a5b28e188, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -11809,6 +12069,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.genesis-395
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 0de1e5daed882894297d7327572f9162, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -11865,6 +12126,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.genesis-396
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 21ccf2bf79ce4004986dcd8e7a915c2a, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -11921,6 +12183,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.genesis-399
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: d5f988fdfa0dcc4498faad791977bcb9, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -11979,6 +12242,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.nh-408
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 91edb0a789542aa438558d541cede372, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -12039,6 +12303,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.nh-511
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 380c8fbdd529b7243bee80510f011783, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -12098,6 +12363,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.nh-519
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 3c8b69e8e09585d4584a2bb9e7bb6e82, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430
@@ -12157,6 +12423,7 @@ MonoBehaviour:
       - catalog
       - catalog.episode
       - catalog.src.nh-582
+      ExplorationPools: []
     Icon: {fileID: 21300000, guid: 3e2c910d35d9c304784d180d4fdd9968, type: 3}
     AuthorNotes: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432
       28.11.2026 \xB7 \u041D\u0443\u0436\u043D\u0430 \u0441\u0446\u0435\u043D\u0430

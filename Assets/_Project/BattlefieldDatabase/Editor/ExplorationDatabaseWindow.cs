@@ -6,40 +6,58 @@ using UnityEngine;
 
 namespace KingdomSurvival.BattlefieldDatabase.Editor
 {
-    // Окно «Исследование места» (бриф 30.11.2026, §6–7): таблица «Ситуации
-    // исследования» с фильтром по локации и этапу и схема места (этапы,
-    // связи, точки на рисунке — перетаскиванием). Правки — с Undo, проверка —
-    // ExplorationValidator. Композицию экрана правит UI Конструктор; здесь —
-    // содержание. Открывается из Базы локаций или меню.
+    // Окно «Исследование места» (правки пользователя 30.11.2026): всё на
+    // русском, служебные ID — в свёрнутом разделе «Служебное».
+    //  • «Точки» — перечень строк общих пулов: название, где встречается,
+    //    описание, действие отряда, итог, последствие и проверки; справа —
+    //    правка выбранной точки.
+    //  • «Виды мест» — «Старая шахта», «Брошенный лагерь» и другие: рисунок,
+    //    места карты, к которым вид назначен, пулы, число точек; образец
+    //    случайной схемы.
+    //  • «Пулы и рассказчик» — общие пулы (шахты, пещеры, стоянки…) и имя и
+    //    портрет окна рассказчика.
     public sealed class ExplorationDatabaseWindow : EditorWindow
     {
-        private enum Tab { Situations, Scheme }
+        private enum Tab { Points, Places, Pools }
+
+        private static readonly string[] TabNames = { "Точки", "Виды мест", "Пулы и рассказчик" };
 
         private ExplorationDatabaseAsset database;
         private SerializedObject serialized;
         private Tab tab;
-        private string locationId = string.Empty;
-        private string stageFilter = string.Empty;
+        private string poolFilter = string.Empty;
+        private string search = string.Empty;
         private bool showDisabled = true;
-        private int selectedSituation = -1;
-        private int selectedStage = -1;
+        private int selectedRow = -1;
+        private int selectedScheme = -1;
+        private int previewSeed = 1;
+        private bool showService;
         private Vector2 listScroll;
         private Vector2 detailScroll;
-        private Vector2 schemeScroll;
         private List<string> lastErrors = new List<string>();
-        private int draggingStage = -1;
+        private DialogueDatabaseAsset dialogues;
+        private List<(string Id, string Name)> mapPlaces;
 
-        [MenuItem("Kingdom Survival/Исследование места (схемы и ситуации)")]
+        [MenuItem("Kingdom Survival/Исследование места (виды мест и точки)")]
         public static void OpenWindow() => Open(null);
 
-        public static void Open(string localLocationId)
+        // Из Базы локаций: открыть вид места, у которого это поле боя или место карты.
+        public static void Open(string locationId)
         {
             ExplorationDatabaseWindow window = GetWindow<ExplorationDatabaseWindow>();
             window.titleContent = new GUIContent("Исследование места");
-            window.minSize = new Vector2(900f, 520f);
+            window.minSize = new Vector2(980f, 560f);
             window.LoadDatabase();
-            if (!string.IsNullOrEmpty(localLocationId))
-                window.locationId = localLocationId;
+            if (!string.IsNullOrEmpty(locationId) && window.database != null)
+            {
+                int index = window.database.schemes.FindIndex(scheme => scheme != null &&
+                    (scheme.Id == locationId || scheme.LocalLocationId == locationId || scheme.HasPlace(locationId)));
+                if (index >= 0)
+                {
+                    window.selectedScheme = index;
+                    window.tab = Tab.Places;
+                }
+            }
             window.Show();
         }
 
@@ -49,75 +67,128 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
         {
             database = AssetDatabase.LoadAssetAtPath<ExplorationDatabaseAsset>(ExplorationDatabaseAsset.AssetPath);
             serialized = database != null ? new SerializedObject(database) : null;
-            if (database != null && string.IsNullOrEmpty(locationId) && database.schemes.Count > 0)
-                locationId = database.schemes[0].Id;
+            dialogues = Resources.Load<DialogueDatabaseAsset>(DialogueDatabaseAsset.ResourcesPath);
+            mapPlaces = null;
+            if (database != null && selectedScheme < 0 && database.schemes.Count > 0)
+                selectedScheme = 0;
         }
 
         private void OnGUI()
         {
             if (database == null)
             {
-                EditorGUILayout.HelpBox("База исследования не найдена: " + ExplorationDatabaseAsset.AssetPath +
-                                        ". Она создаётся сама при загрузке редактора (модуль свободной игры).", MessageType.Warning);
+                EditorGUILayout.HelpBox("База исследования не найдена. Она создаётся сама при загрузке редактора (модуль свободной игры).", MessageType.Warning);
                 if (GUILayout.Button("Обновить"))
                     LoadDatabase();
                 return;
             }
             serialized.Update();
-            DrawToolbar();
-            if (tab == Tab.Situations)
-                DrawSituations();
-            else
-                DrawScheme();
+            EditorGUILayout.BeginHorizontal(EditorStyles.toolbar);
+            tab = (Tab)GUILayout.Toolbar((int)tab, TabNames, EditorStyles.toolbarButton, GUILayout.Width(420f));
+            GUILayout.FlexibleSpace();
+            if (GUILayout.Button("Проверить", EditorStyles.toolbarButton, GUILayout.Width(90f)))
+                Validate();
+            if (GUILayout.Button("Сохранить", EditorStyles.toolbarButton, GUILayout.Width(90f)))
+            {
+                EditorUtility.SetDirty(database);
+                AssetDatabase.SaveAssetIfDirty(database);
+            }
+            EditorGUILayout.EndHorizontal();
+
+            switch (tab)
+            {
+                case Tab.Points: DrawPoints(); break;
+                case Tab.Places: DrawPlaces(); break;
+                default: DrawPools(); break;
+            }
             DrawErrors();
             if (serialized.ApplyModifiedProperties())
                 ExplorationDatabaseAsset.ApplyToCatalog();
         }
 
         // ------------------------------------------------------------------
+        // Общее
+        // ------------------------------------------------------------------
 
-        private void DrawToolbar()
+        private List<ExplorationPoolDefinition> Pools()
         {
-            EditorGUILayout.BeginHorizontal(EditorStyles.toolbar);
-            tab = (Tab)GUILayout.Toolbar((int)tab, new[] { "Ситуации исследования", "Схема места" }, EditorStyles.toolbarButton, GUILayout.Width(320f));
-            GUILayout.Space(12f);
-            List<string> ids = database.schemes.Where(item => item != null).Select(item => item.Id).ToList();
-            List<string> names = database.schemes.Where(item => item != null).Select(item => item.DisplayName + "  (" + item.Id + ")").ToList();
-            int index = Mathf.Max(0, ids.IndexOf(locationId));
-            if (ids.Count > 0)
-            {
-                int picked = EditorGUILayout.Popup(index, names.ToArray(), EditorStyles.toolbarPopup, GUILayout.Width(300f));
-                if (picked != index || locationId != ids[picked])
-                {
-                    locationId = ids[picked];
-                    selectedSituation = -1;
-                    selectedStage = -1;
-                    stageFilter = string.Empty;
-                }
-            }
-            GUILayout.FlexibleSpace();
-            if (GUILayout.Button("Проверить", EditorStyles.toolbarButton, GUILayout.Width(90f)))
-                Validate();
-            EditorGUILayout.EndHorizontal();
+            ExplorationPools.SetOverrides(database.pools);
+            return ExplorationPools.All;
         }
 
-        private ExplorationSchemeDefinition Scheme => database.FindScheme(locationId);
+        private string PoolName(string id) => Pools().Find(pool => pool.Id == id)?.Name ?? "без пула";
+
+        private string DialogueTitle(string id)
+        {
+            if (string.IsNullOrEmpty(id))
+                return string.Empty;
+            DialogueDefinitionData dialogue = dialogues != null ? dialogues.FindDialogue(id) : null;
+            return dialogue != null && !string.IsNullOrWhiteSpace(dialogue.Title) ? dialogue.Title : id;
+        }
+
+        // Места авторской карты: ID и подпись (пусто — ID).
+        private List<(string Id, string Name)> MapPlaces()
+        {
+            if (mapPlaces != null)
+                return mapPlaces;
+            mapPlaces = new List<(string, string)>();
+            Object map = AssetDatabase.LoadAssetAtPath<Object>("Assets/_Project/WorldMapVisual/Resources/WorldMapVisual/KingdomSurvivalAuthoredWorldMap.asset");
+            SerializedProperty places = map != null ? new SerializedObject(map).FindProperty("data.Places") : null;
+            if (places != null && places.isArray)
+            {
+                for (int i = 0; i < places.arraySize; i++)
+                {
+                    SerializedProperty place = places.GetArrayElementAtIndex(i);
+                    string id = place.FindPropertyRelative("LocationId")?.stringValue;
+                    string name = place.FindPropertyRelative("Name")?.stringValue;
+                    if (!string.IsNullOrEmpty(id) && !mapPlaces.Exists(item => item.Item1 == id))
+                        mapPlaces.Add((id, string.IsNullOrWhiteSpace(name) ? PlaceFallbackName(id) : name));
+                }
+            }
+            return mapPlaces;
+        }
+
+        private string PlaceFallbackName(string id)
+        {
+            ExplorationSchemeDefinition scheme = database.schemes.Find(item => item != null && item.HasPlace(id));
+            return scheme != null ? scheme.DisplayName + " (на карте)" : "Место карты «" + id + "»";
+        }
+
+        private string PlaceName(string id)
+        {
+            foreach ((string placeId, string name) in MapPlaces())
+            {
+                if (placeId == id)
+                    return name;
+            }
+            return PlaceFallbackName(id);
+        }
+
+        private static void Section(string title)
+        {
+            EditorGUILayout.Space(6f);
+            EditorGUILayout.LabelField(title, EditorStyles.boldLabel);
+        }
+
+        private static void TextArea(SerializedProperty property, string label, int lines = 3)
+        {
+            EditorGUILayout.LabelField(label);
+            property.stringValue = EditorGUILayout.TextArea(property.stringValue, new GUIStyle(EditorStyles.textArea) { wordWrap = true },
+                GUILayout.MinHeight(lines * 16f));
+        }
+
+        private static void Field(SerializedProperty property, string label, string tooltip = null) =>
+            EditorGUILayout.PropertyField(property, new GUIContent(label, tooltip), true);
 
         private void Validate()
         {
-            DialogueDatabaseAsset dialogues = Resources.Load<DialogueDatabaseAsset>(DialogueDatabaseAsset.ResourcesPath);
+            ExplorationDatabaseAsset.ApplyToCatalog();
             LocalLocationDatabaseAsset.ApplyToCatalog();
             lastErrors = new List<string>();
             foreach (ExplorationSchemeDefinition scheme in database.schemes)
                 lastErrors.AddRange(ExplorationValidator.Validate(scheme, database.situations, id => dialogues != null && dialogues.FindDialogue(id) != null));
-            HashSet<string> seen = new HashSet<string>();
-            foreach (ExplorationSituationDefinition situation in database.situations)
-            {
-                if (situation != null && !string.IsNullOrEmpty(situation.Id) && !seen.Add(situation.Id))
-                    lastErrors.Add("Ситуация " + situation.Id + ": дубль ID в таблице.");
-                if (situation != null && database.FindScheme(situation.LocationId) == null)
-                    lastErrors.Add("Ситуация " + situation.Id + ": неверная ссылка на локацию " + situation.LocationId + ".");
-            }
+            lastErrors.AddRange(ExplorationValidator.ValidateSituations(database.situations, id => dialogues != null && dialogues.FindDialogue(id) != null));
+            lastErrors = lastErrors.Distinct().ToList();
             if (lastErrors.Count == 0)
                 lastErrors.Add("Ошибок нет.");
         }
@@ -131,286 +202,722 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
         }
 
         // ------------------------------------------------------------------
-        // Ситуации
+        // Точки
         // ------------------------------------------------------------------
 
-        private void DrawSituations()
+        private static string EffectName(ExplorationEffectKind effect)
         {
-            SerializedProperty rows = serialized.FindProperty("situations");
-            ExplorationSchemeDefinition scheme = Scheme;
-            EditorGUILayout.BeginHorizontal();
-            List<string> stages = new List<string> { "(все этапы)" };
-            if (scheme != null)
-                stages.AddRange(scheme.Stages.Where(item => item != null).Select(item => item.Id));
-            int stageIndex = Mathf.Max(0, stages.IndexOf(stageFilter));
-            stageIndex = EditorGUILayout.Popup("Этап", stageIndex, stages.ToArray(), GUILayout.Width(360f));
-            stageFilter = stageIndex == 0 ? string.Empty : stages[stageIndex];
-            showDisabled = EditorGUILayout.ToggleLeft("Показывать выключенные", showDisabled, GUILayout.Width(180f));
-            GUILayout.FlexibleSpace();
-            if (GUILayout.Button("+ Строка", GUILayout.Width(90f)))
-                AddSituation(rows, null);
-            GUI.enabled = selectedSituation >= 0 && selectedSituation < rows.arraySize;
-            if (GUILayout.Button("Дублировать", GUILayout.Width(100f)))
-                AddSituation(rows, database.situations[selectedSituation]);
-            if (GUILayout.Button("Удалить", GUILayout.Width(80f)) &&
-                EditorUtility.DisplayDialog("Удалить строку", "Удалить строку? Уже выданный партиям итог останется в их сохранениях.", "Удалить", "Отмена"))
+            switch (effect)
             {
-                rows.DeleteArrayElementAtIndex(selectedSituation);
-                selectedSituation = -1;
+                case ExplorationEffectKind.Money: return "деньги";
+                case ExplorationEffectKind.Item: return "вещь";
+                case ExplorationEffectKind.RandomItem: return "случайная вещь пула";
+                case ExplorationEffectKind.Knowledge: return "сведение";
+                case ExplorationEffectKind.Flag: return "отметка истории";
+                case ExplorationEffectKind.RevealStage: return "открыть другую точку";
+                case ExplorationEffectKind.Chronicle: return "запись в Хронику";
+                default: return "только находка в тексте";
+            }
+        }
+
+        private static readonly ExplorationEffectKind[] EffectOrder =
+        {
+            ExplorationEffectKind.ProgressOnly, ExplorationEffectKind.Money, ExplorationEffectKind.RandomItem, ExplorationEffectKind.Item,
+            ExplorationEffectKind.Knowledge, ExplorationEffectKind.Flag, ExplorationEffectKind.RevealStage, ExplorationEffectKind.Chronicle
+        };
+
+        private string Consequence(ExplorationSituationDefinition row)
+        {
+            switch (row.Effect)
+            {
+                case ExplorationEffectKind.Money: return (row.Amount > 0 ? "+" : string.Empty) + row.Amount + " зол.";
+                case ExplorationEffectKind.Item: return "вещь «" + (ItemCatalog.Find(row.EffectParam)?.Name ?? row.EffectParam) + "»";
+                case ExplorationEffectKind.RandomItem:
+                    return "случайная вещь пула «" + PoolName(string.IsNullOrEmpty(row.EffectParam) ? row.LocationId : row.EffectParam) + "»";
+                case ExplorationEffectKind.ProgressOnly: return "нет";
+                default: return EffectName(row.Effect);
+            }
+        }
+
+        private static string Short(string text, int limit = 160)
+        {
+            if (string.IsNullOrWhiteSpace(text))
+                return "—";
+            text = text.Replace("\n", " ");
+            return text.Length <= limit ? text : text.Substring(0, limit) + "…";
+        }
+
+        private static readonly GUIStyle CardText = new GUIStyle(EditorStyles.wordWrappedMiniLabel) { richText = false };
+
+        private void DrawPoints()
+        {
+            List<ExplorationPoolDefinition> pools = Pools();
+            SerializedProperty rows = serialized.FindProperty("situations");
+
+            EditorGUILayout.BeginHorizontal();
+            List<string> poolIds = new List<string> { string.Empty };
+            List<string> poolNames = new List<string> { "Все пулы" };
+            foreach (ExplorationPoolDefinition pool in pools)
+            {
+                poolIds.Add(pool.Id);
+                poolNames.Add(pool.Name + "  (" + database.situations.Count(row => row != null && row.LocationId == pool.Id) + ")");
+            }
+            int poolIndex = Mathf.Max(0, poolIds.IndexOf(poolFilter));
+            poolFilter = poolIds[EditorGUILayout.Popup(poolIndex, poolNames.ToArray(), GUILayout.Width(260f))];
+            search = EditorGUILayout.TextField(search, EditorStyles.toolbarSearchField, GUILayout.Width(220f));
+            showDisabled = EditorGUILayout.ToggleLeft("Выключенные тоже", showDisabled, GUILayout.Width(140f));
+            GUILayout.FlexibleSpace();
+            if (GUILayout.Button("+ Точка", GUILayout.Width(80f)))
+                AddRow(null);
+            GUI.enabled = selectedRow >= 0 && selectedRow < rows.arraySize;
+            if (GUILayout.Button("Копия", GUILayout.Width(70f)))
+                AddRow(database.situations[selectedRow]);
+            if (GUILayout.Button("Удалить", GUILayout.Width(80f)) &&
+                EditorUtility.DisplayDialog("Удалить точку", "Удалить «" + database.situations[selectedRow].Title + "»? Уже выданное партиям останется в их сохранениях.", "Удалить", "Отмена"))
+            {
+                Undo.RecordObject(database, "Удалить точку");
+                database.situations.RemoveAt(selectedRow);
+                EditorUtility.SetDirty(database);
+                serialized.Update();
+                selectedRow = -1;
             }
             GUI.enabled = true;
             EditorGUILayout.EndHorizontal();
 
             EditorGUILayout.BeginHorizontal();
-            listScroll = EditorGUILayout.BeginScrollView(listScroll, GUILayout.Width(Mathf.Max(380f, position.width * 0.45f)));
+            listScroll = EditorGUILayout.BeginScrollView(listScroll, GUILayout.Width(Mathf.Max(420f, position.width * 0.48f)));
             for (int i = 0; i < database.situations.Count; i++)
             {
                 ExplorationSituationDefinition row = database.situations[i];
-                if (row == null || row.LocationId != locationId || (!showDisabled && !row.Enabled))
+                if (row == null || (!showDisabled && !row.Enabled) || (!string.IsNullOrEmpty(poolFilter) && row.LocationId != poolFilter))
                     continue;
-                if (!string.IsNullOrEmpty(stageFilter) && !row.AllowsStage(stageFilter))
+                if (!string.IsNullOrWhiteSpace(search) &&
+                    (row.Title + " " + row.Description + " " + row.ResultText + " " + row.ActionLabel).IndexOf(search, System.StringComparison.OrdinalIgnoreCase) < 0)
                     continue;
-                string stage = string.IsNullOrEmpty(row.StageId) ? "любой" : row.StageId;
-                string label = (row.Enabled ? "● " : "○ ") + row.Id + "  ·  " + row.Title + "\n   " + stage + " · " +
-                               (row.Mode == ExplorationSituationMode.Fixed ? "фиксированная" : "пул, вес " + row.Weight) + " · " + EffectName(row.Effect) +
-                               (row.Minutes >= 0 ? " · " + row.Minutes + " мин" : string.Empty);
-                GUIStyle style = new GUIStyle(i == selectedSituation ? EditorStyles.helpBox : EditorStyles.label) { wordWrap = true, richText = false };
-                if (GUILayout.Button(label, style))
-                {
-                    selectedSituation = i;
-                    GUI.FocusControl(null);
-                }
+                DrawCard(i, row);
             }
             EditorGUILayout.EndScrollView();
 
             detailScroll = EditorGUILayout.BeginScrollView(detailScroll);
-            if (selectedSituation >= 0 && selectedSituation < rows.arraySize)
-            {
-                SerializedProperty row = rows.GetArrayElementAtIndex(selectedSituation);
-                foreach (string field in new[]
-                         {
-                             "Id", "Title", "Enabled", "LocationId", "StageId", "AllowedStageIds", "Mode", "Conditions", "Weight",
-                             "Teaser", "Description", "ResultText", "ResultVariants", "DialogueId", "Minutes", "Effect", "Amount",
-                             "EffectParam", "Repeat", "AuthorNote"
-                         })
-                {
-                    SerializedProperty property = row.FindPropertyRelative(field);
-                    if (property == null)
-                        continue;
-                    if (property.propertyType == SerializedPropertyType.String && (field == "Description" || field == "ResultText" || field == "AuthorNote"))
-                    {
-                        EditorGUILayout.LabelField(FieldLabel(field));
-                        property.stringValue = EditorGUILayout.TextArea(property.stringValue, GUILayout.MinHeight(44f));
-                    }
-                    else
-                        EditorGUILayout.PropertyField(property, new GUIContent(FieldLabel(field)), true);
-                }
-            }
+            if (selectedRow >= 0 && selectedRow < rows.arraySize)
+                DrawRowEditor(rows.GetArrayElementAtIndex(selectedRow), database.situations[selectedRow]);
             else
-                EditorGUILayout.HelpBox("Выберите строку слева. Строки фильтруются по выбранной локации и этапу.", MessageType.None);
+                EditorGUILayout.HelpBox("Выберите точку слева, чтобы изменить её.", MessageType.None);
             EditorGUILayout.EndScrollView();
             EditorGUILayout.EndHorizontal();
         }
 
-        private void AddSituation(SerializedProperty rows, ExplorationSituationDefinition source)
+        private void DrawCard(int index, ExplorationSituationDefinition row)
         {
-            Undo.RecordObject(database, "Строка ситуации");
-            ExplorationSituationDefinition copy = source != null
+            GUIStyle box = new GUIStyle(index == selectedRow ? EditorStyles.helpBox : "box") { padding = new RectOffset(8, 8, 6, 6) };
+            EditorGUILayout.BeginVertical(box);
+            List<string> tags = new List<string>();
+            if (!row.Enabled) tags.Add("выключена");
+            if (row.Required) tags.Add("обязательная");
+            if (row.Kind == ExplorationActionKind.Battle) tags.Add("схватка");
+            EditorGUILayout.LabelField(row.Title + (tags.Count > 0 ? "   [" + string.Join(", ", tags) + "]" : string.Empty), EditorStyles.boldLabel);
+            string where = "Пул: " + PoolName(row.LocationId);
+            if (row.PlaceIds != null && row.PlaceIds.Count > 0)
+                where += " · только у: " + string.Join(", ", row.PlaceIds.Select(PlaceName));
+            if (!string.IsNullOrEmpty(row.ParentId))
+                where += " · после «" + (database.situations.Find(item => item != null && item.Id == row.ParentId)?.Title ?? "?") + "»";
+            if (!row.Required)
+                where += " · вес " + row.Weight;
+            EditorGUILayout.LabelField(where, CardText);
+            EditorGUILayout.LabelField("Описание: " + Short(row.Description), CardText);
+            EditorGUILayout.LabelField("Действие: " + ExplorationService.ActionLabel(row), CardText);
+            string result = row.Kind == ExplorationActionKind.Battle
+                ? "Победа: " + Short(row.VictoryText, 100) + " Отход: " + Short(row.RetreatText, 100)
+                : row.ResultVariants != null && row.ResultVariants.Count > 0
+                    ? string.Join(" / ", row.ResultVariants.Select(variant => Short(variant.Text, 90)))
+                    : Short(row.ResultText);
+            EditorGUILayout.LabelField("Итог: " + result, CardText);
+            EditorGUILayout.LabelField("Последствие: " + Consequence(row), CardText);
+            List<string> checks = new List<string>();
+            if (!string.IsNullOrEmpty(row.DialogueId))
+                checks.Add("сцена «" + DialogueTitle(row.DialogueId) + "»");
+            if (row.Conditions?.Conditions?.Count > 0)
+                checks.Add("появляется, если " + DescribeConditions(row.Conditions));
+            if (row.RevealWhen?.Conditions?.Count > 0)
+                checks.Add("видна, если " + DescribeConditions(row.RevealWhen));
+            if (!string.IsNullOrEmpty(row.RepeatUntilFlag))
+                checks.Add("можно повторять, пока не получится");
+            EditorGUILayout.LabelField("Проверки: " + (checks.Count > 0 ? string.Join("; ", checks) : "нет"), CardText);
+            EditorGUILayout.EndVertical();
+            Rect rect = GUILayoutUtility.GetLastRect();
+            if (Event.current.type == EventType.MouseDown && rect.Contains(Event.current.mousePosition))
+            {
+                selectedRow = index;
+                GUI.FocusControl(null);
+                Event.current.Use();
+                Repaint();
+            }
+        }
+
+        private void AddRow(ExplorationSituationDefinition source)
+        {
+            Undo.RecordObject(database, "Точка исследования");
+            ExplorationSituationDefinition row = source != null
                 ? JsonUtility.FromJson<ExplorationSituationDefinition>(JsonUtility.ToJson(source))
-                : new ExplorationSituationDefinition { LocationId = locationId, StageId = stageFilter, Title = "Новая ситуация" };
-            string baseId = (source != null ? source.Id : locationId + ".situation") + ".";
-            int n = 1;
-            while (database.situations.Exists(item => item != null && item.Id == baseId + n))
-                n++;
-            copy.Id = baseId + n;
-            database.situations.Add(copy);
+                : new ExplorationSituationDefinition { Title = "Новая точка", ActionLabel = "Осмотреться", LocationId = string.IsNullOrEmpty(poolFilter) ? ExplorationPools.Mine : poolFilter };
+            row.Id = "row." + System.Guid.NewGuid().ToString("N").Substring(0, 8);
+            if (source != null)
+                row.Title += " (копия)";
+            database.situations.Add(row);
             EditorUtility.SetDirty(database);
             serialized.Update();
-            selectedSituation = database.situations.Count - 1;
+            selectedRow = database.situations.Count - 1;
         }
 
-        private static string EffectName(ExplorationEffectKind kind)
+        private void DrawRowEditor(SerializedProperty property, ExplorationSituationDefinition row)
         {
-            switch (kind)
-            {
-                case ExplorationEffectKind.Money: return "деньги";
-                case ExplorationEffectKind.Item: return "предмет";
-                case ExplorationEffectKind.Knowledge: return "знание";
-                case ExplorationEffectKind.Flag: return "флаг";
-                case ExplorationEffectKind.RevealStage: return "раскрытие этапа";
-                case ExplorationEffectKind.Chronicle: return "Хроника";
-                default: return "только прогресс";
-            }
-        }
+            Section("Что видит игрок");
+            Field(property.FindPropertyRelative("Title"), "Название точки");
+            Field(property.FindPropertyRelative("Enabled"), "Включена");
+            TextArea(property.FindPropertyRelative("Description"), "Описание (после «Исследовать»)");
+            Field(property.FindPropertyRelative("ActionLabel"), "Что делает отряд (кнопка и строка игрока)");
 
-        private static string FieldLabel(string field)
-        {
-            switch (field)
-            {
-                case "Id": return "Устойчивый ID";
-                case "Title": return "Название";
-                case "Enabled": return "Включено";
-                case "LocationId": return "Локация (схема)";
-                case "StageId": return "Этап (пусто — по списку ниже)";
-                case "AllowedStageIds": return "Допустимые этапы";
-                case "Mode": return "Способ назначения";
-                case "Conditions": return "Условия";
-                case "Weight": return "Вес в пуле";
-                case "Teaser": return "Анонс (без спойлера)";
-                case "Description": return "Описание";
-                case "ResultText": return "Итог";
-                case "ResultVariants": return "Итог по условию";
-                case "DialogueId": return "Сцена (Dialogue ID)";
-                case "Minutes": return "Цена, мин (-1 — действие/место)";
-                case "Effect": return "Эффект";
-                case "Amount": return "Сумма";
-                case "EffectParam": return "Параметр эффекта";
-                case "Repeat": return "Политика повторов";
-                case "AuthorNote": return "Заметка автора";
-                default: return field;
-            }
-        }
+            Section("Где встречается");
+            List<ExplorationPoolDefinition> pools = Pools();
+            int pool = Mathf.Max(0, pools.FindIndex(item => item.Id == row.LocationId));
+            int nextPool = EditorGUILayout.Popup("Пул", pool, pools.Select(item => item.Name).ToArray());
+            if (pools.Count > 0 && pools[nextPool].Id != row.LocationId)
+                property.FindPropertyRelative("LocationId").stringValue = pools[nextPool].Id;
+            Field(property.FindPropertyRelative("Required"), "Обязательная", "Попадает в каждую партию, где подходит по месту и условиям.");
+            if (!row.Required)
+                Field(property.FindPropertyRelative("Weight"), "Вес (чаще — больше)");
+            DrawPlaceList(property.FindPropertyRelative("PlaceIds"));
+            DrawParentPopup(property.FindPropertyRelative("ParentId"), row);
 
-        // ------------------------------------------------------------------
-        // Схема
-        // ------------------------------------------------------------------
-
-        private void DrawScheme()
-        {
-            SerializedProperty schemes = serialized.FindProperty("schemes");
-            int schemeIndex = database.schemes.FindIndex(item => item != null && item.Id == locationId);
-            if (schemeIndex < 0)
+            Section("Чем кончается");
+            int kind = EditorGUILayout.Popup("Вид точки", (int)row.Kind, new[] { "Осмотр (рассказчик или сцена)", "Схватка" });
+            property.FindPropertyRelative("Kind").enumValueIndex = kind;
+            if (kind == (int)ExplorationActionKind.Battle)
             {
-                EditorGUILayout.HelpBox("Схема не выбрана.", MessageType.None);
-                return;
+                TextArea(property.FindPropertyRelative("ConfirmText"), "Предупреждение перед боем", 2);
+                TextArea(property.FindPropertyRelative("VictoryText"), "Итог после победы", 2);
+                TextArea(property.FindPropertyRelative("RetreatText"), "Итог после отхода", 2);
+                DrawEncounterPopup(property.FindPropertyRelative("EncounterId"), row);
             }
-            ExplorationSchemeDefinition scheme = database.schemes[schemeIndex];
-            SerializedProperty schemeProperty = schemes.GetArrayElementAtIndex(schemeIndex);
-
-            EditorGUILayout.BeginHorizontal();
-            schemeScroll = EditorGUILayout.BeginScrollView(schemeScroll, GUILayout.Width(Mathf.Max(380f, position.width * 0.42f)));
-            foreach (string field in new[]
-                     {
-                         "DisplayName", "WorldLocationId", "LocalLocationId", "SandboxOnly", "BackgroundResource", "ImageAspect",
-                         "PlaceholderArt", "EntryStageId", "DefaultActionMinutes", "EmptyResultText", "SharedPoolIds"
-                     })
+            else
             {
-                SerializedProperty property = schemeProperty.FindPropertyRelative(field);
-                if (property != null)
-                    EditorGUILayout.PropertyField(property, true);
-            }
-            EditorGUILayout.Space();
-            EditorGUILayout.LabelField("Этапы", EditorStyles.boldLabel);
-            SerializedProperty stages = schemeProperty.FindPropertyRelative("Stages");
-            for (int i = 0; i < stages.arraySize; i++)
-            {
-                ExplorationStageDefinition stage = scheme.Stages[i];
-                if (GUILayout.Button((i == selectedStage ? "▶ " : "   ") + stage.Id + " — " + stage.Title, EditorStyles.label))
-                    selectedStage = i;
-            }
-            EditorGUILayout.BeginHorizontal();
-            if (GUILayout.Button("+ Этап"))
-            {
-                Undo.RecordObject(database, "Этап");
-                scheme.Stages.Add(new ExplorationStageDefinition
+                TextArea(property.FindPropertyRelative("ResultText"), "Итог" + (row.Effect == ExplorationEffectKind.RandomItem ? " ({item} — название вещи)" : string.Empty));
+                DrawVariants(property.FindPropertyRelative("ResultVariants"));
+                DrawDialoguePopup(property.FindPropertyRelative("DialogueId"));
+                int effectIndex = Mathf.Max(0, System.Array.IndexOf(EffectOrder, row.Effect));
+                int nextEffect = EditorGUILayout.Popup("Последствие", effectIndex, EffectOrder.Select(EffectName).ToArray());
+                property.FindPropertyRelative("Effect").enumValueIndex = (int)EffectOrder[nextEffect];
+                switch (EffectOrder[nextEffect])
                 {
-                    Id = scheme.Id + ".stage" + (scheme.Stages.Count + 1),
-                    Title = "Новый этап",
-                    LinkedFrom = new List<string> { scheme.EntryStageId }
-                });
-                EditorUtility.SetDirty(database);
-                serialized.Update();
-                selectedStage = scheme.Stages.Count - 1;
-            }
-            GUI.enabled = selectedStage >= 0 && selectedStage < stages.arraySize;
-            if (GUILayout.Button("Удалить этап") && EditorUtility.DisplayDialog("Удалить этап", "Удалить этап со всеми действиями?", "Удалить", "Отмена"))
-            {
-                stages.DeleteArrayElementAtIndex(selectedStage);
-                selectedStage = -1;
-            }
-            GUI.enabled = true;
-            EditorGUILayout.EndHorizontal();
-            if (selectedStage >= 0 && selectedStage < stages.arraySize)
-            {
-                EditorGUILayout.Space();
-                SerializedProperty stage = stages.GetArrayElementAtIndex(selectedStage);
-                SerializedProperty iterator = stage.Copy();
-                SerializedProperty end = stage.GetEndProperty();
-                iterator.NextVisible(true);
-                while (!SerializedProperty.EqualContents(iterator, end))
-                {
-                    EditorGUILayout.PropertyField(iterator, true);
-                    if (!iterator.NextVisible(false))
+                    case ExplorationEffectKind.Money:
+                        Field(property.FindPropertyRelative("Amount"), "Сумма, зол.");
+                        break;
+                    case ExplorationEffectKind.Item:
+                        DrawItemPopup(property.FindPropertyRelative("EffectParam"));
+                        break;
+                    case ExplorationEffectKind.RandomItem:
+                        EditorGUILayout.HelpBox("Вещь выбирается из отмеченных галочкой этого пула в Базе предметов.", MessageType.None);
+                        break;
+                    case ExplorationEffectKind.RevealStage:
+                        DrawRowPopup(property.FindPropertyRelative("EffectParam"), "Открывает точку", row);
+                        break;
+                    case ExplorationEffectKind.Knowledge:
+                        Field(property.FindPropertyRelative("EffectParam"), "Сведение");
+                        break;
+                    case ExplorationEffectKind.Flag:
+                        Field(property.FindPropertyRelative("EffectParam"), "Отметка истории");
                         break;
                 }
             }
-            EditorGUILayout.EndScrollView();
+            Field(property.FindPropertyRelative("Minutes"), "Цена, мин (−1 — как у вида места)");
+            Field(property.FindPropertyRelative("CountsForProgress"), "Входит в «Исследовано»");
 
-            DrawSchemePreview(scheme);
+            Section("Проверки");
+            DrawConditions(property.FindPropertyRelative("Conditions"), "Попадает в партию, если");
+            DrawConditions(property.FindPropertyRelative("RevealWhen"), "Видна, если");
+            DrawConditions(property.FindPropertyRelative("CompletedWhen"), "Считается пройденной, если");
+
+            EditorGUILayout.Space(6f);
+            showService = EditorGUILayout.Foldout(showService, "Служебное", true);
+            if (showService)
+            {
+                EditorGUI.indentLevel++;
+                Field(property.FindPropertyRelative("Id"), "ID (на него ссылаются сохранения)");
+                Field(property.FindPropertyRelative("RepeatUntilFlag"), "Повторять, пока нет отметки");
+                Field(property.FindPropertyRelative("LegacyInteractionId"), "Прежняя запись локальной карты");
+                if (row.Effect == ExplorationEffectKind.RandomItem)
+                    Field(property.FindPropertyRelative("EffectParam"), "Другой пул вещей (пусто — свой)");
+                TextArea(property.FindPropertyRelative("AuthorNote"), "Заметка автора", 2);
+                EditorGUI.indentLevel--;
+            }
+        }
+
+        private void DrawPlaceList(SerializedProperty list)
+        {
+            List<string> chosen = new List<string>();
+            for (int i = 0; i < list.arraySize; i++)
+                chosen.Add(list.GetArrayElementAtIndex(i).stringValue);
+            bool only = EditorGUILayout.Toggle(new GUIContent("Только у отдельных мест карты", "Например, история конкретной шахты."), chosen.Count > 0);
+            if (!only)
+            {
+                if (chosen.Count > 0)
+                    list.arraySize = 0;
+                return;
+            }
+            List<(string Id, string Name)> places = MapPlaces();
+            if (places.Count == 0)
+            {
+                EditorGUILayout.HelpBox("Места карты не найдены.", MessageType.None);
+                return;
+            }
+            EditorGUI.indentLevel++;
+            bool changed = false;
+            foreach ((string id, string name) in places)
+            {
+                bool on = chosen.Contains(id);
+                bool next = EditorGUILayout.ToggleLeft(name, on);
+                if (next == on)
+                    continue;
+                changed = true;
+                if (next) chosen.Add(id); else chosen.Remove(id);
+            }
+            EditorGUI.indentLevel--;
+            if (!changed && chosen.Count > 0)
+                return;
+            if (chosen.Count == 0 && places.Count > 0 && !changed)
+                chosen.Add(places[0].Id);
+            list.arraySize = chosen.Count;
+            for (int i = 0; i < chosen.Count; i++)
+                list.GetArrayElementAtIndex(i).stringValue = chosen[i];
+        }
+
+        private void DrawParentPopup(SerializedProperty parent, ExplorationSituationDefinition row) =>
+            DrawRowPopup(parent, "Идёт после точки", row, "— где выпадет —");
+
+        private void DrawRowPopup(SerializedProperty property, string label, ExplorationSituationDefinition row, string none = "—")
+        {
+            List<ExplorationSituationDefinition> same = database.situations.FindAll(item => item != null && item != row && item.LocationId == row.LocationId);
+            List<string> names = new List<string> { none };
+            names.AddRange(same.Select(item => item.Title));
+            int index = same.FindIndex(item => item.Id == property.stringValue) + 1;
+            int next = EditorGUILayout.Popup(label, index, names.ToArray());
+            property.stringValue = next == 0 ? string.Empty : same[next - 1].Id;
+        }
+
+        private void DrawDialoguePopup(SerializedProperty property)
+        {
+            List<DialogueDefinitionData> all = dialogues != null ? dialogues.Dialogues.Where(item => item != null).ToList() : new List<DialogueDefinitionData>();
+            List<string> names = new List<string> { "— текст рассказчика —" };
+            names.AddRange(all.Select(item => string.IsNullOrWhiteSpace(item.Title) ? item.Id : item.Title));
+            int index = all.FindIndex(item => item.Id == property.stringValue) + 1;
+            int next = EditorGUILayout.Popup("Сцена Базы диалогов", index, names.ToArray());
+            property.stringValue = next == 0 ? string.Empty : all[next - 1].Id;
+        }
+
+        private void DrawItemPopup(SerializedProperty property)
+        {
+            List<ItemDefinition> items = ItemCatalog.All.Where(item => item != null && !item.IsSupplyResource).ToList();
+            int index = Mathf.Max(0, items.FindIndex(item => item.Id == property.stringValue));
+            if (items.Count == 0)
+                return;
+            int next = EditorGUILayout.Popup("Вещь", index, items.Select(item => item.Name).ToArray());
+            property.stringValue = items[next].Id;
+        }
+
+        private void DrawEncounterPopup(SerializedProperty property, ExplorationSituationDefinition row)
+        {
+            LocalLocationDatabaseAsset.ApplyToCatalog();
+            List<(string Id, string Name)> encounters = new List<(string, string)>();
+            foreach (ExplorationSchemeDefinition scheme in database.schemes)
+            {
+                if (scheme == null || !scheme.SharedPoolIds.Contains(row.LocationId))
+                    continue;
+                LocalLocationDefinition location = LocalLocationCatalog.Find(scheme.LocalLocationId);
+                if (location == null)
+                    continue;
+                foreach (LocalEncounterDefinition encounter in location.Encounters)
+                {
+                    string name = !string.IsNullOrEmpty(encounter.IntroDialogueId) ? DialogueTitle(encounter.IntroDialogueId) : encounter.Id;
+                    if (!encounters.Exists(item => item.Item1 == encounter.Id))
+                        encounters.Add((encounter.Id, name + " — " + scheme.DisplayName));
+                }
+            }
+            if (encounters.Count == 0)
+            {
+                EditorGUILayout.HelpBox("У видов мест с этим пулом нет поля боя со столкновениями.", MessageType.Warning);
+                return;
+            }
+            int index = Mathf.Max(0, encounters.FindIndex(item => item.Id == property.stringValue));
+            int next = EditorGUILayout.Popup("Столкновение", index, encounters.Select(item => item.Name).ToArray());
+            property.stringValue = encounters[next].Id;
+        }
+
+        private void DrawVariants(SerializedProperty variants)
+        {
+            EditorGUILayout.LabelField("Итог по условию (первый подходящий заменяет «Итог»)");
+            EditorGUI.indentLevel++;
+            for (int i = 0; i < variants.arraySize; i++)
+            {
+                SerializedProperty variant = variants.GetArrayElementAtIndex(i);
+                EditorGUILayout.BeginVertical("box");
+                DrawConditions(variant.FindPropertyRelative("When"), "Если");
+                TextArea(variant.FindPropertyRelative("Text"), "Текст", 2);
+                if (GUILayout.Button("Убрать вариант", GUILayout.Width(130f)))
+                {
+                    variants.DeleteArrayElementAtIndex(i);
+                    EditorGUILayout.EndVertical();
+                    break;
+                }
+                EditorGUILayout.EndVertical();
+            }
+            if (GUILayout.Button("+ Вариант итога", GUILayout.Width(150f)))
+                variants.arraySize++;
+            EditorGUI.indentLevel--;
+        }
+
+        // ------------------------------------------------------------------
+        // Условия — по-русски
+        // ------------------------------------------------------------------
+
+        private static readonly NarrativeConditionType[] ConditionTypes =
+        {
+            NarrativeConditionType.FlagSet, NarrativeConditionType.KnowledgeKnown, NarrativeConditionType.CompanionPresent,
+            NarrativeConditionType.ItemPresent, NarrativeConditionType.CompetencyAtLeast, NarrativeConditionType.QualityAtLeast,
+            NarrativeConditionType.TraitPresent, NarrativeConditionType.PartySizeAtLeast, NarrativeConditionType.PartySizeAtMost,
+            NarrativeConditionType.CheckSucceeded, NarrativeConditionType.CheckFailed, NarrativeConditionType.CheckNotAttempted,
+            NarrativeConditionType.RelationAtLeast, NarrativeConditionType.RelationAtMost, NarrativeConditionType.EffectApplied
+        };
+
+        private static string ConditionLabel(NarrativeConditionType type)
+        {
+            switch (type)
+            {
+                case NarrativeConditionType.FlagSet: return "Отметка истории есть";
+                case NarrativeConditionType.KnowledgeKnown: return "Герой это знает";
+                case NarrativeConditionType.CompanionPresent: return "Спутник рядом";
+                case NarrativeConditionType.ItemPresent: return "Вещь у отряда";
+                case NarrativeConditionType.CompetencyAtLeast: return "Компетенция не ниже";
+                case NarrativeConditionType.QualityAtLeast: return "Качество не ниже";
+                case NarrativeConditionType.TraitPresent: return "Особенность есть";
+                case NarrativeConditionType.PartySizeAtLeast: return "В отряде не меньше";
+                case NarrativeConditionType.PartySizeAtMost: return "В отряде не больше";
+                case NarrativeConditionType.CheckSucceeded: return "Проверка удалась";
+                case NarrativeConditionType.CheckFailed: return "Проверка провалена";
+                case NarrativeConditionType.CheckNotAttempted: return "Проверки ещё не было";
+                case NarrativeConditionType.RelationAtLeast: return "Отношение не ниже";
+                case NarrativeConditionType.RelationAtMost: return "Отношение не выше";
+                case NarrativeConditionType.EffectApplied: return "Последствие уже было";
+                default: return "Условие";
+            }
+        }
+
+        private static string DescribeConditions(NarrativeConditionGroup group)
+        {
+            List<string> parts = new List<string>();
+            foreach (NarrativeCondition condition in group.Conditions)
+            {
+                if (condition == null)
+                    continue;
+                string value = condition.Type == NarrativeConditionType.QualityAtLeast ? condition.QualityParam + " " + condition.IntParam
+                    : condition.Type == NarrativeConditionType.PartySizeAtLeast || condition.Type == NarrativeConditionType.PartySizeAtMost ? condition.IntParam.ToString()
+                    : "«" + condition.StringParam + "»" + (condition.IntParam != 0 ? " " + condition.IntParam : string.Empty);
+                parts.Add((condition.Negate ? "НЕ " : string.Empty) + ConditionLabel(condition.Type).ToLowerInvariant() + " " + value);
+            }
+            return string.Join(group.Combinator == NarrativeConditionCombinator.Any ? " или " : " и ", parts);
+        }
+
+        private void DrawConditions(SerializedProperty group, string title)
+        {
+            SerializedProperty conditions = group.FindPropertyRelative("Conditions");
+            EditorGUILayout.BeginHorizontal();
+            EditorGUILayout.LabelField(title + (conditions.arraySize == 0 ? ": всегда" : ":"));
+            if (GUILayout.Button("+ условие", GUILayout.Width(90f)))
+                conditions.arraySize++;
+            EditorGUILayout.EndHorizontal();
+            if (conditions.arraySize > 1)
+            {
+                SerializedProperty combinator = group.FindPropertyRelative("Combinator");
+                combinator.enumValueIndex = EditorGUILayout.Popup("Нужно", combinator.enumValueIndex, new[] { "все условия", "любое из условий" });
+            }
+            EditorGUI.indentLevel++;
+            for (int i = 0; i < conditions.arraySize; i++)
+            {
+                SerializedProperty condition = conditions.GetArrayElementAtIndex(i);
+                SerializedProperty type = condition.FindPropertyRelative("Type");
+                EditorGUILayout.BeginHorizontal();
+                NarrativeConditionType current = (NarrativeConditionType)type.enumValueIndex;
+                int index = Mathf.Max(0, System.Array.IndexOf(ConditionTypes, current));
+                int next = EditorGUILayout.Popup(index, ConditionTypes.Select(ConditionLabel).ToArray());
+                type.enumValueIndex = (int)ConditionTypes[next];
+                SerializedProperty negate = condition.FindPropertyRelative("Negate");
+                negate.boolValue = EditorGUILayout.ToggleLeft("не", negate.boolValue, GUILayout.Width(40f));
+                bool remove = GUILayout.Button("×", GUILayout.Width(22f));
+                EditorGUILayout.EndHorizontal();
+                NarrativeConditionType chosen = ConditionTypes[next];
+                if (chosen == NarrativeConditionType.QualityAtLeast)
+                    EditorGUILayout.PropertyField(condition.FindPropertyRelative("QualityParam"), new GUIContent("Качество"));
+                else if (chosen != NarrativeConditionType.PartySizeAtLeast && chosen != NarrativeConditionType.PartySizeAtMost)
+                    EditorGUILayout.PropertyField(condition.FindPropertyRelative("StringParam"), new GUIContent("Что именно"));
+                if (chosen == NarrativeConditionType.QualityAtLeast || chosen == NarrativeConditionType.CompetencyAtLeast ||
+                    chosen == NarrativeConditionType.PartySizeAtLeast || chosen == NarrativeConditionType.PartySizeAtMost ||
+                    chosen == NarrativeConditionType.RelationAtLeast || chosen == NarrativeConditionType.RelationAtMost)
+                    EditorGUILayout.PropertyField(condition.FindPropertyRelative("IntParam"), new GUIContent("Значение"));
+                if (remove)
+                {
+                    conditions.DeleteArrayElementAtIndex(i);
+                    break;
+                }
+            }
+            EditorGUI.indentLevel--;
+        }
+
+        // ------------------------------------------------------------------
+        // Виды мест
+        // ------------------------------------------------------------------
+
+        private void DrawPlaces()
+        {
+            SerializedProperty schemes = serialized.FindProperty("schemes");
+            EditorGUILayout.BeginHorizontal();
+            EditorGUILayout.BeginVertical(GUILayout.Width(240f));
+            for (int i = 0; i < database.schemes.Count; i++)
+            {
+                ExplorationSchemeDefinition scheme = database.schemes[i];
+                if (scheme == null)
+                    continue;
+                string places = scheme.SandboxOnly ? "только полигон" : scheme.WorldLocationIds.Count == 0 ? "не назначен" : scheme.WorldLocationIds.Count + " мест на карте";
+                if (GUILayout.Button(scheme.DisplayName + "\n" + places, i == selectedScheme ? EditorStyles.helpBox : EditorStyles.miniButton, GUILayout.Height(36f)))
+                {
+                    selectedScheme = i;
+                    GUI.FocusControl(null);
+                }
+            }
+            EditorGUILayout.Space();
+            if (GUILayout.Button("+ Вид места"))
+            {
+                Undo.RecordObject(database, "Вид места");
+                database.schemes.Add(new ExplorationSchemeDefinition
+                {
+                    Id = "place." + System.Guid.NewGuid().ToString("N").Substring(0, 8),
+                    DisplayName = "Новый вид места",
+                    SharedPoolIds = new List<string> { ExplorationPools.Mine }
+                });
+                EditorUtility.SetDirty(database);
+                serialized.Update();
+                selectedScheme = database.schemes.Count - 1;
+            }
+            GUI.enabled = selectedScheme >= 0 && selectedScheme < database.schemes.Count;
+            if (GUILayout.Button("Копия") && GUI.enabled)
+            {
+                Undo.RecordObject(database, "Вид места");
+                ExplorationSchemeDefinition copy = JsonUtility.FromJson<ExplorationSchemeDefinition>(JsonUtility.ToJson(database.schemes[selectedScheme]));
+                copy.Id = "place." + System.Guid.NewGuid().ToString("N").Substring(0, 8);
+                copy.DisplayName += " (копия)";
+                copy.WorldLocationIds = new List<string>();
+                database.schemes.Add(copy);
+                EditorUtility.SetDirty(database);
+                serialized.Update();
+                selectedScheme = database.schemes.Count - 1;
+            }
+            if (GUILayout.Button("Удалить") && GUI.enabled &&
+                EditorUtility.DisplayDialog("Удалить вид места", "Удалить «" + database.schemes[selectedScheme].DisplayName + "»?", "Удалить", "Отмена"))
+            {
+                Undo.RecordObject(database, "Удалить вид места");
+                database.schemes.RemoveAt(selectedScheme);
+                EditorUtility.SetDirty(database);
+                serialized.Update();
+                selectedScheme = -1;
+            }
+            GUI.enabled = true;
+            EditorGUILayout.EndVertical();
+
+            detailScroll = EditorGUILayout.BeginScrollView(detailScroll);
+            if (selectedScheme >= 0 && selectedScheme < schemes.arraySize)
+                DrawSchemeEditor(schemes.GetArrayElementAtIndex(selectedScheme), database.schemes[selectedScheme]);
+            EditorGUILayout.EndScrollView();
             EditorGUILayout.EndHorizontal();
         }
 
-        // Предпросмотр: рисунок места, связи и кружки; кружок можно тащить.
-        private void DrawSchemePreview(ExplorationSchemeDefinition scheme)
+        private void DrawSchemeEditor(SerializedProperty property, ExplorationSchemeDefinition scheme)
         {
-            Rect host = GUILayoutUtility.GetRect(200f, 10000f, 200f, 10000f, GUILayout.ExpandWidth(true), GUILayout.ExpandHeight(true));
-            Texture2D background = ExplorationDatabaseAsset.LoadBackground(scheme);
-            float aspect = background != null && background.height > 0 ? background.width / (float)background.height : Mathf.Max(0.1f, scheme.ImageAspect);
-            float width = Mathf.Min(host.width - 12f, (host.height - 12f) * aspect);
-            Rect image = new Rect(host.x + (host.width - width) / 2f, host.y + 6f, width, width / aspect);
-            EditorGUI.DrawRect(image, new Color(0.12f, 0.12f, 0.11f));
-            if (background != null)
-                GUI.DrawTexture(image, background, ScaleMode.StretchToFill);
+            Section("Вид места");
+            Field(property.FindPropertyRelative("DisplayName"), "Название");
+            Field(property.FindPropertyRelative("SandboxOnly"), "Только для полигона");
+
+            Texture2D current = ExplorationDatabaseAsset.LoadBackground(scheme);
+            Texture2D picked = (Texture2D)EditorGUILayout.ObjectField("Рисунок", current, typeof(Texture2D), false);
+            if (picked != current)
+            {
+                string path = picked != null ? AssetDatabase.GetAssetPath(picked) : string.Empty;
+                int resources = path.IndexOf("/Resources/", System.StringComparison.Ordinal);
+                if (picked != null && resources < 0)
+                    EditorUtility.DisplayDialog("Рисунок", "Рисунок должен лежать в папке Resources.", "Понятно");
+                else
+                {
+                    property.FindPropertyRelative("BackgroundResource").stringValue = picked == null ? string.Empty
+                        : System.IO.Path.ChangeExtension(path.Substring(resources + "/Resources/".Length), null);
+                    if (picked != null && picked.height > 0)
+                        property.FindPropertyRelative("ImageAspect").floatValue = picked.width / (float)picked.height;
+                }
+            }
+
+            Section("Где открывается");
+            if (!scheme.SandboxOnly)
+            {
+                SerializedProperty places = property.FindPropertyRelative("WorldLocationIds");
+                List<string> chosen = new List<string>();
+                for (int i = 0; i < places.arraySize; i++)
+                    chosen.Add(places.GetArrayElementAtIndex(i).stringValue);
+                bool changed = false;
+                foreach ((string id, string name) in MapPlaces())
+                {
+                    ExplorationSchemeDefinition other = database.schemes.Find(item => item != null && item != scheme && item.HasPlace(id));
+                    bool on = chosen.Contains(id);
+                    bool next = EditorGUILayout.ToggleLeft(name + (other != null ? "   (сейчас: " + other.DisplayName + ")" : string.Empty), on);
+                    if (next == on)
+                        continue;
+                    changed = true;
+                    if (next) chosen.Add(id); else chosen.Remove(id);
+                }
+                if (changed)
+                {
+                    places.arraySize = chosen.Count;
+                    for (int i = 0; i < chosen.Count; i++)
+                        places.GetArrayElementAtIndex(i).stringValue = chosen[i];
+                }
+            }
             else
-                GUI.Label(new Rect(image.x + 6f, image.yMax - 20f, image.width, 18f), "технический фон — рисунок не найден по пути Resources", EditorStyles.miniLabel);
+                EditorGUILayout.HelpBox("Вид открывается только в «Полигоне исследования».", MessageType.None);
 
-            Handles.BeginGUI();
-            Handles.color = new Color(0.95f, 0.85f, 0.6f, 0.9f);
-            foreach (ExplorationStageDefinition stage in scheme.Stages)
-            {
-                foreach (string fromId in stage.LinkedFrom)
-                {
-                    ExplorationStageDefinition from = scheme.FindStage(fromId);
-                    if (from != null)
-                        Handles.DrawAAPolyLine(3f, Point(image, from), Point(image, stage));
-                }
-            }
-            Handles.EndGUI();
+            Section("Вход");
+            Field(property.FindPropertyRelative("EntryTitle"), "Название входа");
+            TextArea(property.FindPropertyRelative("EntryDescription"), "Слова рассказчика у входа");
 
-            Event current = Event.current;
-            for (int i = 0; i < scheme.Stages.Count; i++)
+            Section("Точки");
+            SerializedProperty pools = property.FindPropertyRelative("SharedPoolIds");
+            List<string> poolIds = new List<string>();
+            for (int i = 0; i < pools.arraySize; i++)
+                poolIds.Add(pools.GetArrayElementAtIndex(i).stringValue);
+            bool poolsChanged = false;
+            foreach (ExplorationPoolDefinition pool in Pools())
             {
-                ExplorationStageDefinition stage = scheme.Stages[i];
-                Vector2 center = Point(image, stage);
-                Rect circle = new Rect(center.x - 13f, center.y - 13f, 26f, 26f);
-                Color fill = stage.Id == scheme.EntryStageId ? new Color(0.35f, 0.3f, 0.2f)
-                    : stage.HiddenAtStart ? new Color(0.25f, 0.25f, 0.28f)
-                    : new Color(0.55f, 0.42f, 0.2f);
-                EditorGUI.DrawRect(circle, i == selectedStage ? new Color(1f, 0.95f, 0.8f) : fill);
-                GUI.Label(new Rect(center.x + 15f, center.y - 9f, 200f, 18f), stage.DisplayShortName + (stage.HiddenAtStart ? " (скрыт)" : string.Empty), EditorStyles.whiteMiniLabel);
-                if (current.type == EventType.MouseDown && circle.Contains(current.mousePosition))
-                {
-                    draggingStage = i;
-                    selectedStage = i;
-                    current.Use();
-                }
+                bool on = poolIds.Contains(pool.Id);
+                int rows = database.situations.Count(row => row != null && row.Enabled && row.LocationId == pool.Id);
+                bool next = EditorGUILayout.ToggleLeft("Брать из пула «" + pool.Name + "» (" + rows + " точек)", on);
+                if (next == on)
+                    continue;
+                poolsChanged = true;
+                if (next) poolIds.Add(pool.Id); else poolIds.Remove(pool.Id);
             }
-            if (draggingStage >= 0 && draggingStage < scheme.Stages.Count && current.type == EventType.MouseDrag)
+            if (poolsChanged)
             {
-                Undo.RecordObject(database, "Точка этапа");
-                ExplorationStageDefinition stage = scheme.Stages[draggingStage];
-                stage.X = Mathf.Clamp01((current.mousePosition.x - image.x) / image.width);
-                stage.Y = Mathf.Clamp01((current.mousePosition.y - image.y) / image.height);
-                EditorUtility.SetDirty(database);
-                serialized.Update();
-                current.Use();
-                Repaint();
+                pools.arraySize = poolIds.Count;
+                for (int i = 0; i < poolIds.Count; i++)
+                    pools.GetArrayElementAtIndex(i).stringValue = poolIds[i];
             }
-            if (current.type == EventType.MouseUp)
-                draggingStage = -1;
+            EditorGUILayout.BeginHorizontal();
+            EditorGUILayout.PropertyField(property.FindPropertyRelative("PoolPointsMin"), new GUIContent("Точек от"));
+            EditorGUILayout.PropertyField(property.FindPropertyRelative("PoolPointsMax"), new GUIContent("до"));
+            EditorGUILayout.EndHorizontal();
+            Field(property.FindPropertyRelative("DefaultActionMinutes"), "Цена «Исследовать», мин");
+            Field(property.FindPropertyRelative("EmptyResultText"), "Итог, если ничего не нашли");
+
+            Section("Образец схемы");
+            EditorGUILayout.BeginHorizontal();
+            EditorGUILayout.LabelField("Каждая новая партия получает свою схему; вход — у правого края.", EditorStyles.wordWrappedMiniLabel);
+            if (GUILayout.Button("Другая схема", GUILayout.Width(110f)))
+                previewSeed++;
+            EditorGUILayout.EndHorizontal();
+            DrawPreview(scheme, current);
+
+            EditorGUILayout.Space(6f);
+            showService = EditorGUILayout.Foldout(showService, "Служебное", true);
+            if (showService)
+            {
+                EditorGUI.indentLevel++;
+                Field(property.FindPropertyRelative("Id"), "ID вида (ключ сохранений)");
+                Field(property.FindPropertyRelative("LocalLocationId"), "Поле боя схваток");
+                Field(property.FindPropertyRelative("ModeId"), "Режим игры");
+                Field(property.FindPropertyRelative("BackgroundResource"), "Путь рисунка в Resources");
+                Field(property.FindPropertyRelative("ImageAspect"), "Пропорция рисунка");
+                EditorGUI.indentLevel--;
+            }
         }
 
-        private static Vector2 Point(Rect image, ExplorationStageDefinition stage) =>
-            new Vector2(image.x + stage.X * image.width, image.y + stage.Y * image.height);
+        private void DrawPreview(ExplorationSchemeDefinition scheme, Texture2D background)
+        {
+            float aspect = scheme.ImageAspect > 0f ? scheme.ImageAspect : 1.5f;
+            float width = Mathf.Min(position.width - 300f, 720f);
+            Rect rect = GUILayoutUtility.GetRect(width, width / aspect, GUILayout.ExpandWidth(false));
+            if (background != null)
+                GUI.DrawTexture(rect, background, ScaleMode.StretchToFill);
+            else
+                EditorGUI.DrawRect(rect, new Color(0.16f, 0.15f, 0.13f));
+            List<(string, string)> nodes = new List<(string, string)>();
+            int count = Mathf.Max(1, scheme.PoolPointsMax);
+            for (int i = 1; i <= count; i++)
+                nodes.Add((ExplorationSchemeDefinition.SlotPrefix + i.ToString("00"), string.Empty));
+            List<ExplorationLayoutPoint> layout = ExplorationLayout.Generate(previewSeed, aspect, ExplorationSchemeDefinition.EntryId, nodes);
+            Vector2 Point(ExplorationLayoutPoint point) => new Vector2(rect.x + point.X * rect.width, rect.y + point.Y * rect.height);
+            Handles.BeginGUI();
+            foreach (ExplorationLayoutPoint point in layout)
+            {
+                ExplorationLayoutPoint parent = layout.Find(item => item.Id == point.ParentId);
+                if (parent == null)
+                    continue;
+                Handles.color = new Color(0f, 0f, 0f, 0.6f);
+                Handles.DrawAAPolyLine(5f, Point(parent), Point(point));
+                Handles.color = new Color(0.92f, 0.82f, 0.58f, 0.9f);
+                Handles.DrawAAPolyLine(2.5f, Point(parent), Point(point));
+            }
+            foreach (ExplorationLayoutPoint point in layout)
+            {
+                Handles.color = new Color(0.12f, 0.1f, 0.08f, 0.95f);
+                Handles.DrawSolidDisc(Point(point), Vector3.forward, 7f);
+                Handles.color = point.Id == ExplorationSchemeDefinition.EntryId ? new Color(0.98f, 0.93f, 0.78f) : new Color(0.87f, 0.7f, 0.38f);
+                Handles.DrawWireDisc(Point(point), Vector3.forward, 7f, 2f);
+            }
+            Handles.EndGUI();
+        }
+
+        // ------------------------------------------------------------------
+        // Пулы и рассказчик
+        // ------------------------------------------------------------------
+
+        private void DrawPools()
+        {
+            detailScroll = EditorGUILayout.BeginScrollView(detailScroll);
+            Section("Рассказчик");
+            Field(serialized.FindProperty("narratorName"), "Имя в окне");
+            EditorGUILayout.PropertyField(serialized.FindProperty("narratorPortrait"), new GUIContent("Портрет", "Пусто — портрет рассказчика из Базы диалогов, если он есть."));
+
+            Section("Общие пулы");
+            EditorGUILayout.HelpBox("Пул — набор точек для мест одного рода. Вид места берёт точки из своих пулов; галочкой пула в Базе предметов отмечаются вещи, которые могут там попасться.", MessageType.None);
+            SerializedProperty pools = serialized.FindProperty("pools");
+            for (int i = 0; i < pools.arraySize; i++)
+            {
+                SerializedProperty pool = pools.GetArrayElementAtIndex(i);
+                string id = pool.FindPropertyRelative("Id").stringValue;
+                int rows = database.situations.Count(row => row != null && row.LocationId == id);
+                int used = database.schemes.Count(scheme => scheme != null && scheme.SharedPoolIds.Contains(id));
+                EditorGUILayout.BeginHorizontal();
+                EditorGUILayout.PropertyField(pool.FindPropertyRelative("Name"), GUIContent.none);
+                EditorGUILayout.LabelField(rows + " точек · видов мест: " + used, GUILayout.Width(190f));
+                if (GUILayout.Button("Точки", GUILayout.Width(60f)))
+                {
+                    poolFilter = id;
+                    tab = Tab.Points;
+                }
+                EditorGUILayout.EndHorizontal();
+            }
+            if (GUILayout.Button("+ Пул", GUILayout.Width(100f)))
+            {
+                pools.arraySize++;
+                SerializedProperty added = pools.GetArrayElementAtIndex(pools.arraySize - 1);
+                added.FindPropertyRelative("Id").stringValue = "pool." + System.Guid.NewGuid().ToString("N").Substring(0, 8);
+                added.FindPropertyRelative("Name").stringValue = "Новый пул";
+            }
+            EditorGUILayout.EndScrollView();
+        }
     }
 }

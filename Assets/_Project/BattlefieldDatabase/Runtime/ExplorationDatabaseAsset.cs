@@ -3,12 +3,12 @@ using UnityEngine;
 
 namespace KingdomSurvival.BattlefieldDatabase
 {
-    // Текстовое исследование места (бриф 30.11.2026): схемы мест (этапы,
-    // связи, координаты на рисунке, действия) и таблица «Ситуации
-    // исследования». Правится в окне «Исследование места» (действие «Схема и
-    // ситуации исследования…» в Базе локаций). Записи заменяют значения по
-    // умолчанию модуля содержания с тем же ID; компоновку экрана правит
-    // UI Конструктор (экран «Исследование места»).
+    // Текстовое исследование места: виды мест (рисунок, места карты, пулы,
+    // число точек), общие пулы и их строки, рассказчик (имя и портрет окна).
+    // Правится в окне «Исследование места» (и кнопкой в Базе локаций). Записи
+    // заменяют значения по умолчанию модуля содержания с тем же ID; композицию
+    // рисунка правит UI Конструктор (экран «Исследование места»), окно
+    // справа — экран «Диалог».
     [CreateAssetMenu(fileName = "KingdomSurvivalExploration", menuName = "Kingdom Survival/Исследование места")]
     public sealed class ExplorationDatabaseAsset : ScriptableObject
     {
@@ -16,18 +16,25 @@ namespace KingdomSurvival.BattlefieldDatabase
         public const string AssetPath = "Assets/_Project/BattlefieldDatabase/Resources/BattlefieldDatabase/KingdomSurvivalExploration.asset";
 
         public List<ExplorationSchemeDefinition> schemes = new List<ExplorationSchemeDefinition>();
+        public List<ExplorationPoolDefinition> pools = new List<ExplorationPoolDefinition>();
         public List<ExplorationSituationDefinition> situations = new List<ExplorationSituationDefinition>();
+        // Окно рассказчика при исследовании.
+        public string narratorName = "Рассказчик";
+        public Sprite narratorPortrait;
 
         public ExplorationSchemeDefinition FindScheme(string id) => schemes?.Find(item => item != null && item.Id == id);
+
+        public static ExplorationDatabaseAsset Load() => Resources.Load<ExplorationDatabaseAsset>(ResourcesPath);
 
         // Подставить правленые записи в каталог ядра (при запуске игры).
         public static void ApplyToCatalog()
         {
-            ExplorationDatabaseAsset asset = Resources.Load<ExplorationDatabaseAsset>(ResourcesPath);
+            ExplorationDatabaseAsset asset = Load();
             ExplorationCatalog.SetOverrides(asset != null ? asset.schemes : null, asset != null ? asset.situations : null);
+            ExplorationPools.SetOverrides(asset != null ? asset.pools : null);
         }
 
-        // Рисунок места: Resources по пути схемы; нет — null (технический фон).
+        // Рисунок места: Resources по пути вида; нет — null (сплошной фон).
         public static Texture2D LoadBackground(ExplorationSchemeDefinition scheme)
         {
             return scheme != null && !string.IsNullOrWhiteSpace(scheme.BackgroundResource)

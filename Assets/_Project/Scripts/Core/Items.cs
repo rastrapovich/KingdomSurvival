@@ -159,6 +159,9 @@ public sealed class ItemDefinition
     public List<ItemUseEffect> UseEffects = new List<ItemUseEffect>();
     // Технические метки для авторских проверок (рядом — ItemPresent по ID).
     public string[] Tags = new string[0];
+    // Может попасться находкой при исследовании мест этих пулов
+    // (ExplorationPools: шахты, стоянки…). Пусто — только торговля и истории.
+    public string[] ExplorationPools = new string[0];
 
     public bool IsStory => Kind == ItemKind.Story;
     public bool IsSupplyResource => Id == ItemCatalog.Supplies || Kind == ItemKind.Supplies;
@@ -182,6 +185,7 @@ public sealed class ItemDefinition
         ItemDefinition copy = (ItemDefinition)MemberwiseClone();
         copy.UnitTypes = UnitTypes != null ? (string[])UnitTypes.Clone() : new string[0];
         copy.Tags = Tags != null ? (string[])Tags.Clone() : new string[0];
+        copy.ExplorationPools = ExplorationPools != null ? (string[])ExplorationPools.Clone() : new string[0];
         copy.UseEffects = new List<ItemUseEffect>();
         if (UseEffects != null)
         {

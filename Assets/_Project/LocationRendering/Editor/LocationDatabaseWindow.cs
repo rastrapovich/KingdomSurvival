@@ -478,7 +478,7 @@ namespace KingdomSurvival.LocationRendering.Editor
                 Text("ID места карты", location.WorldLocationId, value => location.WorldLocationId = value);
             // Текстовое исследование (бриф 30.11.2026): схема и таблица ситуаций места.
             if (!location.IsBattlefield)
-                AddButton(settings, "Схема и ситуации исследования…", () => KingdomSurvival.BattlefieldDatabase.Editor.ExplorationDatabaseWindow.Open(location.Id));
+                AddButton(settings, "Исследование места…", () => KingdomSurvival.BattlefieldDatabase.Editor.ExplorationDatabaseWindow.Open(location.Id));
 
             if (tool == Tool.Terrain)
             {

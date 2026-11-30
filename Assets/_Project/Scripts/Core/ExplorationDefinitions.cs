@@ -1,38 +1,40 @@
 using System;
 using System.Collections.Generic;
 
-// Текстовое исследование места (бриф 30.11.2026, канон §9.6, §28.3–28.8).
-// Слева — иллюстрация места с круглыми этапами и линиями маршрутов, справа —
-// тексты, решения, диалоги и последствия. Схема читается снизу вверх: вход
-// внизу, продолжения выше своих предшественников.
+// Текстовое исследование места (бриф 30.11.2026, канон §9.6, §28.3–28.8;
+// правки пользователя 30.11.2026).
 //
-// Здесь — неизменяемые авторские данные: схема места (этапы, связи,
-// координаты, действия) и строки таблицы «Ситуации исследования» (что
-// именно происходит при осмотре). Правятся в Unity (окно «Исследование
-// места»), значения по умолчанию регистрирует модуль содержания. Состояние
-// партии — LocalLocationStateData (ExplorationRecords), правила —
-// ExplorationService. Цены, тексты и числа — [РАБОЧЕЕ].
+// «Вид места» (схема) — не конкретная локация, а образец для похожих мест:
+// «Старая шахта», «Брошенный лагерь». У вида — рисунок, места карты, к
+// которым он назначен, подключённые общие пулы и сколько точек получает
+// партия. Отдельных веток и точек у вида нет: каждая новая партия сама
+// выбирает строки пулов и случайно раскладывает их деревом от входа
+// (ExplorationLayout). Видны только вход и точки рядом с исследованными;
+// новая точка — «?», пока её не исследуют.
+//
+// Строка пула («ситуация») — одна точка: что видит игрок, что он делает,
+// чем кончается (текст, сцена Базы диалогов, эффект) или схватка места.
+// Правится в окне «Исследование места»; значения по умолчанию регистрирует
+// модуль содержания. Тексты и числа — [РАБОЧЕЕ].
 
 public enum ExplorationActionKind
 {
-    // Осмотр: фиксированная ситуация по ссылке или выбор из пула этапа.
+    // Осмотр: текст рассказчика, сцена или эффект.
     Situation = 0,
-    // Явный запуск схватки исследуемого места (LocalEncounterDefinition).
+    // Схватка исследуемого места (LocalEncounterDefinition вида).
     Battle = 1
 }
 
+// Сохранено для старых данных базы; все строки теперь из пулов.
 public enum ExplorationSituationMode
 {
-    // Сцена закреплена за этапом: на неё ссылается действие по ID.
     Fixed = 0,
-    // Вариант пула: выбирается среди подходящих строк при осмотре.
     Pool = 1
 }
 
 // Эффект ситуации — только через существующие сервисы игры.
 public enum ExplorationEffectKind
 {
-    // Только вклад в прогресс исследования.
     ProgressOnly = 0,
     // Деньги похода (ArmyGold) на Amount — NarrativeEffect.ChangeArmyGold.
     Money = 1,
@@ -42,21 +44,23 @@ public enum ExplorationEffectKind
     Knowledge = 3,
     // Флаг истории (EffectParam) — NarrativeEffect.SetFlag.
     Flag = 4,
-    // Раскрыть этап схемы (EffectParam — ID этапа).
+    // Открыть точку с этой строкой (EffectParam — ID строки) без исследования соседней.
     RevealStage = 5,
-    // Запись Хроники: заголовок — Title ситуации, текст — ResultText.
-    Chronicle = 6
+    // Запись Хроники: заголовок — название строки, текст — итог.
+    Chronicle = 6,
+    // Случайная вещь из отмеченных в Базе предметов для пула (EffectParam —
+    // ID пула; пусто — первый пул вида). В итоге {item} — название вещи;
+    // подходящей вещи нет — пустой осмотр.
+    RandomItem = 7
 }
 
 public enum ExplorationRepeatPolicy
 {
-    // Вариант выдаётся один раз на экземпляр места: соседний этап его не получит.
     OncePerLocation = 0,
-    // Один раз на каждом этапе, где он допустим.
     OncePerStage = 1
 }
 
-// Текст итога по условию (например, «нашли железо» / «рассыпалось ржавчиной»).
+// Текст итога по условию.
 [Serializable]
 public sealed class ExplorationTextVariant
 {
@@ -64,106 +68,142 @@ public sealed class ExplorationTextVariant
     public string Text = string.Empty;
 }
 
+// Общий пул: виды мест берут из него точки. Галочкой того же пула
+// отмечаются вещи Базы предметов, которые могут там попасться.
 [Serializable]
-public sealed class ExplorationActionDefinition
+public sealed class ExplorationPoolDefinition
 {
     public string Id = string.Empty;
-    public string Label = string.Empty;
-    public ExplorationActionKind Kind = ExplorationActionKind.Situation;
-    // Situation: фиксированная строка таблицы; пусто — выбор из пула этапа.
-    public string SituationId = string.Empty;
-    // Battle: столкновение исследуемого места (LocalLocationId схемы).
-    public string EncounterId = string.Empty;
-    // Цена в игровых минутах; -1 — цена ситуации, затем цена места.
-    public int Minutes = -1;
-    // Действие показывается, пока условие истинно (пусто — всегда).
-    public NarrativeConditionGroup AvailableWhen = new NarrativeConditionGroup();
-    // Пусто — однократно. Иначе действие остаётся, пока флаг не поставлен
-    // (крепь: чтение клейма с подходящей подготовкой).
-    public string RepeatUntilFlag = string.Empty;
-    // Состоявшееся действие засчитывает этап (вклад в прогресс один раз).
-    public bool CompletesStage = true;
-    // Прежняя однократная запись локальной карты (DoneInteractionIds).
-    public string LegacyInteractionId = string.Empty;
-    // Предупреждение перед подтверждением (бой): игрок видит риск до решения.
-    public string ConfirmText = string.Empty;
-    // Итоги схватки на схеме.
-    public string VictoryText = string.Empty;
-    public string RetreatText = string.Empty;
+    public string Name = string.Empty;
 }
 
-[Serializable]
+public static class ExplorationPools
+{
+    public const string Mine = "pool.mine";
+    public const string Cave = "pool.cave";
+    public const string Camp = "pool.camp";
+    public const string Ruins = "pool.ruins";
+
+    public static readonly (string Id, string Name)[] Known =
+    {
+        (Mine, "Шахты и выработки"),
+        (Cave, "Пещеры и норы"),
+        (Camp, "Стоянки и лагеря"),
+        (Ruins, "Руины и брошенные дворы")
+    };
+
+    private static List<ExplorationPoolDefinition> overrides;
+
+    // Пулы из базы (добавленные и переименованные автором); null — только известные.
+    public static void SetOverrides(IEnumerable<ExplorationPoolDefinition> pools) =>
+        overrides = pools != null ? new List<ExplorationPoolDefinition>(pools) : null;
+
+    public static List<ExplorationPoolDefinition> All
+    {
+        get
+        {
+            List<ExplorationPoolDefinition> result = new List<ExplorationPoolDefinition>();
+            foreach ((string id, string name) in Known)
+                result.Add(new ExplorationPoolDefinition { Id = id, Name = name });
+            if (overrides == null)
+                return result;
+            foreach (ExplorationPoolDefinition pool in overrides)
+            {
+                if (pool == null || string.IsNullOrWhiteSpace(pool.Id))
+                    continue;
+                ExplorationPoolDefinition existing = result.Find(item => item.Id == pool.Id);
+                if (existing != null)
+                    existing.Name = string.IsNullOrWhiteSpace(pool.Name) ? existing.Name : pool.Name;
+                else
+                    result.Add(new ExplorationPoolDefinition { Id = pool.Id, Name = pool.Name });
+            }
+            return result;
+        }
+    }
+
+    public static string NameOf(string id)
+    {
+        ExplorationPoolDefinition pool = All.Find(item => item.Id == id);
+        return pool != null && !string.IsNullOrWhiteSpace(pool.Name) ? pool.Name : id;
+    }
+}
+
+// Точка схемы партии: вход или место под строку пула. Создаётся видом места
+// (не сериализуется): координаты, связь и строку хранит состояние партии.
 public sealed class ExplorationStageDefinition
 {
     public string Id = string.Empty;
     public string Title = string.Empty;
-    // Короткое имя при наведении и в подписи кружка.
-    public string ShortName = string.Empty;
-    // Значок кружка (символ); пусто — по состоянию.
-    public string Icon = string.Empty;
-    // Центр кружка в долях изображения (0…1, Y вниз): вход — внизу.
-    public float X = 0.5f;
-    public float Y = 0.5f;
-    // Предшественники: линия маршрута идёт от каждого к этому этапу.
-    public List<string> LinkedFrom = new List<string>();
-    // Вход и чисто описательные точки вклада не дают.
-    public bool CountsForProgress = true;
-    // Скрыт до раскрытия: условием (RevealWhen) или эффектом ситуации.
-    public bool HiddenAtStart;
-    public NarrativeConditionGroup RevealWhen = new NarrativeConditionGroup();
-    // Этап завершён по состоянию мира (флаги прежних партий); пусто — только
-    // по записи исследования.
-    public NarrativeConditionGroup CompletedWhen = new NarrativeConditionGroup();
-    public string Description = string.Empty;
-    // Признаки риска и известные ограничения (без спойлеров вариантов).
-    public string RiskText = string.Empty;
-    public string LimitText = string.Empty;
-    // Итог завершённого этапа, если запись исследования его не хранит
-    // (прежняя партия): первый подходящий вариант.
-    public List<ExplorationTextVariant> CompletedTexts = new List<ExplorationTextVariant>();
-    public List<ExplorationActionDefinition> Actions = new List<ExplorationActionDefinition>();
-
-    public ExplorationActionDefinition FindAction(string id) => Actions.Find(action => action != null && action.Id == id);
-    public string DisplayShortName => string.IsNullOrWhiteSpace(ShortName) ? Title : ShortName;
+    // Вход — запасное положение до раскладки (доли рисунка, Y вниз).
+    public float X = 0.85f;
+    public float Y = 0.86f;
+    public bool PoolSlot;
 }
 
 [Serializable]
 public sealed class ExplorationSchemeDefinition
 {
-    // ID состояния места в партии. У места с локальной картой (бой на месте)
-    // совпадает с её ID — общие записи DoneInteractionIds/ResolvedEncounterIds.
+    public const string EntryId = "entry";
+    public const string SlotPrefix = "p";
+
+    // ID вида (ключ состояния вместе с местом карты).
     public string Id = string.Empty;
     public string DisplayName = string.Empty;
     // Режим кампании; пусто — во всех.
     public string ModeId = string.Empty;
-    // Место глобальной карты, у которого вход; пусто — только полигон.
-    public string WorldLocationId = string.Empty;
-    // Исследуемое место со столкновениями и полем боя (LocalLocationCatalog).
+    // Места глобальной карты, у входа в которые открывается этот вид.
+    public List<string> WorldLocationIds = new List<string>();
+    // Поле боя схваток вида (LocalLocationCatalog); пусто — без схваток.
     public string LocalLocationId = string.Empty;
     // Пример только для «Полигона исследования».
     public bool SandboxOnly;
-    // Рисунок места: путь в Resources (растр в Git не хранится). Не найден —
-    // сменяемый технический фон. Координаты этапов — доли этого рисунка.
+    // Рисунок: путь в Resources (растр в Git не хранится). Нет — сплошной фон.
     public string BackgroundResource = string.Empty;
-    // Пропорция изображения (ширина / высота): по ней кружки стоят на своих
-    // участках и без загруженного рисунка.
     public float ImageAspect = 1.5f;
-    // Фон — технический (рисунка ещё нет).
-    public bool PlaceholderArt = true;
-    public string EntryStageId = string.Empty;
-    // Цена обычного осмотра в игровых минутах.
+    // Вход: подпись и текст рассказчика.
+    public string EntryTitle = "Вход";
+    public string EntryDescription = string.Empty;
+    // Цена «Исследовать» в игровых минутах (у строки может быть своя).
     public int DefaultActionMinutes = 15;
-    // Безопасный итог осмотра, если в пуле нет подходящих вариантов.
+    // Итог осмотра, если строка ничего не дала.
     public string EmptyResultText = "Вы ничего не нашли.";
-    // Общие пулы ситуаций, явно подключённые к месту (LocationId строк).
+    // Пулы, из которых партия набирает точки.
     public List<string> SharedPoolIds = new List<string>();
-    public List<ExplorationStageDefinition> Stages = new List<ExplorationStageDefinition>();
+    // Сколько точек (без входа) получает партия: обязательные строки
+    // входят в это число, остальное — случайно.
+    public int PoolPointsMin = 6;
+    public int PoolPointsMax = 8;
 
-    public ExplorationStageDefinition FindStage(string id) => Stages.Find(stage => stage != null && stage.Id == id);
-    public ExplorationStageDefinition EntryStage => FindStage(EntryStageId) ?? (Stages.Count > 0 ? Stages[0] : null);
+    [NonSerialized] private List<ExplorationStageDefinition> stages;
+    [NonSerialized] private int stagesFor = -1;
+
+    public int SlotCount => Math.Max(0, PoolPointsMax) + 8;
+
+    // Вход и места под строки (столько, сколько может понадобиться партии).
+    public List<ExplorationStageDefinition> Stages
+    {
+        get
+        {
+            if (stages != null && stagesFor == SlotCount)
+                return stages;
+            stages = new List<ExplorationStageDefinition>
+            {
+                new ExplorationStageDefinition { Id = EntryId, Title = string.IsNullOrWhiteSpace(EntryTitle) ? "Вход" : EntryTitle }
+            };
+            for (int i = 1; i <= SlotCount; i++)
+                stages.Add(new ExplorationStageDefinition { Id = SlotPrefix + i.ToString("00"), Title = "Неизвестное место", PoolSlot = true });
+            stagesFor = SlotCount;
+            return stages;
+        }
+    }
+
+    public string EntryStageId => EntryId;
+    public ExplorationStageDefinition EntryStage => Stages[0];
+    public ExplorationStageDefinition FindStage(string id) => string.IsNullOrEmpty(id) ? null : Stages.Find(stage => stage.Id == id);
+    public bool HasPlace(string worldLocationId) => WorldLocationIds != null && WorldLocationIds.Contains(worldLocationId);
 }
 
-// Строка таблицы «Ситуации исследования».
+// Строка пула — одна точка.
 [Serializable]
 public sealed class ExplorationSituationDefinition
 {
@@ -171,41 +211,56 @@ public sealed class ExplorationSituationDefinition
     public string Id = string.Empty;
     public string Title = string.Empty;
     public bool Enabled = true;
-    // Схема (место) и, при необходимости, этап. Пустой этап — допустимые
-    // точки задаёт AllowedStageIds (пусто — любой этап места).
+    // Пул (ExplorationPools).
     public string LocationId = string.Empty;
-    public string StageId = string.Empty;
-    public List<string> AllowedStageIds = new List<string>();
-    public ExplorationSituationMode Mode = ExplorationSituationMode.Fixed;
-    // Условия и вес: вес работает только среди подходящих строк пула.
+    // Обязательная: попадает в каждую партию, где подходит по местам и условиям.
+    public bool Required;
+    // Только у этих мест карты (пусто — у любого места с этим пулом).
+    public List<string> PlaceIds = new List<string>();
+    // Идёт за точкой с этой строкой (видна после неё); пусто — где выпадет.
+    public string ParentId = string.Empty;
+    // Видна, только когда выполнено условие (например, после победы).
+    public NarrativeConditionGroup RevealWhen = new NarrativeConditionGroup();
+    // Попадает в партию, только когда выполнено условие; вес — среди подходящих.
     public NarrativeConditionGroup Conditions = new NarrativeConditionGroup();
     public int Weight = 1;
-    // Короткий анонс (без спойлера варианта), описание и итог.
-    public string Teaser = string.Empty;
+    public ExplorationActionKind Kind = ExplorationActionKind.Situation;
+    // Что видит игрок: описание после исследования, его действие и итог.
     public string Description = string.Empty;
+    public string ActionLabel = string.Empty;
     public string ResultText = string.Empty;
     public List<ExplorationTextVariant> ResultVariants = new List<ExplorationTextVariant>();
-    // Существующая сцена Базы диалогов; итог — после её завершения.
+    // Сцена Базы диалогов вместо текста рассказчика; итог — после неё.
     public string DialogueId = string.Empty;
-    // -1 — цена действия или места.
+    // -1 — цена вида.
     public int Minutes = -1;
     public ExplorationEffectKind Effect = ExplorationEffectKind.ProgressOnly;
     public int Amount;
     public string EffectParam = string.Empty;
-    public ExplorationRepeatPolicy Repeat = ExplorationRepeatPolicy.OncePerLocation;
-    // Служебное пояснение, игроку не показывается.
+    // Схватка: столкновение поля боя вида, предупреждение и итоги.
+    public string EncounterId = string.Empty;
+    public string ConfirmText = string.Empty;
+    public string VictoryText = string.Empty;
+    public string RetreatText = string.Empty;
+    // Действие можно повторять, пока флаг не поставлен (вклад — один раз).
+    public string RepeatUntilFlag = string.Empty;
+    // Точка уже пройдена по состоянию мира (прежние партии).
+    public NarrativeConditionGroup CompletedWhen = new NarrativeConditionGroup();
+    // Прежняя однократная запись локальной карты (DoneInteractionIds).
+    public string LegacyInteractionId = string.Empty;
+    public bool CountsForProgress = true;
+    // Служебное, игроку не показывается.
+    public string Teaser = string.Empty;
     public string AuthorNote = string.Empty;
+    // Совместимость со старыми данными базы.
+    public ExplorationSituationMode Mode = ExplorationSituationMode.Pool;
+    public ExplorationRepeatPolicy Repeat = ExplorationRepeatPolicy.OncePerLocation;
 
-    public bool AllowsStage(string stageId)
-    {
-        if (!string.IsNullOrEmpty(StageId))
-            return StageId == stageId;
-        return AllowedStageIds == null || AllowedStageIds.Count == 0 || AllowedStageIds.Contains(stageId);
-    }
+    public bool AllowsPlace(string placeId) => PlaceIds == null || PlaceIds.Count == 0 || PlaceIds.Contains(placeId);
 }
 
-// Каталог схем и ситуаций: значения по умолчанию от модуля содержания,
-// поверх — правленые записи базы с теми же ID (как LocalLocationCatalog).
+// Каталог видов и строк: значения по умолчанию модуля содержания, поверх —
+// правленые записи базы с теми же ID.
 public static class ExplorationCatalog
 {
     private static readonly List<ExplorationSchemeDefinition> DefaultSchemes = new List<ExplorationSchemeDefinition>();
@@ -216,12 +271,18 @@ public static class ExplorationCatalog
     public static IReadOnlyList<ExplorationSchemeDefinition> RegisteredSchemes => DefaultSchemes;
     public static IReadOnlyList<ExplorationSituationDefinition> RegisteredSituations => DefaultSituations;
 
-    public static void RegisterDefault(ExplorationSchemeDefinition scheme, IEnumerable<ExplorationSituationDefinition> situations)
+    public static void RegisterDefault(ExplorationSchemeDefinition scheme, IEnumerable<ExplorationSituationDefinition> situations = null)
     {
-        if (scheme == null || string.IsNullOrEmpty(scheme.Id))
-            return;
-        DefaultSchemes.RemoveAll(existing => existing.Id == scheme.Id);
-        DefaultSchemes.Add(scheme);
+        if (scheme != null && !string.IsNullOrEmpty(scheme.Id))
+        {
+            DefaultSchemes.RemoveAll(existing => existing.Id == scheme.Id);
+            DefaultSchemes.Add(scheme);
+        }
+        RegisterDefaultSituations(situations);
+    }
+
+    public static void RegisterDefaultSituations(IEnumerable<ExplorationSituationDefinition> situations)
+    {
         foreach (ExplorationSituationDefinition situation in situations ?? new List<ExplorationSituationDefinition>())
         {
             if (situation == null || string.IsNullOrEmpty(situation.Id))
@@ -232,8 +293,8 @@ public static class ExplorationCatalog
     }
 
     // Правленые записи базы; null — только значения по умолчанию. Если в базе
-    // есть хоть одна строка ситуаций места, его строки по умолчанию не
-    // подмешиваются: выключенная или удалённая в таблице строка не вернётся.
+    // есть хоть одна строка пула, строки этого пула по умолчанию не
+    // подмешиваются: выключенная или удалённая автором строка не вернётся.
     public static void SetOverrides(IEnumerable<ExplorationSchemeDefinition> schemes, IEnumerable<ExplorationSituationDefinition> situations)
     {
         schemeOverrides = schemes != null ? new List<ExplorationSchemeDefinition>(schemes) : null;
@@ -272,8 +333,8 @@ public static class ExplorationCatalog
             }
             foreach (ExplorationSituationDefinition situation in DefaultSituations)
             {
-                bool locationEdited = situationOverrides.Exists(item => item != null && item.LocationId == situation.LocationId);
-                if (!locationEdited && !merged.Exists(item => item.Id == situation.Id))
+                bool poolEdited = situationOverrides.Exists(item => item != null && item.LocationId == situation.LocationId);
+                if (!poolEdited && !merged.Exists(item => item.Id == situation.Id))
                     merged.Add(situation);
             }
             return merged;
@@ -304,24 +365,19 @@ public static class ExplorationCatalog
         return null;
     }
 
-    // Строки места (и подключённых общих пулов) — для отбора и таблицы.
-    public static List<ExplorationSituationDefinition> SituationsFor(string locationId, bool includeShared = false)
+    public static List<ExplorationSituationDefinition> SituationsInPool(string poolId)
     {
         List<ExplorationSituationDefinition> result = new List<ExplorationSituationDefinition>();
-        ExplorationSchemeDefinition scheme = FindScheme(locationId);
         foreach (ExplorationSituationDefinition situation in Situations)
         {
-            if (situation == null)
-                continue;
-            if (situation.LocationId == locationId ||
-                (includeShared && scheme?.SharedPoolIds != null && scheme.SharedPoolIds.Contains(situation.LocationId)))
+            if (situation != null && situation.LocationId == poolId)
                 result.Add(situation);
         }
         return result;
     }
 
-    // Текстовая схема у места глобальной карты в режиме этой партии; null —
-    // у места её нет, работает прежний маршрут открытия.
+    // Вид места у места глобальной карты в режиме этой партии; null — у места
+    // его нет, работает прежний маршрут открытия.
     public static ExplorationSchemeDefinition ForWorldLocation(GameState state, string worldLocationId)
     {
         if (string.IsNullOrEmpty(worldLocationId))
@@ -329,7 +385,7 @@ public static class ExplorationCatalog
         string modeId = state?.Configuration != null ? state.Configuration.CrisisId : string.Empty;
         foreach (ExplorationSchemeDefinition scheme in Schemes)
         {
-            if (scheme != null && !scheme.SandboxOnly && scheme.WorldLocationId == worldLocationId &&
+            if (scheme != null && !scheme.SandboxOnly && scheme.HasPlace(worldLocationId) &&
                 (string.IsNullOrEmpty(scheme.ModeId) || scheme.ModeId == modeId))
                 return scheme;
         }

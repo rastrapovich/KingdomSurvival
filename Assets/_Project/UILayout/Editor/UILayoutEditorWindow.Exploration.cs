@@ -5,17 +5,31 @@ using UnityEngine;
 
 namespace KingdomSurvival.UILayout.Editor
 {
-    // Экран «Исследование места»: предпросмотр образцов шахты и лагеря в
-    // рамке рисунка по той же формуле, что игра (UILayoutExplorationArt.Fit),
-    // с показом доступного, завершённого, закрытого и выбранного состояний.
+    // Экран «Исследование места»: предпросмотр вида места со случайной схемой
+    // (та же раскладка, что у партии, ExplorationLayout) в рамке рисунка по
+    // той же формуле, что игра (UILayoutExplorationArt.Fit). Показаны вход,
+    // «?», пройденная и выбранная точки; значки — картинки «След фонаря»,
+    // если они есть. Анимация кольца — только в игре.
     public sealed partial class UILayoutEditorWindow
     {
         private int explorationSampleIndex;
+        private int explorationSampleSeed = 1;
+        private readonly Dictionary<string, Texture2D> explorationPreviewArt = new Dictionary<string, Texture2D>();
 
         private static List<ExplorationSchemeDefinition> ExplorationSamples()
         {
-            ExplorationDatabaseAsset asset = Resources.Load<ExplorationDatabaseAsset>(ExplorationDatabaseAsset.ResourcesPath);
+            ExplorationDatabaseAsset asset = ExplorationDatabaseAsset.Load();
             return asset != null ? asset.schemes : new List<ExplorationSchemeDefinition>();
+        }
+
+        private Texture2D PreviewArt(string path)
+        {
+            if (!explorationPreviewArt.TryGetValue(path, out Texture2D texture))
+            {
+                texture = Resources.Load<Texture2D>("ExplorationUI/" + path);
+                explorationPreviewArt[path] = texture;
+            }
+            return texture;
         }
 
         private void DrawExplorationPreviewToolbar()
@@ -23,13 +37,17 @@ namespace KingdomSurvival.UILayout.Editor
             List<ExplorationSchemeDefinition> samples = ExplorationSamples();
             if (samples.Count == 0)
             {
-                EditorGUILayout.HelpBox("Нет схем в базе «Исследование места».", MessageType.None);
+                EditorGUILayout.HelpBox("Нет видов мест в базе «Исследование места».", MessageType.None);
                 return;
             }
             string[] names = new string[samples.Count];
             for (int i = 0; i < samples.Count; i++)
                 names[i] = samples[i] != null ? samples[i].DisplayName : "—";
+            EditorGUILayout.BeginHorizontal();
             explorationSampleIndex = Mathf.Clamp(EditorGUILayout.Popup("Образец места", explorationSampleIndex, names), 0, samples.Count - 1);
+            if (GUILayout.Button("Другая схема", GUILayout.Width(110f)))
+                explorationSampleSeed++;
+            EditorGUILayout.EndHorizontal();
         }
 
         private void DrawExplorationPreview(Rect canvas, UILayoutScreenDefinition screen, float sx, float sy)
@@ -45,19 +63,22 @@ namespace KingdomSurvival.UILayout.Editor
             if (scheme == null || column == null)
                 return;
 
+            List<(string Id, string ParentId)> nodes = new List<(string, string)>();
+            int count = Mathf.Max(1, scheme.PoolPointsMax);
+            for (int i = 1; i <= count; i++)
+                nodes.Add((ExplorationSchemeDefinition.SlotPrefix + i.ToString("00"), string.Empty));
+            List<ExplorationLayoutPoint> layout = ExplorationLayout.Generate(explorationSampleSeed, scheme.ImageAspect, ExplorationSchemeDefinition.EntryId, nodes);
+
             Rect frame = ToCanvasRect(canvas, column.Rect, sx, sy);
             Texture2D background = ExplorationDatabaseAsset.LoadBackground(scheme) ?? art?.Texture;
             float aspect = background != null && background.height > 0 ? background.width / (float)background.height : scheme.ImageAspect;
-            float diameter = (node != null && node.Rect.width > 0f ? node.Rect.width : 56f) * sy;
+            float diameter = (node != null && node.Rect.width > 0f ? node.Rect.width : 28f) * sy;
             List<Vector2> points = new List<Vector2>();
-            foreach (ExplorationStageDefinition stage in scheme.Stages)
-            {
-                if (stage != null && !stage.HiddenAtStart)
-                    points.Add(new Vector2(stage.X, stage.Y));
-            }
+            foreach (ExplorationLayoutPoint point in layout)
+                points.Add(new Vector2(point.X, point.Y));
             Vector2 offset = art != null ? new Vector2(art.ImageOffset.x * sx, art.ImageOffset.y * sy) : Vector2.zero;
             Rect image = UILayoutExplorationArt.Fit(frame.size, aspect, art != null ? art.ImageMode : UILayoutImageMode.Cover,
-                art != null ? art.ImageScale : 1f, offset, points, diameter);
+                art != null ? art.ImageScale : 1f, offset, points, diameter * 1.5f);
             image.position += frame.position;
 
             GUI.BeginClip(frame);
@@ -67,52 +88,53 @@ namespace KingdomSurvival.UILayout.Editor
             else
                 EditorGUI.DrawRect(local, new Color(0.16f, 0.15f, 0.13f));
 
+            // Образец состояний: первые точки пройдены, следующая выбрана,
+            // дальше — «?».
+            Dictionary<string, Vector2> centers = new Dictionary<string, Vector2>();
+            foreach (ExplorationLayoutPoint point in layout)
+                centers[point.Id] = UILayoutExplorationArt.PointIn(local, new Vector2(point.X, point.Y));
             Color line = route != null ? route.Tint : new Color(0.92f, 0.82f, 0.58f, 0.85f);
             float width = Mathf.Max(1f, (route != null && route.Rect.height > 0f ? route.Rect.height : 4f) * sy);
             Handles.BeginGUI();
-            Handles.color = line;
-            foreach (ExplorationStageDefinition stage in scheme.Stages)
+            foreach (ExplorationLayoutPoint point in layout)
             {
-                if (stage == null || stage.HiddenAtStart)
+                if (string.IsNullOrEmpty(point.ParentId))
                     continue;
-                foreach (string fromId in stage.LinkedFrom)
-                {
-                    ExplorationStageDefinition from = scheme.FindStage(fromId);
-                    if (from != null && !from.HiddenAtStart)
-                        Handles.DrawAAPolyLine(width, UILayoutExplorationArt.PointIn(local, new Vector2(from.X, from.Y)),
-                            UILayoutExplorationArt.PointIn(local, new Vector2(stage.X, stage.Y)));
-                }
+                Handles.color = new Color(0f, 0f, 0f, 0.55f);
+                Handles.DrawAAPolyLine(width + 3f, centers[point.ParentId], centers[point.Id]);
+                Handles.color = line;
+                Handles.DrawAAPolyLine(width, centers[point.ParentId], centers[point.Id]);
             }
             Handles.EndGUI();
 
-            // Образцы состояний: первый этап после входа — выбранный,
-            // второй — завершённый, третий — закрытый, остальные — доступные.
-            int index = 0;
-            foreach (ExplorationStageDefinition stage in scheme.Stages)
+            for (int i = 0; i < layout.Count; i++)
             {
-                if (stage == null || stage.HiddenAtStart)
-                    continue;
-                bool entry = stage.Id == scheme.EntryStageId;
-                int sample = entry ? -1 : index++;
-                Color border = sample == 1 ? new Color(0.48f, 0.55f, 0.41f) : sample == 2 ? new Color(0.3f, 0.29f, 0.26f) : new Color(0.87f, 0.7f, 0.38f);
-                Vector2 center = UILayoutExplorationArt.PointIn(local, new Vector2(stage.X, stage.Y));
-                Rect circle = new Rect(center.x - diameter / 2f, center.y - diameter / 2f, diameter, diameter);
-                Handles.BeginGUI();
-                Handles.color = new Color(0.09f, 0.08f, 0.07f, 0.9f);
-                Handles.DrawSolidDisc(center, Vector3.forward, diameter / 2f);
-                Handles.color = border;
-                Handles.DrawWireDisc(center, Vector3.forward, diameter / 2f, 3f);
-                if (sample == 0)
+                ExplorationLayoutPoint point = layout[i];
+                string body = i == 0 ? "node_entrance" : i <= 2 ? "node_explored" : i == 3 ? "node_selected_body" : "node_unexplored";
+                Vector2 center = centers[point.Id];
+                float size = diameter * 1.5f;
+                Rect square = new Rect(center.x - size / 2f, center.y - size / 2f, size, size);
+                Texture2D texture = PreviewArt("Nodes/" + body);
+                if (texture != null)
                 {
-                    Handles.color = new Color(0.98f, 0.93f, 0.78f);
-                    Handles.DrawWireDisc(center, Vector3.forward, diameter / 2f + 6f, 2f);
+                    if (i == 3 && PreviewArt("Nodes/selected_ring") != null)
+                        GUI.DrawTexture(square, PreviewArt("Nodes/selected_ring"), ScaleMode.ScaleToFit);
+                    GUI.DrawTexture(square, texture, ScaleMode.ScaleToFit);
                 }
-                Handles.EndGUI();
-                string icon = entry ? "⌂" : sample == 1 ? "✓" : sample == 2 ? "–" : "•";
-                GUIStyle style = new GUIStyle(EditorStyles.boldLabel) { alignment = TextAnchor.MiddleCenter, normal = { textColor = border } };
-                GUI.Label(circle, icon, style);
-                GUI.Label(new Rect(center.x - 60f, circle.yMax, 120f, 16f), stage.DisplayShortName,
-                    new GUIStyle(EditorStyles.whiteMiniLabel) { alignment = TextAnchor.UpperCenter });
+                else
+                {
+                    Handles.BeginGUI();
+                    Handles.color = new Color(0.09f, 0.08f, 0.07f, 0.9f);
+                    Handles.DrawSolidDisc(center, Vector3.forward, diameter / 2f);
+                    Handles.color = i <= 2 && i > 0 ? new Color(0.48f, 0.55f, 0.41f) : new Color(0.87f, 0.7f, 0.38f);
+                    Handles.DrawWireDisc(center, Vector3.forward, diameter / 2f, 2f);
+                    Handles.EndGUI();
+                }
+                if (i > 3)
+                {
+                    GUIStyle style = new GUIStyle(EditorStyles.boldLabel) { alignment = TextAnchor.MiddleCenter, normal = { textColor = new Color(0.94f, 0.84f, 0.61f) } };
+                    GUI.Label(new Rect(center.x - diameter / 2f, center.y - diameter / 2f, diameter, diameter), "?", style);
+                }
             }
             GUI.EndClip();
         }

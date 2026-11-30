@@ -39,6 +39,8 @@ public sealed class LocalLocationStateData
     // этапы, выбранные ситуации и итоги действий. Пусто у прежних партий —
     // их итоги читаются из флагов и записей выше.
     public List<ExplorationRecordData> ExplorationRecords = new List<ExplorationRecordData>();
+    // Точки и раскладка этой партии уже выбраны (выбор не перебрасывается).
+    public bool ExplorationPoolGenerated;
 }
 
 // Запись текстового исследования. ActionId пуст — запись этапа (завершён,
@@ -50,6 +52,15 @@ public sealed class ExplorationRecordData
     public string ActionId = string.Empty;
     public bool Completed;
     public bool Revealed;
+    // Место пула (PoolSlot) занято точкой в этой партии.
+    public bool PoolPicked;
+    // Точка исследована («?» снят): описание и итог видны.
+    public bool Explored;
+    // Раскладка партии: положение в долях рисунка и точка, от которой идёт линия.
+    public bool Placed;
+    public float X;
+    public float Y;
+    public string ParentId = string.Empty;
     // Действие: ID ситуации фиксируется, как только итог может стать известен.
     public string SituationId = string.Empty;
     public string ResultText = string.Empty;
@@ -74,6 +85,8 @@ public sealed class LocalExplorationStateData
 
     // Текстовое исследование: открытый экран места (пусто — его нет).
     public string TextLocationId = string.Empty;
+    // Место карты, у которого открыт вид (ключ состояния вида).
+    public string TextPlaceId = string.Empty;
     public string TextSelectedStageId = string.Empty;
     // Подтверждённое, но ещё не завершённое действие (идёт сцена).
     public string TextPendingStageId = string.Empty;

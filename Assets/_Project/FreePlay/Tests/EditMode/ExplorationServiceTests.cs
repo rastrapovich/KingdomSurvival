@@ -6,10 +6,11 @@ using KingdomSurvival.FreePlay;
 using NUnit.Framework;
 using UnityEngine;
 
-// Бриф 30.11.2026: текстовое исследование места. Старая шахта — прежние
-// сцены, флаги и записи; пример «Брошенный лагерь» — пять независимых
-// точек, пустой осмотр, два «серебренника» ровно один раз, вариант из пула
-// и раскрытие скрытой точки; совместимость со старыми партиями.
+// Текстовое исследование (правки пользователя 30.11.2026): виды мест без
+// своих веток — точки из общих пулов и случайная схема у каждой партии;
+// видны вход и точки за исследованными, новая точка — «?» до
+// «Исследовать»; прежние дела Старой шахты — обязательные строки пула шахт
+// у места карты «mine»; находки вещей, отмеченных галочкой пула.
 public sealed class ExplorationServiceTests
 {
     private DialogueDatabaseAsset dialogues;
@@ -18,8 +19,8 @@ public sealed class ExplorationServiceTests
     public void SetUp()
     {
         FreePlayContent.Register();
-        // Каталог — значения модуля содержания (база может быть правлена автором).
         ExplorationCatalog.SetOverrides(null, null);
+        ExplorationPools.SetOverrides(null);
         LocalLocationCatalog.SetOverrides(null);
         dialogues = Resources.Load<DialogueDatabaseAsset>(DialogueDatabaseAsset.ResourcesPath);
     }
@@ -56,10 +57,37 @@ public sealed class ExplorationServiceTests
     private static GameState Reload(GameState state) =>
         CampaignSaveService.RestoreCampaign(JsonUtility.FromJson<CampaignSaveData>(JsonUtility.ToJson(CampaignSaveService.ExportCampaign(state))));
 
-    private static ExplorationOutcome Do(GameState state, string stageId, string actionId = FreePlayCampExploration.SearchActionId)
+    private static ExplorationStageDefinition StageOf(GameState state, ExplorationSchemeDefinition scheme, string rowId)
     {
-        Assert.IsTrue(ExplorationService.BeginAction(state, stageId, actionId, out ExplorationActionPlan plan, out string reason), reason);
-        Assert.IsTrue(string.IsNullOrEmpty(plan.DialogueId), "У примера лагеря нет сцены.");
+        ExplorationStageDefinition stage = ExplorationService.StageOfRow(state, scheme, rowId);
+        Assert.IsNotNull(stage, "Точка «" + rowId + "» есть в партии.");
+        return stage;
+    }
+
+    private static List<ExplorationStageDefinition> Picked(GameState state, ExplorationSchemeDefinition scheme) =>
+        scheme.Stages.Where(stage => ExplorationService.RowAt(state, scheme, stage) != null).ToList();
+
+    private static List<string> Signature(GameState state, ExplorationSchemeDefinition scheme) =>
+        Picked(state, scheme).Select(stage =>
+        {
+            (float x, float y) = ExplorationService.Position(state, scheme, stage);
+            return ExplorationService.RowAt(state, scheme, stage).Id + "@" + x.ToString("0.000") + "," + y.ToString("0.000");
+        }).ToList();
+
+    // Сделать точку видимой: исследовать цепочку от входа (без сцен).
+    private static void OpenPathTo(GameState state, ExplorationSchemeDefinition scheme, ExplorationStageDefinition stage)
+    {
+        for (ExplorationStageDefinition parent = ExplorationService.ParentOf(state, scheme, stage);
+             parent != null && !ExplorationService.IsEntry(scheme, parent);
+             parent = ExplorationService.ParentOf(state, scheme, parent))
+            ExplorationService.FindRecord(state, scheme, parent.Id).Explored = true;
+    }
+
+    private static ExplorationOutcome Explore(GameState state, ExplorationStageDefinition stage)
+    {
+        Assert.IsTrue(ExplorationService.Explore(state, stage.Id, out ExplorationActionPlan plan, out string reason), reason);
+        Assert.IsFalse(plan.RevealOnly);
+        Assert.IsTrue(string.IsNullOrEmpty(plan.DialogueId), "Точка без сцены.");
         return ExplorationService.CompletePending(state);
     }
 
@@ -68,6 +96,7 @@ public sealed class ExplorationServiceTests
     {
         CollectionAssert.IsEmpty(ExplorationValidator.Validate(Mine, ExplorationCatalog.Situations, id => dialogues.FindDialogue(id) != null));
         CollectionAssert.IsEmpty(ExplorationValidator.Validate(Camp, ExplorationCatalog.Situations, id => dialogues.FindDialogue(id) != null));
+        CollectionAssert.IsEmpty(ExplorationValidator.ValidateSituations(ExplorationCatalog.Situations, id => dialogues.FindDialogue(id) != null));
     }
 
     [Test]
@@ -78,116 +107,166 @@ public sealed class ExplorationServiceTests
         LocalLocationDatabaseAsset.ApplyToCatalog();
         foreach (ExplorationSchemeDefinition scheme in asset.schemes)
             CollectionAssert.IsEmpty(ExplorationValidator.Validate(scheme, asset.situations, id => dialogues.FindDialogue(id) != null), scheme.Id);
+        foreach ((string id, string _) in ExplorationPools.Known)
+            Assert.IsTrue(asset.pools.Exists(pool => pool.Id == id), "Пул " + id + " есть в базе.");
     }
 
     [Test]
-    public void Mine_IsTextScheme_ForWorldLocation_AndCampOnlyInSandbox()
+    public void Mine_IsPlaceKind_AssignedToMapPlace_CampOnlyInSandbox()
     {
         GameState state = NewFreePlay();
         Assert.AreEqual(FreePlayMineExploration.SchemeId, ExplorationCatalog.ForWorldLocation(state, FreePlayMineStory.LocationId)?.Id);
         Assert.IsTrue(ExplorationCatalog.Schemes.Any(s => s.Id == FreePlayCampExploration.SchemeId && s.SandboxOnly));
         Assert.IsNull(ExplorationCatalog.ForWorldLocation(state, FreePlayCaveStory.LocationId), "Стучащая пещера — прежний маршрут.");
+        Assert.IsTrue(ExplorationCatalog.SituationsInPool(ExplorationPools.Cave).Count >= 8, "Пул пещер наполнен.");
     }
 
     [Test]
-    public void Mine_Entry_ThreeBranchesVisible_FaceHidden_ProgressZero()
+    public void Mine_OnlyEntryAndItsNeighboursVisible_NewPointsAreUnknown()
     {
         GameState state = AtMine(NewFreePlay());
         Assert.IsTrue(ExplorationService.Enter(state, Mine, out string reason), reason);
-        Assert.IsTrue(ExplorationService.IsInsidePlace(state));
-        Assert.AreEqual(FreePlayMineExploration.EntryStageId, state.LocalExploration.TextSelectedStageId);
-        CollectionAssert.AreEquivalent(
-            new[] { FreePlayMineExploration.EntryStageId, FreePlayMineExploration.DumpsStageId, FreePlayMineExploration.MarkStageId, FreePlayMineExploration.ShaftStageId },
-            ExplorationService.VisibleStages(state, Mine).Select(s => s.Id));
+        List<ExplorationStageDefinition> picked = Picked(state, Mine);
+        Assert.That(picked.Count, Is.InRange(FreePlayMineExploration.PointsMin, FreePlayMineExploration.PointsMax), "16–20 точек.");
+        foreach (string row in new[] { FreePlayMineExploration.DumpsRowId, FreePlayMineExploration.MarkRowId, FreePlayMineExploration.SignsRowId,
+                     FreePlayMineExploration.LairRowId, FreePlayMineExploration.FaceRowId })
+            StageOf(state, Mine, row);
+
+        List<ExplorationStageDefinition> visible = ExplorationService.VisibleStages(state, Mine);
+        Assert.Less(visible.Count, picked.Count + 1, "Скрыто всё, кроме входа и первых точек.");
+        foreach (ExplorationStageDefinition stage in visible.Where(s => !ExplorationService.IsEntry(Mine, s)))
+        {
+            Assert.AreEqual(Mine.EntryStageId, ExplorationService.ParentOf(state, Mine, stage).Id, "Видны только точки у входа.");
+            Assert.AreEqual(ExplorationStageStatus.Unknown, ExplorationService.StageStatus(state, Mine, stage));
+            Assert.AreEqual(ExplorationService.UnknownTitle, ExplorationService.StageTitle(state, Mine, stage), "Не подписана до исследования.");
+        }
+        (float entryX, float entryY) = ExplorationService.Position(state, Mine, Mine.EntryStage);
+        Assert.Greater(entryX, 0.75f, "Вход — у правого края, ближе к окну диалога.");
+        Assert.Greater(entryY, 0.75f);
         Assert.AreEqual(0f, ExplorationService.Progress(state, Mine));
-        // Выбор точки времени и прогресса не меняет.
-        double before = ContinuousSimulationSystem.GetClock(state).HourOfDay;
-        Assert.IsTrue(ExplorationService.Select(state, FreePlayMineExploration.ShaftStageId));
-        Assert.AreEqual(before, ContinuousSimulationSystem.GetClock(state).HourOfDay);
-        Assert.AreEqual(0f, ExplorationService.Progress(state, Mine));
-        Assert.IsFalse(ExplorationService.Select(state, FreePlayMineExploration.FaceStageId), "Скрытый забой не выбирается.");
     }
 
     [Test]
-    public void Mine_Dumps_CompletesOnce_ThroughExistingScene()
+    public void Layout_IsRandomPerGame_StableAfterReload_NoOverlaps()
+    {
+        GameState a = AtMine(NewFreePlay(11));
+        GameState b = AtMine(NewFreePlay(11));
+        ExplorationService.Enter(a, Mine, out _);
+        ExplorationService.Enter(b, Mine, out _);
+        List<string> first = Signature(a, Mine);
+        CollectionAssert.AreEqual(first, Signature(b, Mine), "Одно зерно — одна схема.");
+        bool differs = false;
+        foreach (int seed in new[] { 12, 13, 14 })
+        {
+            GameState other = AtMine(NewFreePlay(seed));
+            ExplorationService.Enter(other, Mine, out _);
+            differs |= !Signature(other, Mine).SequenceEqual(first);
+        }
+        Assert.IsTrue(differs, "Каждая новая партия получает свою схему.");
+        GameState loaded = Reload(a);
+        loaded.LocalExploration.TextLocationId = Mine.Id;
+        CollectionAssert.AreEqual(first, Signature(loaded, Mine), "Схема пережила загрузку.");
+
+        List<(float X, float Y)> points = Mine.Stages.Where(s => ExplorationService.IsPicked(a, Mine, s))
+            .Select(s => ExplorationService.Position(a, Mine, s)).ToList();
+        for (int i = 0; i < points.Count; i++)
+        {
+            Assert.That(points[i].X, Is.InRange(0.03f, 0.94f));
+            Assert.That(points[i].Y, Is.InRange(0.06f, 0.94f));
+            for (int j = i + 1; j < points.Count; j++)
+                Assert.GreaterOrEqual(ExplorationLayout.Distance(1.5f, points[i].X, points[i].Y, points[j].X, points[j].Y), 0.06f, "Точки не налезают друг на друга.");
+        }
+    }
+
+    [Test]
+    public void Exploring_RevealsTitle_ThenChildren_AndCostsShownMinutes()
     {
         GameState state = AtMine(NewFreePlay());
         ExplorationService.Enter(state, Mine, out _);
-        Assert.IsTrue(ExplorationService.BeginAction(state, FreePlayMineExploration.DumpsStageId, FreePlayMineExploration.DumpsActionId,
-            out ExplorationActionPlan plan, out string reason), reason);
-        Assert.AreEqual(FreePlayMineLocal.DumpsDialogueId, plan.DialogueId);
-        Assert.AreEqual(15, plan.Minutes, "Цена осмотра — из настроек места.");
-        Assert.IsNull(ExplorationService.OnDialogueCompleted(state, FreePlayMineLocal.MarkDialogueId), "Чужая сцена итог не даёт.");
+        ExplorationStageDefinition target = Picked(state, Mine).First(stage =>
+        {
+            ExplorationSituationDefinition row = ExplorationService.RowAt(state, Mine, stage);
+            return string.IsNullOrEmpty(row.DialogueId) && !ExplorationService.IsBattle(row) && row.RevealWhen.Conditions.Count == 0 &&
+                   Mine.Stages.Any(child => ExplorationService.ParentOf(state, Mine, child) == stage && ExplorationService.IsPicked(state, Mine, child) &&
+                                            ExplorationService.RowAt(state, Mine, child).RevealWhen.Conditions.Count == 0);
+        });
+        OpenPathTo(state, Mine, target);
+        Assert.AreEqual(ExplorationStageStatus.Unknown, ExplorationService.StageStatus(state, Mine, target));
+        ExplorationStageDefinition child = Mine.Stages.First(stage => ExplorationService.ParentOf(state, Mine, stage) == target &&
+                                                                     ExplorationService.IsPicked(state, Mine, stage) &&
+                                                                     ExplorationService.RowAt(state, Mine, stage).RevealWhen.Conditions.Count == 0);
+        Assert.IsFalse(ExplorationService.IsStageVisible(state, Mine, child), "Следующая точка и путь к ней скрыты.");
 
-        // Сцена отработала: её эффекты — флаги прежней истории.
+        Assert.AreEqual(15, ExplorationService.DisplayedMinutes(state, Mine, target));
+        ExplorationOutcome outcome = Explore(state, target);
+        Assert.AreEqual(15, outcome.Minutes);
+        Assert.IsTrue(outcome.StageCompletedNow);
+        Assert.AreEqual(ExplorationService.RowAt(state, Mine, target).Title, ExplorationService.StageTitle(state, Mine, target));
+        Assert.IsTrue(ExplorationService.HasActed(state, Mine, target), "Есть строка «что сделал отряд».");
+        Assert.IsFalse(string.IsNullOrWhiteSpace(ExplorationService.StageResultText(state, Mine, target)));
+        Assert.IsTrue(ExplorationService.IsStageVisible(state, Mine, child), "После исследования открылась следующая точка.");
+        Assert.IsFalse(ExplorationService.Explore(state, target.Id, out _, out _), "Повторно не исследуется.");
+    }
+
+    [Test]
+    public void Mine_Dumps_ThroughExistingScene_OnceAndSurvivesReload()
+    {
+        GameState state = AtMine(NewFreePlay());
+        ExplorationService.Enter(state, Mine, out _);
+        ExplorationStageDefinition dumps = StageOf(state, Mine, FreePlayMineExploration.DumpsRowId);
+        OpenPathTo(state, Mine, dumps);
+        Assert.IsTrue(ExplorationService.Explore(state, dumps.Id, out ExplorationActionPlan plan, out string reason), reason);
+        Assert.AreEqual(FreePlayMineLocal.DumpsDialogueId, plan.DialogueId);
+        Assert.IsNull(ExplorationService.OnDialogueCompleted(state, FreePlayMineLocal.MarkDialogueId), "Чужая сцена итог не даёт.");
         state.Narrative.SetFlag(FreePlayMineStory.Flags.Entered);
         state.Narrative.SetFlag(FreePlayMineStory.Flags.IronDumps);
         ExplorationOutcome outcome = ExplorationService.OnDialogueCompleted(state, FreePlayMineLocal.DumpsDialogueId);
         Assert.IsNotNull(outcome);
-        Assert.IsTrue(outcome.StageCompletedNow);
         StringAssert.Contains("железа", outcome.ResultText);
-        Assert.AreEqual(0.25f, ExplorationService.Progress(state, Mine), 0.001f);
-        ExplorationStageDefinition dumps = Mine.FindStage(FreePlayMineExploration.DumpsStageId);
-        Assert.IsFalse(ExplorationService.IsActionAvailable(state, Mine, dumps, dumps.FindAction(FreePlayMineExploration.DumpsActionId), out _));
-        Assert.IsNull(ExplorationService.OnDialogueCompleted(state, FreePlayMineLocal.DumpsDialogueId), "Повторное закрытие сцены этап не продвигает.");
+        Assert.AreEqual(ExplorationStageStatus.Completed, ExplorationService.StageStatus(state, Mine, dumps));
+        float progress = ExplorationService.Progress(state, Mine);
+        Assert.Greater(progress, 0f);
 
         GameState loaded = Reload(state);
-        Assert.AreEqual(0.25f, ExplorationService.Progress(loaded, Mine), 0.001f, "Прогресс пережил загрузку.");
+        loaded.LocalExploration.TextLocationId = Mine.Id;
+        Assert.AreEqual(progress, ExplorationService.Progress(loaded, Mine), 0.001f);
         StringAssert.Contains("железа", ExplorationService.StageResultText(loaded, Mine, dumps));
     }
 
     [Test]
-    public void Mine_Mark_FirstInspectionCounts_ReadingStaysAvailable()
+    public void Mine_Lair_AfterSigns_RetreatKeepsFaceHidden_VictoryOpensFace()
     {
         GameState state = AtMine(NewFreePlay());
         ExplorationService.Enter(state, Mine, out _);
-        ExplorationStageDefinition mark = Mine.FindStage(FreePlayMineExploration.MarkStageId);
-        ExplorationActionDefinition inspect = mark.FindAction(FreePlayMineExploration.MarkActionId);
-        Assert.IsTrue(ExplorationService.BeginAction(state, mark.Id, inspect.Id, out _, out _));
-        ExplorationOutcome first = ExplorationService.OnDialogueCompleted(state, FreePlayMineLocal.MarkDialogueId);
-        Assert.IsTrue(first.StageCompletedNow, "Первый состоявшийся осмотр засчитан.");
-        StringAssert.Contains("два угла", first.ResultText);
-        Assert.IsTrue(ExplorationService.IsActionAvailable(state, Mine, mark, inspect, out _), "Чтение клейма остаётся доступным.");
-        float progress = ExplorationService.Progress(state, Mine);
+        ExplorationStageDefinition signs = StageOf(state, Mine, FreePlayMineExploration.SignsRowId);
+        ExplorationStageDefinition lair = StageOf(state, Mine, FreePlayMineExploration.LairRowId);
+        ExplorationStageDefinition face = StageOf(state, Mine, FreePlayMineExploration.FaceRowId);
+        Assert.AreEqual(signs.Id, ExplorationService.ParentOf(state, Mine, lair).Id, "Логово — после следов.");
+        Assert.AreEqual(lair.Id, ExplorationService.ParentOf(state, Mine, face).Id, "Забой — за логовом.");
+        OpenPathTo(state, Mine, signs);
+        Assert.IsFalse(ExplorationService.IsStageVisible(state, Mine, lair));
+        ExplorationService.FindRecord(state, Mine, signs.Id).Explored = true;
+        Assert.AreEqual(ExplorationStageStatus.Unknown, ExplorationService.StageStatus(state, Mine, lair), "Бой не раскрыт заранее.");
+        Assert.IsFalse(ExplorationService.IsBattleAvailable(state, Mine, lair));
 
-        Assert.IsTrue(ExplorationService.BeginAction(state, mark.Id, inspect.Id, out _, out _));
-        state.Narrative.SetFlag(FreePlayMineStory.Flags.Mark);
-        ExplorationOutcome second = ExplorationService.OnDialogueCompleted(state, FreePlayMineLocal.MarkDialogueId);
-        Assert.IsFalse(second.StageCompletedNow, "Повтор вклада не даёт.");
-        Assert.AreEqual(progress, ExplorationService.Progress(state, Mine));
-        Assert.IsFalse(ExplorationService.IsActionAvailable(state, Mine, mark, inspect, out _), "Клеймо прочитано — действие уходит.");
-    }
-
-    [Test]
-    public void Mine_Battle_RetreatKeepsFaceHidden_VictoryOpensFace()
-    {
-        GameState state = AtMine(NewFreePlay());
-        ExplorationService.Enter(state, Mine, out _);
-        ExplorationStageDefinition shaft = Mine.FindStage(FreePlayMineExploration.ShaftStageId);
-        ExplorationActionDefinition enter = shaft.FindAction(FreePlayMineExploration.EnterShaftActionId);
-        Assert.IsTrue(ExplorationService.IsActionAvailable(state, Mine, shaft, enter, out string why), why);
-
-        Assert.IsTrue(ExplorationService.BeginBattle(state, shaft.Id, enter.Id, out LocalLocationDefinition location,
-            out LocalEncounterDefinition encounter, out int minutes, out string reason), reason);
+        Assert.IsTrue(ExplorationService.Explore(state, lair.Id, out ExplorationActionPlan plan, out string why), why);
+        Assert.IsTrue(plan.RevealOnly, "«Исследовать» у схватки — только предупреждение.");
+        Assert.IsTrue(ExplorationService.IsBattleAvailable(state, Mine, lair));
+        Assert.IsTrue(ExplorationService.BeginBattle(state, lair.Id, out LocalLocationDefinition location, out LocalEncounterDefinition encounter, out _, out string reason), reason);
         Assert.AreEqual(FreePlayMineLocal.LairEncounterId, encounter.Id);
-        Assert.AreEqual(15, minutes);
-        Assert.IsTrue(ExplorationService.HasPending(state), "Пока идёт бой, другие действия закрыты.");
-        ExplorationOutcome retreat = ExplorationService.ApplyBattleOutcome(state,
-            new CampaignBattleResult { BattleId = "x.1", Outcome = CampaignBattleOutcome.Retreat });
-        Assert.IsFalse(retreat.StageCompletedNow);
-        Assert.AreEqual(ExplorationStageStatus.Hidden, ExplorationService.StageStatus(state, Mine, Mine.FindStage(FreePlayMineExploration.FaceStageId)));
-        Assert.IsTrue(ExplorationService.IsActionAvailable(state, Mine, shaft, enter, out _), "После отхода схватку можно повторить.");
+        Assert.IsTrue(ExplorationService.HasPending(state));
+        ExplorationService.ApplyBattleOutcome(state, new CampaignBattleResult { BattleId = "x.1", Outcome = CampaignBattleOutcome.Retreat });
+        Assert.IsFalse(ExplorationService.IsStageVisible(state, Mine, face), "Отход не открывает забой.");
+        Assert.IsTrue(ExplorationService.IsBattleAvailable(state, Mine, lair), "Схватку можно повторить.");
+        StringAssert.Contains("Звери остались", ExplorationService.StageResultText(state, Mine, lair));
 
-        ExplorationService.BeginBattle(state, shaft.Id, enter.Id, out _, out _, out _, out _);
-        // Победа применена к месту (LocalExplorationService.ApplyBattle + история шахты).
+        ExplorationService.BeginBattle(state, lair.Id, out _, out _, out _, out _);
         state.Narrative.SetFlag(FreePlayMineStory.Flags.LairCleared);
         LocalExplorationService.GetOrCreate(state, location.Id).ResolvedEncounterIds.Add(encounter.Id);
-        ExplorationOutcome victory = ExplorationService.ApplyBattleOutcome(state,
-            new CampaignBattleResult { BattleId = "x.2", Outcome = CampaignBattleOutcome.Victory });
-        Assert.IsNotNull(victory);
-        Assert.AreNotEqual(ExplorationStageStatus.Hidden, ExplorationService.StageStatus(state, Mine, Mine.FindStage(FreePlayMineExploration.FaceStageId)));
-        Assert.IsFalse(ExplorationService.IsActionAvailable(state, Mine, shaft, enter, out _), "Вторая схватка исключена.");
-        Assert.AreEqual(ExplorationStageStatus.Completed, ExplorationService.StageStatus(state, Mine, shaft));
+        ExplorationOutcome victory = ExplorationService.ApplyBattleOutcome(state, new CampaignBattleResult { BattleId = "x.2", Outcome = CampaignBattleOutcome.Victory });
+        Assert.IsTrue(victory.StageCompletedNow);
+        Assert.IsFalse(ExplorationService.IsBattleAvailable(state, Mine, lair), "Второй схватки нет.");
+        Assert.AreEqual(ExplorationStageStatus.Unknown, ExplorationService.StageStatus(state, Mine, face), "Забой появился как «?».");
     }
 
     [Test]
@@ -200,123 +279,124 @@ public sealed class ExplorationServiceTests
         LocalExplorationService.GetOrCreate(state, FreePlayMineLocal.LocalLocationId).DoneInteractionIds.Add(FreePlayMineLocal.SignsObjectId);
         GameState loaded = Reload(state);
         Assert.IsTrue(ExplorationService.Enter(loaded, Mine, out string reason), reason);
-
-        ExplorationStageDefinition dumps = Mine.FindStage(FreePlayMineExploration.DumpsStageId);
-        ExplorationStageDefinition shaft = Mine.FindStage(FreePlayMineExploration.ShaftStageId);
+        ExplorationStageDefinition dumps = StageOf(loaded, Mine, FreePlayMineExploration.DumpsRowId);
+        ExplorationStageDefinition lair = StageOf(loaded, Mine, FreePlayMineExploration.LairRowId);
+        ExplorationStageDefinition face = StageOf(loaded, Mine, FreePlayMineExploration.FaceRowId);
         Assert.AreEqual(ExplorationStageStatus.Completed, ExplorationService.StageStatus(loaded, Mine, dumps));
-        Assert.AreEqual(ExplorationStageStatus.Completed, ExplorationService.StageStatus(loaded, Mine, shaft));
-        Assert.IsFalse(ExplorationService.IsActionAvailable(loaded, Mine, dumps, dumps.FindAction(FreePlayMineExploration.DumpsActionId), out _), "Железо второй раз не ищут.");
-        Assert.IsFalse(ExplorationService.IsActionAvailable(loaded, Mine, shaft, shaft.FindAction(FreePlayMineExploration.EnterShaftActionId), out _), "Бой не повторяется.");
-        Assert.AreEqual(ExplorationStageStatus.Available, ExplorationService.StageStatus(loaded, Mine, Mine.FindStage(FreePlayMineExploration.FaceStageId)), "Забой можно осмотреть.");
+        Assert.AreEqual(ExplorationStageStatus.Completed, ExplorationService.StageStatus(loaded, Mine, lair));
+        Assert.IsFalse(ExplorationService.Explore(loaded, dumps.Id, out _, out _), "Железо второй раз не ищут.");
+        Assert.IsFalse(ExplorationService.IsBattleAvailable(loaded, Mine, lair), "Бой не повторяется.");
+        Assert.AreEqual(ExplorationStageStatus.Unknown, ExplorationService.StageStatus(loaded, Mine, face), "Забой можно исследовать.");
         StringAssert.Contains("железа", ExplorationService.StageResultText(loaded, Mine, dumps));
-        Assert.AreEqual(0.5f, ExplorationService.Progress(loaded, Mine), 0.001f, "Оставшиеся этапы можно завершить.");
     }
 
     [Test]
-    public void Mine_LoadInsideScene_DropsPendingAndBattleHost()
+    public void Mine_LoadInsideScene_DropsPending_PointStaysUnknown()
     {
         GameState state = AtMine(NewFreePlay());
         ExplorationService.Enter(state, Mine, out _);
-        ExplorationService.BeginAction(state, FreePlayMineExploration.DumpsStageId, FreePlayMineExploration.DumpsActionId, out _, out _);
+        ExplorationStageDefinition dumps = StageOf(state, Mine, FreePlayMineExploration.DumpsRowId);
+        OpenPathTo(state, Mine, dumps);
+        ExplorationService.Explore(state, dumps.Id, out _, out _);
         GameState loaded = Reload(state);
         ExplorationService.NormalizeAfterLoad(loaded);
         Assert.IsTrue(ExplorationService.IsActive(loaded));
-        Assert.IsFalse(ExplorationService.HasPending(loaded), "Прерванная сцена не засчитана — её можно начать снова.");
-        Assert.AreEqual(0f, ExplorationService.Progress(loaded, Mine));
+        Assert.IsFalse(ExplorationService.HasPending(loaded), "Прерванная сцена не засчитана.");
+        Assert.AreEqual(ExplorationStageStatus.Unknown, ExplorationService.StageStatus(loaded, Mine, dumps), "Точку можно исследовать снова.");
     }
 
     [Test]
-    public void Camp_FivePointsIndependent_EmptySilverPoolAndReveal()
+    public void Camp_RowsFromPool_SilverOnce_TrailAfterEdge()
     {
-        GameState state = AtMine(NewFreePlay());
-        Assert.IsTrue(ExplorationService.Enter(state, Camp, out string reason, true), reason);
-        List<ExplorationStageDefinition> visible = ExplorationService.VisibleStages(state, Camp);
-        Assert.AreEqual(6, visible.Count, "Вход и пять точек.");
-        foreach (ExplorationStageDefinition stage in visible.Where(s => s.Id != Camp.EntryStageId))
-            Assert.AreEqual(ExplorationStageStatus.Available, ExplorationService.StageStatus(state, Camp, stage), stage.Id);
-
-        // Произвольный порядок: сначала край, потом кострище.
-        ExplorationOutcome edge = Do(state, FreePlayCampExploration.EdgeStageId);
-        Assert.IsTrue(edge.Reports.Any(r => r.Contains("Борозда")), "Открылась новая точка.");
-        Assert.IsTrue(ExplorationService.IsStageVisible(state, Camp, Camp.FindStage(FreePlayCampExploration.TrailStageId)));
-
-        ExplorationOutcome fire = Do(state, FreePlayCampExploration.FireStageId);
-        StringAssert.Contains("Вы ничего не нашли", fire.ResultText);
-        Assert.AreEqual(15, fire.Minutes);
-        Assert.IsTrue(fire.StageCompletedNow, "Пустой осмотр — вклад в прогресс.");
-
+        GameState state = null;
+        ExplorationStageDefinition silver = null;
+        foreach (int seed in Enumerable.Range(1, 60))
+        {
+            state = AtMine(NewFreePlay(seed));
+            Assert.IsTrue(ExplorationService.Enter(state, Camp, out string reason, true), reason);
+            silver = ExplorationService.StageOfRow(state, Camp, FreePlayCampExploration.SilverRowId);
+            if (silver != null)
+                break;
+        }
+        Assert.IsNotNull(silver, "Навес выпадает хотя бы в одной из партий.");
+        Assert.That(Picked(state, Camp).Count, Is.InRange(FreePlayCampExploration.PointsMin, FreePlayCampExploration.PointsMax + 1));
+        OpenPathTo(state, Camp, silver);
         int gold = state.ArmyGold;
-        ExplorationOutcome silver = Do(state, FreePlayCampExploration.AwningStageId);
+        ExplorationOutcome outcome = Explore(state, silver);
         Assert.AreEqual(gold + 2, state.ArmyGold, "Ровно два.");
-        CollectionAssert.Contains(silver.Reports, "+2 зол.");
-        ExplorationStageDefinition awning = Camp.FindStage(FreePlayCampExploration.AwningStageId);
-        Assert.IsFalse(ExplorationService.BeginAction(state, awning.Id, FreePlayCampExploration.SearchActionId, out _, out _), "Повторного осмотра нет.");
-
+        CollectionAssert.Contains(outcome.Reports, "+2 зол.");
         GameState loaded = Reload(state);
-        Assert.AreEqual(gold + 2, loaded.ArmyGold, "Баланс сохранился.");
         loaded.LocalExploration.TextLocationId = Camp.Id;
-        Assert.IsFalse(ExplorationService.BeginAction(loaded, awning.Id, FreePlayCampExploration.SearchActionId, out _, out _), "После загрузки повторного начисления нет.");
-        StringAssert.Contains("две монеты", ExplorationService.StageResultText(loaded, Camp, awning));
-        Assert.AreEqual(3f / 6f, ExplorationService.Progress(loaded, Camp), 0.001f);
+        Assert.IsFalse(ExplorationService.Explore(loaded, silver.Id, out _, out _), "После загрузки повторного начисления нет.");
+        Assert.AreEqual(gold + 2, loaded.ArmyGold);
+
+        foreach (ExplorationStageDefinition stage in Camp.Stages)
+        {
+            if (ExplorationService.RowAt(state, Camp, stage)?.Id == FreePlayCampExploration.TrailRowId)
+                Assert.AreEqual(FreePlayCampExploration.EdgeRowId,
+                    ExplorationService.RowAt(state, Camp, ExplorationService.ParentOf(state, Camp, stage)).Id, "Борозда — после края стоянки.");
+        }
     }
 
     [Test]
-    public void Camp_PoolChoice_IsDeterministic_AndFixedOnceChosen()
+    public void PoolItem_FoundOnce_FromItemsMarkedForPool()
     {
-        GameState a = AtMine(NewFreePlay(7));
-        GameState b = AtMine(NewFreePlay(7));
-        ExplorationService.Enter(a, Camp, out _, true);
-        ExplorationService.Enter(b, Camp, out _, true);
-        ExplorationStageDefinition bales = Camp.FindStage(FreePlayCampExploration.BalesStageId);
-        ExplorationActionDefinition search = bales.FindAction(FreePlayCampExploration.SearchActionId);
-        ExplorationSituationDefinition pickedA = ExplorationService.ResolveSituation(a, Camp, bales, search, true);
-        ExplorationSituationDefinition pickedB = ExplorationService.ResolveSituation(b, Camp, bales, search, true);
-        Assert.IsNotNull(pickedA);
-        Assert.AreEqual(pickedA.Id, pickedB.Id, "Один seed — один вариант.");
-        StringAssert.StartsWith("camp.bales.", pickedA.Id);
+        ItemCatalogData previous = ItemCatalog.Current;
+        try
+        {
+            List<ItemDefinition> items = ItemCatalog.DefaultDefinitions();
+            items.Add(new ItemDefinition { Id = "item.test.pick", Name = "Тестовое кайло", Kind = ItemKind.Weapon, ExplorationPools = new[] { "pool.test" } });
+            items.Add(new ItemDefinition { Id = "item.test.cup", Name = "Тестовая чаша", Kind = ItemKind.TradeGood, ExplorationPools = new[] { "pool.other" } });
+            ItemCatalog.Current = new ItemCatalogData(items);
 
-        // Соседняя точка выбор не меняет; выбранный ID сохранён.
-        Do(a, FreePlayCampExploration.FireStageId);
-        Assert.AreEqual(pickedA.Id, ExplorationService.FindRecord(a, Camp.Id, bales.Id, search.Id).SituationId);
-        ExplorationOutcome outcome = Do(a, bales.Id);
-        Assert.AreEqual(pickedA.Id, outcome.SituationId);
-    }
-
-    [Test]
-    public void Pool_WithoutCandidates_GivesAuthorSafeResult()
-    {
-        GameState state = AtMine(NewFreePlay());
-        ExplorationSchemeDefinition scheme = FreePlayCampExploration.CreateScheme();
-        scheme.Id = "test.empty_pool";
-        ExplorationCatalog.RegisterDefault(scheme, new List<ExplorationSituationDefinition>());
-        ExplorationService.Enter(state, scheme, out _, true);
-        ExplorationOutcome outcome = Do(state, FreePlayCampExploration.BalesStageId);
-        Assert.AreEqual(scheme.EmptyResultText, outcome.ResultText);
-        Assert.IsTrue(outcome.StageCompletedNow);
+            ExplorationSchemeDefinition scheme = FreePlayCampExploration.CreateScheme();
+            scheme.Id = "test.item_pool";
+            scheme.SharedPoolIds = new List<string> { "pool.test" };
+            scheme.PoolPointsMin = 1;
+            scheme.PoolPointsMax = 1;
+            ExplorationCatalog.RegisterDefault(scheme, new List<ExplorationSituationDefinition>
+            {
+                new ExplorationSituationDefinition
+                {
+                    Id = "test.find", Title = "Находка", LocationId = "pool.test", ActionLabel = "Поднять камень",
+                    ResultText = "Под камнем — {item}.", Effect = ExplorationEffectKind.RandomItem
+                }
+            });
+            GameState state = AtMine(NewFreePlay());
+            ExplorationService.Enter(state, scheme, out _, true);
+            ExplorationStageDefinition slot = Picked(state, scheme).Single();
+            Assert.AreEqual(ExplorationStageStatus.Unknown, ExplorationService.StageStatus(state, scheme, slot), "Первая точка у входа видна как «?».");
+            int before = ItemService.Get(state).Items.Count;
+            ExplorationOutcome outcome = Explore(state, slot);
+            Assert.AreEqual("Под камнем — Тестовое кайло.", outcome.ResultText, "Вещь — только из отмеченных для этого пула.");
+            Assert.AreEqual(before + 1, ItemService.Get(state).Items.Count);
+            CollectionAssert.Contains(outcome.Reports, "Находка: Тестовое кайло.");
+        }
+        finally
+        {
+            ItemCatalog.Current = previous;
+        }
     }
 
     [Test]
     public void Validator_ReportsBrokenData()
     {
         ExplorationSchemeDefinition scheme = FreePlayCampExploration.CreateScheme();
-        scheme.Stages.Add(new ExplorationStageDefinition { Id = "lost", LinkedFrom = new List<string>() });
-        scheme.Stages.Add(new ExplorationStageDefinition { Id = "secret", HiddenAtStart = true, LinkedFrom = new List<string> { scheme.EntryStageId } });
-        scheme.Stages.Add(new ExplorationStageDefinition { Id = "lost" });
-        List<ExplorationSituationDefinition> rows = FreePlayCampExploration.CreateSituations();
-        rows.Add(new ExplorationSituationDefinition { Id = "camp.fire.empty", LocationId = scheme.Id });
-        rows.Add(new ExplorationSituationDefinition { Id = "money", LocationId = scheme.Id, Effect = ExplorationEffectKind.Money, Weight = -1 });
-        rows.Add(new ExplorationSituationDefinition { Id = "talk", LocationId = scheme.Id, DialogueId = "no_such_dialogue" });
-        List<string> errors = ExplorationValidator.Validate(scheme, rows, id => false);
-        string all = string.Join("\n", errors);
-        StringAssert.Contains("недостижим", all);
-        StringAssert.Contains("скрытая точка без условия", all);
-        StringAssert.Contains("дубль ID этапа", all);
-        StringAssert.Contains("дубль ID", all);
-        StringAssert.Contains("денежный эффект без суммы", all);
+        scheme.SharedPoolIds.Clear();
+        List<ExplorationSituationDefinition> rows = new List<ExplorationSituationDefinition>
+        {
+            new ExplorationSituationDefinition { Id = "a", Title = "Деньги", LocationId = "pool.x", Effect = ExplorationEffectKind.Money, Weight = -1 },
+            new ExplorationSituationDefinition { Id = "a", Title = "Сцена", LocationId = "pool.x", DialogueId = "no_such_dialogue" },
+            new ExplorationSituationDefinition { Id = "b", Title = "После", LocationId = "pool.x", ParentId = "nope" },
+            new ExplorationSituationDefinition { Id = "c", Title = "Бой", LocationId = "pool.x", Kind = ExplorationActionKind.Battle }
+        };
+        StringAssert.Contains("не подключён ни один пул", string.Join("\n", ExplorationValidator.Validate(scheme, rows)));
+        string all = string.Join("\n", ExplorationValidator.ValidateSituations(rows, id => false));
+        StringAssert.Contains("повторяется ID", all);
+        StringAssert.Contains("деньги без суммы", all);
         StringAssert.Contains("отрицательный вес", all);
-        StringAssert.Contains("нет диалога", all);
-
-        scheme.EntryStageId = string.Empty;
-        StringAssert.Contains("не задан вход", string.Join("\n", ExplorationValidator.Validate(scheme, rows)));
+        StringAssert.Contains("нет сцены", all);
+        StringAssert.Contains("идёт за неизвестной строкой", all);
+        StringAssert.Contains("схватка без столкновения", all);
     }
 }

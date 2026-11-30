@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 
-<!-- Кружок этапа исследуемого места. Состояния (доступен / завершён /
-     закрыт / выбран) — модификаторы класса exploration-node в TextExploration.uss;
-     размер — UI Конструктор (экран «Исследование места», элемент node). -->
+<!-- Точка исследуемого места. Слои сзади вперёд: кольцо выбора (крутится
+     только оно) → неподвижный знак → текстовый знак («?») → подпись.
+     Картинки «След фонаря» ставит PrototypeUIController.TextExploration;
+     без них — рисованный кружок по классам состояний в TextExploration.uss.
+     Размер — UI Конструктор (экран «Исследование места», элемент node). -->
 <ui:UXML
     xmlns:ui="UnityEngine.UIElements"
     xmlns:uie="UnityEditor.UIElements"
@@ -10,6 +12,7 @@
 
     <ui:Button name="exploration-node" class="exploration-node">
         <ui:VisualElement name="exploration-node-ring" class="exploration-node-ring" picking-mode="Ignore" />
+        <ui:VisualElement name="exploration-node-body" class="exploration-node-body" picking-mode="Ignore" />
         <ui:Label name="exploration-node-icon" text="" class="exploration-node-icon" picking-mode="Ignore" />
         <ui:Label name="exploration-node-name" text="" class="exploration-node-name" picking-mode="Ignore" />
     </ui:Button>

@@ -9,7 +9,7 @@ using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEngine.UIElements;
 
-// Бриф 30.11.2026: текстовое исследование места. Настоящий путь игрока по
+// Бриф и правки 30.11.2026: текстовое исследование места. Путь игрока по
 // Старой шахте через обычный вход: экран, три ветви, отвалы через прежнюю
 // сцену в правой панели, предупреждение у штольни, отход, победа, забой,
 // выход и повторный визит; «Полигон исследования» — список мест из базы,
@@ -92,6 +92,10 @@ public sealed class TextExplorationPlayModeTests
         return clock.Day * 24.0 + clock.HourOfDay;
     }
 
+    // Полоса «Исследовано» — доля партии (точки пула у каждой партии свои).
+    private static string Percent(GameState state, string schemeId) =>
+        Mathf.RoundToInt(ExplorationService.Progress(state, ExplorationCatalog.FindScheme(schemeId)) * 100f) + "%";
+
     private static MonoBehaviour Main() => Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None)
         .First(b => b.GetType().Name == "PrototypeUIController");
 
@@ -127,6 +131,19 @@ public sealed class TextExplorationPlayModeTests
         yield return Frames(5);
     }
 
+
+    // Открыть путь к точке: исследовать предыдущие (без сцен) и обновить экран.
+    private static void OpenPathTo(MonoBehaviour main, GameState state, ExplorationSchemeDefinition scheme, ExplorationStageDefinition stage)
+    {
+        for (ExplorationStageDefinition parent = ExplorationService.ParentOf(state, scheme, stage);
+             parent != null && !ExplorationService.IsEntry(scheme, parent);
+             parent = ExplorationService.ParentOf(state, scheme, parent))
+            ExplorationService.FindRecord(state, scheme, parent.Id).Explored = true;
+        Invoke(main, "RefreshTextExploration");
+    }
+
+    private static string StageTitle(VisualElement root) => root.Q<Label>("text-exploration-stage-title")?.text;
+
     [UnityTest]
     public IEnumerator OldMine_TextScreen_FullRoute()
     {
@@ -144,93 +161,106 @@ public sealed class TextExplorationPlayModeTests
         campaign.ActiveExpedition.Phase = CommanderState.AtLocation;
         yield return null;
 
-        // Обычный вход: новый экран, вход снизу, три ветви, забой скрыт.
+        // Обычный вход: виден вход и точки рядом с ним, всё остальное скрыто.
         Assert.IsTrue((bool)Invoke(main, "TryOpenLocationInteraction", "mine"));
         yield return Frames(5);
         Assert.IsTrue((bool)Member(main, "IsTextExplorationOpen"), "Открылся экран исследования.");
         Assert.IsFalse(LocalExplorationService.IsActive(campaign), "Локальная карта шахты не открывается.");
-        Assert.AreEqual(DisplayStyle.Flex, root.Q("text-exploration-screen").resolvedStyle.display);
-        Assert.IsNotNull(root.Q("exploration-node-mine.entry"));
-        Assert.IsNotNull(root.Q("exploration-node-mine.dumps"));
-        Assert.IsNotNull(root.Q("exploration-node-mine.mark"));
-        Assert.IsNotNull(root.Q("exploration-node-mine.shaft"));
-        Assert.IsNull(root.Q("exploration-node-mine.face"), "Забой скрыт и не фокусируется.");
-        Assert.Greater(root.Q("exploration-node-mine.entry").worldBound.center.y, root.Q("exploration-node-mine.shaft").worldBound.center.y, "Вход ниже ветвей.");
+        ExplorationSchemeDefinition scheme = ExplorationCatalog.FindScheme("local.old_mine");
+        int visible = ExplorationService.VisibleStages(campaign, scheme).Count;
+        int picked = scheme.Stages.Count(s => ExplorationService.RowAt(campaign, scheme, s) != null);
+        Assert.That(picked, Is.InRange(16, 20), "16–20 точек у партии.");
+        Assert.AreEqual(visible, root.Query<Button>(className: "exploration-node").ToList().Count, "На рисунке — только видимые точки.");
+        Assert.Less(visible, picked + 1, "Кроме первых, точки скрыты.");
+        Button entryNode = root.Q<Button>("exploration-node-entry");
+        Assert.IsNotNull(entryNode);
+        Assert.Less(entryNode.resolvedStyle.width, 40f, "Точки вдвое меньше прежних 56.");
 
-        // Выбор точки: панель меняется, время и прогресс стоят.
+        // Справа — окно рассказчика без затемнения; рисунок слева от него.
+        VisualElement overlay = root.Q("narrative-dialogue-overlay");
+        Assert.AreEqual(DisplayStyle.Flex, overlay.resolvedStyle.display);
+        Assert.AreEqual(0f, overlay.resolvedStyle.backgroundColor.a, 0.01f, "Рисунок места виден.");
+        Assert.IsNotNull(root.Q("narrative-dialogue-choices").Q("text-exploration-exit-button"), "Выход — кнопка окна.");
+        Assert.LessOrEqual(root.Q("text-exploration-art-column").worldBound.xMax, root.Q("narrative-dialogue-panel").worldBound.xMin + 1f);
+        Assert.Greater(entryNode.worldBound.center.x, root.Q("text-exploration-art-column").worldBound.center.x, "Вход — ближе к окну диалога.");
+
+        // Отвалы: «?» → «Исследовать» → прежняя сцена → описание, действие, итог.
+        ExplorationStageDefinition dumps = ExplorationService.StageOfRow(campaign, scheme, "mine.dumps.search");
+        OpenPathTo(main, campaign, scheme, dumps);
         double hours = Hours(campaign);
-        Invoke(main, "OnTextNodeClicked", "mine.dumps");
-        yield return Frames(30);
-        Assert.AreEqual("Отвалы", root.Q<Label>("text-exploration-stage-title").text);
-        Assert.AreEqual(hours, Hours(campaign), 1e-6, "Просмотр бесплатен, часы мира стоят.");
-        Assert.AreEqual("0%", root.Q<Label>("text-exploration-progress-value").text);
-
-        // Отвалы: прежняя сцена — в правой панели.
-        Invoke(main, "OnTextActionClicked", "mine.dumps", "mine.dumps.search");
+        Invoke(main, "OnTextNodeClicked", dumps.Id);
+        yield return Frames(5);
+        Assert.AreEqual(ExplorationService.UnknownTitle, StageTitle(root), "Новая точка не подписана.");
+        Assert.AreEqual(hours, Hours(campaign), 1e-6, "Выбор бесплатен, часы мира стоят.");
+        Button explore = root.Q<Button>("exploration-explore");
+        Assert.IsNotNull(explore, "Кнопка «Исследовать».");
+        StringAssert.StartsWith("Исследовать", explore.text);
+        Invoke(main, "OnTextExploreClicked", dumps.Id);
         yield return Until(() => DialogueActive(main), 5f);
-        Assert.IsTrue(DialogueActive(main));
-        Assert.AreEqual(DisplayStyle.Flex, root.Q("text-exploration-dialogue").resolvedStyle.display, "Реплики — справа.");
-        Assert.AreEqual(DisplayStyle.None, root.Q("narrative-dialogue-overlay").resolvedStyle.display, "Отдельное окно диалога не открыто.");
+        Assert.IsNull(root.Q("narrative-dialogue-history").Q("text-exploration-panel-content"), "Окно занято сценой.");
         yield return Choose(main, "freeplay.mine.local.dumps.search");
         yield return Choose(main);
         yield return Until(() => !DialogueActive(main), 5f);
         yield return Frames(5);
         Assert.AreEqual(hours + 0.25, Hours(campaign), 1e-4, "Цена — ровно 15 минут.");
-        Assert.AreEqual("25%", root.Q<Label>("text-exploration-progress-value").text);
-        Assert.IsTrue(campaign.Narrative.HasFlag("freeplay.mine.entered"));
+        Assert.AreEqual("Отвалы", StageTitle(root));
+        StringAssert.Contains("Перебрать отвалы", root.Q<Label>("text-exploration-player").text, "Что сделал отряд.");
+        Assert.IsNotNull(root.Q<Label>("text-exploration-result"), "Итог показан.");
+        Assert.IsNull(root.Q("exploration-explore"), "Сделанное в кнопки не попадает.");
+        Assert.AreEqual(Percent(campaign, scheme.Id), root.Q<Label>("text-exploration-progress-value").text);
 
-        // Предупреждение у штольни и переключение на крепь.
-        Invoke(main, "OnTextNodeClicked", "mine.shaft");
-        Invoke(main, "OnTextActionClicked", "mine.shaft", "mine.shaft.enter");
-        yield return Frames(3);
-        StringAssert.Contains("звери", root.Q<Label>("text-exploration-risk").text);
-        Invoke(main, "OnTextNodeClicked", "mine.mark");
-        yield return Frames(3);
-        Assert.AreEqual("Старая крепь", root.Q<Label>("text-exploration-stage-title").text, "Безопасный осмотр остаётся доступным.");
+        // Кольцо выбора крутится, центр стоит.
+        VisualElement ring = root.Q<Button>("exploration-node-" + dumps.Id).Q("exploration-node-ring");
+        yield return Frames(30);
+        Assert.AreNotEqual(0f, ring.resolvedStyle.rotate.angle.value, "Кольцо выбранной точки вращается.");
+        Assert.AreEqual(0f, root.Q<Button>("exploration-node-" + dumps.Id).Q("exploration-node-body").resolvedStyle.rotate.angle.value);
 
-        // Схватка: отход — забой скрыт, звери остаются.
-        Invoke(main, "OnTextNodeClicked", "mine.shaft");
-        Invoke(main, "OnTextActionClicked", "mine.shaft", "mine.shaft.enter");
-        Invoke(main, "OnTextBattleConfirmed", "mine.shaft", "mine.shaft.enter");
+        // Логово: следы → «Исследовать» (предупреждение) → бой → отход.
+        ExplorationStageDefinition signs = ExplorationService.StageOfRow(campaign, scheme, "mine.signs.listen");
+        ExplorationStageDefinition lair = ExplorationService.StageOfRow(campaign, scheme, "mine.lair");
+        ExplorationStageDefinition face = ExplorationService.StageOfRow(campaign, scheme, "mine.face.inspect");
+        OpenPathTo(main, campaign, scheme, signs);
+        ExplorationService.FindRecord(campaign, scheme, signs.Id).Explored = true;
+        Invoke(main, "RefreshTextExploration");
+        Invoke(main, "OnTextNodeClicked", lair.Id);
+        Invoke(main, "OnTextExploreClicked", lair.Id);
+        yield return Frames(3);
+        StringAssert.Contains("звери", root.Q<Label>("text-exploration-risk").text, "Риск виден до решения.");
+        Assert.IsNotNull(root.Q<Button>("exploration-battle"));
+        Invoke(main, "OnTextBattleClicked", lair.Id);
         yield return Until(() => DialogueActive(main), 5f);
         yield return Choose(main, "freeplay.mine.local.lair.fight");
         yield return FinishBattle(main, false);
         Assert.IsTrue((bool)Member(main, "IsTextExplorationOpen"), "После отхода — снова схема.");
-        Assert.IsFalse(campaign.Narrative.HasFlag("freeplay.mine.lair_cleared"));
-        Assert.IsNull(root.Q("exploration-node-mine.face"), "Отход не открывает забой.");
+        Assert.IsNull(root.Q("exploration-node-" + face.Id), "Отход не открывает забой.");
         StringAssert.Contains("Звери остались", root.Q<Label>("text-exploration-result").text);
 
-        // Выйти и вернуться: прогресс на месте.
+        // Выйти и вернуться: схема и прогресс на месте.
+        string partial = Percent(campaign, scheme.Id);
         Invoke(main, "OnTextExitClicked");
         yield return Frames(3);
         Assert.IsFalse(ExplorationService.IsActive(campaign));
-        Assert.AreEqual(CommanderState.AtLocation, campaign.ActiveExpedition.Phase, "Отряд у входа на карте.");
         Assert.IsTrue((bool)Invoke(main, "TryOpenLocationInteraction", "mine"));
         yield return Frames(5);
-        Assert.AreEqual("25%", root.Q<Label>("text-exploration-progress-value").text, "Частичный результат сохранён.");
+        Assert.AreEqual(partial, root.Q<Label>("text-exploration-progress-value").text, "Частичный результат сохранён.");
 
-        // Победа: забой появляется, второй бой исключён.
-        Invoke(main, "OnTextNodeClicked", "mine.shaft");
-        Invoke(main, "OnTextActionClicked", "mine.shaft", "mine.shaft.enter");
-        Invoke(main, "OnTextBattleConfirmed", "mine.shaft", "mine.shaft.enter");
+        // Победа: забой появляется «?», второй бой исключён.
+        Invoke(main, "OnTextNodeClicked", lair.Id);
+        Invoke(main, "OnTextBattleClicked", lair.Id);
         yield return Until(() => DialogueActive(main), 5f);
         yield return Choose(main, "freeplay.mine.local.lair.fight");
         yield return FinishBattle(main, true);
         Assert.IsTrue(campaign.Narrative.HasFlag("freeplay.mine.lair_cleared"));
-        Assert.IsNotNull(root.Q("exploration-node-mine.face"), "Забой открылся.");
-        ExplorationSchemeDefinition scheme = ExplorationCatalog.FindScheme("local.old_mine");
-        ExplorationStageDefinition shaft = scheme.FindStage("mine.shaft");
-        Assert.IsFalse(ExplorationService.IsActionAvailable(campaign, scheme, shaft, shaft.FindAction("mine.shaft.enter"), out _));
-
-        Invoke(main, "OnTextNodeClicked", "mine.face");
-        Invoke(main, "OnTextActionClicked", "mine.face", "mine.face.inspect");
+        Assert.IsNotNull(root.Q("exploration-node-" + face.Id), "Забой открылся.");
+        Assert.IsFalse(ExplorationService.IsBattleAvailable(campaign, scheme, lair));
+        Invoke(main, "OnTextNodeClicked", face.Id);
+        Invoke(main, "OnTextExploreClicked", face.Id);
         yield return Frames(5);
         StringAssert.Contains("сложенное аккуратно", root.Q<Label>("text-exploration-result").text);
-        Assert.AreEqual("75%", root.Q<Label>("text-exploration-progress-value").text);
     }
 
     [UnityTest]
-    public IEnumerator Sandbox_ListsPlaces_CampInAnyOrder_ResetIsClean()
+    public IEnumerator Sandbox_ListsPlaces_CampExplored_ResetIsClean()
     {
         yield return Load("ExplorationSandbox");
         MonoBehaviour main = Main();
@@ -245,28 +275,31 @@ public sealed class TextExplorationPlayModeTests
         Invoke(main, "OnSandboxExploreClicked");
         yield return Frames(10);
         GameState campaign = CampaignSession.Current;
+        ExplorationSchemeDefinition scheme = ExplorationCatalog.FindScheme("local.abandoned_camp");
         Assert.IsTrue((bool)Member(main, "IsTextExplorationOpen"), "Лагерь открыт тем же экраном.");
-        int gold = campaign.ArmyGold;
-        foreach (string stage in new[] { "camp.tether", "camp.awning", "camp.fire" })
+        for (int step = 0; step < 3; step++)
         {
-            Invoke(main, "OnTextNodeClicked", stage);
-            Invoke(main, "OnTextActionClicked", stage, "search");
+            ExplorationStageDefinition next = ExplorationService.VisibleStages(campaign, scheme)
+                .FirstOrDefault(s => ExplorationService.StageStatus(campaign, scheme, s) == ExplorationStageStatus.Unknown);
+            if (next == null)
+                break;
+            Invoke(main, "OnTextNodeClicked", next.Id);
+            Invoke(main, "OnTextExploreClicked", next.Id);
             yield return Frames(3);
+            Assert.AreEqual(ExplorationService.RowAt(campaign, scheme, next).Title, StageTitle(root), "После «Исследовать» точка подписана.");
         }
-        Assert.AreEqual(gold + 2, campaign.ArmyGold);
-        StringAssert.Contains("Вы ничего не нашли", root.Q<Label>("text-exploration-result").text);
+        string explored = Percent(campaign, scheme.Id);
+        Assert.AreNotEqual("0%", explored);
 
-        // Выйти и войти снова: результаты на месте.
         Invoke(main, "OnTextExitClicked");
         yield return Frames(3);
         Assert.AreEqual(DisplayStyle.Flex, root.Q("exploration-sandbox-screen").resolvedStyle.display);
         Invoke(main, "OnSandboxExploreClicked");
         yield return Frames(5);
-        Assert.AreEqual("50%", root.Q<Label>("text-exploration-progress-value").text);
+        Assert.AreEqual(explored, root.Q<Label>("text-exploration-progress-value").text, "Результаты на месте.");
         Invoke(main, "OnTextExitClicked");
         yield return Frames(3);
 
-        // Сброс: чистая сессия.
         Invoke(main, "OnSandboxResetClicked");
         yield return Frames(10);
         Invoke(main, "OnSandboxExploreClicked");

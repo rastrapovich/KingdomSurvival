@@ -5,80 +5,76 @@ using KingdomSurvival.UILayout;
 using UnityEngine;
 using UnityEngine.UIElements;
 
-// Текстовое исследование места (бриф 30.11.2026, канон §9.6, §28.3–28.8).
-// Слева — иллюстрация с кружками этапов и линиями маршрутов (снизу вверх:
-// вход внизу), справа — заголовок этапа, описание, риск, ограничения, итог,
-// реплики диалога и действия с ценой во времени. Клик по кружку только
-// выбирает этап; игровое действие — отдельной кнопкой. Пока экран открыт,
-// часы мира стоят (RefreshAutoTimeState); подтверждённое действие тратит
-// время обычным ходом часов (AdvanceLocalHours) — ровно указанную цену.
+// Текстовое исследование места (бриф 30.11.2026, канон §9.6, §28.3–28.8;
+// правки пользователя 30.11.2026; оформление «След фонаря»).
 //
-// Диалоги идут в правой панели: на время экрана элементы окна разговора
-// подменяются элементами панели (один владелец фокуса, та же сессия
-// диалога, те же эффекты и проверки). Схватка — прежний бой на месте
-// (BattleSandbox на поле old_mine_01): экран места с локальной картой
-// открывается только как хозяин боя, итог возвращается на схему.
+// Слева — рисунок вида места и случайная схема этой партии: вход у правого
+// края, точки деревом вверх и влево. Видны вход и точки за исследованными;
+// новая точка — «?». Справа — общее окно диалога в роли окна рассказчика:
+// место, прогресс, точка; у «?» — кнопка «Исследовать», после неё —
+// описание, что сделал отряд, итог и «Выйти». Сцены Базы диалогов идут в
+// том же окне обычным порядком. Клик по точке только выбирает её. Пока
+// экран открыт, часы мира стоят; действие тратит ровно показанную цену
+// обычным ходом часов (AdvanceLocalHours).
 //
-// Правила и состояние — ExplorationService (Core); здесь только показ и
-// команды. Композиция — UI Конструктор, экран «Исследование места».
+// Схватка — прежний бой на месте (BattleSandbox на поле вида): экран места с
+// локальной картой открывается только как хозяин боя, итог — на схему.
+// Правила и состояние — ExplorationService; здесь показ и команды.
+// Композиция рисунка, размер точки и толщина линий — UI Конструктор, экран
+// «Исследование места»; окно справа — экран «Диалог».
 public partial class PrototypeUIController
 {
+    private const string ExplorationOverlayClass = "narrative-dialogue-overlay--exploration";
+    private const string TextPanelContentName = "text-exploration-panel-content";
+    // Значки и маршруты «След фонаря» (Resources; растр в Git не хранится —
+    // без него остаётся прежний рисованный вид).
+    private const string ExplorationArtRoot = "ExplorationUI/";
+    // Видимая оправа значка — около 2/3 холста 144×144: холст больше точки.
+    private const float NodeArtScale = 1.5f;
+    private const float RingDegreesPerSecond = 60f;
+
     private VisualElement textScreen;
     private VisualElement textArtColumn;
     private VisualElement textArt;
     private VisualElement textRoutes;
     private VisualElement textNodes;
-    private Label textArtNote;
-    private Label textPlaceLabel;
     private Label textTimeLabel;
-    private VisualElement textProgressFill;
-    private Label textProgressValue;
-    private Label textStageTitle;
-    private ScrollView textScroll;
-    private Label textDescription;
-    private Label textRisk;
-    private Label textLimit;
-    private Label textResult;
-    private VisualElement textDialogue;
-    private VisualElement textPortrait;
-    private Label textPortraitPlaceholder;
-    private Label textSpeaker;
-    private Label textRole;
-    private VisualElement textDialogueHistory;
-    private VisualElement textDialogueChoices;
-    private VisualElement textActions;
-    private Button textExitButton;
-    private VisualElement textCheckTooltip;
     private bool textUiBound;
 
     private GameState textBoundState;
     private ExplorationSchemeDefinition textScheme;
     private bool textScreenShown;
+    // Окно диалога сейчас показывает место (а не сцену разговора).
+    private bool textPanelShown;
     private readonly Dictionary<string, Button> textNodeButtons = new Dictionary<string, Button>();
-    private readonly List<KeyValuePair<Vector2, Vector2>> textRouteSegments = new List<KeyValuePair<Vector2, Vector2>>();
     private Color textRouteColor = new Color(0.92f, 0.82f, 0.58f, 0.85f);
     private float textRouteWidth = 4f;
+    private float textNodeDiameter = 28f;
     private Rect textImageRect;
-    private Texture2D textFallbackBackground;
-    // Подтверждение схватки: показано предупреждение (этап|действие).
-    private string textConfirmKey;
-    // Итог сцены ждёт закрытия разговора: время — обычным ходом часов.
+    private string textRouteSignature;
     private ExplorationOutcome textDeferredOutcome;
     private bool textBattleLaunchRequested;
     private bool textBattleHosting;
+    // Последние донесения действия (деньги, находка) — строкой под итогом.
     private string textNotice;
 
     private VisualTreeAsset textNodeTemplate;
-    private VisualTreeAsset textActionTemplate;
+    private readonly Dictionary<string, Texture2D> explorationArt = new Dictionary<string, Texture2D>();
+
+    // Вращение кольца выбранной точки (реальное время UI, не часы игры).
+    private IVisualElementScheduledItem textRingTicker;
+    private string textRingStageId;
+    private float textRingStart;
 
     public bool IsTextExplorationOpen => textScreenShown && textScheme != null;
+
+    // Окно диалога над схемой: без затемнения, клики мимо панели — по рисунку.
+    private bool IsNarrativeOverExploration => IsTextExplorationOpen && !textBattleHosting;
 
     // ------------------------------------------------------------------
     // Вход
     // ------------------------------------------------------------------
 
-    // Из единой точки входа в место (TryOpenLocationInteraction). True — у
-    // места есть текстовая схема (отряд вошёл или остался снаружи с причиной).
     private bool TryEnterTextExploration(LocationData location)
     {
         if (gameState == null || location == null)
@@ -97,7 +93,6 @@ public partial class PrototypeUIController
         List<string> errors = ValidateScheme(scheme);
         if (errors.Count > 0)
         {
-            // Безопасный выход: данные места неверны — отряд остаётся снаружи.
             Debug.LogError("Исследование места «" + scheme.DisplayName + "» с ошибками данных:\n" + string.Join("\n", errors));
             AddReport("Место «" + scheme.DisplayName + "» сейчас недоступно: ошибка данных.");
             return true;
@@ -151,7 +146,6 @@ public partial class PrototypeUIController
         if (textScheme == null)
             return;
 
-        // Схватка: поле места — хозяин боя; схема ждёт итога.
         if (textBattleHosting)
         {
             if (!IsLocalScreenOpen || (!IsLocalBattleRunning && !localBattleRequested && localPendingEncounter == null))
@@ -161,6 +155,8 @@ public partial class PrototypeUIController
         SetTextScreenVisible(true);
 
         bool dialogue = IsNarrativeDialogueActive;
+        if (dialogue)
+            textPanelShown = false;
         if (!dialogue && !HasBlockingModalWork())
         {
             if (textDeferredOutcome != null)
@@ -176,15 +172,17 @@ public partial class PrototypeUIController
                 return;
             }
         }
+        // Сцена закончилась и закрыла окно — окно снова показывает место.
+        if (!dialogue && (!textPanelShown || narrativeDialogueOverlay == null ||
+                          narrativeDialogueOverlay.style.display == DisplayStyle.None ||
+                          narrativeHistoryContainer?.Q(TextPanelContentName) == null))
+            RefreshTextExploration();
 
-        if (textTimeLabel != null)
+        if (textTimeLabel != null && textPanelShown)
         {
             ContinuousClockSnapshot clock = ContinuousSimulationSystem.GetClock(gameState);
             textTimeLabel.text = "День " + clock.Day + " · " + ContinuousSimulationSystem.FormatClock(clock.HourOfDay);
         }
-        bool showPanelText = !dialogue;
-        textActions.style.display = showPanelText ? DisplayStyle.Flex : DisplayStyle.None;
-        textExitButton.SetEnabled(!dialogue && !ExplorationService.HasPending(gameState));
         LayoutTextArt();
     }
 
@@ -197,8 +195,15 @@ public partial class PrototypeUIController
         {
             textScreen.style.display = display;
             if (visible)
+            {
                 textScreen.BringToFront();
+                narrativeDialogueOverlay?.BringToFront();
+            }
         }
+        if (visible && IsTextExplorationOpen)
+            textRingTicker?.Resume();
+        else
+            textRingTicker?.Pause();
     }
 
     // ------------------------------------------------------------------
@@ -217,38 +222,13 @@ public partial class PrototypeUIController
         textArt = BindRequiredElement<VisualElement>(textScreen, screen, "text-exploration-art");
         textRoutes = BindRequiredElement<VisualElement>(textScreen, screen, "text-exploration-routes");
         textNodes = BindRequiredElement<VisualElement>(textScreen, screen, "text-exploration-nodes");
-        textArtNote = BindRequiredElement<Label>(textScreen, screen, "text-exploration-art-note");
-        textPlaceLabel = BindRequiredElement<Label>(textScreen, screen, "text-exploration-place");
-        textTimeLabel = BindRequiredElement<Label>(textScreen, screen, "text-exploration-time");
-        textProgressFill = BindRequiredElement<VisualElement>(textScreen, screen, "text-exploration-progress-fill");
-        textProgressValue = BindRequiredElement<Label>(textScreen, screen, "text-exploration-progress-value");
-        textStageTitle = BindRequiredElement<Label>(textScreen, screen, "text-exploration-stage-title");
-        textScroll = BindRequiredElement<ScrollView>(textScreen, screen, "text-exploration-text");
-        textDescription = BindRequiredElement<Label>(textScreen, screen, "text-exploration-description");
-        textRisk = BindRequiredElement<Label>(textScreen, screen, "text-exploration-risk");
-        textLimit = BindRequiredElement<Label>(textScreen, screen, "text-exploration-limit");
-        textResult = BindRequiredElement<Label>(textScreen, screen, "text-exploration-result");
-        textDialogue = BindRequiredElement<VisualElement>(textScreen, screen, "text-exploration-dialogue");
-        textPortrait = BindRequiredElement<VisualElement>(textScreen, screen, "text-exploration-portrait");
-        textPortraitPlaceholder = BindRequiredElement<Label>(textScreen, screen, "text-exploration-portrait-placeholder");
-        textSpeaker = BindRequiredElement<Label>(textScreen, screen, "text-exploration-speaker");
-        textRole = BindRequiredElement<Label>(textScreen, screen, "text-exploration-role");
-        textDialogueHistory = BindRequiredElement<VisualElement>(textScreen, screen, "text-exploration-dialogue-history");
-        textDialogueChoices = BindRequiredElement<VisualElement>(textScreen, screen, "text-exploration-dialogue-choices");
-        textActions = BindRequiredElement<VisualElement>(textScreen, screen, "text-exploration-actions");
-        textExitButton = BindRequiredElement<Button>(textScreen, screen, "text-exploration-exit-button");
-        textCheckTooltip = BindRequiredElement<VisualElement>(textScreen, screen, "text-exploration-check-tooltip");
-        if (textArtColumn == null || textArt == null || textRoutes == null || textNodes == null || textArtNote == null ||
-            textPlaceLabel == null || textTimeLabel == null || textProgressFill == null || textProgressValue == null ||
-            textStageTitle == null || textScroll == null || textDescription == null || textRisk == null || textLimit == null ||
-            textResult == null || textDialogue == null || textPortrait == null || textPortraitPlaceholder == null ||
-            textSpeaker == null || textRole == null || textDialogueHistory == null || textDialogueChoices == null ||
-            textActions == null || textExitButton == null || textCheckTooltip == null)
+        if (textArtColumn == null || textArt == null || textRoutes == null || textNodes == null)
             return;
 
-        textExitButton.clicked += OnTextExitClicked;
-        textRoutes.generateVisualContent += DrawTextRoutes;
+        textRoutes.generateVisualContent += DrawTextRoutesFallback;
         textArtColumn.RegisterCallback<GeometryChangedEvent>(_ => LayoutTextArt());
+        textRingTicker = textScreen.schedule.Execute(TickTextRing).Every(16);
+        textRingTicker.Pause();
         textScreen.style.display = DisplayStyle.None;
         textUiBound = true;
     }
@@ -261,20 +241,20 @@ public partial class PrototypeUIController
             return;
         textScheme = scheme;
         textBoundState = gameState;
-        textConfirmKey = null;
         textDeferredOutcome = null;
         textBattleLaunchRequested = false;
         textBattleHosting = false;
         textNotice = null;
+        textRouteSignature = null;
+        textRingStageId = null;
 
         Texture2D background = ExplorationDatabaseAsset.LoadBackground(scheme) ?? LayoutArtDefinition()?.Texture;
-        textArt.style.backgroundImage = new StyleBackground(background != null ? background : FallbackExplorationBackground());
-        textArtNote.text = background == null ? "технический фон — рисунка места ещё нет" : string.Empty;
-        textPlaceLabel.text = scheme.DisplayName.ToUpperInvariant();
+        textArt.style.backgroundImage = background != null ? new StyleBackground(background) : new StyleBackground((Texture2D)null);
+        textArt.style.backgroundColor = background != null ? new Color(0f, 0f, 0f, 0f) : new Color(0.13f, 0.12f, 0.1f);
 
         textNodes.Clear();
+        textRoutes.Clear();
         textNodeButtons.Clear();
-        DockNarrativeIntoExploration();
         textScreenShown = true;
         SetTextScreenVisible(true);
         ContinuousSimulationSystem.SetPaused(gameState, true);
@@ -284,18 +264,18 @@ public partial class PrototypeUIController
 
     private void CloseTextExplorationScreen()
     {
-        if (IsNarrativeDialogueActive && narrativeDocked)
+        if (IsNarrativeDialogueActive)
             CloseNarrativeDialogue();
-        UndockNarrativeFromExploration();
+        HideTextPanel();
         textScheme = null;
         textBoundState = null;
         textScreenShown = false;
-        textConfirmKey = null;
         textDeferredOutcome = null;
         textBattleLaunchRequested = false;
         textBattleHosting = false;
+        textRingStageId = null;
         textNodes?.Clear();
-        textActions?.Clear();
+        textRoutes?.Clear();
         textNodeButtons.Clear();
         SetTextScreenVisible(false);
     }
@@ -307,7 +287,7 @@ public partial class PrototypeUIController
     }
 
     // ------------------------------------------------------------------
-    // Левая часть: рисунок, кружки, связи
+    // Левая часть: рисунок, точки, маршруты
     // ------------------------------------------------------------------
 
     private static UILayoutScreenDefinition ExplorationLayoutScreen()
@@ -318,33 +298,28 @@ public partial class PrototypeUIController
 
     private static UILayoutElementDefinition LayoutArtDefinition() => ExplorationLayoutScreen()?.FindElement(UILayoutExplorationArt.ArtElementId);
 
-    private Texture2D FallbackExplorationBackground()
+    private Texture2D ExplorationArtTexture(string path)
     {
-        if (textFallbackBackground != null)
-            return textFallbackBackground;
-        // Сменяемый технический фон: тёмный склон и светлее у низа (вход).
-        const int width = 96;
-        const int height = 64;
-        textFallbackBackground = new Texture2D(width, height, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, name = "ExplorationFallback" };
-        for (int y = 0; y < height; y++)
+        if (!explorationArt.TryGetValue(path, out Texture2D texture))
         {
-            for (int x = 0; x < width; x++)
-            {
-                float v = y / (float)(height - 1);
-                float noise = Mathf.PerlinNoise(x * 0.09f, y * 0.09f) * 0.06f;
-                float shade = Mathf.Lerp(0.2f, 0.09f, v) + noise;
-                textFallbackBackground.SetPixel(x, y, new Color(shade * 1.05f, shade, shade * 0.86f, 1f));
-            }
+            texture = Resources.Load<Texture2D>(ExplorationArtRoot + path);
+            explorationArt[path] = texture;
         }
-        textFallbackBackground.Apply();
-        return textFallbackBackground;
+        return texture;
     }
 
-    // Рамка рисунка по UI Конструктору; кружки и линии — в долях рисунка.
+    private Vector2 StagePoint(ExplorationStageDefinition stage)
+    {
+        (float x, float y) = ExplorationService.Position(gameState, textScheme, stage);
+        return new Vector2(x, y);
+    }
+
+    // Рамка рисунка по UI Конструктору; точки и линии — в долях рисунка.
     private void LayoutTextArt()
     {
         if (!IsTextExplorationOpen || textArtColumn == null)
             return;
+        FitArtColumnToDialoguePanel();
         Vector2 frame = new Vector2(textArtColumn.contentRect.width, textArtColumn.contentRect.height);
         if (frame.x < 1f || frame.y < 1f)
             return;
@@ -361,23 +336,25 @@ public partial class PrototypeUIController
         UILayoutElementDefinition art = layout?.FindElement(UILayoutExplorationArt.ArtElementId);
         UILayoutElementDefinition node = layout?.FindElement(UILayoutExplorationArt.NodeElementId);
         UILayoutElementDefinition route = layout?.FindElement(UILayoutExplorationArt.RouteElementId);
-        float diameter = (node != null && node.Rect.width > 0f ? node.Rect.width : 56f) * resolution;
+        float diameter = (node != null && node.Rect.width > 0f ? node.Rect.width : 28f) * resolution;
         if (route != null)
         {
             textRouteColor = route.Tint;
             textRouteWidth = Mathf.Max(1f, (route.Rect.height > 0f ? route.Rect.height : 4f) * resolution);
         }
 
-        List<ExplorationStageDefinition> visible = ExplorationService.VisibleStages(gameState, textScheme);
         List<Vector2> points = new List<Vector2>();
-        foreach (ExplorationStageDefinition stage in visible)
-            points.Add(new Vector2(stage.X, stage.Y));
+        foreach (ExplorationStageDefinition stage in ExplorationService.VisibleStages(gameState, textScheme))
+            points.Add(StagePoint(stage));
         Vector2 offset = art != null ? new Vector2(art.ImageOffset.x * resolution, art.ImageOffset.y * resolution) : Vector2.zero;
+        // Запас — на кольцо выбора: оно шире точки и не должно обрезаться.
         Rect rect = UILayoutExplorationArt.Fit(frame, ImageAspect(), art != null ? art.ImageMode : UILayoutImageMode.Cover,
-            art != null ? art.ImageScale : 1f, offset, points, diameter);
+            art != null ? art.ImageScale : 1f, offset, points, diameter * NodeArtScale);
         if (rect.width < 1f)
             return;
 
+        bool resized = rect != textImageRect || !Mathf.Approximately(diameter, textNodeDiameter);
+        textNodeDiameter = diameter;
         if (rect != textImageRect)
         {
             textImageRect = rect;
@@ -386,61 +363,162 @@ public partial class PrototypeUIController
             textArt.style.width = rect.width;
             textArt.style.height = rect.height;
         }
+        float artSize = diameter * NodeArtScale;
         foreach (KeyValuePair<string, Button> entry in textNodeButtons)
         {
-            entry.Value.style.width = diameter;
-            entry.Value.style.height = diameter;
-            entry.Value.style.marginLeft = -diameter / 2f;
-            entry.Value.style.marginTop = -diameter / 2f;
-            entry.Value.Q<Label>("exploration-node-icon").style.fontSize = Mathf.Max(10f, diameter * 0.36f);
+            Button button = entry.Value;
+            button.style.width = diameter;
+            button.style.height = diameter;
+            button.style.marginLeft = -diameter / 2f;
+            button.style.marginTop = -diameter / 2f;
+            foreach (string part in new[] { "exploration-node-body", "exploration-node-ring" })
+            {
+                VisualElement layer = button.Q(part);
+                if (layer == null)
+                    continue;
+                layer.style.width = artSize;
+                layer.style.height = artSize;
+                layer.style.left = (diameter - artSize) / 2f;
+                layer.style.top = (diameter - artSize) / 2f;
+            }
+            button.Q<Label>("exploration-node-icon").style.fontSize = Mathf.Max(9f, diameter * 0.42f);
         }
-        RebuildTextRoutes();
+        RebuildTextRoutes(resized);
     }
 
     private float ImageAspect()
     {
         Texture background = textArt?.resolvedStyle.backgroundImage.texture;
-        if (background != null && background != textFallbackBackground && background.height > 0)
+        if (background != null && background.height > 0)
             return background.width / (float)background.height;
         return textScheme != null && textScheme.ImageAspect > 0f ? textScheme.ImageAspect : 1.5f;
     }
 
-    private void RebuildTextRoutes()
+    // Маршрут: подложка, повторяемые штрихи, сужающийся конец и стрелка по
+    // направлению «предыдущая точка → эта». Оливковый — к пройденной точке,
+    // светлый — к выбранной, охристый — к остальным. Без картинок «Следа
+    // фонаря» — рисованные линии (DrawTextRoutesFallback).
+    private void RebuildTextRoutes(bool force)
     {
-        textRouteSegments.Clear();
         if (textScheme == null || textImageRect.width < 1f)
             return;
-        Vector2 size = textImageRect.size;
+        string selected = gameState.LocalExploration.TextSelectedStageId;
+        List<(ExplorationStageDefinition From, ExplorationStageDefinition To, ExplorationStageStatus Status)> links =
+            new List<(ExplorationStageDefinition, ExplorationStageDefinition, ExplorationStageStatus)>();
+        System.Text.StringBuilder signature = new System.Text.StringBuilder();
         foreach (ExplorationStageDefinition stage in ExplorationService.VisibleStages(gameState, textScheme))
         {
-            foreach (string fromId in stage.LinkedFrom)
+            ExplorationStageDefinition from = ExplorationService.ParentOf(gameState, textScheme, stage);
+            if (from == null || !ExplorationService.IsStageVisible(gameState, textScheme, from))
+                continue;
+            ExplorationStageStatus status = ExplorationService.StageStatus(gameState, textScheme, stage);
+            links.Add((from, stage, status));
+            signature.Append(stage.Id).Append((int)status).Append(stage.Id == selected ? "*" : "").Append(';');
+        }
+        string key = signature + "|" + textImageRect + "|" + textRouteWidth + "|" + textNodeDiameter;
+        if (!force && key == textRouteSignature)
+            return;
+        textRouteSignature = key;
+        textRoutes.Clear();
+
+        Texture2D underlay = ExplorationArtTexture("Routes/route_underlay");
+        bool art = underlay != null && ExplorationArtTexture("Routes/route_unexplored_tile") != null;
+        textRoutes.userData = art ? null : links;
+        if (art)
+        {
+            foreach ((ExplorationStageDefinition from, ExplorationStageDefinition to, ExplorationStageStatus status) in links)
             {
-                ExplorationStageDefinition from = textScheme.FindStage(fromId);
-                if (from == null || !ExplorationService.IsStageVisible(gameState, textScheme, from))
+                string tone = to.Id == selected ? "selected" : status == ExplorationStageStatus.Completed ? "explored" : "unexplored";
+                VisualElement segment = BuildRouteSegment(StagePoint(from), StagePoint(to), tone);
+                if (segment == null)
                     continue;
-                textRouteSegments.Add(new KeyValuePair<Vector2, Vector2>(
-                    new Vector2(from.X * size.x, from.Y * size.y), new Vector2(stage.X * size.x, stage.Y * size.y)));
+                if (status == ExplorationStageStatus.Locked)
+                    segment.style.opacity = 0.6f;
+                textRoutes.Add(segment);
             }
         }
         textRoutes.MarkDirtyRepaint();
     }
 
-    private void DrawTextRoutes(MeshGenerationContext context)
+    private VisualElement BuildRouteSegment(Vector2 fromPoint, Vector2 toPoint, string tone)
     {
-        if (textRouteSegments.Count == 0)
+        Vector2 size = textImageRect.size;
+        Vector2 a = new Vector2(fromPoint.x * size.x, fromPoint.y * size.y);
+        Vector2 b = new Vector2(toPoint.x * size.x, toPoint.y * size.y);
+        Vector2 direction = b - a;
+        float full = direction.magnitude;
+        // Линия не заходит в центр значков: обрезаем у оправы.
+        float trim = textNodeDiameter * 0.55f;
+        float length = full - trim * 2f;
+        if (length < 4f)
+            return null;
+        direction /= full;
+        Vector2 start = a + direction * trim;
+        // Видимая толщина штриха в PNG — около 4 px из 24; route.height в
+        // Конструкторе задаёт именно её.
+        float k = textRouteWidth / 4f;
+        float height = 24f * k;
+
+        VisualElement segment = new VisualElement { pickingMode = PickingMode.Ignore, name = "exploration-route" };
+        segment.AddToClassList("exploration-route");
+        segment.AddToClassList("exploration-route--" + tone);
+        segment.style.position = Position.Absolute;
+        segment.style.left = start.x;
+        segment.style.top = start.y - height / 2f;
+        segment.style.width = length;
+        segment.style.height = height;
+        segment.style.transformOrigin = new TransformOrigin(new Length(0f), new Length(50f, LengthUnit.Percent));
+        segment.style.rotate = new Rotate(new Angle(Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg, AngleUnit.Degree));
+        segment.style.opacity = Mathf.Clamp01(textRouteColor.a / 0.85f);
+
+        void Layer(string texture, float left, float width, float layerHeight, bool tile)
+        {
+            VisualElement layer = new VisualElement { pickingMode = PickingMode.Ignore };
+            layer.style.position = Position.Absolute;
+            layer.style.left = left;
+            layer.style.width = width;
+            layer.style.height = layerHeight;
+            layer.style.top = (height - layerHeight) / 2f;
+            layer.style.backgroundImage = new StyleBackground(ExplorationArtTexture(texture));
+            if (tile)
+            {
+                layer.style.backgroundRepeat = new BackgroundRepeat(Repeat.Repeat, Repeat.NoRepeat);
+                layer.style.backgroundSize = new BackgroundSize(new Length(128f * k), new Length(layerHeight));
+                layer.style.backgroundPositionX = new BackgroundPosition(BackgroundPositionKeyword.Left);
+            }
+            segment.Add(layer);
+        }
+
+        float tail = Mathf.Min(56f * k, length * 0.4f);
+        Layer("Routes/route_underlay", 0f, length, height, false);
+        Layer("Routes/route_" + tone + "_tile", 0f, length - tail, height, true);
+        Layer("Routes/route_" + tone + "_tail", length - tail, tail, height, false);
+        float arrowWidth = 40f * k;
+        if (length > arrowWidth * 3f)
+            Layer("Routes/route_" + tone + "_arrow", length / 2f - arrowWidth / 2f, arrowWidth, 32f * k, false);
+        return segment;
+    }
+
+    // Запасной вид без картинок: тёмная подложка и светлая линия.
+    private void DrawTextRoutesFallback(MeshGenerationContext context)
+    {
+        if (!(textRoutes.userData is List<(ExplorationStageDefinition From, ExplorationStageDefinition To, ExplorationStageStatus Status)> links) ||
+            links.Count == 0 || textImageRect.width < 1f)
             return;
         Painter2D painter = context.painter2D;
         painter.lineCap = LineCap.Round;
-        // Подложка темнее линии: проход читается и на светлом камне.
+        Vector2 size = textImageRect.size;
         for (int pass = 0; pass < 2; pass++)
         {
             painter.strokeColor = pass == 0 ? new Color(0f, 0f, 0f, 0.55f * textRouteColor.a) : textRouteColor;
             painter.lineWidth = pass == 0 ? textRouteWidth + 3f : textRouteWidth;
-            foreach (KeyValuePair<Vector2, Vector2> segment in textRouteSegments)
+            foreach ((ExplorationStageDefinition from, ExplorationStageDefinition to, ExplorationStageStatus _) in links)
             {
+                Vector2 a = StagePoint(from);
+                Vector2 b = StagePoint(to);
                 painter.BeginPath();
-                painter.MoveTo(segment.Key);
-                painter.LineTo(segment.Value);
+                painter.MoveTo(new Vector2(a.x * size.x, a.y * size.y));
+                painter.LineTo(new Vector2(b.x * size.x, b.y * size.y));
                 painter.Stroke();
             }
         }
@@ -457,8 +535,6 @@ public partial class PrototypeUIController
         string stageId = stage.Id;
         button.name = "exploration-node-" + stage.Id;
         button.style.position = Position.Absolute;
-        button.style.left = Length.Percent(stage.X * 100f);
-        button.style.top = Length.Percent(stage.Y * 100f);
         button.clicked += () => OnTextNodeClicked(stageId);
         textNodes.Add(button);
         textNodeButtons[stage.Id] = button;
@@ -468,10 +544,9 @@ public partial class PrototypeUIController
     private void RefreshTextNodes()
     {
         string selected = gameState.LocalExploration.TextSelectedStageId;
+        bool art = ExplorationArtTexture("Nodes/node_unexplored") != null;
         foreach (ExplorationStageDefinition stage in textScheme.Stages)
         {
-            if (stage == null)
-                continue;
             ExplorationStageStatus status = ExplorationService.StageStatus(gameState, textScheme, stage);
             if (status == ExplorationStageStatus.Hidden)
             {
@@ -487,105 +562,285 @@ public partial class PrototypeUIController
             if (button == null)
                 continue;
             bool entry = ExplorationService.IsEntry(textScheme, stage);
-            button.style.left = Length.Percent(stage.X * 100f);
-            button.style.top = Length.Percent(stage.Y * 100f);
+            bool isSelected = stage.Id == selected;
+            bool battle = ExplorationService.IsBattleAvailable(gameState, textScheme, stage);
+            Vector2 point = StagePoint(stage);
+            button.style.left = Length.Percent(point.x * 100f);
+            button.style.top = Length.Percent(point.y * 100f);
+            button.EnableInClassList("exploration-node--art", art);
             button.EnableInClassList("exploration-node--entry", entry);
+            button.EnableInClassList("exploration-node--unknown", status == ExplorationStageStatus.Unknown);
             button.EnableInClassList("exploration-node--available", status == ExplorationStageStatus.Available);
             button.EnableInClassList("exploration-node--done", status == ExplorationStageStatus.Completed);
             button.EnableInClassList("exploration-node--locked", status == ExplorationStageStatus.Locked);
-            button.EnableInClassList("exploration-node--selected", stage.Id == selected);
-            button.Q<Label>("exploration-node-name").text = stage.DisplayShortName;
-            button.Q<Label>("exploration-node-icon").text = !string.IsNullOrEmpty(stage.Icon) ? stage.Icon
+            button.EnableInClassList("exploration-node--enemy", battle);
+            button.EnableInClassList("exploration-node--selected", isSelected);
+            button.Q<Label>("exploration-node-name").text = status == ExplorationStageStatus.Unknown
+                ? "?"
+                : ExplorationService.StageTitle(gameState, textScheme, stage);
+
+            // Знак: вход — дверь; доступный бой — череп; пройдена — галочка;
+            // закрыта — свой знак; «?» — неисследованная; выбранная
+            // доступная — светлый центр.
+            string body = entry ? "node_entrance"
+                : battle ? "node_enemy_slate"
+                : status == ExplorationStageStatus.Completed ? "node_explored"
+                : status == ExplorationStageStatus.Locked ? "node_locked"
+                : status == ExplorationStageStatus.Available && isSelected ? "node_selected_body"
+                : "node_unexplored";
+            VisualElement bodyLayer = button.Q("exploration-node-body");
+            VisualElement ringLayer = button.Q("exploration-node-ring");
+            Texture2D bodyTexture = ExplorationArtTexture("Nodes/" + body);
+            if (bodyLayer != null)
+            {
+                bodyLayer.style.backgroundImage = bodyTexture != null ? new StyleBackground(bodyTexture) : new StyleBackground((Texture2D)null);
+                bodyLayer.style.display = bodyTexture != null ? DisplayStyle.Flex : DisplayStyle.None;
+            }
+            if (ringLayer != null)
+            {
+                Texture2D ring = ExplorationArtTexture("Nodes/selected_ring");
+                ringLayer.style.backgroundImage = ring != null ? new StyleBackground(ring) : new StyleBackground((Texture2D)null);
+                if (!isSelected)
+                    ringLayer.style.rotate = new Rotate(new Angle(0f));
+            }
+            string glyph = status == ExplorationStageStatus.Unknown ? "?"
                 : entry ? "⌂"
+                : battle ? "☠"
                 : status == ExplorationStageStatus.Completed ? "✓"
                 : status == ExplorationStageStatus.Locked ? "–"
                 : "•";
+            Label icon = button.Q<Label>("exploration-node-icon");
+            icon.text = glyph;
+            // С картинкой знак уже нарисован; текстовым остаётся только «?».
+            icon.style.display = !art || status == ExplorationStageStatus.Unknown ? DisplayStyle.Flex : DisplayStyle.None;
+        }
+        if (textRingStageId != selected)
+        {
+            textRingStageId = selected;
+            textRingStart = Time.realtimeSinceStartup;
         }
     }
 
+    // Одно кольцо крутится по часовой: 60°/с, от 0° при новом выборе.
+    private void TickTextRing()
+    {
+        if (!IsTextExplorationOpen || textBattleHosting || string.IsNullOrEmpty(textRingStageId) ||
+            !textNodeButtons.TryGetValue(textRingStageId, out Button button))
+            return;
+        VisualElement ring = button.Q("exploration-node-ring");
+        if (ring == null)
+            return;
+        float angle = (Time.realtimeSinceStartup - textRingStart) * RingDegreesPerSecond % 360f;
+        ring.style.rotate = new Rotate(new Angle(angle, AngleUnit.Degree));
+    }
+
     // ------------------------------------------------------------------
-    // Правая часть
+    // Правая часть: окно рассказчика (общее окно диалога)
     // ------------------------------------------------------------------
+
+    private void EnterExplorationOverlayMode()
+    {
+        if (narrativeDialogueOverlay == null)
+            return;
+        narrativeDialogueOverlay.AddToClassList(ExplorationOverlayClass);
+        narrativeDialogueOverlay.pickingMode = PickingMode.Ignore;
+        narrativeDialogueOverlay.style.backgroundColor = new Color(0f, 0f, 0f, 0f);
+    }
+
+    private void LeaveExplorationOverlayMode()
+    {
+        if (narrativeDialogueOverlay == null)
+            return;
+        narrativeDialogueOverlay.RemoveFromClassList(ExplorationOverlayClass);
+        narrativeDialogueOverlay.pickingMode = PickingMode.Position;
+        narrativeDialogueOverlay.style.backgroundColor = StyleKeyword.Null;
+    }
+
+    private void HideTextPanel()
+    {
+        if (textPanelShown && !IsNarrativeDialogueActive && narrativeDialogueOverlay != null)
+        {
+            narrativeHistoryContainer?.Clear();
+            narrativeChoicesContainer?.Clear();
+            narrativeDialogueOverlay.style.display = DisplayStyle.None;
+            if (narrativePortrait != null)
+                narrativePortrait.style.display = DisplayStyle.Flex;
+        }
+        textPanelShown = false;
+        textTimeLabel = null;
+        LeaveExplorationOverlayMode();
+    }
 
     private void RefreshTextExploration()
     {
         if (!IsTextExplorationOpen || gameState?.LocalExploration == null)
             return;
         RefreshTextNodes();
-
-        float progress = ExplorationService.Progress(gameState, textScheme);
-        textProgressFill.style.width = Length.Percent(progress * 100f);
-        textProgressValue.text = Mathf.RoundToInt(progress * 100f) + "%";
-
-        ExplorationStageDefinition stage = textScheme.FindStage(gameState.LocalExploration.TextSelectedStageId) ?? textScheme.EntryStage;
-        textStageTitle.text = stage.Title;
-        textDescription.text = stage.Description;
-        SetTextLabel(textRisk, stage.RiskText);
-        SetTextLabel(textLimit, stage.LimitText);
-        string result = ExplorationService.StageResultText(gameState, textScheme, stage);
-        if (!string.IsNullOrWhiteSpace(textNotice))
-            result = string.IsNullOrWhiteSpace(result) ? textNotice : result + "\n\n" + textNotice;
-        if (ExplorationService.IsEntry(textScheme, stage) && ExplorationService.IsFullyExplored(gameState, textScheme))
-            result = string.IsNullOrWhiteSpace(result) ? "Место исследовано полностью." : result;
-        SetTextLabel(textResult, result);
-        RefreshTextActions(stage);
+        if (!IsNarrativeDialogueActive && !textBattleHosting)
+            RenderTextPanel();
         LayoutTextArt();
     }
 
-    private static void SetTextLabel(Label label, string text)
+    // Рассказчик: имя и портрет из базы исследования, иначе — рассказчик Базы диалогов.
+    private void ApplyExplorationNarrator()
     {
-        label.text = text ?? string.Empty;
-        label.style.display = string.IsNullOrWhiteSpace(text) ? DisplayStyle.None : DisplayStyle.Flex;
+        ExplorationDatabaseAsset database = ExplorationDatabaseAsset.Load();
+        string name = database != null && !string.IsNullOrWhiteSpace(database.narratorName) ? database.narratorName : "Рассказчик";
+        Sprite portrait = database != null ? database.narratorPortrait : null;
+        if (portrait == null)
+            portrait = narrativeDialogueDatabase?.FindSpeaker("narrator")?.Portrait;
+        if (narrativeSpeakerLabel != null)
+            narrativeSpeakerLabel.text = name;
+        if (narrativeRoleLabel != null)
+            narrativeRoleLabel.text = string.Empty;
+        if (narrativePortrait != null)
+        {
+            narrativePortrait.style.backgroundImage = portrait != null ? new StyleBackground(portrait) : new StyleBackground((Texture2D)null);
+            narrativePortrait.style.unityBackgroundScaleMode = ScaleMode.ScaleAndCrop;
+            narrativePortrait.style.display = portrait != null ? DisplayStyle.Flex : DisplayStyle.None;
+        }
+        if (narrativePortraitPlaceholder != null)
+            narrativePortraitPlaceholder.style.display = DisplayStyle.None;
     }
 
-    private Button AddTextActionButton(string label, string cost, System.Action onClick, params string[] classes)
+    private void RenderTextPanel()
     {
-        textActionTemplate ??= Resources.Load<VisualTreeAsset>("Templates/ExplorationActionButton");
-        Button button = InstantiateFlatTemplate<Button>(textActionTemplate, "exploration-action");
+        if (narrativeDialogueOverlay == null || narrativeHistoryContainer == null || narrativeChoicesContainer == null)
+            return;
+        EnterExplorationOverlayMode();
+        ApplyExplorationNarrator();
+        ExplorationStageDefinition stage = textScheme.FindStage(gameState.LocalExploration.TextSelectedStageId) ?? textScheme.EntryStage;
+        ExplorationSituationDefinition row = ExplorationService.RowAt(gameState, textScheme, stage);
+        ExplorationStageStatus status = ExplorationService.StageStatus(gameState, textScheme, stage);
+        bool unknown = status == ExplorationStageStatus.Unknown;
+
+        narrativeHistoryContainer.Clear();
+        VisualElement content = new VisualElement { name = TextPanelContentName };
+        content.AddToClassList("text-exploration-panel-content");
+
+        VisualElement header = new VisualElement();
+        header.AddToClassList("text-exploration-header");
+        header.Add(PanelLabel("text-exploration-place", textScheme.DisplayName.ToUpperInvariant(), "text-exploration-place"));
+        textTimeLabel = PanelLabel("text-exploration-time", string.Empty, "text-exploration-time");
+        header.Add(textTimeLabel);
+        content.Add(header);
+
+        float progress = ExplorationService.Progress(gameState, textScheme);
+        VisualElement progressRow = new VisualElement();
+        progressRow.AddToClassList("text-exploration-progress");
+        progressRow.Add(PanelLabel("text-exploration-progress-label", "Исследовано", "text-exploration-progress-label"));
+        VisualElement bar = new VisualElement();
+        bar.AddToClassList("text-exploration-progress-bar");
+        VisualElement fill = new VisualElement();
+        fill.AddToClassList("text-exploration-progress-fill");
+        fill.style.width = Length.Percent(progress * 100f);
+        bar.Add(fill);
+        progressRow.Add(bar);
+        progressRow.Add(PanelLabel("text-exploration-progress-value", Mathf.RoundToInt(progress * 100f) + "%", "text-exploration-progress-value"));
+        content.Add(progressRow);
+
+        content.Add(PanelLabel("text-exploration-stage-title", ExplorationService.StageTitle(gameState, textScheme, stage), "text-exploration-stage-title"));
+        // Описание → что сделал отряд → итог.
+        AddPanelText(content, "text-exploration-description", ExplorationService.StageDescription(gameState, textScheme, stage), null);
+        if (!unknown && row != null)
+        {
+            if (ExplorationService.HasActed(gameState, textScheme, stage))
+            {
+                content.Add(PanelLabel("text-exploration-player", "— " + ExplorationService.ActionLabel(row), "narrative-dialogue-history-player"));
+                AddPanelText(content, "text-exploration-result", ExplorationService.StageResultText(gameState, textScheme, stage), "text-exploration-result");
+            }
+            if (ExplorationService.IsBattleAvailable(gameState, textScheme, stage))
+                AddPanelText(content, "text-exploration-risk", row.ConfirmText, "text-exploration-risk");
+        }
+        if (ExplorationService.IsEntry(textScheme, stage) && ExplorationService.IsFullyExplored(gameState, textScheme))
+            AddPanelText(content, "text-exploration-result", "Место исследовано полностью.", "text-exploration-result");
+        AddPanelText(content, "text-exploration-notice", textNotice, "event-dialogue-consequence");
+
+        VisualElement entry = new VisualElement();
+        entry.AddToClassList("narrative-dialogue-history-entry");
+        entry.Add(content);
+        narrativeHistoryContainer.Add(entry);
+
+        RenderTextActions(stage, row, status);
+        ApplyNarrativeLayoutPresentation();
+        narrativeDialogueOverlay.style.display = DisplayStyle.Flex;
+        narrativeDialogueOverlay.BringToFront();
+        textPanelShown = true;
+        if (narrativeTextScroll != null)
+            narrativeTextScroll.scrollOffset = Vector2.zero;
+    }
+
+    private static Label PanelLabel(string name, string text, string className)
+    {
+        Label label = new Label(text ?? string.Empty) { name = name };
+        label.AddToClassList(className);
+        return label;
+    }
+
+    // Текст места — тем же классом, что реплики окна.
+    private static void AddPanelText(VisualElement parent, string name, string text, string className)
+    {
+        if (string.IsNullOrWhiteSpace(text))
+            return;
+        Label label = PanelLabel(name, text, "narrative-dialogue-history-text");
+        if (!string.IsNullOrEmpty(className))
+            label.AddToClassList(className);
+        parent.Add(label);
+    }
+
+    private Button AddTextChoice(string name, string label, string cost, System.Action onClick, params string[] classes)
+    {
+        Button button = InstantiateFlatTemplate<Button>(LoadNarrativeChoiceButtonTemplate(), "narrative-dialogue-choice");
         if (button == null)
             return null;
-        button.Q<Label>("exploration-action-label").text = label;
-        Label costLabel = button.Q<Label>("exploration-action-cost");
-        costLabel.text = cost ?? string.Empty;
-        costLabel.style.display = string.IsNullOrEmpty(cost) ? DisplayStyle.None : DisplayStyle.Flex;
+        button.name = name;
+        button.text = string.IsNullOrEmpty(cost) ? label : label + "  ·  " + cost;
         foreach (string className in classes)
             button.AddToClassList(className);
         button.clicked += onClick;
-        textActions.Add(button);
+        narrativeChoicesContainer.Add(button);
         return button;
     }
 
     private static string CostText(int minutes)
     {
         if (minutes <= 0)
-            return "без времени";
+            return null;
         return minutes < 60 ? minutes + " мин" : (minutes / 60) + " ч" + (minutes % 60 > 0 ? " " + minutes % 60 + " мин" : string.Empty);
     }
 
-    private void RefreshTextActions(ExplorationStageDefinition stage)
+    // Только то, что можно сделать сейчас; сделанное в кнопки не попадает.
+    private void RenderTextActions(ExplorationStageDefinition stage, ExplorationSituationDefinition row, ExplorationStageStatus status)
     {
-        textActions.Clear();
-        foreach (ExplorationActionDefinition action in ExplorationService.VisibleActions(gameState, textScheme, stage))
-        {
-            string key = stage.Id + "|" + action.Id;
-            int minutes = ExplorationService.DisplayedMinutes(gameState, textScheme, stage, action);
-            bool available = ExplorationService.IsActionAvailable(gameState, textScheme, stage, action, out string reason);
-            if (action.Kind == ExplorationActionKind.Battle && available && textConfirmKey == key)
-            {
-                // Предупреждение видно до решения; отказ оставляет схему как была.
-                SetTextLabel(textRisk, string.IsNullOrWhiteSpace(action.ConfirmText) ? stage.RiskText : action.ConfirmText);
-                AddTextActionButton("Начать бой", CostText(minutes), () => OnTextBattleConfirmed(stage.Id, action.Id), "exploration-action--danger");
-                AddTextActionButton("Не сейчас", null, () => { textConfirmKey = null; RefreshTextExploration(); }, "exploration-action--secondary");
-                continue;
-            }
-            Button button = AddTextActionButton(action.Label, CostText(minutes), () => OnTextActionClicked(stage.Id, action.Id),
-                action.Kind == ExplorationActionKind.Battle ? "exploration-action--danger" : "exploration-action--normal");
-            if (button == null)
-                continue;
-            button.SetEnabled(available);
-            if (!available)
-                button.Q<Label>("exploration-action-cost").text = reason;
-        }
+        narrativeChoicesContainer.Clear();
+        bool pending = ExplorationService.HasPending(gameState);
+        string stageId = stage.Id;
+        int minutes = ExplorationService.DisplayedMinutes(gameState, textScheme, stage);
+        if (status == ExplorationStageStatus.Unknown)
+            AddTextChoice("exploration-explore", "Исследовать", CostText(minutes), () => OnTextExploreClicked(stageId))?.SetEnabled(!pending);
+        else if (ExplorationService.IsBattleAvailable(gameState, textScheme, stage))
+            AddTextChoice("exploration-battle", ExplorationService.ActionLabel(row), CostText(minutes), () => OnTextBattleClicked(stageId),
+                "exploration-choice--danger")?.SetEnabled(!pending);
+        else if (ExplorationService.CanRepeat(gameState, textScheme, stage))
+            AddTextChoice("exploration-repeat", ExplorationService.ActionLabel(row), CostText(minutes), () => OnTextExploreClicked(stageId))?.SetEnabled(!pending);
+        AddTextChoice("text-exploration-exit-button", "Выйти", null, OnTextExitClicked, "narrative-dialogue-choice-exit")?.SetEnabled(!pending);
+    }
+
+    // Рисунок занимает место слева от панели окна диалога.
+    private void FitArtColumnToDialoguePanel()
+    {
+        VisualElement panel = narrativeDialogueOverlay?.Q<VisualElement>("narrative-dialogue-panel");
+        if (panel == null || textScreen == null || (!textPanelShown && !IsNarrativeDialogueActive))
+            return;
+        float screenWidth = textScreen.layout.width;
+        float left = panel.layout.x;
+        if (screenWidth < 1f || panel.layout.width < 1f || left <= 0f || left >= screenWidth)
+            return;
+        float right = screenWidth - left;
+        if (Mathf.Abs(textArtColumn.resolvedStyle.right - right) < 0.5f && textArtColumn.style.width.keyword == StyleKeyword.Auto)
+            return;
+        textArtColumn.style.right = right;
+        textArtColumn.style.width = StyleKeyword.Auto;
     }
 
     // ------------------------------------------------------------------
@@ -600,55 +855,63 @@ public partial class PrototypeUIController
     {
         if (TextCommandsBlocked)
             return;
+        if (stageId == gameState.LocalExploration.TextSelectedStageId)
+            return;
         if (!ExplorationService.Select(gameState, stageId))
             return;
-        textConfirmKey = null;
         textNotice = null;
         RefreshTextExploration();
     }
 
-    private void OnTextActionClicked(string stageId, string actionId)
+    // Сцена разговора займёт окно: портрет — по обычным правилам окна.
+    private void PrepareTextDialogue()
+    {
+        textPanelShown = false;
+        textTimeLabel = null;
+        if (narrativePortrait != null)
+            narrativePortrait.style.display = DisplayStyle.Flex;
+    }
+
+    // «Исследовать» у «?» или повтор действия (крепь).
+    private void OnTextExploreClicked(string stageId)
     {
         if (TextCommandsBlocked)
             return;
-        ExplorationStageDefinition stage = textScheme.FindStage(stageId);
-        ExplorationActionDefinition action = stage?.FindAction(actionId);
-        if (action == null)
-            return;
         textNotice = null;
-        if (action.Kind == ExplorationActionKind.Battle)
-        {
-            textConfirmKey = stageId + "|" + actionId;
-            RefreshTextExploration();
-            return;
-        }
-
-        if (!ExplorationService.BeginAction(gameState, stageId, actionId, out ExplorationActionPlan plan, out string reason))
+        if (!ExplorationService.Explore(gameState, stageId, out ExplorationActionPlan plan, out string reason))
         {
             ShowTextNotice(reason);
             return;
         }
+        if (plan.RevealOnly)
+        {
+            AdvanceTextMinutes(plan.Minutes);
+            RefreshInterface();
+            RefreshTextExploration();
+            Autosave();
+            return;
+        }
         if (!string.IsNullOrEmpty(plan.DialogueId))
         {
+            PrepareTextDialogue();
             if (!TryOpenNarrativeDialogueById(plan.DialogueId))
             {
                 ExplorationService.CancelPending(gameState);
                 ShowTextNotice("Сейчас не получится.");
             }
-            RefreshTextExploration();
+            RefreshTextNodes();
             return;
         }
         FinishTextAction(ExplorationService.CompletePending(gameState));
     }
 
-    // Итог действия: время — ровно показанная цена, обычным ходом часов
-    // (обязательные события часов идут своим порядком после итога).
     private void FinishTextAction(ExplorationOutcome outcome)
     {
         if (outcome == null)
             return;
         foreach (string report in outcome.Reports)
             AddReport(report);
+        textNotice = outcome.Reports.Count > 0 ? string.Join(" ", outcome.Reports) : null;
         AdvanceTextMinutes(outcome.Minutes);
         RefreshInterface();
         RefreshTextExploration();
@@ -665,7 +928,7 @@ public partial class PrototypeUIController
         RefreshContinuousClockOnly();
     }
 
-    // Из OnStoryDialogueCompleted: итог сцены действия или начало схватки.
+    // Из OnStoryDialogueCompleted: итог сцены осмотра или начало схватки.
     private void OnTextExplorationDialogueCompleted(string dialogueId)
     {
         ExplorationOutcome outcome = ExplorationService.OnDialogueCompleted(gameState, dialogueId);
@@ -700,34 +963,36 @@ public partial class PrototypeUIController
     private LocalEncounterDefinition PendingTextEncounter(out LocalLocationDefinition location)
     {
         location = null;
-        LocalExplorationStateData data = gameState?.LocalExploration;
-        if (textScheme == null || data == null || string.IsNullOrEmpty(data.TextBattleActionId))
+        ExplorationSituationDefinition row = ExplorationService.PendingBattleRow(gameState);
+        if (textScheme == null || row == null)
             return null;
-        ExplorationActionDefinition action = textScheme.FindStage(data.TextBattleStageId)?.FindAction(data.TextBattleActionId);
         location = LocalLocationCatalog.Find(textScheme.LocalLocationId);
-        return location?.FindEncounter(action?.EncounterId);
+        return location?.FindEncounter(row.EncounterId);
     }
 
-    private void OnTextBattleConfirmed(string stageId, string actionId)
+    // Предупреждение уже видно в окне; кнопка — решение начать бой.
+    private void OnTextBattleClicked(string stageId)
     {
         if (TextCommandsBlocked)
             return;
-        textConfirmKey = null;
-        if (!ExplorationService.BeginBattle(gameState, stageId, actionId, out LocalLocationDefinition _,
+        textNotice = null;
+        if (!ExplorationService.BeginBattle(gameState, stageId, out LocalLocationDefinition _,
                 out LocalEncounterDefinition encounter, out int minutes, out string reason))
         {
             ShowTextNotice(reason);
             return;
         }
-        // Цена входа в бой — до боя; предбоевое сохранение её уже содержит.
         AdvanceTextMinutes(minutes);
-        RefreshTextExploration();
-        if (!string.IsNullOrEmpty(encounter.IntroDialogueId) && TryOpenNarrativeDialogueById(encounter.IntroDialogueId))
-            return;
+        RefreshTextNodes();
+        if (!string.IsNullOrEmpty(encounter.IntroDialogueId))
+        {
+            PrepareTextDialogue();
+            if (TryOpenNarrativeDialogueById(encounter.IntroDialogueId))
+                return;
+        }
         textBattleLaunchRequested = true;
     }
 
-    // Бой на поле места: экран локальной карты — только хозяин боя.
     private void LaunchTextBattle()
     {
         LocalEncounterDefinition encounter = PendingTextEncounter(out LocalLocationDefinition location);
@@ -743,14 +1008,14 @@ public partial class PrototypeUIController
             ShowTextNotice(reason);
             return;
         }
-        // Отряд стоит у логова: бойцы — на ближайших клетках своей стороны.
         LocalAreaData area = encounter.TriggerArea;
         foreach (string personId in PartyPresence.PresentIds(gameState))
             LocalExplorationService.StorePartyPosition(gameState, personId, area.X + area.Width / 2f, area.Y + area.Height / 2f, 0);
 
-        UndockNarrativeFromExploration();
+        HideTextPanel();
         SetTextScreenVisible(false);
         textBattleHosting = true;
+        textRingTicker?.Pause();
         OpenLocalScreen();
         if (!IsLocalScreenOpen)
         {
@@ -769,7 +1034,6 @@ public partial class PrototypeUIController
             LocalExplorationService.Exit(gameState);
         if (IsLocalScreenOpen)
             CloseLocalScreen();
-        DockNarrativeIntoExploration();
         SetTextScreenVisible(true);
         ShowTextNotice(notice);
     }
@@ -783,87 +1047,11 @@ public partial class PrototypeUIController
         ExplorationService.ApplyBattleOutcome(gameState, result);
         LocalExplorationService.Exit(gameState);
         CloseLocalScreen();
-        DockNarrativeIntoExploration();
         SetTextScreenVisible(true);
         textNotice = null;
+        textRingStageId = null;
         RefreshTextExploration();
         Autosave();
         return true;
-    }
-
-    // ------------------------------------------------------------------
-    // Диалог в правой панели
-    // ------------------------------------------------------------------
-
-    private bool narrativeDocked;
-    private VisualElement savedNarrativeOverlay;
-    private VisualElement savedNarrativePortrait;
-    private Label savedNarrativePortraitPlaceholder;
-    private Label savedNarrativeSpeaker;
-    private Label savedNarrativeRole;
-    private ScrollView savedNarrativeTextScroll;
-    private VisualElement savedNarrativeHistory;
-    private VisualElement savedNarrativeChoices;
-    private VisualElement savedNarrativeCheckTooltip;
-
-    private void DockNarrativeIntoExploration()
-    {
-        if (narrativeDocked || !textUiBound || !narrativeUiBound || IsNarrativeDialogueActive)
-            return;
-        savedNarrativeOverlay = narrativeDialogueOverlay;
-        savedNarrativePortrait = narrativePortrait;
-        savedNarrativePortraitPlaceholder = narrativePortraitPlaceholder;
-        savedNarrativeSpeaker = narrativeSpeakerLabel;
-        savedNarrativeRole = narrativeRoleLabel;
-        savedNarrativeTextScroll = narrativeTextScroll;
-        savedNarrativeHistory = narrativeHistoryContainer;
-        savedNarrativeChoices = narrativeChoicesContainer;
-        savedNarrativeCheckTooltip = narrativeCheckTooltip;
-
-        narrativeDialogueOverlay = textDialogue;
-        narrativePortrait = textPortrait;
-        narrativePortraitPlaceholder = textPortraitPlaceholder;
-        narrativeSpeakerLabel = textSpeaker;
-        narrativeRoleLabel = textRole;
-        narrativeTextScroll = textScroll;
-        narrativeHistoryContainer = textDialogueHistory;
-        narrativeChoicesContainer = textDialogueChoices;
-        narrativeCheckTooltip = textCheckTooltip;
-        narrativeCheckTooltipHost = null;
-        textDialogue.style.display = DisplayStyle.None;
-        narrativeDocked = true;
-    }
-
-    private void UndockNarrativeFromExploration()
-    {
-        if (!narrativeDocked)
-            return;
-        textDialogueChoices.Clear();
-        textDialogueHistory.Clear();
-        textDialogue.style.display = DisplayStyle.None;
-        narrativeDialogueOverlay = savedNarrativeOverlay;
-        narrativePortrait = savedNarrativePortrait;
-        narrativePortraitPlaceholder = savedNarrativePortraitPlaceholder;
-        narrativeSpeakerLabel = savedNarrativeSpeaker;
-        narrativeRoleLabel = savedNarrativeRole;
-        narrativeTextScroll = savedNarrativeTextScroll;
-        narrativeHistoryContainer = savedNarrativeHistory;
-        narrativeChoicesContainer = savedNarrativeChoices;
-        narrativeCheckTooltip = savedNarrativeCheckTooltip;
-        narrativeCheckTooltipHost = null;
-        narrativeDocked = false;
-    }
-
-    // Портрет — только у сцены с персонажем (по базе диалогов); у рассказчика
-    // и места рамки нет.
-    private void ApplyDockedNarrativePortrait(string dialogueId, string speakerId)
-    {
-        DialogueDefinitionData dialogue = narrativeDialogueDatabase != null ? narrativeDialogueDatabase.FindDialogue(dialogueId) : null;
-        Sprite sprite = dialogue != null && dialogue.SceneIllustration != null
-            ? null
-            : narrativeDialogueDatabase?.FindSpeaker(speakerId)?.Portrait;
-        textPortrait.style.backgroundImage = sprite != null ? new StyleBackground(sprite) : new StyleBackground((Texture2D)null);
-        textPortrait.style.unityBackgroundScaleMode = ScaleMode.ScaleAndCrop;
-        textPortrait.style.display = sprite != null ? DisplayStyle.Flex : DisplayStyle.None;
     }
 }

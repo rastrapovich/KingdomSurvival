@@ -523,12 +523,6 @@ public partial class PrototypeUIController
     // портрет говорящего с его кадрировкой (NarrativeDialogueRendering).
     private void ApplyNarrativeSpeakerPortrait(string dialogueId, string speakerId)
     {
-        // Разговор в правой панели исследования — своя небольшая рамка.
-        if (narrativeDocked)
-        {
-            ApplyDockedNarrativePortrait(dialogueId, speakerId);
-            return;
-        }
         NarrativeDialogueRendering.ApplySpeakerPortrait(
             narrativePortrait, narrativePortraitPlaceholder, narrativeDialogueDatabase,
             dialogueId, speakerId, GetNarrativeScreenSize());

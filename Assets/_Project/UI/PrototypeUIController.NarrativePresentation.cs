@@ -41,8 +41,8 @@ public partial class PrototypeUIController
     private void ApplyNarrativeLayoutPresentation()
     {
         NarrativeDialogueRendering.ApplyLayoutPresentation(
-            // В правой панели исследования затемнения нет.
-            narrativeDocked ? null : narrativeDialogueOverlay, narrativeSpeakerLabel, narrativeRoleLabel,
+            // Над схемой исследования затемнения нет: рисунок места виден.
+            IsNarrativeOverExploration ? null : narrativeDialogueOverlay, narrativeSpeakerLabel, narrativeRoleLabel,
             narrativeHistoryContainer, narrativeChoicesContainer, GetNarrativeScreenSize());
     }
 

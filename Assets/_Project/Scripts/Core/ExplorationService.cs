@@ -4,46 +4,52 @@ using System.Collections.Generic;
 public enum ExplorationStageStatus
 {
     Hidden,
-    // Виден, но сейчас действовать нечем (условие, подготовка).
+    // Исследована, но сейчас делать нечего (схватка не готова).
     Locked,
+    // Исследована, и здесь ещё есть действие (повтор, схватка).
     Available,
-    Completed
+    Completed,
+    // Видна как «?»: ещё не исследована.
+    Unknown
 }
 
-// Что получилось у действия: итог для правой панели, цена для часов и
-// строки для донесений. Минуты применяет UI обычным ходом часов.
+// Итог действия: текст для окна рассказчика, цена для часов, донесения.
 public sealed class ExplorationOutcome
 {
     public string StageId = string.Empty;
-    public string ActionId = string.Empty;
     public string SituationId = string.Empty;
     public string ResultText = string.Empty;
     public int Minutes;
     public bool StageCompletedNow;
+    // Случайная находка (RandomItem): название вещи для текста итога.
+    public string ItemName = string.Empty;
     public List<string> Reports = new List<string>();
 }
 
-// Подтверждённое действие: сцена, которую нужно проиграть, и цена.
+// «Исследовать»: что показать (сцену или сразу итог) и сколько это стоит.
 public sealed class ExplorationActionPlan
 {
     public string StageId = string.Empty;
-    public string ActionId = string.Empty;
     public ExplorationSituationDefinition Situation;
     public string DialogueId = string.Empty;
     public int Minutes;
+    // Точка схватки: только открыта, бой — отдельной кнопкой после предупреждения.
+    public bool RevealOnly;
 }
 
-// Текстовое исследование места: правила без Unity. Владелец состояния —
-// GameState.LocalExploration (сессия) и LocalLocationStateData места
-// (ExplorationRecords); UI только показывает и передаёт команды.
+// Текстовое исследование места: правила без Unity. Состояние вида у места
+// карты — LocalLocationStateData с ключом «вид@место» (ExplorationRecords:
+// выбранная строка, положение, связь, «исследовано», итог); сессия —
+// GameState.LocalExploration. UI только показывает и передаёт команды.
 //
-// Однократность: ситуация выбирается и сохраняется при подтверждении,
-// эффект применяется по стабильному ключу (повтор, загрузка и выход его не
-// повторяют), вклад этапа — по записи этапа. Прежние партии шахты
-// читаются из флагов и DoneInteractionIds/ResolvedEncounterIds.
+// Каждая партия при первом входе выбирает строки пулов вида и раскладывает
+// их случайным деревом (EnsurePlace). Видны вход и точки, чья предыдущая
+// точка исследована. Эффект строки применяется по стабильному ключу —
+// повтор, загрузка и выход его не повторяют.
 public static class ExplorationService
 {
     public const string RecordKeyPrefix = "explore.";
+    public const string SandboxPlaceId = "sandbox";
 
     // ------------------------------------------------------------------
     // Сессия
@@ -57,6 +63,28 @@ public static class ExplorationService
     public static ExplorationSchemeDefinition ActiveScheme(GameState state) =>
         IsActive(state) ? ExplorationCatalog.FindScheme(state.LocalExploration.TextLocationId) : null;
 
+    // Место карты, у которого открыт вид: активная сессия, иначе первое назначенное.
+    public static string PlaceIdFor(GameState state, ExplorationSchemeDefinition scheme)
+    {
+        LocalExplorationStateData data = state?.LocalExploration;
+        if (data != null && scheme != null && data.TextLocationId == scheme.Id && !string.IsNullOrEmpty(data.TextPlaceId))
+            return data.TextPlaceId;
+        if (scheme == null || scheme.SandboxOnly || scheme.WorldLocationIds == null || scheme.WorldLocationIds.Count == 0)
+            return SandboxPlaceId;
+        return scheme.WorldLocationIds[0];
+    }
+
+    public static string PlaceKey(GameState state, ExplorationSchemeDefinition scheme) =>
+        scheme == null ? string.Empty : scheme.Id + "@" + PlaceIdFor(state, scheme);
+
+    private static string EntrancePlace(GameState state, ExplorationSchemeDefinition scheme, bool sandbox)
+    {
+        string at = state.ActiveExpedition?.LocationId ?? string.Empty;
+        if (scheme.HasPlace(at))
+            return at;
+        return sandbox ? SandboxPlaceId : null;
+    }
+
     public static bool CanEnter(GameState state, ExplorationSchemeDefinition scheme, out string reason, bool sandbox = false)
     {
         reason = string.Empty;
@@ -65,18 +93,13 @@ public static class ExplorationService
             reason = "Места нет.";
             return false;
         }
-        if (scheme.EntryStage == null)
-        {
-            reason = "У места нет входа.";
-            return false;
-        }
         if (!state.HasActiveExpedition)
         {
             reason = "Войти можно только в походе.";
             return false;
         }
         ExpeditionData expedition = state.ActiveExpedition;
-        if (expedition.Phase != CommanderState.AtLocation || (!sandbox && expedition.LocationId != scheme.WorldLocationId))
+        if (expedition.Phase != CommanderState.AtLocation || EntrancePlace(state, scheme, sandbox) == null)
         {
             reason = "Сначала дойдите до входа.";
             return false;
@@ -95,13 +118,20 @@ public static class ExplorationService
             return false;
         LocalExplorationStateData data = LocalExplorationService.Data(state);
         data.TextLocationId = scheme.Id;
-        data.TextSelectedStageId = scheme.EntryStage.Id;
+        data.TextPlaceId = EntrancePlace(state, scheme, sandbox);
+        data.TextSelectedStageId = scheme.EntryStageId;
+        ClearPending(data);
+        LocalExplorationService.GetOrCreate(state, PlaceKey(state, scheme)).Visited = true;
+        EnsurePlace(state, scheme);
+        return true;
+    }
+
+    private static void ClearPending(LocalExplorationStateData data)
+    {
         data.TextPendingStageId = string.Empty;
         data.TextPendingActionId = string.Empty;
         data.TextBattleStageId = string.Empty;
         data.TextBattleActionId = string.Empty;
-        LocalExplorationService.GetOrCreate(state, scheme.Id).Visited = true;
-        return true;
     }
 
     public static void Exit(GameState state)
@@ -110,16 +140,14 @@ public static class ExplorationService
         if (data == null)
             return;
         data.TextLocationId = string.Empty;
+        data.TextPlaceId = string.Empty;
         data.TextSelectedStageId = string.Empty;
-        data.TextPendingStageId = string.Empty;
-        data.TextPendingActionId = string.Empty;
-        data.TextBattleStageId = string.Empty;
-        data.TextBattleActionId = string.Empty;
+        ClearPending(data);
     }
 
     // После загрузки или возврата: места больше нет — отряд у входа; сцена,
-    // прерванная сохранением, не засчитывается (её эффекты идемпотентны,
-    // действие можно повторить); незавершённый бой возвращает на схему.
+    // прерванная сохранением, не засчитывается (её эффекты идемпотентны, точку
+    // можно исследовать снова); незавершённый бой возвращает на схему.
     public static void NormalizeAfterLoad(GameState state, bool sandbox = false)
     {
         if (!IsActive(state))
@@ -128,7 +156,7 @@ public static class ExplorationService
         ExplorationSchemeDefinition scheme = ActiveScheme(state);
         bool atEntrance = scheme != null && state.HasActiveExpedition &&
                           state.ActiveExpedition.Phase == CommanderState.AtLocation &&
-                          (sandbox || scheme.SandboxOnly || state.ActiveExpedition.LocationId == scheme.WorldLocationId);
+                          (sandbox || scheme.SandboxOnly || data.TextPlaceId == SandboxPlaceId || scheme.HasPlace(state.ActiveExpedition.LocationId));
         if (scheme == null || !atEntrance)
         {
             string name = scheme != null ? scheme.DisplayName : "исследуемое место";
@@ -136,14 +164,21 @@ public static class ExplorationService
             data.PendingNotice = "Место «" + name + "» сейчас недоступно — отряд снаружи, у входа.";
             return;
         }
-        data.TextPendingStageId = string.Empty;
-        data.TextPendingActionId = string.Empty;
+        if (string.IsNullOrEmpty(data.TextPlaceId))
+            data.TextPlaceId = EntrancePlace(state, scheme, true);
+        EnsurePlace(state, scheme);
+        if (!string.IsNullOrEmpty(data.TextPendingStageId))
+        {
+            ExplorationRecordData pending = FindRecord(state, scheme, data.TextPendingStageId);
+            if (pending != null && !pending.Completed)
+                pending.Explored = false;
+        }
         if (!string.IsNullOrEmpty(data.TextBattleStageId) && LocalExplorationService.IsActive(state))
             LocalExplorationService.Exit(state);
-        data.TextBattleStageId = string.Empty;
-        data.TextBattleActionId = string.Empty;
-        if (scheme.FindStage(data.TextSelectedStageId) == null || !IsStageVisible(state, scheme, scheme.FindStage(data.TextSelectedStageId)))
-            data.TextSelectedStageId = scheme.EntryStage.Id;
+        ClearPending(data);
+        ExplorationStageDefinition selected = scheme.FindStage(data.TextSelectedStageId);
+        if (selected == null || !IsStageVisible(state, scheme, selected))
+            data.TextSelectedStageId = scheme.EntryStageId;
     }
 
     public static bool Select(GameState state, string stageId)
@@ -159,11 +194,11 @@ public static class ExplorationService
     public static bool HasPending(GameState state)
     {
         LocalExplorationStateData data = state?.LocalExploration;
-        return data != null && (!string.IsNullOrEmpty(data.TextPendingActionId) || !string.IsNullOrEmpty(data.TextBattleActionId));
+        return data != null && (!string.IsNullOrEmpty(data.TextPendingStageId) || !string.IsNullOrEmpty(data.TextBattleStageId));
     }
 
     // ------------------------------------------------------------------
-    // Этапы
+    // Записи
     // ------------------------------------------------------------------
 
     public static NarrativeEvaluationContext Context(GameState state) => SettlementService.Context(state);
@@ -173,49 +208,253 @@ public static class ExplorationService
     private static bool Check(GameState state, NarrativeConditionGroup group) =>
         !HasConditions(group) || (state != null && group.Evaluate(Context(state)));
 
-    public static ExplorationRecordData FindRecord(GameState state, string locationId, string stageId, string actionId = "")
+    public static ExplorationRecordData FindRecord(GameState state, ExplorationSchemeDefinition scheme, string stageId)
     {
-        LocalLocationStateData location = LocalExplorationService.Find(state, locationId);
-        return location?.ExplorationRecords?.Find(record => record != null && record.StageId == stageId &&
-                                                            record.ActionId == (actionId ?? string.Empty));
+        if (scheme == null)
+            return null;
+        LocalLocationStateData location = LocalExplorationService.Find(state, PlaceKey(state, scheme));
+        return location?.ExplorationRecords?.Find(record => record != null && record.StageId == stageId && string.IsNullOrEmpty(record.ActionId));
     }
 
-    private static ExplorationRecordData Record(GameState state, string locationId, string stageId, string actionId = "")
+    private static ExplorationRecordData Record(GameState state, ExplorationSchemeDefinition scheme, string stageId)
     {
-        ExplorationRecordData record = FindRecord(state, locationId, stageId, actionId);
+        ExplorationRecordData record = FindRecord(state, scheme, stageId);
         if (record != null)
             return record;
-        LocalLocationStateData location = LocalExplorationService.GetOrCreate(state, locationId);
+        LocalLocationStateData location = LocalExplorationService.GetOrCreate(state, PlaceKey(state, scheme));
         if (location.ExplorationRecords == null)
             location.ExplorationRecords = new List<ExplorationRecordData>();
-        record = new ExplorationRecordData { StageId = stageId ?? string.Empty, ActionId = actionId ?? string.Empty };
+        record = new ExplorationRecordData { StageId = stageId ?? string.Empty };
         location.ExplorationRecords.Add(record);
         return record;
     }
 
-    public static bool IsEntry(ExplorationSchemeDefinition scheme, ExplorationStageDefinition stage) =>
-        scheme != null && stage != null && scheme.EntryStage == stage;
+    // ------------------------------------------------------------------
+    // Точки партии: выбор строк и случайная раскладка
+    // ------------------------------------------------------------------
 
-    public static bool IsStageVisible(GameState state, ExplorationSchemeDefinition scheme, ExplorationStageDefinition stage)
+    // Строки пулов вида, подходящие этому месту и состоянию мира.
+    public static List<ExplorationSituationDefinition> Candidates(GameState state, ExplorationSchemeDefinition scheme, string placeId)
     {
-        if (scheme == null || stage == null)
-            return false;
-        if (!stage.HiddenAtStart || IsEntry(scheme, stage))
-            return true;
-        ExplorationRecordData record = FindRecord(state, scheme.Id, stage.Id);
-        if (record != null && (record.Revealed || record.Completed))
-            return true;
-        return HasConditions(stage.RevealWhen) && Check(state, stage.RevealWhen);
+        List<ExplorationSituationDefinition> result = new List<ExplorationSituationDefinition>();
+        if (scheme?.SharedPoolIds == null)
+            return result;
+        foreach (ExplorationSituationDefinition row in ExplorationCatalog.Situations)
+        {
+            if (row == null || !row.Enabled || (!row.Required && row.Weight <= 0) || !scheme.SharedPoolIds.Contains(row.LocationId) ||
+                !row.AllowsPlace(placeId) || !Check(state, row.Conditions))
+                continue;
+            result.Add(row);
+        }
+        result.Sort((a, b) => string.CompareOrdinal(a.Id, b.Id));
+        return result;
+    }
+
+    // Однократно на место в партии: сколько точек, какие строки и где они
+    // на рисунке. Новая партия — новый набор и новая схема; загрузка и
+    // повторный вход их не меняют (всё записано в состояние места).
+    public static void EnsurePlace(GameState state, ExplorationSchemeDefinition scheme)
+    {
+        if (state == null || scheme == null)
+            return;
+        LocalLocationStateData location = LocalExplorationService.GetOrCreate(state, PlaceKey(state, scheme));
+        if (location.ExplorationPoolGenerated)
+            return;
+        location.ExplorationPoolGenerated = true;
+
+        string placeId = PlaceIdFor(state, scheme);
+        string seed = state.WorldSeed + ":" + PlaceKey(state, scheme);
+        Random random = new Random(unchecked((int)SettlementService.StableHash(seed + ":pool")));
+        List<ExplorationSituationDefinition> candidates = Candidates(state, scheme, placeId);
+        int slots = scheme.Stages.Count - 1;
+        int min = Math.Max(0, Math.Min(scheme.PoolPointsMin, slots));
+        int max = Math.Max(min, Math.Min(scheme.PoolPointsMax, slots));
+        int total = min + random.Next(max - min + 1);
+
+        List<ExplorationSituationDefinition> picked = new List<ExplorationSituationDefinition>();
+        void AddWithFollowers(ExplorationSituationDefinition row)
+        {
+            if (picked.Contains(row) || picked.Count >= slots)
+                return;
+            picked.Add(row);
+            foreach (ExplorationSituationDefinition follower in candidates.FindAll(item => item.ParentId == row.Id))
+                AddWithFollowers(follower);
+        }
+
+        List<ExplorationSituationDefinition> roots = candidates.FindAll(row => string.IsNullOrEmpty(row.ParentId) || !candidates.Exists(item => item.Id == row.ParentId));
+        List<ExplorationSituationDefinition> required = roots.FindAll(row => row.Required);
+        Shuffle(random, required);
+        foreach (ExplorationSituationDefinition row in required)
+            AddWithFollowers(row);
+        List<ExplorationSituationDefinition> optional = roots.FindAll(row => !row.Required);
+        while (picked.Count < total && optional.Count > 0)
+        {
+            int weights = 0;
+            foreach (ExplorationSituationDefinition row in optional)
+                weights += Math.Max(1, row.Weight);
+            int roll = random.Next(Math.Max(1, weights));
+            int index = optional.Count - 1;
+            for (int i = 0; i < optional.Count; i++)
+            {
+                roll -= Math.Max(1, optional[i].Weight);
+                if (roll < 0)
+                {
+                    index = i;
+                    break;
+                }
+            }
+            ExplorationSituationDefinition chosen = optional[index];
+            optional.RemoveAt(index);
+            AddWithFollowers(chosen);
+        }
+
+        Dictionary<string, string> slotOfRow = new Dictionary<string, string>();
+        List<(string Id, string ParentId)> nodes = new List<(string, string)>();
+        for (int i = 0; i < picked.Count; i++)
+        {
+            string slotId = scheme.Stages[i + 1].Id;
+            slotOfRow[picked[i].Id] = slotId;
+            string parentSlot = !string.IsNullOrEmpty(picked[i].ParentId) && slotOfRow.TryGetValue(picked[i].ParentId, out string p) ? p : string.Empty;
+            nodes.Add((slotId, parentSlot));
+        }
+        List<ExplorationLayoutPoint> layout = ExplorationLayout.Generate(unchecked((int)SettlementService.StableHash(seed + ":layout")),
+            scheme.ImageAspect, scheme.EntryStageId, nodes);
+        foreach (ExplorationLayoutPoint point in layout)
+        {
+            ExplorationRecordData record = Record(state, scheme, point.Id);
+            record.Placed = true;
+            record.X = point.X;
+            record.Y = point.Y;
+            record.ParentId = point.ParentId ?? string.Empty;
+        }
+        for (int i = 0; i < picked.Count; i++)
+        {
+            ExplorationRecordData record = Record(state, scheme, scheme.Stages[i + 1].Id);
+            record.PoolPicked = true;
+            record.SituationId = picked[i].Id;
+        }
+        Record(state, scheme, scheme.EntryStageId).Explored = true;
+    }
+
+    private static void Shuffle<T>(Random random, List<T> list)
+    {
+        for (int i = list.Count - 1; i > 0; i--)
+        {
+            int j = random.Next(i + 1);
+            (list[i], list[j]) = (list[j], list[i]);
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // Состояние точек
+    // ------------------------------------------------------------------
+
+    public static bool IsEntry(ExplorationSchemeDefinition scheme, ExplorationStageDefinition stage) =>
+        scheme != null && stage != null && stage.Id == scheme.EntryStageId;
+
+    public static bool IsPicked(GameState state, ExplorationSchemeDefinition scheme, ExplorationStageDefinition stage) =>
+        IsEntry(scheme, stage) || (FindRecord(state, scheme, stage?.Id)?.PoolPicked ?? false);
+
+    // Строка, которая наполнила точку в этой партии; у входа — null.
+    public static ExplorationSituationDefinition RowAt(GameState state, ExplorationSchemeDefinition scheme, ExplorationStageDefinition stage)
+    {
+        if (stage == null || IsEntry(scheme, stage))
+            return null;
+        ExplorationRecordData record = FindRecord(state, scheme, stage.Id);
+        return record != null && record.PoolPicked ? ExplorationCatalog.FindSituation(record.SituationId) : null;
+    }
+
+    public static ExplorationStageDefinition StageOfRow(GameState state, ExplorationSchemeDefinition scheme, string rowId)
+    {
+        if (scheme == null || string.IsNullOrEmpty(rowId))
+            return null;
+        foreach (ExplorationStageDefinition stage in scheme.Stages)
+        {
+            ExplorationRecordData record = FindRecord(state, scheme, stage.Id);
+            if (record != null && record.PoolPicked && record.SituationId == rowId)
+                return stage;
+        }
+        return null;
+    }
+
+    // Положение в долях рисунка (раскладка партии).
+    public static (float X, float Y) Position(GameState state, ExplorationSchemeDefinition scheme, ExplorationStageDefinition stage)
+    {
+        ExplorationRecordData record = FindRecord(state, scheme, stage?.Id);
+        return record != null && record.Placed ? (record.X, record.Y) : (stage?.X ?? 0.85f, stage?.Y ?? 0.86f);
+    }
+
+    public static ExplorationStageDefinition ParentOf(GameState state, ExplorationSchemeDefinition scheme, ExplorationStageDefinition stage)
+    {
+        if (IsEntry(scheme, stage))
+            return null;
+        ExplorationRecordData record = FindRecord(state, scheme, stage?.Id);
+        return scheme?.FindStage(record != null && !string.IsNullOrEmpty(record.ParentId) ? record.ParentId : scheme.EntryStageId);
     }
 
     public static bool IsStageCompleted(GameState state, ExplorationSchemeDefinition scheme, ExplorationStageDefinition stage)
     {
-        if (scheme == null || stage == null)
+        if (!IsPicked(state, scheme, stage) || IsEntry(scheme, stage))
             return false;
-        ExplorationRecordData record = FindRecord(state, scheme.Id, stage.Id);
+        ExplorationRecordData record = FindRecord(state, scheme, stage.Id);
         if (record != null && record.Completed)
             return true;
-        return HasConditions(stage.CompletedWhen) && Check(state, stage.CompletedWhen);
+        ExplorationSituationDefinition row = RowAt(state, scheme, stage);
+        if (row == null)
+            return false;
+        if (HasConditions(row.CompletedWhen) && Check(state, row.CompletedWhen))
+            return true;
+        if (!string.IsNullOrEmpty(row.LegacyInteractionId) && !string.IsNullOrEmpty(scheme.LocalLocationId))
+        {
+            LocalLocationStateData legacy = LocalExplorationService.Find(state, scheme.LocalLocationId);
+            if (legacy != null && legacy.DoneInteractionIds.Contains(row.LegacyInteractionId))
+                return true;
+        }
+        return false;
+    }
+
+    public static bool IsExplored(GameState state, ExplorationSchemeDefinition scheme, ExplorationStageDefinition stage)
+    {
+        if (IsEntry(scheme, stage))
+            return true;
+        ExplorationRecordData record = FindRecord(state, scheme, stage?.Id);
+        return (record != null && record.Explored) || IsStageCompleted(state, scheme, stage);
+    }
+
+    // Видна: вход; точка, у которой исследована предыдущая (и выполнено её
+    // условие появления); точка, открытая эффектом; пройденная точка.
+    public static bool IsStageVisible(GameState state, ExplorationSchemeDefinition scheme, ExplorationStageDefinition stage)
+    {
+        if (scheme == null || stage == null)
+            return false;
+        if (IsEntry(scheme, stage))
+            return true;
+        if (!IsPicked(state, scheme, stage))
+            return false;
+        ExplorationRecordData record = FindRecord(state, scheme, stage.Id);
+        if ((record != null && (record.Revealed || record.Explored)) || IsStageCompleted(state, scheme, stage))
+            return true;
+        ExplorationSituationDefinition row = RowAt(state, scheme, stage);
+        if (row != null && !Check(state, row.RevealWhen))
+            return false;
+        ExplorationStageDefinition parent = ParentOf(state, scheme, stage);
+        return parent != null && IsExplored(state, scheme, parent);
+    }
+
+    public static bool IsBattle(ExplorationSituationDefinition row) => row != null && row.Kind == ExplorationActionKind.Battle;
+
+    public static bool CanRepeat(GameState state, ExplorationSchemeDefinition scheme, ExplorationStageDefinition stage)
+    {
+        ExplorationSituationDefinition row = RowAt(state, scheme, stage);
+        return row != null && !IsBattle(row) && !string.IsNullOrEmpty(row.RepeatUntilFlag) && IsExplored(state, scheme, stage) &&
+               (state?.Narrative == null || !state.Narrative.HasFlag(row.RepeatUntilFlag));
+    }
+
+    public static bool IsBattleAvailable(GameState state, ExplorationSchemeDefinition scheme, ExplorationStageDefinition stage)
+    {
+        ExplorationSituationDefinition row = RowAt(state, scheme, stage);
+        return IsBattle(row) && IsExplored(state, scheme, stage) && !IsStageCompleted(state, scheme, stage) &&
+               IsEncounterActive(state, scheme, row, out _, out _);
     }
 
     public static ExplorationStageStatus StageStatus(GameState state, ExplorationSchemeDefinition scheme, ExplorationStageDefinition stage)
@@ -224,14 +463,13 @@ public static class ExplorationService
             return ExplorationStageStatus.Hidden;
         if (IsEntry(scheme, stage))
             return ExplorationStageStatus.Available;
-        if (IsStageCompleted(state, scheme, stage))
-            return ExplorationStageStatus.Completed;
-        return VisibleActions(state, scheme, stage).Exists(action => IsActionAvailable(state, scheme, stage, action, out _))
-            ? ExplorationStageStatus.Available
-            : ExplorationStageStatus.Locked;
+        if (!IsExplored(state, scheme, stage))
+            return ExplorationStageStatus.Unknown;
+        if (CanRepeat(state, scheme, stage) || IsBattleAvailable(state, scheme, stage))
+            return ExplorationStageStatus.Available;
+        return IsStageCompleted(state, scheme, stage) ? ExplorationStageStatus.Completed : ExplorationStageStatus.Locked;
     }
 
-    // Видимые этапы и связи между ними (линия к скрытой точке появляется с ней).
     public static List<ExplorationStageDefinition> VisibleStages(GameState state, ExplorationSchemeDefinition scheme)
     {
         List<ExplorationStageDefinition> result = new List<ExplorationStageDefinition>();
@@ -239,31 +477,67 @@ public static class ExplorationService
             return result;
         foreach (ExplorationStageDefinition stage in scheme.Stages)
         {
-            if (stage != null && IsStageVisible(state, scheme, stage))
+            if (IsStageVisible(state, scheme, stage))
                 result.Add(stage);
         }
         return result;
     }
 
-    // Итог этапа для правой панели: записанный, иначе — по состоянию мира.
+    // ------------------------------------------------------------------
+    // Тексты точки
+    // ------------------------------------------------------------------
+
+    public const string UnknownTitle = "Неизвестное место";
+    public const string UnknownText = "Отсюда не разглядеть, что там. Чтобы узнать, нужно подойти и осмотреться.";
+
+    public static string StageTitle(GameState state, ExplorationSchemeDefinition scheme, ExplorationStageDefinition stage)
+    {
+        if (IsEntry(scheme, stage))
+            return string.IsNullOrWhiteSpace(scheme.EntryTitle) ? "Вход" : scheme.EntryTitle;
+        if (!IsExplored(state, scheme, stage))
+            return UnknownTitle;
+        ExplorationSituationDefinition row = RowAt(state, scheme, stage);
+        return row != null && !string.IsNullOrWhiteSpace(row.Title) ? row.Title : UnknownTitle;
+    }
+
+    public static string StageDescription(GameState state, ExplorationSchemeDefinition scheme, ExplorationStageDefinition stage)
+    {
+        if (IsEntry(scheme, stage))
+            return scheme.EntryDescription;
+        if (!IsExplored(state, scheme, stage))
+            return UnknownText;
+        return RowAt(state, scheme, stage)?.Description ?? string.Empty;
+    }
+
+    public static string ActionLabel(ExplorationSituationDefinition row)
+    {
+        if (row == null)
+            return "Исследовать";
+        if (!string.IsNullOrWhiteSpace(row.ActionLabel))
+            return row.ActionLabel;
+        return IsBattle(row) ? "Вступить в бой" : "Осмотреться";
+    }
+
+    // Записанный итог точки, иначе — по состоянию мира (прежние партии).
     public static string StageResultText(GameState state, ExplorationSchemeDefinition scheme, ExplorationStageDefinition stage)
     {
-        if (scheme == null || stage == null)
+        ExplorationRecordData record = FindRecord(state, scheme, stage?.Id);
+        if (record != null && !string.IsNullOrWhiteSpace(record.ResultText))
+            return record.ResultText;
+        ExplorationSituationDefinition row = RowAt(state, scheme, stage);
+        if (row == null || !IsStageCompleted(state, scheme, stage))
             return string.Empty;
-        List<string> lines = new List<string>();
-        foreach (ExplorationActionDefinition action in stage.Actions)
-        {
-            ExplorationRecordData record = action != null ? FindRecord(state, scheme.Id, stage.Id, action.Id) : null;
-            if (record != null && !string.IsNullOrWhiteSpace(record.ResultText) && !lines.Contains(record.ResultText))
-                lines.Add(record.ResultText);
-        }
-        if (lines.Count == 0 && IsStageCompleted(state, scheme, stage))
-        {
-            string text = FirstVariant(state, stage.CompletedTexts);
-            if (!string.IsNullOrWhiteSpace(text))
-                lines.Add(text);
-        }
-        return string.Join("\n\n", lines);
+        if (IsBattle(row))
+            return row.VictoryText;
+        string text = FirstVariant(state, row.ResultVariants);
+        return string.IsNullOrWhiteSpace(text) ? row.ResultText : text;
+    }
+
+    // Игрок уже действовал здесь (для строки «что сделал игрок»).
+    public static bool HasActed(GameState state, ExplorationSchemeDefinition scheme, ExplorationStageDefinition stage)
+    {
+        ExplorationRecordData record = FindRecord(state, scheme, stage?.Id);
+        return (record != null && record.Count > 0) || IsStageCompleted(state, scheme, stage);
     }
 
     private static string FirstVariant(GameState state, List<ExplorationTextVariant> variants)
@@ -278,8 +552,7 @@ public static class ExplorationService
         return string.Empty;
     }
 
-    // Полоса «Исследовано»: доля завершённых учитываемых этапов (скрытые
-    // учитываются в объёме, но их число интерфейс не показывает).
+    // Полоса «Исследовано»: доля пройденных точек этой партии.
     public static float Progress(GameState state, ExplorationSchemeDefinition scheme)
     {
         if (scheme == null)
@@ -288,7 +561,8 @@ public static class ExplorationService
         int done = 0;
         foreach (ExplorationStageDefinition stage in scheme.Stages)
         {
-            if (stage == null || !stage.CountsForProgress || IsEntry(scheme, stage))
+            ExplorationSituationDefinition row = RowAt(state, scheme, stage);
+            if (row == null || !row.CountsForProgress)
                 continue;
             total++;
             if (IsStageCompleted(state, scheme, stage))
@@ -300,197 +574,34 @@ public static class ExplorationService
     public static bool IsFullyExplored(GameState state, ExplorationSchemeDefinition scheme) => Progress(state, scheme) >= 0.999f;
 
     // ------------------------------------------------------------------
-    // Действия
+    // «Исследовать»
     // ------------------------------------------------------------------
 
-    public static List<ExplorationActionDefinition> VisibleActions(GameState state, ExplorationSchemeDefinition scheme, ExplorationStageDefinition stage)
+    public static int Minutes(ExplorationSchemeDefinition scheme, ExplorationSituationDefinition row) =>
+        row != null && row.Minutes >= 0 ? row.Minutes : Math.Max(0, scheme?.DefaultActionMinutes ?? 0);
+
+    // Цена кнопки до решения: «?» — цена вида (строку игрок ещё не знает),
+    // исследованная — цена строки.
+    public static int DisplayedMinutes(GameState state, ExplorationSchemeDefinition scheme, ExplorationStageDefinition stage)
     {
-        List<ExplorationActionDefinition> result = new List<ExplorationActionDefinition>();
-        if (stage == null)
-            return result;
-        foreach (ExplorationActionDefinition action in stage.Actions)
-        {
-            if (action != null && Check(state, action.AvailableWhen))
-                result.Add(action);
-        }
-        return result;
+        ExplorationSituationDefinition row = RowAt(state, scheme, stage);
+        if (IsBattle(row))
+            return IsExplored(state, scheme, stage) ? Math.Max(0, row.Minutes) : Math.Max(0, scheme.DefaultActionMinutes);
+        return IsExplored(state, scheme, stage) ? Minutes(scheme, row) : Math.Max(0, scheme.DefaultActionMinutes);
     }
 
-    public static bool IsActionDone(GameState state, ExplorationSchemeDefinition scheme, ExplorationStageDefinition stage, ExplorationActionDefinition action)
-    {
-        if (scheme == null || stage == null || action == null)
-            return false;
-        if (!string.IsNullOrEmpty(action.RepeatUntilFlag))
-            return state?.Narrative != null && state.Narrative.HasFlag(action.RepeatUntilFlag);
-        ExplorationRecordData record = FindRecord(state, scheme.Id, stage.Id, action.Id);
-        if (record != null && record.Completed)
-            return true;
-        if (!string.IsNullOrEmpty(action.LegacyInteractionId))
-        {
-            LocalLocationStateData location = LocalExplorationService.Find(state, LegacyLocationId(scheme));
-            if (location != null && location.DoneInteractionIds.Contains(action.LegacyInteractionId))
-                return true;
-        }
-        // Прежняя партия: этап уже засчитан по состоянию мира — однократное
-        // действие, которое его засчитывает, не повторяется.
-        if (action.CompletesStage && action.Kind == ExplorationActionKind.Situation && IsStageCompleted(state, scheme, stage))
-            return true;
-        return false;
-    }
-
-    private static string LegacyLocationId(ExplorationSchemeDefinition scheme) =>
-        string.IsNullOrEmpty(scheme.LocalLocationId) ? scheme.Id : scheme.LocalLocationId;
-
-    public static bool IsActionAvailable(GameState state, ExplorationSchemeDefinition scheme, ExplorationStageDefinition stage,
-        ExplorationActionDefinition action, out string reason)
-    {
-        reason = string.Empty;
-        if (action == null || !Check(state, action.AvailableWhen))
-        {
-            reason = "Сейчас недоступно.";
-            return false;
-        }
-        if (action.Kind == ExplorationActionKind.Battle)
-        {
-            if (!IsEncounterActive(state, scheme, action, out LocalLocationDefinition _, out LocalEncounterDefinition _))
-            {
-                reason = "Здесь больше не с кем сражаться.";
-                return false;
-            }
-            return true;
-        }
-        if (IsActionDone(state, scheme, stage, action))
-        {
-            reason = "Уже сделано.";
-            return false;
-        }
-        return true;
-    }
-
-    public static bool IsEncounterActive(GameState state, ExplorationSchemeDefinition scheme, ExplorationActionDefinition action,
-        out LocalLocationDefinition location, out LocalEncounterDefinition encounter)
-    {
-        location = scheme != null ? LocalLocationCatalog.Find(scheme.LocalLocationId) : null;
-        encounter = location?.FindEncounter(action?.EncounterId);
-        if (location == null || encounter == null)
-            return false;
-        LocalExplorationService.EnsureEnemies(state, location);
-        return LocalExplorationService.IsEncounterActive(state, location, encounter);
-    }
-
-    // Показанная цена = проведённая: действие → ситуация → место.
-    public static int ActionMinutes(ExplorationSchemeDefinition scheme, ExplorationActionDefinition action, ExplorationSituationDefinition situation)
-    {
-        if (action != null && action.Minutes >= 0)
-            return action.Minutes;
-        if (situation != null && situation.Minutes >= 0)
-            return situation.Minutes;
-        return Math.Max(0, scheme?.DefaultActionMinutes ?? 0);
-    }
-
-    // Цена до подтверждения: у пула ещё нет выбранной строки — цена действия
-    // или места (строки пула с собственной ценой валидатор не допускает).
-    public static int DisplayedMinutes(GameState state, ExplorationSchemeDefinition scheme, ExplorationStageDefinition stage, ExplorationActionDefinition action)
-    {
-        ExplorationSituationDefinition situation = action != null && !string.IsNullOrEmpty(action.SituationId)
-            ? ExplorationCatalog.FindSituation(action.SituationId)
-            : null;
-        return ActionMinutes(scheme, action, situation);
-    }
-
-    // ------------------------------------------------------------------
-    // Выбор ситуации
-    // ------------------------------------------------------------------
-
-    public static List<ExplorationSituationDefinition> PoolCandidates(GameState state, ExplorationSchemeDefinition scheme, ExplorationStageDefinition stage)
-    {
-        List<ExplorationSituationDefinition> local = new List<ExplorationSituationDefinition>();
-        List<ExplorationSituationDefinition> shared = new List<ExplorationSituationDefinition>();
-        if (scheme == null || stage == null)
-            return local;
-        foreach (ExplorationSituationDefinition situation in ExplorationCatalog.SituationsFor(scheme.Id, true))
-        {
-            if (situation == null || !situation.Enabled || situation.Mode != ExplorationSituationMode.Pool || situation.Weight <= 0 ||
-                !situation.AllowsStage(stage.Id) || !Check(state, situation.Conditions) || IsUsedElsewhere(state, scheme, stage, situation))
-                continue;
-            (situation.LocationId == scheme.Id ? local : shared).Add(situation);
-        }
-        // Приоритет у локальных записей; общий пул — только если своих нет.
-        return local.Count > 0 ? local : shared;
-    }
-
-    private static bool IsUsedElsewhere(GameState state, ExplorationSchemeDefinition scheme, ExplorationStageDefinition stage, ExplorationSituationDefinition situation)
-    {
-        LocalLocationStateData location = LocalExplorationService.Find(state, scheme.Id);
-        if (location?.ExplorationRecords == null)
-            return false;
-        foreach (ExplorationRecordData record in location.ExplorationRecords)
-        {
-            if (record == null || record.SituationId != situation.Id || string.IsNullOrEmpty(record.ActionId))
-                continue;
-            if (situation.Repeat == ExplorationRepeatPolicy.OncePerLocation || record.StageId == stage.Id)
-                return true;
-        }
-        return false;
-    }
-
-    // Детерминированно по seed партии и устойчивым ID места, этапа и
-    // действия: повторное открытие, загрузка и соседние точки выбор не
-    // перебрасывают (выбранный ID к тому же сохраняется сразу).
-    public static ExplorationSituationDefinition PickFromPool(GameState state, ExplorationSchemeDefinition scheme,
-        ExplorationStageDefinition stage, ExplorationActionDefinition action)
-    {
-        List<ExplorationSituationDefinition> candidates = PoolCandidates(state, scheme, stage);
-        int total = 0;
-        foreach (ExplorationSituationDefinition candidate in candidates)
-            total += candidate.Weight;
-        if (total <= 0)
-            return null;
-        uint hash = SettlementService.StableHash((state?.WorldSeed ?? 0) + ":" + scheme.Id + ":" + stage.Id + ":" + action.Id);
-        int roll = (int)(hash % (uint)total);
-        foreach (ExplorationSituationDefinition candidate in candidates)
-        {
-            roll -= candidate.Weight;
-            if (roll < 0)
-                return candidate;
-        }
-        return candidates[candidates.Count - 1];
-    }
-
-    // Ситуация действия: фиксированная по ссылке; пул — уже выбранная
-    // (записанная) или новая. commit — сохранить выбор сразу.
-    public static ExplorationSituationDefinition ResolveSituation(GameState state, ExplorationSchemeDefinition scheme,
-        ExplorationStageDefinition stage, ExplorationActionDefinition action, bool commit)
-    {
-        if (action == null || action.Kind != ExplorationActionKind.Situation)
-            return null;
-        if (!string.IsNullOrEmpty(action.SituationId))
-        {
-            ExplorationSituationDefinition fixedSituation = ExplorationCatalog.FindSituation(action.SituationId);
-            return fixedSituation != null && fixedSituation.Enabled ? fixedSituation : null;
-        }
-        ExplorationRecordData record = FindRecord(state, scheme.Id, stage.Id, action.Id);
-        if (record != null && !string.IsNullOrEmpty(record.SituationId))
-            return ExplorationCatalog.FindSituation(record.SituationId);
-        ExplorationSituationDefinition picked = PickFromPool(state, scheme, stage, action);
-        if (commit && picked != null)
-            Record(state, scheme.Id, stage.Id, action.Id).SituationId = picked.Id;
-        return picked;
-    }
-
-    // ------------------------------------------------------------------
-    // Подтверждение и завершение действия
-    // ------------------------------------------------------------------
-
-    public static bool BeginAction(GameState state, string stageId, string actionId, out ExplorationActionPlan plan, out string reason)
+    // Исследовать «?» или повторить действие (крепь). Осмотр: сцена или итог
+    // сразу (CompletePending). Схватка: точка открывается с предупреждением.
+    public static bool Explore(GameState state, string stageId, out ExplorationActionPlan plan, out string reason)
     {
         plan = null;
+        reason = string.Empty;
         ExplorationSchemeDefinition scheme = ActiveScheme(state);
         ExplorationStageDefinition stage = scheme?.FindStage(stageId);
-        ExplorationActionDefinition action = stage?.FindAction(actionId);
-        if (stage == null || action == null || !IsStageVisible(state, scheme, stage))
+        ExplorationSituationDefinition row = RowAt(state, scheme, stage);
+        if (row == null || !IsStageVisible(state, scheme, stage))
         {
-            reason = "Действия нет.";
+            reason = "Здесь нечего исследовать.";
             return false;
         }
         if (HasPending(state))
@@ -498,26 +609,29 @@ public static class ExplorationService
             reason = "Сначала закончите начатое.";
             return false;
         }
-        if (action.Kind != ExplorationActionKind.Situation)
+        bool explored = IsExplored(state, scheme, stage);
+        if (explored && !CanRepeat(state, scheme, stage))
         {
-            reason = "Это не осмотр.";
+            reason = "Здесь уже всё осмотрено.";
             return false;
         }
-        if (!IsActionAvailable(state, scheme, stage, action, out reason))
-            return false;
-
-        ExplorationSituationDefinition situation = ResolveSituation(state, scheme, stage, action, true);
-        LocalExplorationStateData data = state.LocalExploration;
-        data.TextSelectedStageId = stage.Id;
-        data.TextPendingStageId = stage.Id;
-        data.TextPendingActionId = action.Id;
+        ExplorationRecordData record = Record(state, scheme, stage.Id);
+        state.LocalExploration.TextSelectedStageId = stage.Id;
+        if (IsBattle(row))
+        {
+            record.Explored = true;
+            plan = new ExplorationActionPlan { StageId = stage.Id, Situation = row, Minutes = Math.Max(0, scheme.DefaultActionMinutes), RevealOnly = true };
+            return true;
+        }
+        record.Explored = true;
+        state.LocalExploration.TextPendingStageId = stage.Id;
+        state.LocalExploration.TextPendingActionId = row.Id;
         plan = new ExplorationActionPlan
         {
             StageId = stage.Id,
-            ActionId = action.Id,
-            Situation = situation,
-            DialogueId = situation?.DialogueId ?? string.Empty,
-            Minutes = ActionMinutes(scheme, action, situation)
+            Situation = row,
+            DialogueId = row.DialogueId ?? string.Empty,
+            Minutes = explored ? Minutes(scheme, row) : DisplayedMinutes(state, scheme, stage)
         };
         return true;
     }
@@ -527,90 +641,85 @@ public static class ExplorationService
         LocalExplorationStateData data = state?.LocalExploration;
         if (data == null)
             return;
+        ExplorationSchemeDefinition scheme = ActiveScheme(state);
+        ExplorationRecordData record = FindRecord(state, scheme, data.TextPendingStageId);
+        if (record != null && !record.Completed && record.Count == 0)
+            record.Explored = false;
         data.TextPendingStageId = string.Empty;
         data.TextPendingActionId = string.Empty;
     }
 
-    // Сцена закончилась: если это сцена подтверждённого действия — итог.
+    // Сцена закончилась: если это сцена начатого осмотра — итог.
     public static ExplorationOutcome OnDialogueCompleted(GameState state, string dialogueId)
     {
         LocalExplorationStateData data = state?.LocalExploration;
-        if (!IsActive(state) || string.IsNullOrEmpty(data.TextPendingActionId))
+        if (!IsActive(state) || string.IsNullOrEmpty(data.TextPendingStageId))
             return null;
         ExplorationSchemeDefinition scheme = ActiveScheme(state);
-        ExplorationStageDefinition stage = scheme?.FindStage(data.TextPendingStageId);
-        ExplorationActionDefinition action = stage?.FindAction(data.TextPendingActionId);
-        ExplorationSituationDefinition situation = ResolveSituation(state, scheme, stage, action, false);
-        if (situation == null || situation.DialogueId != dialogueId)
+        ExplorationSituationDefinition row = RowAt(state, scheme, scheme?.FindStage(data.TextPendingStageId));
+        if (row == null || row.DialogueId != dialogueId)
             return null;
         return CompletePending(state);
     }
 
-    // Итог подтверждённого действия — ровно один раз.
+    // Итог начатого осмотра — ровно один раз.
     public static ExplorationOutcome CompletePending(GameState state)
     {
         LocalExplorationStateData data = state?.LocalExploration;
         ExplorationSchemeDefinition scheme = ActiveScheme(state);
         ExplorationStageDefinition stage = scheme?.FindStage(data?.TextPendingStageId);
-        ExplorationActionDefinition action = stage?.FindAction(data?.TextPendingActionId);
-        CancelPending(state);
-        if (action == null)
+        ExplorationSituationDefinition row = RowAt(state, scheme, stage);
+        if (data != null)
+        {
+            data.TextPendingStageId = string.Empty;
+            data.TextPendingActionId = string.Empty;
+        }
+        if (row == null)
             return null;
 
-        ExplorationSituationDefinition situation = ResolveSituation(state, scheme, stage, action, true);
+        ExplorationRecordData record = Record(state, scheme, stage.Id);
+        bool wasCompleted = record.Completed;
         ExplorationOutcome outcome = new ExplorationOutcome
         {
             StageId = stage.Id,
-            ActionId = action.Id,
-            SituationId = situation?.Id ?? string.Empty,
-            Minutes = ActionMinutes(scheme, action, situation)
+            SituationId = row.Id,
+            Minutes = record.Count > 0 ? Minutes(scheme, row) : DisplayedMinutes(state, scheme, stage)
         };
-
-        // Вклад — по записи этапа: сцена могла уже поставить флаг прежней
-        // истории, по которому этап засчитывается у старых партий.
-        bool wasCompleted = FindRecord(state, scheme.Id, stage.Id)?.Completed ?? false;
-        ApplyEffect(state, scheme, stage, situation, outcome);
-        string text = situation != null ? FirstVariant(state, situation.ResultVariants) : string.Empty;
+        ApplyEffect(state, scheme, stage, row, outcome);
+        string text = FirstVariant(state, row.ResultVariants);
         if (string.IsNullOrWhiteSpace(text))
-            text = situation != null ? situation.ResultText : string.Empty;
-        if (string.IsNullOrWhiteSpace(text) && situation == null)
+            text = row.ResultText;
+        if (row.Effect == ExplorationEffectKind.RandomItem)
+            text = string.IsNullOrEmpty(outcome.ItemName) ? scheme.EmptyResultText : (text ?? string.Empty).Replace("{item}", outcome.ItemName);
+        if (string.IsNullOrWhiteSpace(text))
             text = scheme.EmptyResultText;
-        if (string.IsNullOrWhiteSpace(text))
-            text = FirstVariant(state, stage.CompletedTexts);
         outcome.ResultText = text ?? string.Empty;
 
-        ExplorationRecordData record = Record(state, scheme.Id, stage.Id, action.Id);
+        record.Explored = true;
         record.Count++;
         record.Completed = true;
-        if (!string.IsNullOrWhiteSpace(outcome.ResultText))
-            record.ResultText = outcome.ResultText;
-        if (situation != null)
-            record.SituationId = situation.Id;
-        if (action.CompletesStage && !wasCompleted)
-        {
-            Record(state, scheme.Id, stage.Id).Completed = true;
-            outcome.StageCompletedNow = true;
-        }
+        record.ResultText = outcome.ResultText;
+        outcome.StageCompletedNow = !wasCompleted;
         return outcome;
     }
 
-    public static string EffectKey(ExplorationSchemeDefinition scheme, ExplorationStageDefinition stage, ExplorationSituationDefinition situation) =>
-        RecordKeyPrefix + scheme.Id + "." + situation.Id + (situation.Repeat == ExplorationRepeatPolicy.OncePerStage ? "." + stage.Id : string.Empty);
+    public static string EffectKey(GameState state, ExplorationSchemeDefinition scheme, ExplorationSituationDefinition row) =>
+        RecordKeyPrefix + PlaceKey(state, scheme) + "." + row.Id;
 
     private static void ApplyEffect(GameState state, ExplorationSchemeDefinition scheme, ExplorationStageDefinition stage,
-        ExplorationSituationDefinition situation, ExplorationOutcome outcome)
+        ExplorationSituationDefinition row, ExplorationOutcome outcome)
     {
-        if (situation == null || state == null)
+        if (row == null || state == null)
             return;
-        string key = EffectKey(scheme, stage, situation);
+        string key = EffectKey(state, scheme, row);
         NarrativeEvaluationContext context = Context(state);
         context.SceneId = key;
-        switch (situation.Effect)
+        switch (row.Effect)
         {
             case ExplorationEffectKind.Money:
             {
                 int before = state.ArmyGold;
-                new NarrativeEffect { EffectExecutionId = key, Type = NarrativeEffectType.ChangeArmyGold, IntParam = situation.Amount }.Apply(context);
+                new NarrativeEffect { EffectExecutionId = key, Type = NarrativeEffectType.ChangeArmyGold, IntParam = row.Amount }.Apply(context);
                 int gained = state.ArmyGold - before;
                 if (gained != 0)
                     outcome.Reports.Add(CurrencyLine(gained));
@@ -618,39 +727,72 @@ public static class ExplorationService
             }
             case ExplorationEffectKind.Item:
             {
-                ItemInstanceData item = ItemService.GrantOnce(state, key, situation.EffectParam, state.GetSelectedCommander()?.Id);
+                ItemInstanceData item = ItemService.GrantOnce(state, key, row.EffectParam, state.GetSelectedCommander()?.Id);
                 if (item != null)
                 {
-                    ItemDefinition definition = ItemCatalog.Find(situation.EffectParam);
-                    outcome.Reports.Add("Находка: " + (definition != null ? definition.Name : situation.EffectParam) + ".");
+                    ItemDefinition definition = ItemCatalog.Find(row.EffectParam);
+                    outcome.Reports.Add("Находка: " + (definition != null ? definition.Name : row.EffectParam) + ".");
                 }
                 break;
             }
+            case ExplorationEffectKind.RandomItem:
+            {
+                string poolId = !string.IsNullOrEmpty(row.EffectParam) ? row.EffectParam
+                    : !string.IsNullOrEmpty(row.LocationId) ? row.LocationId
+                    : scheme.SharedPoolIds != null && scheme.SharedPoolIds.Count > 0 ? scheme.SharedPoolIds[0] : string.Empty;
+                ItemDefinition definition = PickPoolItem(state, poolId, key);
+                if (definition == null)
+                    break;
+                outcome.ItemName = definition.Name;
+                if (ItemService.GrantOnce(state, key, definition.Id, state.GetSelectedCommander()?.Id) != null)
+                    outcome.Reports.Add("Находка: " + definition.Name + ".");
+                break;
+            }
             case ExplorationEffectKind.Knowledge:
-                new NarrativeEffect { EffectExecutionId = key, Type = NarrativeEffectType.AddKnowledge, StringParam = situation.EffectParam }.Apply(context);
+                new NarrativeEffect { EffectExecutionId = key, Type = NarrativeEffectType.AddKnowledge, StringParam = row.EffectParam }.Apply(context);
                 break;
             case ExplorationEffectKind.Flag:
-                new NarrativeEffect { EffectExecutionId = key, Type = NarrativeEffectType.SetFlag, StringParam = situation.EffectParam }.Apply(context);
+                new NarrativeEffect { EffectExecutionId = key, Type = NarrativeEffectType.SetFlag, StringParam = row.EffectParam }.Apply(context);
                 break;
             case ExplorationEffectKind.RevealStage:
             {
-                ExplorationStageDefinition revealed = scheme.FindStage(situation.EffectParam);
+                ExplorationStageDefinition revealed = StageOfRow(state, scheme, row.EffectParam);
                 if (revealed != null)
                 {
-                    ExplorationRecordData record = Record(state, scheme.Id, revealed.Id);
+                    ExplorationRecordData record = Record(state, scheme, revealed.Id);
                     if (!record.Revealed)
                     {
                         record.Revealed = true;
-                        outcome.Reports.Add("Открылась новая точка: " + revealed.DisplayShortName + ".");
+                        outcome.Reports.Add("Открылась новая точка.");
                     }
                 }
                 break;
             }
             case ExplorationEffectKind.Chronicle:
-                Chronicle.Record(state, key, string.IsNullOrWhiteSpace(situation.Title) ? scheme.DisplayName : situation.Title,
-                    situation.ResultText, scheme.WorldLocationId);
+                Chronicle.Record(state, key, string.IsNullOrWhiteSpace(row.Title) ? scheme.DisplayName : row.Title,
+                    row.ResultText, PlaceIdFor(state, scheme));
                 break;
         }
+    }
+
+    // Случайная вещь пула: отмеченные в Базе предметов, по seed партии и месту.
+    public static ItemDefinition PickPoolItem(GameState state, string poolId, string salt)
+    {
+        if (string.IsNullOrEmpty(poolId))
+            return null;
+        List<ItemDefinition> candidates = new List<ItemDefinition>();
+        foreach (ItemDefinition item in ItemCatalog.All)
+        {
+            if (item == null || item.IsStory || item.IsSupplyResource || item.ExplorationPools == null ||
+                Array.IndexOf(item.ExplorationPools, poolId) < 0)
+                continue;
+            candidates.Add(item);
+        }
+        if (candidates.Count == 0)
+            return null;
+        candidates.Sort((a, b) => string.CompareOrdinal(a.Id, b.Id));
+        uint hash = SettlementService.StableHash((state?.WorldSeed ?? 0) + ":item:" + salt);
+        return candidates[(int)(hash % (uint)candidates.Count)];
     }
 
     // Валюта — как в интерфейсе партии («Золото: N», «+N зол.»).
@@ -662,18 +804,30 @@ public static class ExplorationService
     // Схватка
     // ------------------------------------------------------------------
 
+    public static bool IsEncounterActive(GameState state, ExplorationSchemeDefinition scheme, ExplorationSituationDefinition row,
+        out LocalLocationDefinition location, out LocalEncounterDefinition encounter)
+    {
+        location = scheme != null ? LocalLocationCatalog.Find(scheme.LocalLocationId) : null;
+        encounter = location?.FindEncounter(row?.EncounterId);
+        if (location == null || encounter == null)
+            return false;
+        LocalExplorationService.EnsureEnemies(state, location);
+        return LocalExplorationService.IsEncounterActive(state, location, encounter);
+    }
+
     // Подтверждённый вход в бой: схватка отмечается до показа боя — закрытие
-    // диалога и итог боя не продвигают этап дважды.
-    public static bool BeginBattle(GameState state, string stageId, string actionId, out LocalLocationDefinition location,
+    // диалога и итог боя не продвигают точку дважды.
+    public static bool BeginBattle(GameState state, string stageId, out LocalLocationDefinition location,
         out LocalEncounterDefinition encounter, out int minutes, out string reason)
     {
         location = null;
         encounter = null;
         minutes = 0;
+        reason = string.Empty;
         ExplorationSchemeDefinition scheme = ActiveScheme(state);
         ExplorationStageDefinition stage = scheme?.FindStage(stageId);
-        ExplorationActionDefinition action = stage?.FindAction(actionId);
-        if (action == null || action.Kind != ExplorationActionKind.Battle)
+        ExplorationSituationDefinition row = RowAt(state, scheme, stage);
+        if (!IsBattle(row))
         {
             reason = "Схватки нет.";
             return false;
@@ -683,13 +837,16 @@ public static class ExplorationService
             reason = "Сначала закончите начатое.";
             return false;
         }
-        if (!IsActionAvailable(state, scheme, stage, action, out reason))
+        if (!IsBattleAvailable(state, scheme, stage))
+        {
+            reason = "Здесь больше не с кем сражаться.";
             return false;
-        IsEncounterActive(state, scheme, action, out location, out encounter);
-        minutes = ActionMinutes(scheme, action, null);
+        }
+        IsEncounterActive(state, scheme, row, out location, out encounter);
+        minutes = Math.Max(0, row.Minutes);
         state.LocalExploration.TextSelectedStageId = stage.Id;
         state.LocalExploration.TextBattleStageId = stage.Id;
-        state.LocalExploration.TextBattleActionId = action.Id;
+        state.LocalExploration.TextBattleActionId = row.Id;
         return true;
     }
 
@@ -701,39 +858,41 @@ public static class ExplorationService
         state.LocalExploration.TextBattleActionId = string.Empty;
     }
 
+    public static ExplorationSituationDefinition PendingBattleRow(GameState state)
+    {
+        ExplorationSchemeDefinition scheme = ActiveScheme(state);
+        return RowAt(state, scheme, scheme?.FindStage(state?.LocalExploration?.TextBattleStageId));
+    }
+
     // Итог схватки на схему (после однократного применения боя к месту).
     public static ExplorationOutcome ApplyBattleOutcome(GameState state, CampaignBattleResult result)
     {
         LocalExplorationStateData data = state?.LocalExploration;
-        if (!IsActive(state) || result == null || string.IsNullOrEmpty(data.TextBattleActionId))
+        if (!IsActive(state) || result == null || string.IsNullOrEmpty(data.TextBattleStageId))
             return null;
         ExplorationSchemeDefinition scheme = ActiveScheme(state);
         ExplorationStageDefinition stage = scheme?.FindStage(data.TextBattleStageId);
-        ExplorationActionDefinition action = stage?.FindAction(data.TextBattleActionId);
+        ExplorationSituationDefinition row = RowAt(state, scheme, stage);
         CancelBattle(state);
-        if (action == null)
+        if (row == null)
             return null;
 
         bool victory = result.Outcome == CampaignBattleOutcome.Victory;
         ExplorationOutcome outcome = new ExplorationOutcome
         {
             StageId = stage.Id,
-            ActionId = action.Id,
-            ResultText = victory ? action.VictoryText : action.RetreatText
+            SituationId = row.Id,
+            ResultText = victory ? row.VictoryText : row.RetreatText
         };
-        ExplorationRecordData record = Record(state, scheme.Id, stage.Id, action.Id);
+        ExplorationRecordData record = Record(state, scheme, stage.Id);
+        record.Explored = true;
         record.Count++;
         if (!string.IsNullOrWhiteSpace(outcome.ResultText))
             record.ResultText = outcome.ResultText;
-        if (victory)
+        if (victory && !record.Completed)
         {
             record.Completed = true;
-            bool wasCompleted = FindRecord(state, scheme.Id, stage.Id)?.Completed ?? false;
-            if (action.CompletesStage && !wasCompleted)
-            {
-                Record(state, scheme.Id, stage.Id).Completed = true;
-                outcome.StageCompletedNow = true;
-            }
+            outcome.StageCompletedNow = true;
         }
         data.TextSelectedStageId = stage.Id;
         return outcome;

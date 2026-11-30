@@ -759,11 +759,12 @@
         <!-- Текстовое исследование места (бриф 30.11.2026, канон §28.3–28.8).
              Слева — иллюстрация места: кружки этапов (шаблон
              Templates/ExplorationStageNode.uxml) и линии маршрутов лежат в
-             прямоугольнике рисунка и следуют за ним. Справа — заголовок этапа,
-             описание, риск, ограничения, итог, реплики диалога (разговор
-             показывается здесь, а не отдельным окном), кнопки действий с ценой
-             во времени и выход. Композиция — UI Конструктор, экран
-             «Исследование места» (location-exploration). Код:
+             прямоугольнике рисунка и следуют за ним. Справа — общее окно диалога
+             (narrative-dialogue-overlay ниже): место, прогресс, этап, итог и
+             действия-кнопки выбора, сцены разговора — там же. Рисунок
+             занимает место слева от панели окна. Композиция рисунка — UI
+             Конструктор, экран «Исследование места» (location-exploration),
+             окна — экран «Диалог». Код:
              PrototypeUIController.TextExploration.cs. -->
         <ui:VisualElement name="text-exploration-screen" class="text-exploration-screen">
             <ui:VisualElement name="text-exploration-art-column" class="text-exploration-art-column">
@@ -773,42 +774,6 @@
                 </ui:VisualElement>
                 <ui:Label name="text-exploration-art-note" text="" class="text-exploration-art-note" picking-mode="Ignore" />
             </ui:VisualElement>
-            <ui:VisualElement name="text-exploration-panel" class="text-exploration-panel ks-panel-deep">
-                <ui:VisualElement name="text-exploration-header" class="text-exploration-header">
-                    <ui:Label name="text-exploration-place" text="" class="text-exploration-place ks-gold-text" />
-                    <ui:Label name="text-exploration-time" text="" class="text-exploration-time ks-muted-text" />
-                </ui:VisualElement>
-                <ui:VisualElement name="text-exploration-progress" class="text-exploration-progress">
-                    <ui:Label name="text-exploration-progress-label" text="Исследовано" class="text-exploration-progress-label" />
-                    <ui:VisualElement name="text-exploration-progress-bar" class="text-exploration-progress-bar">
-                        <ui:VisualElement name="text-exploration-progress-fill" class="text-exploration-progress-fill" />
-                    </ui:VisualElement>
-                    <ui:Label name="text-exploration-progress-value" text="" class="text-exploration-progress-value" />
-                </ui:VisualElement>
-                <ui:Label name="text-exploration-stage-title" text="" class="text-exploration-stage-title" />
-                <ui:ScrollView name="text-exploration-text" class="text-exploration-text">
-                    <ui:Label name="text-exploration-description" text="" class="text-exploration-description" />
-                    <ui:Label name="text-exploration-risk" text="" class="text-exploration-risk" />
-                    <ui:Label name="text-exploration-limit" text="" class="text-exploration-limit" />
-                    <ui:Label name="text-exploration-result" text="" class="text-exploration-result" />
-                    <ui:VisualElement name="text-exploration-dialogue" class="text-exploration-dialogue">
-                        <ui:VisualElement name="text-exploration-dialogue-head" class="text-exploration-dialogue-head">
-                            <ui:VisualElement name="text-exploration-portrait" class="text-exploration-portrait">
-                                <ui:Label name="text-exploration-portrait-placeholder" text="" class="text-exploration-portrait-placeholder" />
-                            </ui:VisualElement>
-                            <ui:VisualElement class="text-exploration-speaker-column">
-                                <ui:Label name="text-exploration-speaker" text="" class="text-exploration-speaker" />
-                                <ui:Label name="text-exploration-role" text="" class="text-exploration-role" />
-                            </ui:VisualElement>
-                        </ui:VisualElement>
-                        <ui:VisualElement name="text-exploration-dialogue-history" class="text-exploration-dialogue-history" />
-                    </ui:VisualElement>
-                </ui:ScrollView>
-                <ui:VisualElement name="text-exploration-dialogue-choices" class="text-exploration-dialogue-choices" />
-                <ui:VisualElement name="text-exploration-actions" class="text-exploration-actions" />
-                <ui:Button name="text-exploration-exit-button" text="ВЫЙТИ" class="ks-button text-exploration-exit-button" />
-            </ui:VisualElement>
-            <ui:VisualElement name="text-exploration-check-tooltip" picking-mode="Ignore" class="narrative-check-tooltip" />
         </ui:VisualElement>
 
         <!-- «Полигон исследования» (отдельная сцена ExplorationSandbox): выбор

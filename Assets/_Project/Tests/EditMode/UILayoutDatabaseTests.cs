@@ -108,13 +108,13 @@ public sealed class UILayoutDatabaseTests
         Assert.IsNotNull(screen, "Экран «Исследование места» есть в UI Конструкторе.");
         Assert.IsTrue(screen.AutoApply);
         Assert.AreEqual("text-exploration-screen", screen.RootName);
-        foreach (string id in new[] { "art-column", "panel", UILayoutExplorationArt.ArtElementId, UILayoutExplorationArt.NodeElementId, UILayoutExplorationArt.RouteElementId })
+        foreach (string id in new[] { "art-column", UILayoutExplorationArt.ArtElementId, UILayoutExplorationArt.NodeElementId, UILayoutExplorationArt.RouteElementId })
             Assert.IsNotNull(screen.FindElement(id), id);
         string uxml = System.IO.File.ReadAllText("Assets/_Project/UI/Prototype/Prototype_Main.uxml");
         foreach (UILayoutElementDefinition element in screen.Elements)
             StringAssert.Contains("name=\"" + element.TargetName + "\"", uxml, element.Id);
         Assert.IsNotNull(Resources.Load<VisualTreeAsset>("Templates/ExplorationStageNode"), "Шаблон кружка этапа.");
-        Assert.IsNotNull(Resources.Load<VisualTreeAsset>("Templates/ExplorationActionButton"), "Шаблон кнопки действия.");
+        Assert.IsNull(screen.FindElement("panel"), "Правая панель — общее окно диалога (экран «Диалог»).");
     }
 
     [Test]

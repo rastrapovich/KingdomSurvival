@@ -2,41 +2,31 @@ using System.Collections.Generic;
 
 namespace KingdomSurvival.FreePlay
 {
-    // Бриф 30.11.2026: Старая шахта — первый перенос на текстовое
-    // исследование. Четыре прежних взаимодействия (отвалы, крепь, признаки и
-    // логово, сухой забой) идут через те же сцены Базы диалогов и флаги
-    // истории «Сухая шахта» (FreePlayMineStory); бой — прежнее столкновение
-    // mine.lair на поле old_mine_01 (FreePlayMineLocal). ID состояния
-    // совпадает с локальной картой — прежние DoneInteractionIds и
-    // ResolvedEncounterIds читаются как есть. Тексты и цены — [РАБОЧЕЕ];
-    // кто вырыл шахту — [ОТКРЫТО].
-    //
-    // Точки стоят на деталях рисунка «Старая шахта на сланцевом склоне»
-    // (1536×1024): вход — тропа под устьем, отвалы — груда битого камня,
-    // крепь — левая стойка рамы, штольня — тёмное устье, забой — выше него.
+    // Вид места «Старая шахта» (правки пользователя 30.11.2026): не конкретная
+    // локация, а образец для похожих мест. Своих веток и точек у вида нет —
+    // каждая партия набирает точки из общего пула «Шахты и выработки» и
+    // раскладывает их случайно. Сюда же перенесены четыре прежних дела шахты
+    // свободной игры (отвалы, крепь, следы и логово, сухой забой): это строки
+    // пула, обязательные только у места карты «mine» — прежние сцены Базы
+    // диалогов, флаги истории «Сухая шахта», бой mine.lair на поле
+    // old_mine_01 и записи прежних партий. Тексты — [РАБОЧЕЕ]; кто вырыл
+    // шахту — [ОТКРЫТО].
     public static class FreePlayMineExploration
     {
-        public const string SchemeId = FreePlayMineLocal.LocalLocationId;
+        public const string SchemeId = "local.old_mine";
         public const string BackgroundResource = "ExplorationArt/old_mine";
+        public const string StoryPlaceId = FreePlayMineStory.LocationId;
 
-        public const string EntryStageId = "mine.entry";
-        public const string DumpsStageId = "mine.dumps";
-        public const string MarkStageId = "mine.mark";
-        public const string ShaftStageId = "mine.shaft";
-        public const string FaceStageId = "mine.face";
-
-        public const string DumpsActionId = "mine.dumps.search";
-        public const string MarkActionId = "mine.mark.inspect";
-        public const string ListenActionId = "mine.shaft.listen";
-        public const string EnterShaftActionId = "mine.shaft.enter";
-        public const string FaceActionId = "mine.face.inspect";
-
-        public const string DumpsSituationId = "mine.dumps.search";
-        public const string MarkSituationId = "mine.mark.inspect";
-        public const string SignsSituationId = "mine.signs.listen";
-        public const string FaceSituationId = "mine.face.inspect";
+        public const string DumpsRowId = "mine.dumps.search";
+        public const string MarkRowId = "mine.mark.inspect";
+        public const string SignsRowId = "mine.signs.listen";
+        public const string LairRowId = "mine.lair";
+        public const string FaceRowId = "mine.face.inspect";
 
         public const int ActionMinutes = 15;
+        // Точек на схеме (без входа): 16–20 по просьбе пользователя.
+        public const int PointsMin = 16;
+        public const int PointsMax = 20;
 
         private static NarrativeConditionGroup Flag(string flag, bool negate = false) => new NarrativeConditionGroup
         {
@@ -46,6 +36,28 @@ namespace KingdomSurvival.FreePlay
             }
         };
 
+        public static ExplorationSchemeDefinition CreateScheme()
+        {
+            return new ExplorationSchemeDefinition
+            {
+                Id = SchemeId,
+                DisplayName = "Старая шахта",
+                ModeId = FreePlayContent.ModeId,
+                WorldLocationIds = new List<string> { StoryPlaceId },
+                LocalLocationId = FreePlayMineLocal.LocalLocationId,
+                BackgroundResource = BackgroundResource,
+                ImageAspect = 1.5f,
+                EntryTitle = "Вход в шахту",
+                EntryDescription = "Устье старой шахты в сланцевом склоне: дощатая рама над входом, у входа — битый камень и заросшие отвалы. " +
+                                   "Вокруг немало брошенного — что-то видно сразу, остальное откроется, когда осмотритесь.",
+                DefaultActionMinutes = ActionMinutes,
+                EmptyResultText = "Вы ничего не нашли.",
+                SharedPoolIds = new List<string> { ExplorationPools.Mine },
+                PoolPointsMin = PointsMin,
+                PoolPointsMax = PointsMax
+            };
+        }
+
         private static List<ExplorationTextVariant> IronTexts() => new List<ExplorationTextVariant>
         {
             new ExplorationTextVariant
@@ -53,10 +65,7 @@ namespace KingdomSurvival.FreePlay
                 When = Flag(FreePlayMineStory.Flags.IronDumps),
                 Text = "Под ржавчиной нашлась добрая полоса железа на три-четыре поковки. Находка записана в Хронику."
             },
-            new ExplorationTextVariant
-            {
-                Text = "Железо в отвалах рассыпалось рыжей чешуёй — годного не нашлось."
-            }
+            new ExplorationTextVariant { Text = "Железо в отвалах рассыпалось рыжей чешуёй — годного не нашлось." }
         };
 
         private static List<ExplorationTextVariant> MarkTexts() => new List<ExplorationTextVariant>
@@ -72,187 +81,66 @@ namespace KingdomSurvival.FreePlay
             }
         };
 
-        public static ExplorationSchemeDefinition CreateScheme()
-        {
-            ExplorationSchemeDefinition scheme = new ExplorationSchemeDefinition
-            {
-                Id = SchemeId,
-                DisplayName = "Старая шахта",
-                ModeId = FreePlayContent.ModeId,
-                WorldLocationId = FreePlayMineStory.LocationId,
-                LocalLocationId = FreePlayMineLocal.LocalLocationId,
-                BackgroundResource = BackgroundResource,
-                ImageAspect = 1.5f,
-                PlaceholderArt = false,
-                EntryStageId = EntryStageId,
-                DefaultActionMinutes = ActionMinutes,
-                EmptyResultText = "Вы ничего не нашли."
-            };
-
-            scheme.Stages.Add(new ExplorationStageDefinition
-            {
-                Id = EntryStageId,
-                Title = "Вход в шахту",
-                ShortName = "Вход",
-                X = 0.27f,
-                Y = 0.92f,
-                CountsForProgress = false,
-                Description = "Устье старой шахты в сланцевом склоне: дощатая рама над входом, у входа — битый камень и заросшие отвалы. " +
-                              "Штольни сухие, как и говорили. Отсюда три дела: отвалы, старая крепь и проход в дальнюю штольню."
-            });
-
-            ExplorationStageDefinition dumps = new ExplorationStageDefinition
-            {
-                Id = DumpsStageId,
-                Title = "Отвалы",
-                X = 0.41f,
-                Y = 0.73f,
-                LinkedFrom = new List<string> { EntryStageId },
-                Description = "Заросшие иван-чаем отвалы, из них торчит старое железо: где скоба, где обух.",
-                LimitText = "Перебрать можно один раз — что рассыплется, то рассыплется.",
-                CompletedWhen = Flag(FreePlayMineStory.Flags.Entered),
-                CompletedTexts = IronTexts()
-            };
-            dumps.Actions.Add(new ExplorationActionDefinition
-            {
-                Id = DumpsActionId,
-                Label = "Перебрать отвалы",
-                SituationId = DumpsSituationId,
-                LegacyInteractionId = FreePlayMineLocal.DumpsObjectId
-            });
-            scheme.Stages.Add(dumps);
-
-            ExplorationStageDefinition mark = new ExplorationStageDefinition
-            {
-                Id = MarkStageId,
-                Title = "Старая крепь",
-                ShortName = "Крепь",
-                X = 0.145f,
-                Y = 0.6f,
-                LinkedFrom = new List<string> { EntryStageId },
-                Description = "Кованые скобы в старой крепи у входа. На каждой что-то выбито.",
-                LimitText = "Клеймо читает знающий глаз: спутник, разбирающийся в метках, или одна своя попытка Расследования.",
-                CompletedWhen = Flag(FreePlayMineStory.Flags.Mark),
-                CompletedTexts = MarkTexts()
-            };
-            mark.Actions.Add(new ExplorationActionDefinition
-            {
-                Id = MarkActionId,
-                Label = "Осмотреть скобы",
-                SituationId = MarkSituationId,
-                // Пока клеймо не прочитано, к скобам можно вернуться; вклад —
-                // за первый состоявшийся осмотр.
-                RepeatUntilFlag = FreePlayMineStory.Flags.Mark
-            });
-            scheme.Stages.Add(mark);
-
-            ExplorationStageDefinition shaft = new ExplorationStageDefinition
-            {
-                Id = ShaftStageId,
-                Title = "Дальняя штольня",
-                ShortName = "Штольня",
-                X = 0.235f,
-                Y = 0.665f,
-                LinkedFrom = new List<string> { EntryStageId },
-                Description = "Проход в глубину. Свод держится, пол сухой.",
-                RiskText = "Из темноты тянет теплом, как из хлева.",
-                LimitText = "Сюда можно и не ходить: отвалы и крепь от штольни не зависят.",
-                CompletedWhen = Flag(FreePlayMineStory.Flags.LairCleared),
-                CompletedTexts = new List<ExplorationTextVariant>
-                {
-                    new ExplorationTextVariant { Text = "Дальняя штольня очищена от зверей." }
-                }
-            };
-            shaft.Actions.Add(new ExplorationActionDefinition
-            {
-                Id = ListenActionId,
-                Label = "Прислушаться",
-                SituationId = SignsSituationId,
-                CompletesStage = false,
-                LegacyInteractionId = FreePlayMineLocal.SignsObjectId,
-                AvailableWhen = Flag(FreePlayMineStory.Flags.LairCleared, true)
-            });
-            shaft.Actions.Add(new ExplorationActionDefinition
-            {
-                Id = EnterShaftActionId,
-                Label = "Войти в штольню",
-                Kind = ExplorationActionKind.Battle,
-                EncounterId = FreePlayMineLocal.LairEncounterId,
-                Minutes = ActionMinutes,
-                ConfirmText = "Риск: в штольне звери, и, похоже, не один. Бой начнётся сразу за проходом. " +
-                              "Отойти можно: звери вернутся в логово, но раны у них останутся.",
-                VictoryText = "Дальняя штольня очищена от зверей. В глубине — сухой забой.",
-                RetreatText = "Отряд отошёл к выходу. Звери остались в дальней штольне — туда можно вернуться."
-            });
-            scheme.Stages.Add(shaft);
-
-            ExplorationStageDefinition face = new ExplorationStageDefinition
-            {
-                Id = FaceStageId,
-                Title = "Сухой забой",
-                ShortName = "Забой",
-                X = 0.25f,
-                Y = 0.3f,
-                LinkedFrom = new List<string> { ShaftStageId },
-                HiddenAtStart = true,
-                RevealWhen = Flag(FreePlayMineStory.Flags.LairCleared),
-                Description = "За логовом штольня сухая и тихая. В глубине — забой."
-            };
-            face.Actions.Add(new ExplorationActionDefinition
-            {
-                Id = FaceActionId,
-                Label = "Осмотреть забой",
-                SituationId = FaceSituationId,
-                LegacyInteractionId = FreePlayMineLocal.FaceObjectId
-            });
-            scheme.Stages.Add(face);
-            return scheme;
-        }
-
+        // Прежние дела шахты свободной игры — строки общего пула шахт,
+        // обязательные у места карты «mine».
         public static List<ExplorationSituationDefinition> CreateSituations()
         {
+            List<string> place = new List<string> { StoryPlaceId };
             return new List<ExplorationSituationDefinition>
             {
                 new ExplorationSituationDefinition
                 {
-                    Id = DumpsSituationId,
-                    Title = "Отвалы: старое железо",
-                    LocationId = SchemeId,
-                    StageId = DumpsStageId,
-                    Teaser = "Старое железо в отвалах",
+                    Id = DumpsRowId, Title = "Отвалы", LocationId = ExplorationPools.Mine, Required = true, PlaceIds = new List<string>(place),
+                    Description = "Заросшие иван-чаем отвалы, из них торчит старое железо: где скоба, где обух.",
+                    ActionLabel = "Перебрать отвалы",
                     DialogueId = FreePlayMineLocal.DumpsDialogueId,
                     ResultVariants = IronTexts(),
-                    AuthorNote = "Прежняя сцена: Наблюдательность 13, тот же CheckId. Железо и Хроника — флагом freeplay.mine.iron_dumps."
+                    CompletedWhen = Flag(FreePlayMineStory.Flags.Entered),
+                    LegacyInteractionId = FreePlayMineLocal.DumpsObjectId,
+                    AuthorNote = "Прежняя сцена: Наблюдательность 13. Железо и Хроника — флагом freeplay.mine.iron_dumps."
                 },
                 new ExplorationSituationDefinition
                 {
-                    Id = MarkSituationId,
-                    Title = "Крепь: клеймо на скобах",
-                    LocationId = SchemeId,
-                    StageId = MarkStageId,
-                    Teaser = "Клеймо на скобах",
+                    Id = MarkRowId, Title = "Старая крепь", LocationId = ExplorationPools.Mine, Required = true, PlaceIds = new List<string>(place),
+                    Description = "Кованые скобы в старой крепи. На каждой что-то выбито.",
+                    ActionLabel = "Осмотреть скобы",
                     DialogueId = FreePlayMineLocal.MarkDialogueId,
                     ResultVariants = MarkTexts(),
-                    AuthorNote = "Остафий читает при присутствии; своя попытка Расследования одна (условие сцены)."
+                    RepeatUntilFlag = FreePlayMineStory.Flags.Mark,
+                    CompletedWhen = Flag(FreePlayMineStory.Flags.Mark),
+                    AuthorNote = "Клеймо читает Остафий или одна своя попытка Расследования; пока не прочитано, к скобам можно вернуться."
                 },
                 new ExplorationSituationDefinition
                 {
-                    Id = SignsSituationId,
-                    Title = "Штольня: признаки зверей",
-                    LocationId = SchemeId,
-                    StageId = ShaftStageId,
-                    Teaser = "Признаки опасности",
+                    Id = SignsRowId, Title = "Следы у прохода", LocationId = ExplorationPools.Mine, Required = true, PlaceIds = new List<string>(place),
+                    Description = "Проход в дальнюю штольню. Свод держится, пол сухой, а из темноты тянет теплом, как из хлева.",
+                    ActionLabel = "Прислушаться",
                     DialogueId = FreePlayMineLocal.SignsDialogueId,
                     ResultText = "У прохода свежие следы, крупные, в две цепочки. Из глубины тянет теплом и зверем.",
-                    AuthorNote = "Подсказка о зверях перед развилкой (OLD_DND_CLASSICS_ADAPTATION.md §12). Вклада не даёт."
+                    LegacyInteractionId = FreePlayMineLocal.SignsObjectId,
+                    AuthorNote = "Подсказка о зверях перед схваткой (OLD_DND_CLASSICS_ADAPTATION.md §12)."
                 },
                 new ExplorationSituationDefinition
                 {
-                    Id = FaceSituationId,
-                    Title = "Сухой забой",
-                    LocationId = SchemeId,
-                    StageId = FaceStageId,
-                    Teaser = "Забой за логовом",
+                    Id = LairRowId, Title = "Дальняя штольня", LocationId = ExplorationPools.Mine, Required = true, PlaceIds = new List<string>(place),
+                    ParentId = SignsRowId, Kind = ExplorationActionKind.Battle,
+                    Description = "Штольня уходит в глубину. Пахнет зверем, на полу — клочья шерсти.",
+                    ActionLabel = "Войти в штольню",
+                    EncounterId = FreePlayMineLocal.LairEncounterId,
+                    Minutes = 0,
+                    ConfirmText = "Риск: в штольне звери, и, похоже, не один. Бой начнётся сразу за проходом. " +
+                                  "Отойти можно: звери вернутся в логово, но раны у них останутся.",
+                    VictoryText = "Дальняя штольня очищена от зверей. В глубине — сухой забой.",
+                    RetreatText = "Отряд отошёл к выходу. Звери остались в дальней штольне — туда можно вернуться.",
+                    CompletedWhen = Flag(FreePlayMineStory.Flags.LairCleared),
+                    AuthorNote = "Прежний бой mine.lair на поле old_mine_01; сцена логова перед боем."
+                },
+                new ExplorationSituationDefinition
+                {
+                    Id = FaceRowId, Title = "Сухой забой", LocationId = ExplorationPools.Mine, Required = true, PlaceIds = new List<string>(place),
+                    ParentId = LairRowId, RevealWhen = Flag(FreePlayMineStory.Flags.LairCleared),
+                    Description = "За логовом штольня сухая и тихая. В глубине — забой.",
+                    ActionLabel = "Осмотреть забой",
                     ResultVariants = new List<ExplorationTextVariant>
                     {
                         new ExplorationTextVariant
@@ -262,6 +150,7 @@ namespace KingdomSurvival.FreePlay
                         }
                     },
                     ResultText = "Сухой забой. Пусто.",
+                    LegacyInteractionId = FreePlayMineLocal.FaceObjectId,
                     AuthorNote = "Железо и запись Хроники дала победа (FreePlayMineStory.BattleApplied); здесь только осмотр."
                 }
             };

@@ -235,6 +235,12 @@ namespace KingdomSurvival.ItemDatabase.Editor
             EditorGUILayout.PropertyField(data.FindPropertyRelative("Unique"), new GUIContent("Одна на мир", "Купленная однажды больше нигде не появится; продажа и смена дня её не восстанавливают."));
             EditorGUILayout.PropertyField(data.FindPropertyRelative("Protected"), new GUIContent("Защищена", "Нельзя продать или отдать (сюжетные вещи защищены всегда)."));
 
+            if (!definition.IsStory)
+            {
+                Section("Находка при исследовании");
+                DrawExplorationPools(data.FindPropertyRelative("ExplorationPools"));
+            }
+
             if (definition.Slot != ItemSlot.None)
             {
                 Section("Пока надето (ячейки: " + SlotLabel(definition) + ")");
@@ -347,6 +353,41 @@ namespace KingdomSurvival.ItemDatabase.Editor
                 GUILayout.MinHeight(16f * Mathf.Max(1, lines)));
             if (next != current)
                 property.stringValue = next;
+        }
+
+        // Галочки общих пулов исследования (ExplorationPools): вещь может
+        // попасться находкой при осмотре точек мест этого вида.
+        private static void DrawExplorationPools(SerializedProperty pools)
+        {
+            List<string> ids = new List<string>();
+            for (int i = 0; i < pools.arraySize; i++)
+                ids.Add(pools.GetArrayElementAtIndex(i).stringValue);
+            List<string> shown = new List<string>();
+            foreach ((string id, string _) in ExplorationPools.Known)
+                shown.Add(id);
+            foreach (string id in ids)
+            {
+                if (!string.IsNullOrEmpty(id) && !shown.Contains(id))
+                    shown.Add(id);
+            }
+            bool changed = false;
+            foreach (string id in shown)
+            {
+                bool on = ids.Contains(id);
+                bool next = EditorGUILayout.ToggleLeft(new GUIContent("Может попасться: " + ExplorationPools.NameOf(id), "ID пула: " + id), on);
+                if (next == on)
+                    continue;
+                changed = true;
+                if (next)
+                    ids.Add(id);
+                else
+                    ids.RemoveAll(item => item == id);
+            }
+            if (!changed)
+                return;
+            pools.arraySize = ids.Count;
+            for (int i = 0; i < ids.Count; i++)
+                pools.GetArrayElementAtIndex(i).stringValue = ids[i];
         }
 
         private static void DrawModifier(SerializedProperty modifier)

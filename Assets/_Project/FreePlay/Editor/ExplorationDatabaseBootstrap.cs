@@ -5,11 +5,10 @@ using UnityEngine;
 
 namespace KingdomSurvival.FreePlay.Editor
 {
-    // Текстовое исследование: база схем и «Ситуаций исследования» заводится
-    // один раз из значений модуля содержания (Старая шахта, пример
-    // «Брошенный лагерь»). Дальше она правится в окне «Исследование места»;
-    // засев только добавляет недостающие схемы и строки и никогда не
-    // перезаписывает правленые.
+    // Текстовое исследование: база видов мест, пулов и строк заводится из
+    // значений модуля содержания (Старая шахта, Брошенный лагерь, пулы шахт,
+    // пещер и стоянок). Дальше она правится в окне «Исследование места»;
+    // засев только добавляет недостающее и никогда не перезаписывает правленое.
     [InitializeOnLoad]
     public static class ExplorationDatabaseBootstrap
     {
@@ -29,8 +28,23 @@ namespace KingdomSurvival.FreePlay.Editor
             if (created)
                 asset = ScriptableObject.CreateInstance<ExplorationDatabaseAsset>();
 
-            AddMissing(asset, FreePlayMineExploration.CreateScheme(), FreePlayMineExploration.CreateSituations(), added);
-            AddMissing(asset, FreePlayCampExploration.CreateScheme(), FreePlayCampExploration.CreateSituations(), added);
+            AddScheme(asset, FreePlayMineExploration.CreateScheme(), added);
+            AddScheme(asset, FreePlayCampExploration.CreateScheme(), added);
+            foreach ((string id, string name) in ExplorationPools.Known)
+            {
+                if (!asset.pools.Exists(pool => pool != null && pool.Id == id))
+                {
+                    asset.pools.Add(new ExplorationPoolDefinition { Id = id, Name = name });
+                    added.Add(id);
+                }
+            }
+            List<ExplorationSituationDefinition> rows = new List<ExplorationSituationDefinition>();
+            rows.AddRange(FreePlayMineExploration.CreateSituations());
+            rows.AddRange(FreePlayExplorationPools.Mine());
+            rows.AddRange(FreePlayExplorationPools.Cave());
+            rows.AddRange(FreePlayCampExploration.CreateSituations());
+            rows.AddRange(FreePlayExplorationPools.Camp());
+            AddPoolRows(asset, rows, added);
 
             if (created)
                 AssetDatabase.CreateAsset(asset, ExplorationDatabaseAsset.AssetPath);
@@ -43,25 +57,30 @@ namespace KingdomSurvival.FreePlay.Editor
             return added;
         }
 
-        private static void AddMissing(ExplorationDatabaseAsset asset, ExplorationSchemeDefinition scheme,
-            List<ExplorationSituationDefinition> situations, List<string> added)
+        private static void AddScheme(ExplorationDatabaseAsset asset, ExplorationSchemeDefinition scheme, List<string> added)
         {
-            bool newScheme = asset.FindScheme(scheme.Id) == null;
-            if (newScheme)
-            {
-                asset.schemes.Add(scheme);
-                added.Add(scheme.Id);
-            }
-            // Строки нового места заводятся целиком; у правленого места
-            // удалённая автором строка не возвращается.
-            if (!newScheme)
+            if (asset.FindScheme(scheme.Id) != null)
                 return;
-            foreach (ExplorationSituationDefinition situation in situations)
+            asset.schemes.Add(scheme);
+            added.Add(scheme.Id);
+        }
+
+        // Пул заводится целиком, пока в базе нет ни одной его строки: удалённая
+        // автором строка правленого пула не возвращается.
+        private static void AddPoolRows(ExplorationDatabaseAsset asset, List<ExplorationSituationDefinition> rows, List<string> added)
+        {
+            HashSet<string> editedPools = new HashSet<string>();
+            foreach (ExplorationSituationDefinition existing in asset.situations)
             {
-                if (asset.situations.Exists(item => item != null && item.Id == situation.Id))
+                if (existing != null)
+                    editedPools.Add(existing.LocationId);
+            }
+            foreach (ExplorationSituationDefinition row in rows)
+            {
+                if (editedPools.Contains(row.LocationId) || asset.situations.Exists(item => item != null && item.Id == row.Id))
                     continue;
-                asset.situations.Add(situation);
-                added.Add(situation.Id);
+                asset.situations.Add(row);
+                added.Add(row.Id);
             }
         }
     }

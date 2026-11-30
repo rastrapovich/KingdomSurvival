@@ -1,6 +1,6 @@
 # Kingdom Survival — карта репозитория
 
-Сюжетная основа 04.11.2026 — [актуальный канон v1.68](../KINGDOM_SURVIVAL_GAME_CONCEPT_CANON_RU_v1_68.md) §6, [NARRATIVE.md](NARRATIVE.md) §26.4 и [LORE.md](LORE.md) §17.2. Дом — [архивное направление под вопросом](Archive/HOME_DESIGN_ON_HOLD_2026-11-04.md); его старый лор и прежняя обязательная тема отменены.
+Сюжетная основа 04.11.2026 — [актуальный канон v1.74](../KINGDOM_SURVIVAL_GAME_CONCEPT_CANON_RU_v1_74.md) §6, [NARRATIVE.md](NARRATIVE.md) §26.4 и [LORE.md](LORE.md) §17.2. Дом — [архивное направление под вопросом](Archive/HOME_DESIGN_ON_HOLD_2026-11-04.md); его старый лор и прежняя обязательная тема отменены.
 
 Дополнительные виды карты (sepia/gloom) отменены 22.11.2026; прежний канон — [Archive/MAP_VIEWS_STYLE_CANON.md](Archive/MAP_VIEWS_STYLE_CANON.md).
 
@@ -63,3 +63,8 @@
 | UI и диалоговая база | [UI_ARCHITECTURE.md](UI_ARCHITECTURE.md), [UI_LAYOUT_EDITOR_STATUS.md](UI_LAYOUT_EDITOR_STATUS.md), [DIALOGUE_DATABASE_STATUS.md](DIALOGUE_DATABASE_STATUS.md); статус сверять с кодом |
 | Арт и его импорт | [ART_STYLE_GUIDE.md](ART_STYLE_GUIDE.md), [ART_PIPELINE_GUIDE.md](ART_PIPELINE_GUIDE.md), [ASSET_DATABASE_GUIDE.md](ASSET_DATABASE_GUIDE.md), [ANIMATION_DATABASE_GUIDE.md](ANIMATION_DATABASE_GUIDE.md) |
 | Найденные ранее проблемы | [Аудит 31.10.2026](AUDIT_REPORT_2026-10-31.md) плюс более свежие записи журнала; старый отчёт не доказывает, что ошибка ещё существует |
+
+
+### Юмор и наблюдательное письмо
+
+Правила К22–К29 — [NARRATIVE.md](NARRATIVE.md) §2.3 и [руководство v1.4](REACTOR_QUEST_DESIGN_GUIDE.md). Разбор первичных текстов Довлатова и Чехова, границы переноса и примеры — [DOVLATOV_CHEKHOV_WRITING_ADAPTATION.md](DOVLATOV_CHEKHOV_WRITING_ADAPTATION.md).

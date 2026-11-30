@@ -444,10 +444,47 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
             return new Vector2(250f, 350f);
         }
 
-        private void DrawFramedPicture(Rect frame, ExplorationPictureEntry entry)
+        // Колонка рисунка в игре: от левого края до панели окна диалога.
+        private static Vector2 BackgroundFrameSize()
+        {
+            Object layouts = AssetDatabase.LoadAssetAtPath<Object>("Assets/_Project/UILayout/Resources/UILayout/KingdomSurvivalUILayouts.asset");
+            SerializedProperty screens = layouts != null ? new SerializedObject(layouts).FindProperty("screens") : null;
+            for (int i = 0; screens != null && i < screens.arraySize; i++)
+            {
+                SerializedProperty screen = screens.GetArrayElementAtIndex(i);
+                if (screen.FindPropertyRelative("id")?.stringValue != "narrative-dialogue")
+                    continue;
+                SerializedProperty elements = screen.FindPropertyRelative("elements");
+                for (int j = 0; elements != null && j < elements.arraySize; j++)
+                {
+                    SerializedProperty element = elements.GetArrayElementAtIndex(j);
+                    if (element.FindPropertyRelative("id")?.stringValue == "panel")
+                    {
+                        float x = element.FindPropertyRelative("rect").rectValue.x;
+                        if (x > 100f)
+                            return new Vector2(x, 1080f);
+                    }
+                }
+            }
+            return new Vector2(1360f, 1080f);
+        }
+
+        private void ChangeBackgroundFrame(ExplorationPictureEntry entry, Vector2 focus, float zoom)
+        {
+            Undo.RecordObject(database, "Кадр фона");
+            entry.BackgroundFocus = focus;
+            entry.BackgroundZoom = zoom;
+            EditorUtility.SetDirty(database);
+            serialized.Update();
+            Repaint();
+        }
+
+        private void DrawFramedPicture(Rect frame, ExplorationPictureEntry entry, bool background = false)
         {
             Texture2D picture = entry.Picture;
-            Rect crop = ExplorationPictureEntry.Crop(frame.size, new Vector2(picture.width, picture.height), entry.Focus, entry.Zoom);
+            Vector2 entryFocus = background ? entry.BackgroundFocus : entry.Focus;
+            float entryZoom = background ? entry.BackgroundZoom : entry.Zoom;
+            Rect crop = ExplorationPictureEntry.Crop(frame.size, new Vector2(picture.width, picture.height), entryFocus, entryZoom);
             GUI.BeginClip(frame);
             GUI.DrawTexture(crop, picture, ScaleMode.StretchToFill);
             GUI.EndClip();
@@ -463,13 +500,21 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
             if (current.type == EventType.MouseDrag && current.button == 0)
             {
                 // Сдвиг кадра: картинка едет за мышью.
-                Vector2 focus = entry.Focus - new Vector2(current.delta.x / crop.width, current.delta.y / crop.height);
-                ChangeFrame(entry, new Vector2(Mathf.Clamp01(focus.x), Mathf.Clamp01(focus.y)), entry.Zoom);
+                Vector2 focus = entryFocus - new Vector2(current.delta.x / crop.width, current.delta.y / crop.height);
+                Vector2 clamped = new Vector2(Mathf.Clamp01(focus.x), Mathf.Clamp01(focus.y));
+                if (background)
+                    ChangeBackgroundFrame(entry, clamped, entryZoom);
+                else
+                    ChangeFrame(entry, clamped, entryZoom);
                 current.Use();
             }
             else if (current.type == EventType.ScrollWheel)
             {
-                ChangeFrame(entry, entry.Focus, Mathf.Clamp(entry.Zoom * (current.delta.y < 0f ? 1.08f : 1f / 1.08f), 1f, 4f));
+                float zoomed = Mathf.Clamp(entryZoom * (current.delta.y < 0f ? 1.08f : 1f / 1.08f), 1f, 4f);
+                if (background)
+                    ChangeBackgroundFrame(entry, entryFocus, zoomed);
+                else
+                    ChangeFrame(entry, entryFocus, zoomed);
                 current.Use();
             }
         }
@@ -484,17 +529,38 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
 
         private void DrawPoolPictures()
         {
-            List<ExplorationPoolDefinition> pools = Pools();
-            int index = Mathf.Max(0, pools.FindIndex(pool => pool.Id == picturesPool));
+            // Наборы картинок — отдельно от пулов встреч.
+            List<(string Id, string Name)> sets = database.PictureSets();
+            int index = Mathf.Max(0, sets.FindIndex(set => set.Id == picturesPool));
             EditorGUILayout.BeginHorizontal();
-            int next = EditorGUILayout.Popup("Пул", index, pools.Select(pool => pool.Name).ToArray(), GUILayout.Width(420f));
-            if (pools.Count > 0 && pools[next].Id != picturesPool)
+            int next = EditorGUILayout.Popup("Набор картинок", index, sets.Select(set => set.Name).ToArray(), GUILayout.Width(420f));
+            if (sets.Count > 0 && sets[next].Id != picturesPool)
             {
-                picturesPool = pools[next].Id;
+                picturesPool = sets[next].Id;
                 selectedPicture = -1;
             }
+            string currentName = sets.Count > 0 ? sets[Mathf.Clamp(next, 0, sets.Count - 1)].Name : string.Empty;
+            string renamed = EditorGUILayout.DelayedTextField(currentName, GUILayout.Width(200f));
+            if (renamed != currentName && !string.IsNullOrWhiteSpace(renamed))
+            {
+                Undo.RecordObject(database, "Название набора");
+                database.PoolPictures(picturesPool, true).Name = renamed;
+                EditorUtility.SetDirty(database);
+                serialized.Update();
+            }
+            if (GUILayout.Button("+ Набор", GUILayout.Width(80f)))
+            {
+                Undo.RecordObject(database, "Набор картинок");
+                ExplorationPoolPictures added = database.PoolPictures("pics." + System.Guid.NewGuid().ToString("N").Substring(0, 8), true);
+                added.Name = "Новый набор";
+                picturesPool = added.PoolId;
+                selectedPicture = -1;
+                EditorUtility.SetDirty(database);
+                serialized.Update();
+            }
             EditorGUILayout.EndHorizontal();
-            EditorGUILayout.HelpBox("Каждая картинка пула — фон места (рисунок со схемой, целиком, без искажения); у входа она же в окне рассказчика по кадру справа. В точки картинки пула не подмешиваются — у точки только её своя картинка. " +
+            EditorGUILayout.HelpBox("Наборы картинок отдельны от пулов встреч: у пещер и нор пул встреч может быть общим, а картинки — свои. Какие наборы берёт вид места — вкладка «Виды мест». " +
+                                    "Каждая картинка набора — фон места (рисунок со схемой, целиком, без искажения); у входа она же в окне рассказчика по кадру справа. В точки картинки пула не подмешиваются — у точки только её своя картинка. " +
                                     "Игра выбирает фон случайно для каждой партии.", MessageType.None);
 
             ExplorationPoolPictures pictures = database.PoolPictures(picturesPool);
@@ -564,10 +630,19 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
                 if (GUILayout.Button("По центру", GUILayout.Width(120f)))
                     ChangeFrame(entry, new Vector2(0.5f, 0.5f), 1f);
                 EditorGUILayout.Space(6f);
-                EditorGUILayout.LabelField("Фон места (целиком)", EditorStyles.boldLabel);
-                float width = 360f;
-                Rect full = GUILayoutUtility.GetRect(width, width * entry.Picture.height / Mathf.Max(1f, entry.Picture.width), GUILayout.Width(width));
-                GUI.DrawTexture(full, entry.Picture, ScaleMode.ScaleToFit);
+                EditorGUILayout.LabelField("Фон места", EditorStyles.boldLabel);
+                Vector2 backgroundSize = BackgroundFrameSize();
+                const float backgroundHeight = 300f;
+                Rect backgroundFrame = GUILayoutUtility.GetRect(backgroundHeight * backgroundSize.x / backgroundSize.y, backgroundHeight,
+                    GUILayout.Width(backgroundHeight * backgroundSize.x / backgroundSize.y), GUILayout.Height(backgroundHeight));
+                DrawFramedPicture(backgroundFrame, entry, true);
+                EditorGUILayout.LabelField("Рамка — колонка рисунка до окна диалога. Тяните картинку мышью, колесо — приблизить.", EditorStyles.wordWrappedMiniLabel);
+                EditorGUI.BeginChangeCheck();
+                float backgroundZoom = EditorGUILayout.Slider("Приближение фона", entry.BackgroundZoom, 1f, 4f);
+                if (EditorGUI.EndChangeCheck())
+                    ChangeBackgroundFrame(entry, entry.BackgroundFocus, backgroundZoom);
+                if (GUILayout.Button("Фон по центру", GUILayout.Width(120f)))
+                    ChangeBackgroundFrame(entry, new Vector2(0.5f, 0.5f), 1f);
             }
             else
                 EditorGUILayout.HelpBox("Выберите картинку слева, чтобы подогнать её кадр в окне рассказчика.", MessageType.None);
@@ -1341,6 +1416,30 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
             EditorGUILayout.PropertyField(property.FindPropertyRelative("PoolPointsMin"), new GUIContent("Точек от"));
             EditorGUILayout.PropertyField(property.FindPropertyRelative("PoolPointsMax"), new GUIContent("до"));
             EditorGUILayout.EndHorizontal();
+            Section("Картинки фона");
+            SerializedProperty picturePools = property.FindPropertyRelative("PicturePoolIds");
+            List<string> pictureIds = new List<string>();
+            for (int i = 0; i < picturePools.arraySize; i++)
+                pictureIds.Add(picturePools.GetArrayElementAtIndex(i).stringValue);
+            if (pictureIds.Count == 0)
+                EditorGUILayout.LabelField("Не выбрано — берутся наборы с теми же ID, что пулы встреч.", EditorStyles.wordWrappedMiniLabel);
+            bool picturesChanged = false;
+            foreach ((string id, string name) in database.PictureSets())
+            {
+                bool on = pictureIds.Contains(id);
+                int count = database.PoolPictures(id)?.Pictures.Count(entry => entry?.Picture != null) ?? 0;
+                bool nextOn = EditorGUILayout.ToggleLeft("Набор «" + name + "» (" + count + " картинок)", on);
+                if (nextOn == on)
+                    continue;
+                picturesChanged = true;
+                if (nextOn) pictureIds.Add(id); else pictureIds.Remove(id);
+            }
+            if (picturesChanged)
+            {
+                picturePools.arraySize = pictureIds.Count;
+                for (int i = 0; i < pictureIds.Count; i++)
+                    picturePools.GetArrayElementAtIndex(i).stringValue = pictureIds[i];
+            }
             Field(property.FindPropertyRelative("DefaultActionMinutes"), "Цена «Исследовать», мин");
             Field(property.FindPropertyRelative("EmptyResultText"), "Итог, если ничего не нашли");
 

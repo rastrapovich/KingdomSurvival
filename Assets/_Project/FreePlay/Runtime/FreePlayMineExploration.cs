@@ -54,7 +54,8 @@ namespace KingdomSurvival.FreePlay
                 EmptyResultText = "Вы ничего не нашли.",
                 SharedPoolIds = new List<string> { ExplorationPools.Mine },
                 PoolPointsMin = PointsMin,
-                PoolPointsMax = PointsMax
+                PoolPointsMax = PointsMax,
+                PicturePoolIds = new List<string> { ExplorationPools.Mine }
             };
         }
 

@@ -173,6 +173,8 @@ public sealed class ExplorationSchemeDefinition
     // входят в это число, остальное — случайно.
     public int PoolPointsMin = 6;
     public int PoolPointsMax = 8;
+    // Наборы картинок фона (отдельно от пулов встреч); пусто — наборы с ID пулов.
+    public List<string> PicturePoolIds = new List<string>();
     // Только для проверки из редактора: партия получает ровно эти строки.
     public List<string> ForcedRowIds = new List<string>();
 

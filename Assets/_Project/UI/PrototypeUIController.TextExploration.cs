@@ -269,8 +269,12 @@ public partial class PrototypeUIController
 
         // Фон — случайная картинка пулов вида (устойчиво для партии и места).
         Texture2D background = ExplorationDatabaseAsset.Load()?.BackgroundFor(scheme, PictureKey()) ?? ExplorationDatabaseAsset.LoadBackground(scheme) ?? LayoutArtDefinition()?.Texture;
-        // Пропорция — у этой самой картинки (иначе рисунок растягивается).
+        // Пропорция — у этой самой картинки (иначе рисунок растягивается);
+        // у картинки пула — свой кадр фона из базы.
         textBackground = background;
+        textBackgroundEntry = ExplorationDatabaseAsset.Load()?.BackgroundEntryFor(scheme, PictureKey());
+        if (textBackgroundEntry?.Picture != background)
+            textBackgroundEntry = null;
         textArt.style.backgroundImage = background != null ? new StyleBackground(background) : new StyleBackground((Texture2D)null);
         textArt.style.backgroundColor = background != null ? new Color(0f, 0f, 0f, 0f) : new Color(0.13f, 0.12f, 0.1f);
 
@@ -369,8 +373,12 @@ public partial class PrototypeUIController
         // смещение); точки его не двигают. Схема партии раскладывается в
         // видимой части рисунка левее окна рассказчика и его имени.
         Vector2 offset = art != null ? new Vector2(art.ImageOffset.x * resolution, art.ImageOffset.y * resolution) : Vector2.zero;
-        Rect rect = UILayoutExplorationArt.Fit(frame, ImageAspect(), art != null ? art.ImageMode : UILayoutImageMode.Cover,
-            art != null ? art.ImageScale : 1f, offset, null, 0f);
+        Rect rect = textBackgroundEntry != null
+            // Картинка пула — по кадру фона, подогнанному в базе.
+            ? ExplorationPictureEntry.Crop(frame, new Vector2(textBackground.width, textBackground.height),
+                textBackgroundEntry.BackgroundFocus, textBackgroundEntry.BackgroundZoom)
+            : UILayoutExplorationArt.Fit(frame, ImageAspect(), art != null ? art.ImageMode : UILayoutImageMode.Cover,
+                art != null ? art.ImageScale : 1f, offset, null, 0f);
         if (rect.width < 1f)
             return;
         float nodesRight = textNodesRight > 1f ? Mathf.Min(frame.x, textNodesRight - textArtColumn.worldBound.x + textScreen.worldBound.x) : frame.x;
@@ -426,6 +434,7 @@ public partial class PrototypeUIController
     }
 
     private Texture2D textBackground;
+    private ExplorationPictureEntry textBackgroundEntry;
 
     private float ImageAspect()
     {

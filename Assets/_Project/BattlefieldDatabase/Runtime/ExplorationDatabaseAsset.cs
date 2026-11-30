@@ -14,6 +14,9 @@ namespace KingdomSurvival.BattlefieldDatabase
         // и приближение (1 — картинка заполняет рамку целиком).
         public Vector2 Focus = new Vector2(0.5f, 0.5f);
         public float Zoom = 1f;
+        // Кадр той же картинки как фона места (колонка рисунка до окна диалога).
+        public Vector2 BackgroundFocus = new Vector2(0.5f, 0.5f);
+        public float BackgroundZoom = 1f;
 
         // Где лежит картинка внутри рамки (в координатах рамки): заполняет её
         // без пустых краёв, нужная точка — как можно ближе к центру.
@@ -35,7 +38,10 @@ namespace KingdomSurvival.BattlefieldDatabase
     [System.Serializable]
     public sealed class ExplorationPoolPictures
     {
+        // ID набора картинок (не пула встреч: у пещер и нор пул встреч может
+        // быть общим, а картинки — разные).
         public string PoolId = string.Empty;
+        public string Name = string.Empty;
         public List<ExplorationPictureEntry> Pictures = new List<ExplorationPictureEntry>();
     }
 
@@ -71,6 +77,31 @@ namespace KingdomSurvival.BattlefieldDatabase
             return found;
         }
 
+        // Наборы картинок по умолчанию (ID шахт, пещер, стоянок и руин совпадают
+        // с пулами встреч — уже загруженные картинки остаются в своих наборах).
+        public static readonly (string Id, string Name)[] DefaultPictureSets =
+        {
+            (ExplorationPools.Mine, "Шахты"), (ExplorationPools.Cave, "Пещеры"), ("pics.burrow", "Норы"),
+            (ExplorationPools.Camp, "Стоянки"), ("pics.bivouac", "Лагеря"),
+            (ExplorationPools.Ruins, "Руины"), ("pics.yard", "Брошенные дворы")
+        };
+
+        public List<(string Id, string Name)> PictureSets()
+        {
+            List<(string Id, string Name)> result = new List<(string, string)>();
+            foreach ((string id, string name) in DefaultPictureSets)
+            {
+                ExplorationPoolPictures stored = PoolPictures(id);
+                result.Add((id, stored != null && !string.IsNullOrWhiteSpace(stored.Name) ? stored.Name : name));
+            }
+            foreach (ExplorationPoolPictures stored in poolPictures ?? new List<ExplorationPoolPictures>())
+            {
+                if (stored != null && !string.IsNullOrEmpty(stored.PoolId) && !result.Exists(item => item.Id == stored.PoolId))
+                    result.Add((stored.PoolId, string.IsNullOrWhiteSpace(stored.Name) ? stored.PoolId : stored.Name));
+            }
+            return result;
+        }
+
         private static int Pick(string key, int count) => (int)(SettlementService.StableHash(key) % (uint)count);
 
         // Фон места партии: случайная картинка пулов вида (вместе с её кадром
@@ -78,7 +109,10 @@ namespace KingdomSurvival.BattlefieldDatabase
         public ExplorationPictureEntry BackgroundEntryFor(ExplorationSchemeDefinition scheme, string key)
         {
             List<ExplorationPictureEntry> all = new List<ExplorationPictureEntry>();
-            foreach (string poolId in scheme?.SharedPoolIds ?? new List<string>())
+            List<string> sets = scheme != null && scheme.PicturePoolIds != null && scheme.PicturePoolIds.Count > 0
+                ? scheme.PicturePoolIds
+                : scheme?.SharedPoolIds ?? new List<string>();
+            foreach (string poolId in sets)
             {
                 ExplorationPoolPictures pictures = PoolPictures(poolId);
                 if (pictures != null)

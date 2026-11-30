@@ -188,6 +188,105 @@
 }
 .exploration-node--art:hover > .exploration-node-body { -unity-background-image-tint-color: rgb(255, 244, 222); }
 
+/* ---------------- Тема окна исследования (набор «Старая шахта», 30.11.2026) ----------------
+   Только при классе режима исследования у общего окна. Картинки —
+   UI/Resources/ExplorationUI/Skin (PNG вне Git); слои и их геометрию по
+   живой раскладке создаёт PrototypeUIController.TextExplorationSkin.cs.
+   Позиции и размеры панели, врезки, имени и кнопок не меняются. */
+.text-exploration-skin { display: none; position: absolute; }
+.narrative-dialogue-overlay--exploration .text-exploration-skin { display: flex; }
+
+.narrative-dialogue-overlay--exploration > .narrative-dialogue-panel {
+    background-color: rgba(0, 0, 0, 0);
+    border-left-width: 0px;
+}
+.text-exploration-skin-panel-fill {
+    left: 0px; right: 0px; top: 0px; bottom: 0px;
+    background-color: rgb(20, 20, 20);
+    background-image: resource("ExplorationUI/Skin/panel_charcoal_fill");
+    background-repeat: repeat repeat;
+    background-size: 377px 334px;
+}
+.text-exploration-skin-panel-frame {
+    left: 0px; right: 0px; top: 0px; bottom: 0px;
+    background-image: resource("ExplorationUI/Skin/panel_frame_9slice");
+    -unity-slice-left: 18; -unity-slice-top: 18; -unity-slice-right: 18; -unity-slice-bottom: 18;
+}
+
+.text-exploration-skin-rail {
+    background-image: resource("ExplorationUI/Skin/right_rail_backing");
+    -unity-slice-left: 2; -unity-slice-top: 5; -unity-slice-right: 2; -unity-slice-bottom: 5;
+}
+.text-exploration-skin-rail-motifs { left: 0px; right: 0px; flex-direction: column; }
+.text-exploration-skin-rail-motif {
+    position: relative;
+    flex-shrink: 0;
+    background-image: resource("ExplorationUI/Skin/right_rail_embroidery_repeat");
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+/* Рамка врезки: портрет → вышитый уголок → фаска. Своя тонкая кайма
+   окна рассказчика в теме заменена фаской. */
+.narrative-dialogue-overlay--exploration > .narrative-dialogue-portrait { border-left-width: 0px; border-right-width: 0px; border-top-width: 0px; border-bottom-width: 0px; }
+.text-exploration-skin-portrait-embroidery {
+    background-image: resource("ExplorationUI/Skin/portrait_embroidery_tl");
+    -unity-background-scale-mode: stretch-to-fill;
+}
+.text-exploration-skin-portrait-frame {
+    left: 0px; right: 0px; top: 0px; bottom: 0px;
+    background-image: resource("ExplorationUI/Skin/portrait_frame_9slice");
+    -unity-slice-left: 18; -unity-slice-top: 18; -unity-slice-right: 18; -unity-slice-bottom: 18;
+}
+.text-exploration-skin-speaker-shadow {
+    background-image: resource("ExplorationUI/Skin/speaker_name_shadow");
+    -unity-background-scale-mode: stretch-to-fill;
+}
+
+/* Строка места и шкала. Цвет и шрифт текста истории и кнопок задаёт раскладка. */
+.narrative-dialogue-overlay--exploration .text-exploration-place { color: rgb(231, 212, 173); }
+.narrative-dialogue-overlay--exploration .text-exploration-time,
+.narrative-dialogue-overlay--exploration .text-exploration-progress-label,
+.narrative-dialogue-overlay--exploration .text-exploration-progress-value { color: rgb(200, 186, 163); }
+.narrative-dialogue-overlay--exploration .text-exploration-progress-bar {
+    height: 12px;
+    border-radius: 0px;
+    padding-left: 3px; padding-right: 3px; padding-top: 2px; padding-bottom: 2px;
+    background-color: rgba(0, 0, 0, 0);
+    background-image: resource("ExplorationUI/Skin/progress_track_9slice");
+    -unity-slice-left: 9; -unity-slice-top: 3; -unity-slice-right: 9; -unity-slice-bottom: 3;
+}
+/* Ширину (доля внутренней канавки) ставит контроллер; на 0% заливки нет. */
+.narrative-dialogue-overlay--exploration .text-exploration-progress-fill {
+    background-color: rgba(0, 0, 0, 0);
+    background-image: resource("ExplorationUI/Skin/progress_fill");
+    -unity-background-scale-mode: stretch-to-fill;
+}
+
+/* Красная кнопка — пока только «Выйти». */
+.narrative-dialogue-overlay--exploration #text-exploration-exit-button {
+    background-color: rgba(0, 0, 0, 0);
+    background-image: resource("ExplorationUI/Skin/button_oxblood_9slice");
+    -unity-slice-left: 19; -unity-slice-top: 10; -unity-slice-right: 19; -unity-slice-bottom: 10;
+    -unity-background-image-tint-color: rgb(255, 255, 255);
+    border-left-color: rgba(0, 0, 0, 0); border-right-color: rgba(0, 0, 0, 0);
+    border-top-color: rgba(0, 0, 0, 0); border-bottom-color: rgba(0, 0, 0, 0);
+}
+.narrative-dialogue-overlay--exploration #text-exploration-exit-button:hover {
+    background-color: rgba(0, 0, 0, 0);
+    -unity-background-image-tint-color: rgb(255, 226, 214);
+    border-left-color: rgba(0, 0, 0, 0); border-right-color: rgba(0, 0, 0, 0);
+    border-top-color: rgba(0, 0, 0, 0); border-bottom-color: rgba(0, 0, 0, 0);
+}
+.narrative-dialogue-overlay--exploration #text-exploration-exit-button:active { -unity-background-image-tint-color: rgb(196, 170, 160); }
+.narrative-dialogue-overlay--exploration #text-exploration-exit-button:focus {
+    border-left-color: rgb(231, 212, 173); border-right-color: rgb(231, 212, 173);
+    border-top-color: rgb(231, 212, 173); border-bottom-color: rgb(231, 212, 173);
+}
+.narrative-dialogue-overlay--exploration #text-exploration-exit-button:disabled {
+    -unity-background-image-tint-color: rgb(120, 112, 108);
+    opacity: 0.6;
+}
+
 /* ---------------- Полигон исследования ---------------- */
 .exploration-sandbox-screen {
     position: absolute;

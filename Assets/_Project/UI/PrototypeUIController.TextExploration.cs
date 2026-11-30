@@ -694,6 +694,7 @@ public partial class PrototypeUIController
         narrativeDialogueOverlay.AddToClassList(ExplorationOverlayClass);
         narrativeDialogueOverlay.pickingMode = PickingMode.Ignore;
         narrativeDialogueOverlay.style.backgroundColor = new Color(0f, 0f, 0f, 0f);
+        EnsureExplorationSkin();
     }
 
     private void LeaveExplorationOverlayMode()
@@ -782,6 +783,8 @@ public partial class PrototypeUIController
         if (narrativePortraitPlaceholder != null)
             narrativePortraitPlaceholder.style.display = DisplayStyle.None;
         textNarratorPicture = entry;
+        // Имя могло смениться без смены размеров подписи — тень под ним пересчитать.
+        ScheduleExplorationSkinLayout();
         if (narrativePortrait != null && !textNarratorCropBound)
         {
             narrativePortrait.RegisterCallback<GeometryChangedEvent>(_ => ApplyNarratorCrop());

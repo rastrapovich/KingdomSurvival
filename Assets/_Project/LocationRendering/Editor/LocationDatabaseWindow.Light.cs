@@ -423,6 +423,29 @@ namespace KingdomSurvival.LocationRendering.Editor
                     : message;
             }
             field.RegisterValueChangedCallback(evt => Apply(evt.newValue as Texture2D));
+            // Рисунки — перетаскиванием: файл PNG с диска копируется в проект
+            // и импортируется как карта нормалей (объекты Project принимает само поле).
+            field.tooltip = "Перетащите текстуру из Project или PNG с диска.";
+            string DraggedFile() => (DragAndDrop.objectReferences == null || DragAndDrop.objectReferences.Length == 0)
+                ? (DragAndDrop.paths ?? Array.Empty<string>()).FirstOrDefault(path => FrameTextureDrop.IsImageFile(path))
+                : null;
+            field.RegisterCallback<DragUpdatedEvent>(evt =>
+            {
+                if (DraggedFile() == null) return;
+                DragAndDrop.visualMode = DragAndDropVisualMode.Copy;
+                evt.StopImmediatePropagation();
+            }, TrickleDown.TrickleDown);
+            field.RegisterCallback<DragPerformEvent>(evt =>
+            {
+                string file = DraggedFile();
+                if (file == null) return;
+                DragAndDrop.AcceptDrag();
+                evt.StopImmediatePropagation();
+                Texture2D normal = ImportNormalTexture(file);
+                if (normal == null) { status.text = "Не удалось загрузить " + file; return; }
+                field.SetValueWithoutNotify(normal);
+                Apply(normal);
+            }, TrickleDown.TrickleDown);
             settings.Add(field);
             // PNG с компьютера: копия в проект, импорт как Normal map.
             VisualElement row = new VisualElement { style = { flexDirection = FlexDirection.Row } };

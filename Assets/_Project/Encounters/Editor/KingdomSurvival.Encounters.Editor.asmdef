@@ -5,7 +5,8 @@
     "KingdomSurvival.Core",
     "KingdomSurvival.DialogueDatabase",
     "KingdomSurvival.DialogueDatabase.Editor",
-    "KingdomSurvival.Encounters"
+    "KingdomSurvival.Encounters",
+    "KingdomSurvival.BattlefieldDatabase.Editor"
   ],
   "includePlatforms": ["Editor"],
   "excludePlatforms": [],

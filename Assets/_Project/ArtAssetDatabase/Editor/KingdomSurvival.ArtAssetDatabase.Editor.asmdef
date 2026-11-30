@@ -13,7 +13,8 @@
     "Unity.RenderPipelines.Core.Runtime",
     "Unity.RenderPipelines.Universal.2D.Runtime",
     "KingdomSurvival.AnimationDatabase.Editor",
-    "Unity.2D.Sprite.Editor"
+    "Unity.2D.Sprite.Editor",
+    "KingdomSurvival.BattlefieldDatabase.Editor"
   ],
   "includePlatforms": [
     "Editor"

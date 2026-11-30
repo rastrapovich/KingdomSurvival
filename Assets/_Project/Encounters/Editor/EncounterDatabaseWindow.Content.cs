@@ -107,8 +107,14 @@ namespace KingdomSurvival.Encounters.Editor
             };
             illustrationField.RegisterValueChangedCallback(evt =>
                 SetDialogueIllustration(dialogueDatabase, dialogueId, evt.newValue as Sprite));
+            // Рисунки — перетаскиванием, в том числе файлом с диска.
+            KingdomSurvival.BattlefieldDatabase.Editor.BattlefieldHexEditorKit.RegisterImageDrop(this, illustrationField,
+                IllustrationFolder, false, sprites => illustrationField.value = sprites[0]);
             parent.Add(illustrationField);
         }
+
+        // Куда копируются иллюстрации, перетащенные файлом с диска.
+        private const string IllustrationFolder = "Assets/_Project/Art/Illustrations";
 
         private static void SetDialogueIllustration(DialogueDatabaseAsset dialogueDatabase,
             string dialogueId, Sprite illustration)

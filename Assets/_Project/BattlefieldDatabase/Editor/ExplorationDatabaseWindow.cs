@@ -738,6 +738,68 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
             EditorGUILayout.EndHorizontal();
         }
 
+        // Рисунки видов мест, перетащенные файлом с диска или взятые из
+        // проекта вне Resources, копируются сюда (игра грузит их из Resources).
+        public const string BackgroundFolder = "Assets/_Project/BattlefieldDatabase/Resources/ExplorationArt";
+
+        // Файл картинки из проводника, брошенный на поле: копия в BackgroundFolder.
+        private Texture2D DropBackgroundFile(Rect rect)
+        {
+            Event e = Event.current;
+            if (!rect.Contains(e.mousePosition) || (e.type != EventType.DragUpdated && e.type != EventType.DragPerform))
+                return null;
+            if (DragAndDrop.objectReferences != null && DragAndDrop.objectReferences.Length > 0)
+                return null; // объекты проекта принимает само поле
+            string file = (DragAndDrop.paths ?? new string[0]).FirstOrDefault(IsImageFile);
+            if (file == null)
+                return null;
+            DragAndDrop.visualMode = DragAndDropVisualMode.Copy;
+            Texture2D texture = null;
+            if (e.type == EventType.DragPerform)
+            {
+                DragAndDrop.AcceptDrag();
+                texture = CopyIntoBackgrounds(file);
+                if (texture == null)
+                    ShowNotification(new GUIContent("Не удалось загрузить картинку"));
+            }
+            e.Use();
+            return texture;
+        }
+
+        private static bool IsImageFile(string path)
+        {
+            string extension = System.IO.Path.GetExtension(path ?? string.Empty).ToLowerInvariant();
+            return extension == ".png" || extension == ".jpg" || extension == ".jpeg" || extension == ".tga" || extension == ".psd";
+        }
+
+        // Рисунок вне Resources — копия в BackgroundFolder, иначе как есть.
+        private static Texture2D EnsureInResources(Texture2D picked)
+        {
+            if (picked == null)
+                return null;
+            string path = AssetDatabase.GetAssetPath(picked);
+            if (string.IsNullOrEmpty(path) || path.Contains("/Resources/"))
+                return picked;
+            System.IO.Directory.CreateDirectory(BackgroundFolder);
+            string target = AssetDatabase.GenerateUniqueAssetPath(BackgroundFolder + "/" + System.IO.Path.GetFileName(path));
+            return AssetDatabase.CopyAsset(path, target) ? AssetDatabase.LoadAssetAtPath<Texture2D>(target) : picked;
+        }
+
+        private static Texture2D CopyIntoBackgrounds(string file)
+        {
+            string full = System.IO.Path.GetFullPath(file).Replace('\\', '/');
+            string assets = System.IO.Path.GetFullPath(Application.dataPath).Replace('\\', '/');
+            if (full.StartsWith(assets + "/", System.StringComparison.OrdinalIgnoreCase))
+                return AssetDatabase.LoadAssetAtPath<Texture2D>("Assets" + full.Substring(assets.Length));
+            if (!System.IO.File.Exists(full))
+                return null;
+            System.IO.Directory.CreateDirectory(BackgroundFolder);
+            string target = AssetDatabase.GenerateUniqueAssetPath(BackgroundFolder + "/" + System.IO.Path.GetFileName(full));
+            System.IO.File.Copy(full, target);
+            AssetDatabase.ImportAsset(target, ImportAssetOptions.ForceSynchronousImport);
+            return AssetDatabase.LoadAssetAtPath<Texture2D>(target);
+        }
+
         private void DrawSchemeEditor(SerializedProperty property, ExplorationSchemeDefinition scheme)
         {
             Section("Вид места");
@@ -745,9 +807,14 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
             Field(property.FindPropertyRelative("SandboxOnly"), "Только для полигона");
 
             Texture2D current = ExplorationDatabaseAsset.LoadBackground(scheme);
-            Texture2D picked = (Texture2D)EditorGUILayout.ObjectField("Рисунок", current, typeof(Texture2D), false);
+            // Рисунки — перетаскиванием: из Project или файлом с диска.
+            Rect pictureRect = EditorGUILayout.GetControlRect();
+            Texture2D picked = DropBackgroundFile(pictureRect) ?? current;
+            picked = (Texture2D)EditorGUI.ObjectField(pictureRect, "Рисунок", picked, typeof(Texture2D), false);
+            EditorGUILayout.LabelField("Перетащите картинку на поле — из Project или файлом с диска.", EditorStyles.miniLabel);
             if (picked != current)
             {
+                picked = EnsureInResources(picked);
                 string path = picked != null ? AssetDatabase.GetAssetPath(picked) : string.Empty;
                 int resources = path.IndexOf("/Resources/", System.StringComparison.Ordinal);
                 if (picked != null && resources < 0)

@@ -499,6 +499,10 @@ namespace KingdomSurvival.ArtAssets.Editor
                     "Левый нижний угол рисунка части от угла рисунка основы, единицы мира. Слои одного кадра — 0.");
             ObjectField shadow = new ObjectField("Свой силуэт тени («" + ArtAssetLabels.ViewTitle(view) + "»)") { objectType = typeof(Sprite), allowSceneObjects = false, value = slot.ShadowSprite };
             shadow.RegisterValueChangedCallback(evt => Edit("Силуэт тени", () => slot.ShadowSprite = evt.newValue as Sprite));
+            shadow.tooltip = "Перетащите спрайт из Project или файл картинки с диска (копируется в папку ассета).";
+            // Рисунки — перетаскиванием, в том числе файлом с диска.
+            KingdomSurvival.BattlefieldDatabase.Editor.BattlefieldHexEditorKit.RegisterImageDrop(this, shadow,
+                ArtAssetImporter.ManagedRoot + "/" + asset.Id, false, sprites => shadow.value = sprites[0]);
             Add(shadow);
             if (cardPart > 0)
                 Row(("Удалить часть «" + part.Name + "»", () =>

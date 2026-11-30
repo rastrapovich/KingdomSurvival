@@ -50,6 +50,8 @@ public partial class PrototypeUIController
     private Color textRouteColor = new Color(0.92f, 0.82f, 0.58f, 0.85f);
     private float textRouteWidth = 4f;
     private float textNodeDiameter = 28f;
+    // Правая граница точек (координаты экрана): левее окна рассказчика.
+    private float textNodesRight;
     private Rect textImageRect;
     private string textRouteSignature;
     private ExplorationOutcome textDeferredOutcome;
@@ -343,15 +345,48 @@ public partial class PrototypeUIController
             textRouteWidth = Mathf.Max(1f, (route.Rect.height > 0f ? route.Rect.height : 4f) * resolution);
         }
 
+        // Вход может стоять и под окном рассказчика; остальные точки — нет.
         List<Vector2> points = new List<Vector2>();
+        Vector2 entryPoint = StagePoint(textScheme.EntryStage);
         foreach (ExplorationStageDefinition stage in ExplorationService.VisibleStages(gameState, textScheme))
-            points.Add(StagePoint(stage));
+        {
+            if (!ExplorationService.IsEntry(textScheme, stage))
+                points.Add(StagePoint(stage));
+        }
         Vector2 offset = art != null ? new Vector2(art.ImageOffset.x * resolution, art.ImageOffset.y * resolution) : Vector2.zero;
         // Запас — на кольцо выбора: оно шире точки и не должно обрезаться.
-        Rect rect = UILayoutExplorationArt.Fit(frame, ImageAspect(), art != null ? art.ImageMode : UILayoutImageMode.Cover,
+        // Точки раскладываются в части рисунка левее окна рассказчика; сам
+        // рисунок при этом закрывает всю колонку до панели, без пустой полосы.
+        float nodesRight = textNodesRight > 1f ? Mathf.Min(frame.x, textNodesRight - textArtColumn.worldBound.x + textScreen.worldBound.x) : frame.x;
+        if (nodesRight < frame.x * 0.4f)
+            nodesRight = frame.x;
+        Rect rect = UILayoutExplorationArt.Fit(new Vector2(nodesRight, frame.y), ImageAspect(), art != null ? art.ImageMode : UILayoutImageMode.Cover,
             art != null ? art.ImageScale : 1f, offset, points, diameter * NodeArtScale);
         if (rect.width < 1f)
             return;
+        if (rect.xMax < frame.x)
+        {
+            float margin = diameter * NodeArtScale * 0.75f;
+            float maxPoint = float.MinValue;
+            foreach (Vector2 point in points)
+                maxPoint = Mathf.Max(maxPoint, UILayoutExplorationArt.PointIn(rect, point).x);
+            float slack = points.Count > 0 ? nodesRight - margin - maxPoint : frame.x;
+            float gap = frame.x - rect.xMax;
+            rect.x += Mathf.Min(gap, Mathf.Max(0f, slack));
+            if (rect.xMax < frame.x)
+            {
+                // Не хватило сдвига — чуть крупнее, чтобы рисунок дошёл до панели.
+                float grow = frame.x / Mathf.Max(1f, rect.xMax);
+                rect = new Rect(rect.x * grow, rect.y, rect.width * grow, rect.height * grow);
+            }
+        }
+        // Вход — в пределах колонки (может заходить под окно рассказчика).
+        float entryMargin = diameter * NodeArtScale * 0.75f;
+        Vector2 entryPx = UILayoutExplorationArt.PointIn(rect, entryPoint);
+        if (entryPx.x > frame.x - entryMargin)
+            rect.x = Mathf.Max(rect.x - (entryPx.x - (frame.x - entryMargin)), Mathf.Min(rect.x, frame.x - rect.width));
+        if (entryPx.y > frame.y - entryMargin)
+            rect.y = Mathf.Max(rect.y - (entryPx.y - (frame.y - entryMargin)), Mathf.Min(rect.y, frame.y - rect.height));
 
         bool resized = rect != textImageRect || !Mathf.Approximately(diameter, textNodeDiameter);
         textNodeDiameter = diameter;
@@ -905,14 +940,17 @@ public partial class PrototypeUIController
             return;
         float screenWidth = textScreen.layout.width;
         float left = panel.layout.x;
-        // Окно рассказчика (рамка и имя) — тоже вне рисунка: точки под него не заходят.
+        // Рисунок тянется до панели и виден за рамкой рассказчика; точки —
+        // только левее рамки и имени рассказчика (textNodesRight).
+        float zone = left;
         if (narrativePortrait != null && narrativePortrait.resolvedStyle.display == DisplayStyle.Flex && narrativePortrait.layout.width > 1f)
-            left = Mathf.Min(left, narrativePortrait.layout.x - 8f);
+            zone = Mathf.Min(zone, narrativePortrait.layout.x - 8f);
         if (narrativeSpeakerLabel != null && !string.IsNullOrEmpty(narrativeSpeakerLabel.text) && narrativeSpeakerLabel.layout.width > 1f)
         {
             float text = narrativeSpeakerLabel.MeasureTextSize(narrativeSpeakerLabel.text, 0f, VisualElement.MeasureMode.Undefined, 0f, VisualElement.MeasureMode.Undefined).x;
-            left = Mathf.Min(left, narrativeSpeakerLabel.layout.xMax - text - 8f);
+            zone = Mathf.Min(zone, narrativeSpeakerLabel.layout.xMax - text - 8f);
         }
+        textNodesRight = zone > 0f ? zone : 0f;
         if (screenWidth < 1f || panel.layout.width < 1f || left <= 0f || left >= screenWidth)
             return;
         float right = screenWidth - left;

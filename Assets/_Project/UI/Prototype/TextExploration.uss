@@ -236,6 +236,19 @@
     background-image: resource("ExplorationUI/Skin/portrait_embroidery_tl");
     -unity-background-scale-mode: stretch-to-fill;
 }
+/* Неизвестный этап: ткань панели и знак вопроса вместо портрета. */
+.text-exploration-skin-portrait-unknown {
+    border-radius: 5px;
+    background-color: rgb(20, 20, 20);
+    background-image: resource("ExplorationUI/Skin/panel_charcoal_fill");
+    background-repeat: repeat repeat;
+    background-size: 377px 334px;
+}
+.text-exploration-skin-portrait-unknown-mark {
+    left: 18%; right: 18%; top: 20%; bottom: 20%;
+    background-image: resource("ExplorationUI/Skin/unknown_question");
+    -unity-background-scale-mode: scale-to-fit;
+}
 .text-exploration-skin-portrait-frame {
     left: 0px; right: 0px; top: 0px; bottom: 0px;
     background-image: resource("ExplorationUI/Skin/portrait_frame_9slice");

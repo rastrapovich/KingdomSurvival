@@ -783,6 +783,8 @@ public partial class PrototypeUIController
         if (narrativePortraitPlaceholder != null)
             narrativePortraitPlaceholder.style.display = DisplayStyle.None;
         textNarratorPicture = entry;
+        // Неизвестный этап: во врезке — ткань панели и знак вопроса.
+        SetExplorationUnknownPortrait(unknown);
         // Имя могло смениться без смены размеров подписи — тень под ним пересчитать.
         ScheduleExplorationSkinLayout();
         if (narrativePortrait != null && !textNarratorCropBound)
@@ -1067,6 +1069,7 @@ public partial class PrototypeUIController
     private void PrepareTextDialogue()
     {
         textNarratorPicture = null;
+        SetExplorationUnknownPortrait(false);
         ResetNarratorCrop();
         // Сцена кладёт свой портрет сама — картинка места под ним не нужна.
         if (narrativePortrait != null)

@@ -41,6 +41,22 @@ public partial class PrototypeUIController
     private VisualElement skinPortraitFrame;
     private VisualElement skinPortraitShadow;
     private VisualElement skinSpeakerHalo;
+    private VisualElement skinUnknown;
+    private bool skinUnknownShown;
+
+    // Врезка неизвестного этапа («?»): показать ткань со знаком вопроса или
+    // вернуть обычную картинку. Сцена разговора кладёт свой портрет — там выключено.
+    private void SetExplorationUnknownPortrait(bool shown)
+    {
+        skinUnknownShown = shown;
+        ApplyExplorationUnknownPortrait();
+    }
+
+    private void ApplyExplorationUnknownPortrait()
+    {
+        if (skinUnknown != null)
+            skinUnknown.style.display = skinUnknownShown ? StyleKeyword.Null : DisplayStyle.None;
+    }
     private float skinSpeakerAppliedSize = -1f;
     private const float SkinSpeakerHaloBlur = 22f; // мягкий край затемнения имени, px макета
     private bool skinLayoutScheduled;
@@ -95,6 +111,11 @@ public partial class PrototypeUIController
             // Картинка врезки → вышитый уголок → фаска (фаска сверху в зоне пересечения).
             skinEmbroidery = SkinLayer("text-exploration-skin-portrait-embroidery", "text-exploration-skin-portrait-embroidery");
             skinPortraitFrame = SkinLayer("text-exploration-skin-portrait-frame", "text-exploration-skin-portrait-frame");
+            // Неизвестный этап: ткань панели и знак вопроса вместо портрета (под уголком и фаской).
+            skinUnknown = SkinLayer("text-exploration-skin-portrait-unknown", "text-exploration-skin-portrait-unknown");
+            skinUnknown.Add(SkinLayer("text-exploration-skin-portrait-unknown-mark", "text-exploration-skin-portrait-unknown-mark"));
+            skinPortrait.Add(skinUnknown);
+            ApplyExplorationUnknownPortrait();
             skinPortrait.Add(skinEmbroidery);
             skinPortrait.Add(skinPortraitFrame);
             narrativeDialogueOverlay.Insert(narrativeDialogueOverlay.IndexOf(narrativePortrait) + 1, skinPortrait);
@@ -285,6 +306,14 @@ public partial class PrototypeUIController
         skinPortrait.style.width = frame.width + outset * 2f;
         skinPortrait.style.height = frame.height + outset * 2f;
         skinPortraitFrame.style.unitySliceScale = scale;
+        if (skinUnknown != null)
+        {
+            // Ровно по прямоугольнику картинки (внутри вынесенной рамки).
+            skinUnknown.style.left = outset;
+            skinUnknown.style.top = outset;
+            skinUnknown.style.right = outset;
+            skinUnknown.style.bottom = outset;
+        }
         skinEmbroidery.style.left = SkinEmbroideryInset * scale;
         skinEmbroidery.style.top = SkinEmbroideryInset * scale;
         skinEmbroidery.style.width = SkinEmbroideryWidth * scale;

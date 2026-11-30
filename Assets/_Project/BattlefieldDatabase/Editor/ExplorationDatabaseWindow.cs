@@ -248,7 +248,10 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
             return text.Length <= limit ? text : text.Substring(0, limit) + "…";
         }
 
-        private static readonly GUIStyle CardText = new GUIStyle(EditorStyles.wordWrappedMiniLabel) { richText = false };
+        // Лениво: при восстановлении раскладки окно создаётся раньше, чем готовы
+        // EditorStyles, и статическое поле падало с NullReferenceException.
+        private static GUIStyle cardText;
+        private static GUIStyle CardText => cardText ??= new GUIStyle(EditorStyles.wordWrappedMiniLabel) { richText = false };
 
         private void DrawPoints()
         {

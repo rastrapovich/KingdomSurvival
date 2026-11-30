@@ -227,7 +227,11 @@
 
 /* Рамка врезки: портрет → вышитый уголок → фаска. Своя тонкая кайма
    окна рассказчика в теме заменена фаской. */
-.narrative-dialogue-overlay--exploration > .narrative-dialogue-portrait { border-left-width: 0px; border-right-width: 0px; border-top-width: 0px; border-bottom-width: 0px; }
+.narrative-dialogue-overlay--exploration > .narrative-dialogue-portrait {
+    border-left-width: 0px; border-right-width: 0px; border-top-width: 0px; border-bottom-width: 0px;
+    /* Скругление как у внешнего угла рамки: прямые углы картинки не торчат из-под неё. */
+    border-radius: 5px;
+}
 .text-exploration-skin-portrait-embroidery {
     background-image: resource("ExplorationUI/Skin/portrait_embroidery_tl");
     -unity-background-scale-mode: stretch-to-fill;

@@ -28,6 +28,7 @@ public partial class PrototypeUIController
     private const float SkinEmbroideryWidth = 66f;
     private const float SkinEmbroideryHeight = 62f;
     private const float SkinEmbroideryInset = 8f;
+    private const float SkinPortraitFrameMargin = 2f; // прозрачная кромка portrait_frame_9slice.png и полупрозрачный край фаски
     private const float SkinShadowHeight = 58f;
     private const float SkinShadowPad = 22f;
 
@@ -206,11 +207,15 @@ public partial class PrototypeUIController
             skinPortrait.style.display = DisplayStyle.None;
             return;
         }
+        // У PNG рамки по внешнему краю прозрачная кромка, а угол скруглён:
+        // рамка выносится на кромку, чтобы её край лёг ровно по краю картинки,
+        // а углы картинки скругляет USS (иначе они торчат из-под рамки).
+        float outset = SkinPortraitFrameMargin * scale;
         skinPortrait.style.display = StyleKeyword.Null;
-        skinPortrait.style.left = frame.x;
-        skinPortrait.style.top = frame.y;
-        skinPortrait.style.width = frame.width;
-        skinPortrait.style.height = frame.height;
+        skinPortrait.style.left = frame.x - outset;
+        skinPortrait.style.top = frame.y - outset;
+        skinPortrait.style.width = frame.width + outset * 2f;
+        skinPortrait.style.height = frame.height + outset * 2f;
         skinPortraitFrame.style.unitySliceScale = scale;
         skinEmbroidery.style.left = SkinEmbroideryInset * scale;
         skinEmbroidery.style.top = SkinEmbroideryInset * scale;

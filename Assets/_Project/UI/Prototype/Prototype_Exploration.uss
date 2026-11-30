@@ -100,6 +100,18 @@
     margin-bottom: 9px;
     overflow: hidden;
     background-color: rgb(38, 40, 39);
+    /* Рамка — отдельным слоем поверх карты (.world-map-viewport-frame): толщина
+       границы самой рамки сдвигала всё содержимое внутрь на 1 px, а расчёты
+       клика и камеры считают от её края (30.11.2026). */
+    border-radius: 5px;
+}
+
+.world-map-viewport-frame {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
     border-left-width: 1px;
     border-right-width: 1px;
     border-top-width: 1px;

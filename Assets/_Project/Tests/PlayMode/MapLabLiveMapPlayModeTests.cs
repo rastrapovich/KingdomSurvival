@@ -187,16 +187,25 @@ public sealed class MapLabLiveMapPlayModeTests
             yield return Frames(10);
             while (ContinuousSimulationSystem.HasMovementOrActivityInProgress(campaign) && Time.realtimeSinceStartup - t0 < 90f)
                 yield return null;
-            // Окна, открывшиеся по прибытии (если есть), — закрыть, как игрок.
-            if (Get<bool>(main, "IsLocationInteractionActive"))
-                Invoke(main, "CloseLocationInteraction");
-            yield return Frames(10);
-            double before = Hours();
-            float w0 = Time.realtimeSinceStartup;
-            while (Time.realtimeSinceStartup - w0 < 1.5f)
-                yield return null;
-            double after = Hours();
-            string reason = (string)Invoke(main, "TimeBlockReason");
+            // Окна по прибытии и в пути (находка, решение дня) — ответить, как
+            // игрок: пока окно открыто, время по канону стоит. Проверка — что
+            // без открытых окон часы идут; окно, открывшееся во время замера, —
+            // ответить и замерить ещё раз.
+            double before = 0, after = 0;
+            string reason = string.Empty;
+            for (int attempt = 0; attempt < 4; attempt++)
+            {
+                yield return AnswerOpenWindows(main, campaign);
+                yield return Frames(10);
+                before = Hours();
+                float w0 = Time.realtimeSinceStartup;
+                while (Time.realtimeSinceStartup - w0 < 1.5f)
+                    yield return null;
+                after = Hours();
+                reason = (string)Invoke(main, "TimeBlockReason");
+                if (after - before > 0.0001 || string.IsNullOrEmpty(reason) || reason.Contains("пауза игрока"))
+                    break;
+            }
             Debug.Log($"Время: точка {p}, стоим, за 1,5 с прошло {after - before:0.000} ч; держит: «{reason}»; фаза {campaign.ActiveExpedition?.Phase}; пауза {ContinuousSimulationSystem.IsPaused(campaign)}; независимое {WorldMapMovementRules.Current.IndependentTime}; темп {WorldMapMovementRules.Current.WorldGameHoursPerRealSecond}; скорость {ContinuousSimulationSystem.GetClock(campaign).SpeedMultiplier}; точек пути {campaign.ActiveExpedition?.LastTravelPoints?.Count}");
             if (after - before <= 0.0001)
                 failures.Add($"{p}: часы стоят ({reason})");
@@ -207,6 +216,7 @@ public sealed class MapLabLiveMapPlayModeTests
         VisualElement root = main.GetComponent<UIDocument>().rootVisualElement;
         Button pause = root.Q<Button>("map-time-pause");
         Assert.IsNotNull(pause, "Кнопка паузы рядом со скоростями.");
+        yield return AnswerOpenWindows(main, campaign);
         Invoke(main, "ToggleUserTimePause");
         yield return Frames(5);
         double p0 = Hours();
@@ -215,12 +225,54 @@ public sealed class MapLabLiveMapPlayModeTests
             yield return null;
         Assert.Less(Hours() - p0, 0.0001, "Пауза останавливает время.");
         Invoke(main, "ToggleUserTimePause");
-        yield return Frames(5);
-        p0 = Hours();
-        s0 = Time.realtimeSinceStartup;
-        while (Time.realtimeSinceStartup - s0 < 1f)
-            yield return null;
-        Assert.Greater(Hours() - p0, 0.0001, "Снятие паузы пускает время.");
+        // Окно мира, открывшееся за время паузы, по канону держит время — ответить.
+        double ran = 0;
+        for (int attempt = 0; attempt < 4 && ran <= 0.0001; attempt++)
+        {
+            yield return AnswerOpenWindows(main, campaign);
+            yield return Frames(5);
+            p0 = Hours();
+            s0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - s0 < 1f)
+                yield return null;
+            ran = Hours() - p0;
+        }
+        Assert.Greater(ran, 0.0001, "Снятие паузы пускает время: " + (string)Invoke(main, "TimeBlockReason"));
+    }
+
+    // Ответить на окна, которые останавливают время: окно места закрыть,
+    // решение похода — вариант без боя (у находки — «Продолжить маршрут»).
+    private static IEnumerator AnswerOpenWindows(MonoBehaviour main, GameState campaign, bool closeLocation = true)
+    {
+        for (int i = 0; i < 6; i++)
+        {
+            bool any = false;
+            if (closeLocation && Get<bool>(main, "IsLocationInteractionActive"))
+            {
+                Debug.Log("Время: закрыто окно места");
+                Invoke(main, "CloseLocationInteraction");
+                any = true;
+            }
+            else if (Field<object>(main, "openedDecision") != null)
+            {
+                // Вариант без боя (бой по канону держит время — это не предмет теста).
+                ExpeditionDecisionOccurrence decision = Field<ExpeditionDecisionOccurrence>(main, "openedDecision");
+                bool bFights = (decision.OptionB?.ConsequencePreview ?? string.Empty).StartsWith("Бой");
+                Debug.Log("Время: решение «" + decision.Title + "» — " + (bFights ? decision.OptionA?.Label : decision.OptionB?.Label));
+                Invoke(main, bFights ? "OnDecisionOptionAClicked" : "OnDecisionOptionBClicked");
+                any = true;
+            }
+            else if (Field<object>(main, "activeQueuedModal") != null)
+            {
+                // Итог или событие из очереди — «Понятно».
+                Debug.Log("Время: закрыто окно из очереди");
+                Invoke(main, "FinishActiveQueuedModal");
+                any = true;
+            }
+            if (!any)
+                yield break;
+            yield return Frames(10);
+        }
     }
 
     // Герой — фигура в сцене карты: за домом (дальше от зрителя) дом его
@@ -318,6 +370,8 @@ public sealed class MapLabLiveMapPlayModeTests
                 Invoke(main, "OnSettlementExitClicked");
             yield return Frames(5);
             Rect rect = MapLabGameLive.Current.Buildings.First(b => b.SettlementId == villageId && b.Role == role).Percent;
+            // Окно мира (ватага, находка), открывшееся в пути, — ответить, как игрок.
+            yield return AnswerOpenWindows(main, campaign, false);
             yield return ZoomTo(main, rect.center.x, rect.center.y, 0.55f);
             VisualElement target = root.Query<VisualElement>("world-map-building-" + role).ToList().FirstOrDefault(e => (e.userData as string) == villageId);
             if (target == null)
@@ -348,6 +402,8 @@ public sealed class MapLabLiveMapPlayModeTests
                     Debug.Log("MapLab real: " + role + " — " + state);
                     last = state;
                 }
+                if (Field<object>(main, "openedDecision") != null || Field<object>(main, "activeQueuedModal") != null)
+                    yield return AnswerOpenWindows(main, campaign, false);
                 yield return null;
             }
             if (!Get<bool>(main, "IsSettlementScreenOpen"))
@@ -432,7 +488,10 @@ public sealed class MapLabLiveMapPlayModeTests
         Assert.IsNotEmpty(MapLabGameLive.Current.Features, "У деталей мест есть цели наведения.");
         // Дворы с оградами всех деревень партии не заходят друг на друга.
         List<KingdomSurvival.MapLab.MapLabYardRect> yards = MapLabGameLive.Current.View.Data.YardRects;
-        Assert.Greater(yards.Count, 10, "В деревнях партии есть дворы.");
+        // Дворы строит MapLab в деревнях с планировкой «Сама»; у деревни с
+        // ручной планировкой Редактора карты — только здания автора, без дворов.
+        int autoVillages = campaign.GeneratedMap.Villages.Count(v => v != null && !v.ManualLayout);
+        Assert.GreaterOrEqual(yards.Count, autoVillages * 3, $"В деревнях партии с планировкой MapLab есть дворы (деревень {autoVillages}).");
         for (int ya = 0; ya < yards.Count; ya++)
             for (int yb = ya + 1; yb < yards.Count; yb++)
                 Assert.IsFalse(yards[ya].Overlaps(yards[yb], 0.1f), $"Дворы {ya} и {yb} заходят друг на друга.");

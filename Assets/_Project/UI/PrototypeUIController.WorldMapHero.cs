@@ -152,10 +152,28 @@ public partial class PrototypeUIController
         KeepWorldMapInspectionCardOnTop();
     }
 
+    // Рамка карты — слой поверх содержимого (не сдвигает полотно, см. USS).
+    private VisualElement worldMapViewportFrame;
+
+    private void KeepWorldMapViewportFrameOnTop()
+    {
+        if (worldMapViewport == null)
+            return;
+        if (worldMapViewportFrame == null || worldMapViewportFrame.parent != worldMapViewport)
+        {
+            worldMapViewportFrame = new VisualElement { name = "world-map-viewport-frame", pickingMode = PickingMode.Ignore };
+            worldMapViewportFrame.AddToClassList("world-map-viewport-frame");
+            worldMapViewport.Add(worldMapViewportFrame);
+        }
+        if (worldMapViewport.IndexOf(worldMapViewportFrame) != worldMapViewport.childCount - 1)
+            worldMapViewportFrame.BringToFront();
+    }
+
     private void KeepWorldMapInspectionCardOnTop()
     {
         if (worldMapViewport == null)
             return;
+        KeepWorldMapViewportFrameOnTop();
 
         VisualElement inspectionCard =
             worldMapViewport.Q<VisualElement>("world-map-location-inspection-card");

@@ -204,13 +204,16 @@ public sealed class WorldMapPitchPlayModeTests
                 float errNow = Vector2.Distance(ScreenOfGround(main, ground), pivot);
                 yield return null;
                 float errLater = Vector2.Distance(ScreenOfGround(main, ground), pivot);
+                // Полотно меньше рамки (на общем виде карта шире рамки по
+                // пропорциям) держится по центру — земля под курсором тогда
+                // законно сдвигается; проверяется только свободный шаг.
                 if (free)
                 {
                     maxError = Mathf.Max(maxError, errNow, errLater);
                     checkedSteps++;
+                    Assert.Less(errNow, 2f, $"шаг {direction}/{i}: земля под курсором сдвинулась на {errNow:0.0} px сразу после шага (наклон {world.Pitch:0.0}°)");
+                    Assert.Less(errLater, 2f, $"шаг {direction}/{i}: земля под курсором сдвинулась на {errLater:0.0} px через кадр");
                 }
-                Assert.Less(errNow, 2f, $"шаг {direction}/{i}: земля под курсором сдвинулась на {errNow:0.0} px сразу после шага (наклон {world.Pitch:0.0}°)");
-                Assert.Less(errLater, 2f, $"шаг {direction}/{i}: земля под курсором сдвинулась на {errLater:0.0} px через кадр");
                 float jump = Mathf.Abs(heightAfter / heightBefore - 1f);
                 maxJump = Mathf.Max(maxJump, jump);
                 Assert.Less(jump, 0.05f, $"шаг {direction}/{i}: высота полотна скачет на {jump:P1}");
@@ -275,7 +278,14 @@ public sealed class WorldMapPitchPlayModeTests
         Rect wb = target.worldBound;
         Vector2 byTarget = viewport.WorldToLocal(new Vector2(wb.x + source.Pivot.x * wb.width, wb.y + (1f - source.Pivot.y) * wb.height));
         float error = Vector2.Distance(byCamera, byTarget);
-        Assert.Less(error, 3f, $"{label}: опора цели здания и проекция камеры расходятся на {error:0.0} px (камера {byCamera}, цель {byTarget})");
+        // UI Toolkit округляет раскладку цели до физического пикселя панели в
+        // координатах полотна, а полотно увеличено трансформацией: шаг на экране —
+        // (1 / пикселей на точку) × приближение. В пакетном прогоне (640×480,
+        // 0,39 px на точку) это 2,6 точки × zoom; на 4K — 0,5 × zoom.
+        float zoom = Field<float>(main, "worldMapZoom");
+        float grid = 1f / Mathf.Max(0.1f, viewport.panel.scaledPixelsPerPoint);
+        float tolerance = 2f + 0.75f * grid * zoom;
+        Assert.Less(error, tolerance, $"{label}: опора цели здания и проекция камеры расходятся на {error:0.0} px (допуск {tolerance:0.0}: шаг пикселя {grid:0.00} × приближение {zoom:0.00}; камера {byCamera}, цель {byTarget})");
         return error;
     }
 

@@ -85,6 +85,11 @@ public static class ExplorationValidator
                 errors.Add(at + "не выбран пул.");
             if (situation.Effect == ExplorationEffectKind.Money && situation.Amount == 0)
                 errors.Add(at + "деньги без суммы.");
+            if (situation.Effect == ExplorationEffectKind.Money && situation.AmountFactorMax > 0f && situation.AmountFactorMin > situation.AmountFactorMax)
+                errors.Add(at + "коэффициент денег «от» больше «до».");
+            if ((situation.Effect == ExplorationEffectKind.Item || situation.Effect == ExplorationEffectKind.RandomItem) &&
+                situation.ItemCountMax > 0 && situation.ItemCountMin > situation.ItemCountMax)
+                errors.Add(at + "количество вещей «от» больше «до».");
             if ((situation.Effect == ExplorationEffectKind.Item || situation.Effect == ExplorationEffectKind.Knowledge ||
                  situation.Effect == ExplorationEffectKind.Flag || situation.Effect == ExplorationEffectKind.RevealStage) &&
                 string.IsNullOrWhiteSpace(situation.EffectParam))

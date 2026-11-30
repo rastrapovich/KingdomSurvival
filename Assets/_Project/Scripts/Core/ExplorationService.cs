@@ -859,7 +859,7 @@ public static class ExplorationService
             case ExplorationEffectKind.Money:
             {
                 int before = state.ArmyGold;
-                new NarrativeEffect { EffectExecutionId = key, Type = NarrativeEffectType.ChangeArmyGold, IntParam = row.Amount }.Apply(context);
+                new NarrativeEffect { EffectExecutionId = key, Type = NarrativeEffectType.ChangeArmyGold, IntParam = RolledAmount(state, key, row) }.Apply(context);
                 int gained = state.ArmyGold - before;
                 if (gained != 0)
                     outcome.Reports.Add(CurrencyLine(gained));
@@ -867,12 +867,17 @@ public static class ExplorationService
             }
             case ExplorationEffectKind.Item:
             {
-                ItemInstanceData item = ItemService.GrantOnce(state, key, row.EffectParam, state.GetSelectedCommander()?.Id);
-                if (item != null)
+                ItemDefinition definition = ItemCatalog.Find(row.EffectParam);
+                string name = definition != null ? definition.Name : row.EffectParam;
+                List<string> found = new List<string>();
+                int count = RolledItemCount(state, key, row);
+                for (int i = 0; i < count; i++)
                 {
-                    ItemDefinition definition = ItemCatalog.Find(row.EffectParam);
-                    outcome.Reports.Add("Находка: " + (definition != null ? definition.Name : row.EffectParam) + ".");
+                    if (ItemService.GrantOnce(state, ItemGrantKey(key, i), row.EffectParam, state.GetSelectedCommander()?.Id) != null)
+                        found.Add(name);
                 }
+                if (found.Count > 0)
+                    outcome.Reports.Add("Находка: " + FoundList(found) + ".");
                 break;
             }
             case ExplorationEffectKind.RandomItem:
@@ -880,12 +885,25 @@ public static class ExplorationService
                 string poolId = !string.IsNullOrEmpty(row.EffectParam) ? row.EffectParam
                     : !string.IsNullOrEmpty(row.LocationId) ? row.LocationId
                     : scheme.SharedPoolIds != null && scheme.SharedPoolIds.Count > 0 ? scheme.SharedPoolIds[0] : string.Empty;
-                ItemDefinition definition = PickPoolItem(state, poolId, key);
-                if (definition == null)
+                // Каждая штука — свой выбор из пула: могут выпасть разные вещи.
+                List<string> picked = new List<string>();
+                List<string> found = new List<string>();
+                int count = RolledItemCount(state, key, row);
+                for (int i = 0; i < count; i++)
+                {
+                    string grant = ItemGrantKey(key, i);
+                    ItemDefinition definition = PickPoolItem(state, poolId, grant);
+                    if (definition == null)
+                        continue;
+                    picked.Add(definition.Name);
+                    if (ItemService.GrantOnce(state, grant, definition.Id, state.GetSelectedCommander()?.Id) != null)
+                        found.Add(definition.Name);
+                }
+                if (picked.Count == 0)
                     break;
-                outcome.ItemName = definition.Name;
-                if (ItemService.GrantOnce(state, key, definition.Id, state.GetSelectedCommander()?.Id) != null)
-                    outcome.Reports.Add("Находка: " + definition.Name + ".");
+                outcome.ItemName = FoundList(picked);
+                if (found.Count > 0)
+                    outcome.Reports.Add("Находка: " + FoundList(found) + ".");
                 break;
             }
             case ExplorationEffectKind.Knowledge:
@@ -913,6 +931,56 @@ public static class ExplorationService
                     row.ResultText, PlaceIdFor(state, scheme));
                 break;
         }
+    }
+
+    // Первая штука — прежний ключ выдачи (старые сохранения не получат вещь
+    // повторно), следующие — с номером.
+    public static string ItemGrantKey(string key, int index) => index == 0 ? key : key + "#" + (index + 1);
+
+    // Сумма денег точки с разбросом: бросок по seed партии и ключу точки —
+    // загрузка и повтор не перебрасывают.
+    public static int RolledAmount(GameState state, string key, ExplorationSituationDefinition row)
+    {
+        if (row == null)
+            return 0;
+        if (!row.HasAmountSpread)
+            return row.Amount;
+        double t = Roll01(state, key + ":gold");
+        double factor = row.FactorMin + (row.FactorMax - row.FactorMin) * t;
+        return (int)Math.Round(row.Amount * factor, MidpointRounding.AwayFromZero);
+    }
+
+    public static int RolledItemCount(GameState state, string key, ExplorationSituationDefinition row)
+    {
+        if (row == null)
+            return 0;
+        int span = row.CountMax - row.CountMin;
+        if (span <= 0)
+            return row.CountMin;
+        return row.CountMin + (int)(SettlementService.StableHash((state?.WorldSeed ?? 0) + ":count:" + key) % (uint)(span + 1));
+    }
+
+    private static double Roll01(GameState state, string salt) =>
+        SettlementService.StableHash((state?.WorldSeed ?? 0) + ":" + salt) % 10001u / 10000.0;
+
+    // «Кайло, Верёвка ×2» — одинаковые вещи сводятся в одну запись с числом.
+    public static string FoundList(List<string> names)
+    {
+        List<string> order = new List<string>();
+        Dictionary<string, int> counts = new Dictionary<string, int>();
+        foreach (string name in names)
+        {
+            if (!counts.ContainsKey(name))
+            {
+                counts[name] = 0;
+                order.Add(name);
+            }
+            counts[name]++;
+        }
+        List<string> parts = new List<string>();
+        foreach (string name in order)
+            parts.Add(counts[name] > 1 ? name + " ×" + counts[name] : name);
+        return string.Join(", ", parts);
     }
 
     // Случайная вещь пула: отмеченные в Базе предметов, по seed партии и месту.

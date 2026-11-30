@@ -227,14 +227,48 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
             ExplorationEffectKind.Knowledge, ExplorationEffectKind.Flag, ExplorationEffectKind.RevealStage, ExplorationEffectKind.Chronicle
         };
 
+        // Два числа в одной строке: «от» и «до».
+        private static void DrawRangeRow(string label, SerializedProperty min, SerializedProperty max)
+        {
+            Rect rect = EditorGUILayout.GetControlRect();
+            Rect field = EditorGUI.PrefixLabel(rect, new GUIContent(label));
+            int indent = EditorGUI.indentLevel;
+            EditorGUI.indentLevel = 0;
+            float half = (field.width - 6f) * 0.5f;
+            EditorGUI.PropertyField(new Rect(field.x, field.y, half, field.height), min, GUIContent.none);
+            EditorGUI.PropertyField(new Rect(field.x + half + 6f, field.y, half, field.height), max, GUIContent.none);
+            EditorGUI.indentLevel = indent;
+        }
+
+        private static string MoneyHint(ExplorationSituationDefinition row)
+        {
+            if (!row.HasAmountSpread)
+                return "Коэффициент 1–1 — ровно сумма. Например, 0,5–1,5 при сумме 10 даст от 5 до 15 зол. (один бросок на партию).";
+            int low = (int)System.Math.Round(row.Amount * row.FactorMin, System.MidpointRounding.AwayFromZero);
+            int high = (int)System.Math.Round(row.Amount * row.FactorMax, System.MidpointRounding.AwayFromZero);
+            return "Выпадет от " + low + " до " + high + " зол. (один бросок на партию).";
+        }
+
+        private static string CountNote(ExplorationSituationDefinition row) =>
+            row.CountMax <= 1 ? string.Empty : row.CountMin == row.CountMax ? " ×" + row.CountMin : " ×" + row.CountMin + "–" + row.CountMax;
+
         private string Consequence(ExplorationSituationDefinition row)
         {
             switch (row.Effect)
             {
-                case ExplorationEffectKind.Money: return (row.Amount > 0 ? "+" : string.Empty) + row.Amount + " зол.";
-                case ExplorationEffectKind.Item: return "вещь «" + (FindDatabaseItem(row.EffectParam)?.Name ?? row.EffectParam) + "»";
+                case ExplorationEffectKind.Money:
+                {
+                    string money = (row.Amount > 0 ? "+" : string.Empty) + row.Amount + " зол.";
+                    if (!row.HasAmountSpread)
+                        return money;
+                    int low = (int)System.Math.Round(row.Amount * row.FactorMin, System.MidpointRounding.AwayFromZero);
+                    int high = (int)System.Math.Round(row.Amount * row.FactorMax, System.MidpointRounding.AwayFromZero);
+                    return money + " × " + row.FactorMin.ToString("0.##") + "–" + row.FactorMax.ToString("0.##") + " (" + low + "–" + high + " зол.)";
+                }
+                case ExplorationEffectKind.Item:
+                    return "вещь «" + (FindDatabaseItem(row.EffectParam)?.Name ?? row.EffectParam) + "»" + CountNote(row);
                 case ExplorationEffectKind.RandomItem:
-                    return "случайная вещь пула «" + PoolName(string.IsNullOrEmpty(row.EffectParam) ? row.LocationId : row.EffectParam) + "»";
+                    return "случайная вещь пула «" + PoolName(string.IsNullOrEmpty(row.EffectParam) ? row.LocationId : row.EffectParam) + "»" + CountNote(row);
                 case ExplorationEffectKind.ProgressOnly: return "нет";
                 default: return EffectName(row.Effect);
             }
@@ -964,12 +998,17 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
                 {
                     case ExplorationEffectKind.Money:
                         Field(property.FindPropertyRelative("Amount"), "Сумма, зол.");
+                        DrawRangeRow("Коэффициент от / до", property.FindPropertyRelative("AmountFactorMin"), property.FindPropertyRelative("AmountFactorMax"));
+                        EditorGUILayout.HelpBox(MoneyHint(row), MessageType.None);
                         break;
                     case ExplorationEffectKind.Item:
                         DrawItemPopup(property.FindPropertyRelative("EffectParam"));
+                        DrawRangeRow("Количество от / до, шт.", property.FindPropertyRelative("ItemCountMin"), property.FindPropertyRelative("ItemCountMax"));
                         break;
                     case ExplorationEffectKind.RandomItem:
-                        EditorGUILayout.HelpBox("Вещь выбирается из отмеченных галочкой этого пула в Базе предметов.", MessageType.None);
+                        DrawRangeRow("Количество от / до, шт.", property.FindPropertyRelative("ItemCountMin"), property.FindPropertyRelative("ItemCountMax"));
+                        EditorGUILayout.HelpBox("Вещь выбирается из отмеченных галочкой этого пула в Базе предметов; при количестве больше 1 " +
+                            "каждая штука выбирается отдельно (могут выпасть разные вещи). {item} в итоге — их перечень.", MessageType.None);
                         break;
                     case ExplorationEffectKind.RevealStage:
                         DrawRowPopup(property.FindPropertyRelative("EffectParam"), "Открывает точку", row);

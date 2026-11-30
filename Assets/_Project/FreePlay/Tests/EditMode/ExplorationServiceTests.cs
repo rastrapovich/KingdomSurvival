@@ -384,6 +384,81 @@ public sealed class ExplorationServiceTests
         }
     }
 
+    // Разброс денег: сумма × коэффициент из [от; до], бросок на партию; без
+    // разброса — ровно сумма.
+    [Test]
+    public void Money_Spread_StaysInRange_AndIsStablePerParty()
+    {
+        ExplorationSituationDefinition row = new ExplorationSituationDefinition
+        {
+            Id = "test.silver", Effect = ExplorationEffectKind.Money, Amount = 10, AmountFactorMin = 0.5f, AmountFactorMax = 1.5f
+        };
+        HashSet<int> seen = new HashSet<int>();
+        for (int seed = 1; seed <= 60; seed++)
+        {
+            GameState state = new GameState { WorldSeed = seed };
+            int amount = ExplorationService.RolledAmount(state, "key", row);
+            Assert.That(amount, Is.InRange(5, 15));
+            Assert.AreEqual(amount, ExplorationService.RolledAmount(state, "key", row), "Повторный расчёт не перебрасывает.");
+            seen.Add(amount);
+        }
+        Assert.Greater(seen.Count, 3, "Суммы действительно разные.");
+        Assert.AreEqual(10, ExplorationService.RolledAmount(new GameState { WorldSeed = 5 }, "key",
+            new ExplorationSituationDefinition { Effect = ExplorationEffectKind.Money, Amount = 10 }), "Без разброса — ровно сумма.");
+        Assert.AreEqual(10, ExplorationService.RolledAmount(new GameState { WorldSeed = 5 }, "key",
+            new ExplorationSituationDefinition { Effect = ExplorationEffectKind.Money, Amount = 10, AmountFactorMin = 0f, AmountFactorMax = 0f }),
+            "Нули в старых данных — как коэффициент 1.");
+        StringAssert.Contains("коэффициент денег «от» больше «до»", string.Join("\n", ExplorationValidator.ValidateSituations(
+            new List<ExplorationSituationDefinition> { new ExplorationSituationDefinition { Id = "x", Title = "X", LocationId = "p",
+                Effect = ExplorationEffectKind.Money, Amount = 5, AmountFactorMin = 2f, AmountFactorMax = 1f } })));
+    }
+
+    // Несколько вещей: у случайной вещи пула каждая штука выбирается отдельно,
+    // выдача однократная (повтор не дублирует), {item} — перечень.
+    [Test]
+    public void PoolItem_Count_GrantsSeveralOnce()
+    {
+        ItemCatalogData previous = ItemCatalog.Current;
+        try
+        {
+            List<ItemDefinition> items = ItemCatalog.DefaultDefinitions();
+            items.Add(new ItemDefinition { Id = "item.test.pick", Name = "Тестовое кайло", Kind = ItemKind.Weapon, ExplorationPools = new[] { "pool.many" } });
+            ItemCatalog.Current = new ItemCatalogData(items);
+
+            ExplorationSchemeDefinition scheme = FreePlayCampExploration.CreateScheme();
+            scheme.Id = "test.item_many";
+            scheme.SharedPoolIds = new List<string> { "pool.many" };
+            scheme.PoolPointsMin = 1;
+            scheme.PoolPointsMax = 1;
+            ExplorationCatalog.RegisterDefault(scheme, new List<ExplorationSituationDefinition>
+            {
+                new ExplorationSituationDefinition
+                {
+                    Id = "test.find_many", Title = "Тайник", LocationId = "pool.many", ActionLabel = "Разобрать тайник",
+                    ResultText = "В тайнике — {item}.", Effect = ExplorationEffectKind.RandomItem, ItemCountMin = 3, ItemCountMax = 3
+                }
+            });
+            GameState state = AtMine(NewFreePlay());
+            ExplorationService.Enter(state, scheme, out _, true);
+            ExplorationStageDefinition slot = Picked(state, scheme).Single();
+            int before = ItemService.Get(state).Items.Count;
+            ExplorationOutcome outcome = Explore(state, slot);
+            Assert.AreEqual(before + 3, ItemService.Get(state).Items.Count, "Три штуки.");
+            Assert.AreEqual("В тайнике — Тестовое кайло ×3.", outcome.ResultText);
+            CollectionAssert.Contains(outcome.Reports, "Находка: Тестовое кайло ×3.");
+            Assert.AreEqual(3, ExplorationService.RolledItemCount(state, "k",
+                new ExplorationSituationDefinition { ItemCountMin = 3, ItemCountMax = 3 }));
+            Assert.AreEqual(1, ExplorationService.RolledItemCount(state, "k",
+                new ExplorationSituationDefinition { ItemCountMin = 0, ItemCountMax = 0 }), "Нули в старых данных — одна вещь.");
+            Assert.That(ExplorationService.RolledItemCount(state, "k",
+                new ExplorationSituationDefinition { ItemCountMin = 1, ItemCountMax = 4 }), Is.InRange(1, 4));
+        }
+        finally
+        {
+            ItemCatalog.Current = previous;
+        }
+    }
+
     // Проверка героя у точки: успех — вещь и итог, провал — свой итог без вещи;
     // строка проверки показывается, повтор не перебрасывает.
     [Test]

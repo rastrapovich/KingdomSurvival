@@ -276,7 +276,21 @@ public sealed class ExplorationSituationDefinition
     public int Minutes = -1;
     public ExplorationEffectKind Effect = ExplorationEffectKind.ProgressOnly;
     public int Amount;
+    // Разброс денег: выпадает Amount × случайный коэффициент из [от; до],
+    // с округлением; бросок один на партию и точку. 0 и меньше — как 1.
+    public float AmountFactorMin = 1f;
+    public float AmountFactorMax = 1f;
+    // Сколько вещей даёт «вещь» / «случайная вещь пула»: случайно из [от; до].
+    // У случайной каждая штука выбирается отдельно. 0 и меньше — как 1.
+    public int ItemCountMin = 1;
+    public int ItemCountMax = 1;
     public string EffectParam = string.Empty;
+
+    public float FactorMin => AmountFactorMin > 0f ? AmountFactorMin : 1f;
+    public float FactorMax => Math.Max(FactorMin, AmountFactorMax > 0f ? AmountFactorMax : 1f);
+    public int CountMin => Math.Max(1, ItemCountMin);
+    public int CountMax => Math.Max(CountMin, ItemCountMax);
+    public bool HasAmountSpread => Math.Abs(FactorMax - FactorMin) > 0.0001f || Math.Abs(FactorMin - 1f) > 0.0001f;
     // Схватка: столкновение поля боя вида, предупреждение и итоги.
     public string EncounterId = string.Empty;
     public string ConfirmText = string.Empty;

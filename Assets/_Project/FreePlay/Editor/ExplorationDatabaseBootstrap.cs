@@ -30,6 +30,8 @@ namespace KingdomSurvival.FreePlay.Editor
 
             AddScheme(asset, FreePlayMineExploration.CreateScheme(), added);
             AddScheme(asset, FreePlayCampExploration.CreateScheme(), added);
+            foreach (ExplorationSchemeDefinition kind in FreePlayPlaceKinds.CreateKinds())
+                AddScheme(asset, kind, added);
             foreach ((string id, string name) in ExplorationPools.Known)
             {
                 if (!asset.pools.Exists(pool => pool != null && pool.Id == id))

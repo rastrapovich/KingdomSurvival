@@ -41,7 +41,8 @@ namespace KingdomSurvival.FreePlay
             return new ExplorationSchemeDefinition
             {
                 Id = SchemeId,
-                DisplayName = "Старая шахта",
+                DisplayName = "Шахта",
+                NamePool = new List<string>(FreePlayPlaceKinds.MineNames),
                 ModeId = FreePlayContent.ModeId,
                 WorldLocationIds = new List<string> { StoryPlaceId },
                 LocalLocationId = FreePlayMineLocal.LocalLocationId,

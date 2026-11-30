@@ -181,6 +181,9 @@ public sealed class ExplorationSchemeDefinition
     // входят в это число, остальное — случайно.
     public int PoolPointsMin = 6;
     public int PoolPointsMax = 8;
+    // Пул названий: конкретное место вида получает случайное название
+    // (устойчиво для партии и места); пусто — название вида.
+    public List<string> NamePool = new List<string>();
     // Наборы картинок фона (отдельно от пулов встреч); пусто — наборы с ID пулов.
     public List<string> PicturePoolIds = new List<string>();
     // Только для проверки из редактора: партия получает ровно эти строки.

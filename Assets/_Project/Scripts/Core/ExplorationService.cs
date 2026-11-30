@@ -77,6 +77,18 @@ public static class ExplorationService
         return scheme.WorldLocationIds[0];
     }
 
+    // Название конкретного места: случайное из пула названий вида.
+    public static string PlaceName(GameState state, ExplorationSchemeDefinition scheme)
+    {
+        if (scheme == null)
+            return string.Empty;
+        List<string> names = scheme.NamePool?.FindAll(name => !string.IsNullOrWhiteSpace(name));
+        if (names == null || names.Count == 0)
+            return scheme.DisplayName;
+        uint hash = SettlementService.StableHash((state?.WorldSeed ?? 0) + ":" + PlaceKey(state, scheme) + ":name");
+        return names[(int)(hash % (uint)names.Count)];
+    }
+
     public static string PlaceKey(GameState state, ExplorationSchemeDefinition scheme) =>
         scheme == null ? string.Empty : scheme.Id + "@" + PlaceIdFor(state, scheme);
 

@@ -37,7 +37,9 @@ public static class ExplorationValidator
                 rows.Add(situation);
         }
         int usable = rows.FindAll(row => row.Enabled).Count;
-        if (usable < scheme.PoolPointsMin)
+        // Вид, ещё не назначенный ни на одно место, пустым пулом не ошибка: его наполняют.
+        bool inUse = scheme.SandboxOnly || (scheme.WorldLocationIds != null && scheme.WorldLocationIds.Count > 0);
+        if (inUse && usable < scheme.PoolPointsMin)
             errors.Add(where + "в пулах " + usable + " включённых строк — меньше наименьшего числа точек (" + scheme.PoolPointsMin + ").");
 
         LocalLocationDefinition battle = string.IsNullOrEmpty(scheme.LocalLocationId) ? null : LocalLocationCatalog.Find(scheme.LocalLocationId);

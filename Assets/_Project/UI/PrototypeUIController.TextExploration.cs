@@ -111,7 +111,7 @@ public partial class PrototypeUIController
             return true;
         }
         OpenTextExplorationScreen();
-        AddReport("Отряд вошёл: " + scheme.DisplayName + ".");
+        AddReport("Отряд вошёл: " + ExplorationService.PlaceName(gameState, scheme) + ".");
         Autosave();
         return true;
     }
@@ -842,7 +842,7 @@ public partial class PrototypeUIController
 
         VisualElement header = new VisualElement();
         header.AddToClassList("text-exploration-header");
-        header.Add(PanelLabel("text-exploration-place", textScheme.DisplayName.ToUpperInvariant(), "text-exploration-place"));
+        header.Add(PanelLabel("text-exploration-place", ExplorationService.PlaceName(gameState, textScheme).ToUpperInvariant(), "text-exploration-place"));
         textTimeLabel = PanelLabel("text-exploration-time", string.Empty, "text-exploration-time");
         header.Add(textTimeLabel);
         content.Add(header);
@@ -1184,7 +1184,7 @@ public partial class PrototypeUIController
     {
         if (TextCommandsBlocked)
             return;
-        string name = textScheme.DisplayName;
+        string name = ExplorationService.PlaceName(gameState, textScheme);
         ExplorationService.Exit(gameState);
         CloseTextExplorationScreen();
         AddReport("Отряд вышел: " + name + ".");

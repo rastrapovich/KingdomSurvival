@@ -84,7 +84,7 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
             }
             serialized.Update();
             EditorGUILayout.BeginHorizontal(EditorStyles.toolbar);
-            tab = (Tab)GUILayout.Toolbar((int)tab, TabNames, EditorStyles.toolbarButton, GUILayout.Width(420f));
+            tab = (Tab)GUILayout.Toolbar((int)tab, TabNames, EditorStyles.toolbarButton, GUILayout.Width(620f));
             GUILayout.FlexibleSpace();
             if (GUILayout.Button("Проверить", EditorStyles.toolbarButton, GUILayout.Width(90f)))
                 Validate();
@@ -442,6 +442,23 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
                 }
             }
             return new Vector2(250f, 350f);
+        }
+
+        // Пул названий: по строке на название; место получает случайное.
+        private void DrawNamePool(SerializedProperty names)
+        {
+            List<string> lines = new List<string>();
+            for (int i = 0; i < names.arraySize; i++)
+                lines.Add(names.GetArrayElementAtIndex(i).stringValue);
+            EditorGUILayout.LabelField("Названия мест (по одному в строке; место получает случайное)");
+            string text = string.Join("\n", lines);
+            string next = EditorGUILayout.TextArea(text, new GUIStyle(EditorStyles.textArea) { wordWrap = true }, GUILayout.MinHeight(70f));
+            if (next == text)
+                return;
+            List<string> parsed = next.Split('\n').Select(line => line.Trim()).Where(line => line.Length > 0).ToList();
+            names.arraySize = parsed.Count;
+            for (int i = 0; i < parsed.Count; i++)
+                names.GetArrayElementAtIndex(i).stringValue = parsed[i];
         }
 
         // Колонка рисунка в игре: от левого края до панели окна диалога.
@@ -1235,8 +1252,14 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
                 ExplorationSchemeDefinition scheme = database.schemes[i];
                 if (scheme == null)
                     continue;
-                string places = scheme.SandboxOnly ? "только полигон" : scheme.WorldLocationIds.Count == 0 ? "не назначен" : scheme.WorldLocationIds.Count + " мест на карте";
-                if (GUILayout.Button(scheme.DisplayName + "\n" + places, i == selectedScheme ? EditorStyles.helpBox : EditorStyles.miniButton, GUILayout.Height(36f)))
+                string places = scheme.SandboxOnly ? "только полигон" : scheme.WorldLocationIds.Count == 0 ? "на карте не назначен" : "мест на карте: " + scheme.WorldLocationIds.Count;
+                // Кнопка своей высоты: miniButton фиксирует 18 px и текст в две строки наезжал.
+                GUIStyle style = new GUIStyle(i == selectedScheme ? EditorStyles.helpBox : GUI.skin.button)
+                {
+                    fixedHeight = 0f, alignment = TextAnchor.MiddleLeft, wordWrap = true, richText = false,
+                    padding = new RectOffset(8, 6, 4, 4), fontSize = 11
+                };
+                if (GUILayout.Button(scheme.DisplayName + "\n" + places, style, GUILayout.Height(40f), GUILayout.ExpandWidth(true)))
                 {
                     selectedScheme = i;
                     GUI.FocusControl(null);
@@ -1283,7 +1306,7 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
 
             detailScroll = EditorGUILayout.BeginScrollView(detailScroll);
             if (selectedScheme >= 0 && selectedScheme < schemes.arraySize)
-                DrawSchemeEditor(schemes.GetArrayElementAtIndex(selectedScheme), database.schemes[selectedScheme]);
+                { float labelWidth = EditorGUIUtility.labelWidth; DrawSchemeEditor(schemes.GetArrayElementAtIndex(selectedScheme), database.schemes[selectedScheme]); EditorGUIUtility.labelWidth = labelWidth; }
             EditorGUILayout.EndScrollView();
             EditorGUILayout.EndHorizontal();
         }
@@ -1352,8 +1375,12 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
 
         private void DrawSchemeEditor(SerializedProperty property, ExplorationSchemeDefinition scheme)
         {
+            // Подписи полей шире — длинные названия не обрезаются.
+            EditorGUIUtility.labelWidth = 240f;
             Section("Вид места");
-            Field(property.FindPropertyRelative("DisplayName"), "Название");
+            EditorGUILayout.LabelField("Общий вид места: настройки — для всех мест этого рода.", EditorStyles.wordWrappedMiniLabel);
+            Field(property.FindPropertyRelative("DisplayName"), "Название вида");
+            DrawNamePool(property.FindPropertyRelative("NamePool"));
             Field(property.FindPropertyRelative("SandboxOnly"), "Только для полигона");
 
             Texture2D current = ExplorationDatabaseAsset.LoadBackground(scheme);

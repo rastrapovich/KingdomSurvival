@@ -34,6 +34,8 @@ namespace KingdomSurvival.FreePlay
             // Текстовое исследование: виды мест и общие пулы точек.
             ExplorationCatalog.RegisterDefault(FreePlayMineExploration.CreateScheme(), FreePlayMineExploration.CreateSituations());
             ExplorationCatalog.RegisterDefault(FreePlayCampExploration.CreateScheme(), FreePlayCampExploration.CreateSituations());
+            foreach (ExplorationSchemeDefinition kind in FreePlayPlaceKinds.CreateKinds())
+                ExplorationCatalog.RegisterDefault(kind);
             ExplorationCatalog.RegisterDefaultSituations(FreePlayExplorationPools.Mine());
             ExplorationCatalog.RegisterDefaultSituations(FreePlayExplorationPools.Cave());
             ExplorationCatalog.RegisterDefaultSituations(FreePlayExplorationPools.Camp());

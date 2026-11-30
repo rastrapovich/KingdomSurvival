@@ -1,0 +1,61 @@
+using System.Collections.Generic;
+
+namespace KingdomSurvival.FreePlay
+{
+    // Общие виды мест (правки пользователя 30.11.2026): не конкретные места,
+    // а образцы с общими настройками — Шахта, Пещера, Нора, Стоянка, Лагерь,
+    // Руины, Брошенный двор. У каждого — свой пул встреч, набор картинок фона
+    // и пул названий: конкретное место получает случайное название из пула.
+    // Шахта и Стоянка — прежние виды (FreePlayMineExploration,
+    // FreePlayCampExploration; их ID сохранены ради сохранений). Названия и
+    // числа — [РАБОЧЕЕ], не факты мира.
+    public static class FreePlayPlaceKinds
+    {
+        public static readonly List<string> MineNames = new List<string>
+        {
+            "Старая шахта", "Заброшенная выработка", "Сухая штольня", "Медная яма", "Брошенная копь", "Рудник у сланцевой гряды"
+        };
+
+        public static readonly List<string> CampNames = new List<string>
+        {
+            "Брошенная стоянка", "Ночлег у дороги", "Стоянка обоза", "Охотничья стоянка", "Кострище у брода"
+        };
+
+        private static ExplorationSchemeDefinition Kind(string id, string name, List<string> pools, string pictures, List<string> names)
+        {
+            return new ExplorationSchemeDefinition
+            {
+                Id = id,
+                DisplayName = name,
+                ModeId = FreePlayContent.ModeId,
+                ImageAspect = 1.5f,
+                EntryTitle = "Вход",
+                EntryDescription = "Отряд остановился у края. Что-то видно сразу, остальное откроется, когда осмотритесь.",
+                DefaultActionMinutes = 15,
+                EmptyResultText = "Вы ничего не нашли.",
+                SharedPoolIds = pools,
+                PicturePoolIds = new List<string> { pictures },
+                PoolPointsMin = 6,
+                PoolPointsMax = 8,
+                NamePool = names
+            };
+        }
+
+        public static List<ExplorationSchemeDefinition> CreateKinds()
+        {
+            return new List<ExplorationSchemeDefinition>
+            {
+                Kind("place.cave", "Пещера", new List<string> { ExplorationPools.Cave }, ExplorationPools.Cave,
+                    new List<string> { "Пещера у ручья", "Сырая пещера", "Каменный провал", "Волчья пещера", "Грот под обрывом" }),
+                Kind("place.burrow", "Нора", new List<string> { ExplorationPools.Burrow, ExplorationPools.Cave }, "pics.burrow",
+                    new List<string> { "Барсучья нора", "Глубокая нора", "Лисья нора под корнями", "Логово в овраге" }),
+                Kind("place.bivouac", "Лагерь", new List<string> { ExplorationPools.Bivouac, ExplorationPools.Camp }, "pics.bivouac",
+                    new List<string> { "Брошенный лагерь", "Лагерь углежогов", "Стан лесорубов", "Покинутый табор" }),
+                Kind("place.ruins", "Руины", new List<string> { ExplorationPools.Ruins }, ExplorationPools.Ruins,
+                    new List<string> { "Развалины сторожки", "Обгорелые срубы", "Старое городище", "Развалины водяной мельницы" }),
+                Kind("place.yard", "Брошенный двор", new List<string> { ExplorationPools.Yard }, "pics.yard",
+                    new List<string> { "Брошенный двор", "Пустой хутор", "Двор у старой дороги", "Заколоченная изба" })
+            };
+        }
+    }
+}

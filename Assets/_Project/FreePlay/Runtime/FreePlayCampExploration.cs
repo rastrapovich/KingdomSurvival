@@ -23,7 +23,8 @@ namespace KingdomSurvival.FreePlay
             return new ExplorationSchemeDefinition
             {
                 Id = SchemeId,
-                DisplayName = "Брошенный лагерь",
+                DisplayName = "Стоянка",
+                NamePool = new List<string>(FreePlayPlaceKinds.CampNames),
                 ModeId = FreePlayContent.ModeId,
                 SandboxOnly = true,
                 ImageAspect = 1.5f,

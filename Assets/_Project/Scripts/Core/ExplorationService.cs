@@ -278,6 +278,18 @@ public static class ExplorationService
                 AddWithFollowers(follower);
         }
 
+        // Проверка одной точки из редактора: ровно заданные строки.
+        if (scheme.ForcedRowIds != null && scheme.ForcedRowIds.Count > 0)
+        {
+            candidates = new List<ExplorationSituationDefinition>();
+            foreach (string id in scheme.ForcedRowIds)
+            {
+                ExplorationSituationDefinition forced = ExplorationCatalog.FindSituation(id);
+                if (forced != null)
+                    candidates.Add(forced);
+            }
+            total = candidates.Count;
+        }
         List<ExplorationSituationDefinition> roots = candidates.FindAll(row => string.IsNullOrEmpty(row.ParentId) || !candidates.Exists(item => item.Id == row.ParentId));
         List<ExplorationSituationDefinition> required = roots.FindAll(row => row.Required);
         Shuffle(random, required);
@@ -633,6 +645,25 @@ public static class ExplorationService
         return row != null && !IsBattle(row) && IsExplored(state, scheme, stage) && !IsStageCompleted(state, scheme, stage);
     }
 
+    // Первый шаг «Осмотреть» ещё не сделан.
+    public static bool CanInspect(GameState state, ExplorationSchemeDefinition scheme, ExplorationStageDefinition stage)
+    {
+        ExplorationSituationDefinition row = RowAt(state, scheme, stage);
+        return row != null && !string.IsNullOrWhiteSpace(row.InspectLabel) && CanAttempt(state, scheme, stage) &&
+               !(FindRecord(state, scheme, stage.Id)?.Inspected ?? false);
+    }
+
+    // «Осмотреть»: только текст осмотра, без времени и последствий.
+    public static bool Inspect(GameState state, string stageId)
+    {
+        ExplorationSchemeDefinition scheme = ActiveScheme(state);
+        ExplorationStageDefinition stage = scheme?.FindStage(stageId);
+        if (!CanInspect(state, scheme, stage) || HasPending(state))
+            return false;
+        Record(state, scheme, stage.Id).Inspected = true;
+        return true;
+    }
+
     // Шанс успеха до решения (та же формула, что у проверок в диалогах).
     public static double CheckChance(GameState state, ExplorationSchemeDefinition scheme, ExplorationSituationDefinition row)
     {
@@ -652,7 +683,7 @@ public static class ExplorationService
         reason = string.Empty;
         ExplorationSchemeDefinition scheme = ActiveScheme(state);
         ExplorationStageDefinition stage = scheme?.FindStage(stageId);
-        if (!(CanAttempt(state, scheme, stage) || CanRepeat(state, scheme, stage)) || HasPending(state))
+        if (!(CanAttempt(state, scheme, stage) || CanRepeat(state, scheme, stage)) || HasPending(state) || CanInspect(state, scheme, stage))
         {
             reason = "Сейчас не получится.";
             return false;
@@ -733,6 +764,8 @@ public static class ExplorationService
         {
             ApplyEffect(state, scheme, stage, row, outcome);
             text = FirstVariant(state, row.ResultVariants);
+            if (string.IsNullOrWhiteSpace(text) && UsesCheck(row))
+                text = row.SuccessText;
             if (string.IsNullOrWhiteSpace(text))
                 text = row.ResultText;
         }

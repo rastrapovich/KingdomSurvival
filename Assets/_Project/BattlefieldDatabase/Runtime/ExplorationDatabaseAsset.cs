@@ -29,6 +29,16 @@ namespace KingdomSurvival.BattlefieldDatabase
         }
     }
 
+    // Картинки пула: одна и та же картинка — фон места (рисунок слева) и
+    // картинка окна рассказчика (по своему кадру). Игра выбирает их случайно,
+    // но устойчиво для партии и места.
+    [System.Serializable]
+    public sealed class ExplorationPoolPictures
+    {
+        public string PoolId = string.Empty;
+        public List<ExplorationPictureEntry> Pictures = new List<ExplorationPictureEntry>();
+    }
+
     // Текстовое исследование места: виды мест (рисунок, места карты, пулы,
     // число точек), общие пулы и их строки, рассказчик (имя и портрет окна).
     // Правится в окне «Исследование места» (и кнопкой в Базе локаций). Записи
@@ -48,6 +58,47 @@ namespace KingdomSurvival.BattlefieldDatabase
         public string narratorName = "Рассказчик";
         public Sprite narratorPortrait;
         public List<ExplorationPictureEntry> pictures = new List<ExplorationPictureEntry>();
+        public List<ExplorationPoolPictures> poolPictures = new List<ExplorationPoolPictures>();
+
+        public ExplorationPoolPictures PoolPictures(string poolId, bool create = false)
+        {
+            ExplorationPoolPictures found = poolPictures?.Find(item => item != null && item.PoolId == poolId);
+            if (found == null && create)
+            {
+                found = new ExplorationPoolPictures { PoolId = poolId };
+                poolPictures.Add(found);
+            }
+            return found;
+        }
+
+        private static int Pick(string key, int count) => (int)(SettlementService.StableHash(key) % (uint)count);
+
+        // Фон места партии: случайная картинка пулов вида (вместе с её кадром
+        // для окна рассказчика у входа); нет — рисунок вида.
+        public ExplorationPictureEntry BackgroundEntryFor(ExplorationSchemeDefinition scheme, string key)
+        {
+            List<ExplorationPictureEntry> all = new List<ExplorationPictureEntry>();
+            foreach (string poolId in scheme?.SharedPoolIds ?? new List<string>())
+            {
+                ExplorationPoolPictures pictures = PoolPictures(poolId);
+                if (pictures != null)
+                    all.AddRange(pictures.Pictures.FindAll(entry => entry != null && entry.Picture != null));
+            }
+            return all.Count > 0 ? all[Pick(key + ":background", all.Count)] : null;
+        }
+
+        public Texture2D BackgroundFor(ExplorationSchemeDefinition scheme, string key) =>
+            BackgroundEntryFor(scheme, key)?.Picture ?? LoadBackground(scheme);
+
+        // Картинка окна рассказчика у точки: своя; нет — случайная из пула.
+        public ExplorationPictureEntry NarratorPictureFor(string situationId, string poolId, string key)
+        {
+            ExplorationPictureEntry own = PictureEntry(situationId);
+            if (own != null)
+                return own;
+            List<ExplorationPictureEntry> pool = PoolPictures(poolId)?.Pictures.FindAll(entry => entry != null && entry.Picture != null);
+            return pool != null && pool.Count > 0 ? pool[Pick(key + ":narrator", pool.Count)] : null;
+        }
 
         public Texture2D PictureOf(string situationId) =>
             pictures?.Find(entry => entry != null && entry.SituationId == situationId)?.Picture;

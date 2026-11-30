@@ -453,6 +453,41 @@ public sealed class ExplorationServiceTests
         StringAssert.StartsWith("Проверка: ", later.CheckText);
     }
 
+    // Осмотр перед попыткой: сначала «Осмотреть узел» и его текст, затем
+    // попытка с проверкой; итог успеха — свой текст; проверка одной точки.
+    [Test]
+    public void InspectThenAttempt_ForcedSinglePoint()
+    {
+        ExplorationSchemeDefinition scheme = FreePlayCampExploration.CreateScheme();
+        scheme.Id = "test.inspect";
+        scheme.SharedPoolIds = new List<string> { "pool.inspect" };
+        scheme.ForcedRowIds = new List<string> { "test.knot" };
+        ExplorationCatalog.RegisterDefault(scheme, new List<ExplorationSituationDefinition>
+        {
+            new ExplorationSituationDefinition { Id = "test.other", Title = "Другая", LocationId = "pool.inspect" },
+            new ExplorationSituationDefinition
+            {
+                Id = "test.knot", Title = "Верёвка", LocationId = "pool.inspect", InspectLabel = "Осмотреть узел", InspectText = "Узел двойной.",
+                ActionLabel = "Снять верёвку", SuccessText = "Сняли.", FailureText = "Не поддался.",
+                HasCheck = true, CheckQuality = HeroQuality.Dexterity, CheckDifficulty = 9
+            }
+        });
+        GameState state = AtMine(NewFreePlay());
+        ExplorationService.Enter(state, scheme, out _, true);
+        List<ExplorationStageDefinition> points = Picked(state, scheme);
+        Assert.AreEqual(1, points.Count, "Проверка одной точки — ровно она.");
+        ExplorationStageDefinition point = points[0];
+        Assert.AreEqual("test.knot", ExplorationService.RowAt(state, scheme, point).Id);
+        ExplorationService.Explore(state, point.Id, out _, out _);
+        Assert.IsTrue(ExplorationService.CanInspect(state, scheme, point));
+        Assert.IsFalse(ExplorationService.Attempt(state, point.Id, out _, out _), "Сначала осмотр.");
+        Assert.IsTrue(ExplorationService.Inspect(state, point.Id));
+        Assert.IsFalse(ExplorationService.CanInspect(state, scheme, point));
+        Assert.IsTrue(ExplorationService.Attempt(state, point.Id, out _, out string reason), reason);
+        ExplorationOutcome outcome = ExplorationService.CompletePending(state);
+        Assert.AreEqual(outcome.CheckFailed ? "Не поддался." : "Сняли.", outcome.ResultText);
+    }
+
     [Test]
     public void Validator_ReportsBrokenData()
     {

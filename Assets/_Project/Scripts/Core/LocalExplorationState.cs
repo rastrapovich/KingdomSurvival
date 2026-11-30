@@ -68,6 +68,8 @@ public sealed class ExplorationRecordData
     public string CheckText = string.Empty;
     // Игрок не стал пробовать («Пойти дальше»).
     public bool Skipped;
+    // Сделан первый шаг «Осмотреть».
+    public bool Inspected;
     public int Count;
 }
 

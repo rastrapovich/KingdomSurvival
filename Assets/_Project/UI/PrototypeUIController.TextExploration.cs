@@ -267,7 +267,8 @@ public partial class PrototypeUIController
         textRouteSignature = null;
         textRingStageId = null;
 
-        Texture2D background = ExplorationDatabaseAsset.LoadBackground(scheme) ?? LayoutArtDefinition()?.Texture;
+        // Фон — случайная картинка пулов вида (устойчиво для партии и места).
+        Texture2D background = ExplorationDatabaseAsset.Load()?.BackgroundFor(scheme, PictureKey()) ?? ExplorationDatabaseAsset.LoadBackground(scheme) ?? LayoutArtDefinition()?.Texture;
         textArt.style.backgroundImage = background != null ? new StyleBackground(background) : new StyleBackground((Texture2D)null);
         textArt.style.backgroundColor = background != null ? new Color(0f, 0f, 0f, 0f) : new Color(0.13f, 0.12f, 0.1f);
 
@@ -732,7 +733,13 @@ public partial class PrototypeUIController
     {
         ExplorationDatabaseAsset database = ExplorationDatabaseAsset.Load();
         string name = database != null && !string.IsNullOrWhiteSpace(database.narratorName) ? database.narratorName : "Рассказчик";
-        ExplorationPictureEntry entry = !unknown && row != null && database != null ? database.PictureEntry(row.Id) : null;
+        // Своя картинка точки; нет — случайная из её пула; у входа — картинка
+        // фона места с её кадром.
+        ExplorationPictureEntry entry = null;
+        if (database != null && !unknown && row != null)
+            entry = database.NarratorPictureFor(row.Id, row.LocationId, PictureKey() + ":" + stage.Id);
+        else if (database != null && ExplorationService.IsEntry(textScheme, stage))
+            entry = database.BackgroundEntryFor(textScheme, PictureKey());
         Texture2D picture = entry?.Picture;
         Sprite narrator = database != null ? database.narratorPortrait : null;
         if (narrator == null)
@@ -770,6 +777,9 @@ public partial class PrototypeUIController
     }
 
     private ExplorationPictureEntry textNarratorPicture;
+
+    // Ключ случайного выбора картинок: партия и место.
+    private string PictureKey() => (gameState?.WorldSeed ?? 0) + ":" + ExplorationService.PlaceKey(gameState, textScheme);
     private bool textNarratorCropBound;
 
     // Кадр картинки точки в рамке рассказчика (сдвиг и приближение из базы).
@@ -842,11 +852,23 @@ public partial class PrototypeUIController
         AddPanelText(content, "text-exploration-description", ExplorationService.StageDescription(gameState, textScheme, stage), null);
         if (!unknown && row != null)
         {
-            if (ExplorationService.HasActed(gameState, textScheme, stage))
+            // История точки: осмотр → (прошли мимо) → действие, проверка, итог.
+            ExplorationRecordData record = ExplorationService.FindRecord(gameState, textScheme, stage.Id);
+            if (record != null && record.Inspected)
             {
-                bool skipped = ExplorationService.FindRecord(gameState, textScheme, stage.Id)?.Skipped ?? false;
-                content.Add(PanelLabel("text-exploration-player", "— " + (skipped ? row.SkipLabel : ExplorationService.ActionLabel(row)), "narrative-dialogue-history-player"));
-                AddPanelText(content, "text-exploration-check", ExplorationService.FindRecord(gameState, textScheme, stage.Id)?.CheckText, "narrative-dialogue-history-check-result");
+                content.Add(PanelLabel("text-exploration-inspect", "— " + row.InspectLabel, "narrative-dialogue-history-player"));
+                AddPanelText(content, "text-exploration-inspect-text", row.InspectText, null);
+            }
+            bool completed = ExplorationService.IsStageCompleted(gameState, textScheme, stage);
+            if (!completed && record != null && record.Skipped)
+            {
+                content.Add(PanelLabel("text-exploration-player", "— " + (string.IsNullOrWhiteSpace(row.SkipLabel) ? "Пойти дальше" : row.SkipLabel), "narrative-dialogue-history-player"));
+                AddPanelText(content, "text-exploration-result", record.ResultText, "text-exploration-result");
+            }
+            else if (ExplorationService.HasActed(gameState, textScheme, stage))
+            {
+                content.Add(PanelLabel("text-exploration-player", "— " + ExplorationService.ActionLabel(row), "narrative-dialogue-history-player"));
+                AddPanelText(content, "text-exploration-check", record?.CheckText, "narrative-dialogue-history-check-result");
                 AddPanelText(content, "text-exploration-result", ExplorationService.StageResultText(gameState, textScheme, stage), "text-exploration-result");
             }
             if (ExplorationService.IsBattleAvailable(gameState, textScheme, stage))
@@ -921,6 +943,14 @@ public partial class PrototypeUIController
         else if (ExplorationService.IsBattleAvailable(gameState, textScheme, stage))
             AddTextChoice("exploration-battle", ExplorationService.ActionLabel(row), CostText(minutes), () => OnTextBattleClicked(stageId),
                 "exploration-choice--danger")?.SetEnabled(!pending);
+        else if (ExplorationService.CanInspect(gameState, textScheme, stage))
+        {
+            // Сначала осмотреть, потом решать.
+            AddTextChoice("exploration-inspect", row.InspectLabel, null, () => OnTextInspectClicked(stageId))?.SetEnabled(!pending);
+            if (!(ExplorationService.FindRecord(gameState, textScheme, stageId)?.Skipped ?? false))
+                AddTextChoice("exploration-skip", string.IsNullOrWhiteSpace(row.SkipLabel) ? "Пойти дальше" : row.SkipLabel, null,
+                    () => OnTextSkipClicked(stageId))?.SetEnabled(!pending);
+        }
         else if (ExplorationService.CanAttempt(gameState, textScheme, stage))
         {
             // Выбор после «Исследовать»: действие точки (с проверкой — её
@@ -944,6 +974,18 @@ public partial class PrototypeUIController
             AddTextChoice("text-exploration-exit-button", "Выйти", null, OnTextExitClicked, "narrative-dialogue-choice-exit")?.SetEnabled(!pending);
         else
             AddTextChoice("text-exploration-to-entry", "Ко входу", null, OnTextToEntryClicked, "narrative-dialogue-choice-exit")?.SetEnabled(!pending);
+    }
+
+    private void OnTextInspectClicked(string stageId)
+    {
+        if (TextCommandsBlocked)
+            return;
+        textNotice = null;
+        if (ExplorationService.Inspect(gameState, stageId))
+        {
+            RefreshTextExploration();
+            Autosave();
+        }
     }
 
     private void OnTextToEntryClicked()

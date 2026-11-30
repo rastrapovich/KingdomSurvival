@@ -173,6 +173,8 @@ public sealed class ExplorationSchemeDefinition
     // входят в это число, остальное — случайно.
     public int PoolPointsMin = 6;
     public int PoolPointsMax = 8;
+    // Только для проверки из редактора: партия получает ровно эти строки.
+    public List<string> ForcedRowIds = new List<string>();
 
     [NonSerialized] private List<ExplorationStageDefinition> stages;
     [NonSerialized] private int stagesFor = -1;
@@ -238,6 +240,12 @@ public sealed class ExplorationSituationDefinition
     public string CheckCompetencyId = string.Empty;
     public int CheckDifficulty = NarrativeDifficulty.Ordinary;
     public string FailureText = string.Empty;
+    // Итог при успехе проверки (пусто — «Итог» / итог по условию).
+    public string SuccessText = string.Empty;
+    // Необязательный первый шаг: «Осмотреть узел» и что видно. Попытка
+    // (ActionLabel, проверка) открывается только после него.
+    public string InspectLabel = string.Empty;
+    public string InspectText = string.Empty;
     // Выбор перед проверкой: после «Исследовать» игрок видит описание и
     // решает — попробовать (ActionLabel, проверка) или пойти дальше.
     public string SkipLabel = "Пойти дальше";

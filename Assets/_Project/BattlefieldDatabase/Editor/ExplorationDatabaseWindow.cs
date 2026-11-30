@@ -18,9 +18,9 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
     //    портрет окна рассказчика.
     public sealed class ExplorationDatabaseWindow : EditorWindow
     {
-        private enum Tab { Points, Places, Pools }
+        private enum Tab { Points, Places, Pictures, Pools }
 
-        private static readonly string[] TabNames = { "Точки", "Виды мест", "Пулы и рассказчик" };
+        private static readonly string[] TabNames = { "Точки", "Виды мест", "Картинки пулов", "Пулы и рассказчик" };
 
         private ExplorationDatabaseAsset database;
         private SerializedObject serialized;
@@ -99,6 +99,7 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
             {
                 case Tab.Points: DrawPoints(); break;
                 case Tab.Places: DrawPlaces(); break;
+                case Tab.Pictures: DrawPoolPictures(); break;
                 default: DrawPools(); break;
             }
             DrawErrors();
@@ -342,6 +343,8 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
         // Карточка точки: картинка и всё, что о ней известно, одним взглядом.
         private void DrawCardSummary(ExplorationSituationDefinition row)
         {
+            if (GUILayout.Button(new GUIContent("▶ Проверить в игре", "Запустить «Полигон исследования» с одной этой точкой."), GUILayout.Height(26f)))
+                PlayPointTest(row);
             Texture2D picture = database.PictureOf(row.Id);
             ExplorationPictureEntry entry = database.PictureEntry(row.Id);
             Vector2 frameSize = NarratorFrameSize();
@@ -471,6 +474,164 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
             }
         }
 
+        // ------------------------------------------------------------------
+        // Картинки пулов: одна и та же картинка — фон места и окно рассказчика
+        // ------------------------------------------------------------------
+
+        private string picturesPool = ExplorationPools.Mine;
+        private int selectedPicture = -1;
+        private Vector2 picturesScroll;
+
+        private void DrawPoolPictures()
+        {
+            List<ExplorationPoolDefinition> pools = Pools();
+            int index = Mathf.Max(0, pools.FindIndex(pool => pool.Id == picturesPool));
+            EditorGUILayout.BeginHorizontal();
+            int next = EditorGUILayout.Popup("Пул", index, pools.Select(pool => pool.Name).ToArray(), GUILayout.Width(420f));
+            if (pools.Count > 0 && pools[next].Id != picturesPool)
+            {
+                picturesPool = pools[next].Id;
+                selectedPicture = -1;
+            }
+            EditorGUILayout.EndHorizontal();
+            EditorGUILayout.HelpBox("Каждая картинка пула — и фон места (рисунок со схемой), и картинка окна рассказчика у точек без своей картинки. " +
+                                    "Игра выбирает их случайно для каждой партии. Кадр для окна рассказчика подгоняется у выбранной картинки справа.", MessageType.None);
+
+            ExplorationPoolPictures pictures = database.PoolPictures(picturesPool);
+            List<ExplorationPictureEntry> list = pictures?.Pictures ?? new List<ExplorationPictureEntry>();
+
+            EditorGUILayout.BeginHorizontal();
+            picturesScroll = EditorGUILayout.BeginScrollView(picturesScroll, GUILayout.Width(Mathf.Clamp(position.width * 0.45f, 320f, 560f)));
+            Rect drop = GUILayoutUtility.GetRect(10f, 60f, GUILayout.ExpandWidth(true));
+            EditorGUI.DrawRect(drop, new Color(0.18f, 0.17f, 0.15f));
+            GUI.Label(drop, "Перетащите сюда картинки — из проекта или с диска (можно сразу несколько)",
+                new GUIStyle(EditorStyles.centeredGreyMiniLabel) { alignment = TextAnchor.MiddleCenter, wordWrap = true });
+            HandlePoolPicturesDrop(drop);
+
+            const float thumbWidth = 150f;
+            int columns = Mathf.Max(1, Mathf.FloorToInt((Mathf.Clamp(position.width * 0.45f, 320f, 560f) - 20f) / (thumbWidth + 6f)));
+            for (int i = 0; i < list.Count; i += columns)
+            {
+                EditorGUILayout.BeginHorizontal();
+                for (int j = i; j < Mathf.Min(list.Count, i + columns); j++)
+                {
+                    ExplorationPictureEntry entry = list[j];
+                    EditorGUILayout.BeginVertical(j == selectedPicture ? EditorStyles.helpBox : GUIStyle.none, GUILayout.Width(thumbWidth));
+                    Rect thumb = GUILayoutUtility.GetRect(thumbWidth, thumbWidth * 0.62f, GUILayout.Width(thumbWidth), GUILayout.Height(thumbWidth * 0.62f));
+                    if (entry?.Picture != null)
+                        GUI.DrawTexture(thumb, entry.Picture, ScaleMode.ScaleAndCrop);
+                    if (Event.current.type == EventType.MouseDown && thumb.Contains(Event.current.mousePosition))
+                    {
+                        selectedPicture = j;
+                        Event.current.Use();
+                        Repaint();
+                    }
+                    EditorGUILayout.BeginHorizontal();
+                    EditorGUILayout.LabelField(entry?.Picture != null ? entry.Picture.name : "—", EditorStyles.miniLabel, GUILayout.Width(thumbWidth - 26f));
+                    if (GUILayout.Button("×", GUILayout.Width(22f)))
+                    {
+                        Undo.RecordObject(database, "Убрать картинку");
+                        list.RemoveAt(j);
+                        EditorUtility.SetDirty(database);
+                        serialized.Update();
+                        selectedPicture = -1;
+                        EditorGUILayout.EndHorizontal();
+                        EditorGUILayout.EndVertical();
+                        break;
+                    }
+                    EditorGUILayout.EndHorizontal();
+                    EditorGUILayout.EndVertical();
+                }
+                EditorGUILayout.EndHorizontal();
+            }
+            EditorGUILayout.EndScrollView();
+
+            EditorGUILayout.BeginVertical();
+            if (selectedPicture >= 0 && selectedPicture < list.Count && list[selectedPicture]?.Picture != null)
+            {
+                ExplorationPictureEntry entry = list[selectedPicture];
+                EditorGUILayout.LabelField("Окно рассказчика", EditorStyles.boldLabel);
+                Vector2 frameSize = NarratorFrameSize();
+                const float height = 340f;
+                Rect frame = GUILayoutUtility.GetRect(height * frameSize.x / frameSize.y, height,
+                    GUILayout.Width(height * frameSize.x / frameSize.y), GUILayout.Height(height));
+                DrawFramedPicture(frame, entry);
+                EditorGUILayout.LabelField("Тяните картинку мышью, колесо — приблизить.", EditorStyles.wordWrappedMiniLabel);
+                EditorGUI.BeginChangeCheck();
+                float zoom = EditorGUILayout.Slider("Приближение", entry.Zoom, 1f, 4f);
+                if (EditorGUI.EndChangeCheck())
+                    ChangeFrame(entry, entry.Focus, zoom);
+                if (GUILayout.Button("По центру", GUILayout.Width(120f)))
+                    ChangeFrame(entry, new Vector2(0.5f, 0.5f), 1f);
+                EditorGUILayout.Space(6f);
+                EditorGUILayout.LabelField("Фон места (целиком)", EditorStyles.boldLabel);
+                float width = 360f;
+                Rect full = GUILayoutUtility.GetRect(width, width * entry.Picture.height / Mathf.Max(1f, entry.Picture.width), GUILayout.Width(width));
+                GUI.DrawTexture(full, entry.Picture, ScaleMode.ScaleToFit);
+            }
+            else
+                EditorGUILayout.HelpBox("Выберите картинку слева, чтобы подогнать её кадр в окне рассказчика.", MessageType.None);
+            EditorGUILayout.EndVertical();
+            EditorGUILayout.EndHorizontal();
+        }
+
+        private void HandlePoolPicturesDrop(Rect rect)
+        {
+            Event current = Event.current;
+            if ((current.type != EventType.DragUpdated && current.type != EventType.DragPerform) || !rect.Contains(current.mousePosition))
+                return;
+            bool any = DragAndDrop.objectReferences.Any(item => item is Texture2D || item is Sprite) || DragAndDrop.paths.Any(IsImageFile);
+            if (!any)
+                return;
+            DragAndDrop.visualMode = DragAndDropVisualMode.Copy;
+            if (current.type == EventType.DragPerform)
+            {
+                DragAndDrop.AcceptDrag();
+                List<Texture2D> textures = new List<Texture2D>();
+                foreach (Object dragged in DragAndDrop.objectReferences)
+                {
+                    if (dragged is Texture2D texture)
+                        textures.Add(texture);
+                    else if (dragged is Sprite sprite)
+                        textures.Add(sprite.texture);
+                }
+                if (textures.Count == 0)
+                {
+                    foreach (string path in DragAndDrop.paths)
+                    {
+                        if (!IsImageFile(path))
+                            continue;
+                        string projectPath = path.Replace('\\', '/');
+                        if (!projectPath.StartsWith("Assets/"))
+                        {
+                            System.IO.Directory.CreateDirectory(PictureFolder);
+                            projectPath = AssetDatabase.GenerateUniqueAssetPath(PictureFolder + "/" + System.IO.Path.GetFileName(path));
+                            System.IO.File.Copy(path, projectPath);
+                            AssetDatabase.ImportAsset(projectPath, ImportAssetOptions.ForceSynchronousImport);
+                        }
+                        Texture2D imported = AssetDatabase.LoadAssetAtPath<Texture2D>(projectPath);
+                        if (imported != null)
+                            textures.Add(imported);
+                    }
+                }
+                if (textures.Count > 0)
+                {
+                    Undo.RecordObject(database, "Картинки пула");
+                    ExplorationPoolPictures pictures = database.PoolPictures(picturesPool, true);
+                    foreach (Texture2D texture in textures)
+                    {
+                        if (!pictures.Pictures.Exists(entry => entry != null && entry.Picture == texture))
+                            pictures.Pictures.Add(new ExplorationPictureEntry { SituationId = string.Empty, Picture = texture });
+                    }
+                    EditorUtility.SetDirty(database);
+                    serialized.Update();
+                    selectedPicture = pictures.Pictures.Count - 1;
+                    Repaint();
+                }
+            }
+            current.Use();
+        }
+
         private void ChangeFrame(ExplorationPictureEntry entry, Vector2 focus, float zoom)
         {
             Undo.RecordObject(database, "Кадр картинки");
@@ -479,6 +640,30 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
             EditorUtility.SetDirty(database);
             serialized.Update();
             Repaint();
+        }
+
+        // Ключ читает полигон (PrototypeUIController.ExplorationTestRowKey).
+        private const string TestRowKey = "KingdomSurvival.ExplorationTestRow";
+        private const string SandboxScenePath = "Assets/_Project/Scenes/ExplorationSandbox.unity";
+
+        // Проверка одной точки: сохранить базу, открыть сцену полигона и
+        // запустить игру — полигон сразу откроет вид места с этой точкой.
+        private void PlayPointTest(ExplorationSituationDefinition row)
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode)
+            {
+                EditorUtility.DisplayDialog("Проверка точки", "Сначала остановите игру (Play Mode), затем нажмите кнопку снова.", "Понятно");
+                return;
+            }
+            serialized.ApplyModifiedProperties();
+            EditorUtility.SetDirty(database);
+            AssetDatabase.SaveAssetIfDirty(database);
+            if (!UnityEditor.SceneManagement.EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+                return;
+            PlayerPrefs.SetString(TestRowKey, row.Id);
+            PlayerPrefs.Save();
+            UnityEditor.SceneManagement.EditorSceneManager.OpenScene(SandboxScenePath);
+            EditorApplication.EnterPlaymode();
         }
 
         // Картинка перетаскиванием: из окна проекта (текстура или спрайт) или
@@ -595,6 +780,7 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
                 DifficultyValues.Select((value, i) => value + " — " + DifficultyNames[i]).ToArray())];
             EditorGUILayout.LabelField("После «Исследовать» игрок видит описание и выбирает: «" + ExplorationService.ActionLabel(row) +
                 "» (проверка, на кнопке — шанс) или отказ. Успех: «Итог» и последствие (вещь, деньги…). Провал: текст ниже, последствия нет.", EditorStyles.wordWrappedMiniLabel);
+            TextArea(property.FindPropertyRelative("SuccessText"), "Итог при успехе (пусто — «Итог»)", 2);
             TextArea(property.FindPropertyRelative("FailureText"), "Итог при провале", 2);
             Field(property.FindPropertyRelative("SkipLabel"), "Кнопка отказа");
             TextArea(property.FindPropertyRelative("SkipText"), "Итог отказа (пусто — «Вы не стали задерживаться…»)", 2);
@@ -624,6 +810,10 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
             Field(property.FindPropertyRelative("Enabled"), "Включена");
             TextArea(property.FindPropertyRelative("Description"), "Описание (после «Исследовать»)");
             Field(property.FindPropertyRelative("ActionLabel"), "Что делает отряд (кнопка и строка игрока)");
+            EditorGUILayout.LabelField("Осмотр перед действием (необязательно): сначала кнопка осмотра и её текст, потом действие.", EditorStyles.wordWrappedMiniLabel);
+            Field(property.FindPropertyRelative("InspectLabel"), "Кнопка осмотра (пусто — без осмотра)");
+            if (!string.IsNullOrWhiteSpace(row.InspectLabel))
+                TextArea(property.FindPropertyRelative("InspectText"), "Что видно при осмотре", 2);
 
             Section("Где встречается");
             List<ExplorationPoolDefinition> pools = Pools();

@@ -61,7 +61,77 @@ public partial class PrototypeUIController
         gameState = null;
         CloseMainScreen();
         ShowExplorationSandbox();
+        // Кнопка «▶ Проверить в игре» окна «Исследование места»: сразу одна точка.
+        string testRowId = PlayerPrefs.GetString(ExplorationTestRowKey, string.Empty);
+        if (!string.IsNullOrEmpty(testRowId))
+        {
+            PlayerPrefs.DeleteKey(ExplorationTestRowKey);
+            StartExplorationPointTest(testRowId);
+        }
         return true;
+    }
+
+    // Ключ задаёт редактор (ExplorationDatabaseWindow — та же строка).
+    public const string ExplorationTestRowKey = "KingdomSurvival.ExplorationTestRow";
+    public const string ExplorationTestSchemeId = "test.single_point";
+
+    // Проверка одной точки: вид места с одной этой строкой (рисунок и поле
+    // боя — первого вида с её пулом), чистая тестовая партия, точка выбрана.
+    private void StartExplorationPointTest(string rowId)
+    {
+        ExplorationSituationDefinition row = ExplorationCatalog.FindSituation(rowId);
+        if (row == null)
+        {
+            ShowExplorationSandbox("Точка для проверки не найдена.");
+            return;
+        }
+        ExplorationSchemeDefinition source = null;
+        foreach (ExplorationSchemeDefinition scheme in ExplorationCatalog.Schemes)
+        {
+            if (scheme != null && scheme.Id != ExplorationTestSchemeId && scheme.SharedPoolIds.Contains(row.LocationId))
+            {
+                source = scheme;
+                break;
+            }
+        }
+        ExplorationSchemeDefinition test = new ExplorationSchemeDefinition
+        {
+            Id = ExplorationTestSchemeId,
+            DisplayName = "Проверка: " + row.Title,
+            SandboxOnly = true,
+            LocalLocationId = source?.LocalLocationId ?? string.Empty,
+            BackgroundResource = source?.BackgroundResource ?? string.Empty,
+            ImageAspect = source?.ImageAspect ?? 1.5f,
+            EntryTitle = "Вход",
+            EntryDescription = "Проверка одной точки: «" + row.Title + "».",
+            DefaultActionMinutes = source?.DefaultActionMinutes ?? 15,
+            SharedPoolIds = new List<string> { row.LocationId },
+            PoolPointsMin = 1,
+            PoolPointsMax = 1,
+            ForcedRowIds = new List<string> { row.Id }
+        };
+        ExplorationCatalog.RegisterDefault(test);
+        sandboxSelectedSchemeId = test.Id;
+        if (gameState != null && ExplorationService.IsActive(gameState))
+            ExplorationService.Exit(gameState);
+        if (CampaignSession.HasActive)
+            CampaignSession.End();
+        gameState = null;
+        if (!StartExplorationSandboxSession(out string message))
+        {
+            ShowExplorationSandbox(message);
+            return;
+        }
+        HideExplorationSandbox();
+        EnterTextExploration(test, true);
+        if (!ExplorationService.IsActive(gameState))
+        {
+            ShowExplorationSandbox("Точка не открылась — подробности в консоли.");
+            return;
+        }
+        ExplorationStageDefinition point = ExplorationService.StageOfRow(gameState, test, row.Id);
+        if (point != null && ExplorationService.Select(gameState, point.Id))
+            RefreshTextExploration();
     }
 
     private void TickExplorationSandbox()

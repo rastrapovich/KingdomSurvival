@@ -51,7 +51,19 @@ public enum ExplorationEffectKind
     // Случайная вещь из отмеченных в Базе предметов для пула (EffectParam —
     // ID пула; пусто — первый пул вида). В итоге {item} — название вещи;
     // подходящей вещи нет — пустой осмотр.
-    RandomItem = 7
+    RandomItem = 7,
+    // Находка с исходом: вещь пула, золото или ничего — по включённым
+    // вариантам и их весам (FindItem*/FindGold*/FindNothing*); бросок один на партию.
+    Find = 8
+}
+
+// Исход находки (ExplorationEffectKind.Find).
+public enum ExplorationFindResult
+{
+    None = 0,
+    Item = 1,
+    Gold = 2,
+    Nothing = 3
 }
 
 public enum ExplorationRepeatPolicy
@@ -284,6 +296,18 @@ public sealed class ExplorationSituationDefinition
     // У случайной каждая штука выбирается отдельно. 0 и меньше — как 1.
     public int ItemCountMin = 1;
     public int ItemCountMax = 1;
+    // Находка «вещь / золото / ничего»: какие исходы включены и их веса
+    // (чаще — больше). Вещь — из пула (как «случайная вещь пула», с
+    // количеством), золото — Amount с коэффициентом. Свои тексты золота и
+    // пустоты ({gold} — сумма); пусто — общий текст.
+    public bool FindItemOn = true;
+    public int FindItemWeight = 1;
+    public bool FindGoldOn = true;
+    public int FindGoldWeight = 1;
+    public bool FindNothingOn = true;
+    public int FindNothingWeight = 1;
+    public string FindGoldText = string.Empty;
+    public string FindNothingText = string.Empty;
     public string EffectParam = string.Empty;
 
     public float FactorMin => AmountFactorMin > 0f ? AmountFactorMin : 1f;

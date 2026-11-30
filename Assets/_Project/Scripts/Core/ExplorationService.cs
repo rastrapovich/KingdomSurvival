@@ -23,6 +23,9 @@ public sealed class ExplorationOutcome
     public bool StageCompletedNow;
     // Случайная находка (RandomItem): название вещи для текста итога.
     public string ItemName = string.Empty;
+    // Находка «вещь / золото / ничего»: что выпало и сколько золота.
+    public ExplorationFindResult Found;
+    public int GoldFound;
     // Проверка героя: строка для окна и её исход.
     public string CheckText = string.Empty;
     public bool CheckFailed;
@@ -786,6 +789,8 @@ public static class ExplorationService
             text = string.IsNullOrWhiteSpace(row.FailureText) ? "Не вышло." : row.FailureText;
         if (success && row.Effect == ExplorationEffectKind.RandomItem)
             text = string.IsNullOrEmpty(outcome.ItemName) ? scheme.EmptyResultText : (text ?? string.Empty).Replace("{item}", outcome.ItemName);
+        if (success && row.Effect == ExplorationEffectKind.Find)
+            text = FindText(scheme, row, outcome, text);
         if (string.IsNullOrWhiteSpace(text))
             text = scheme.EmptyResultText;
         outcome.ResultText = text ?? string.Empty;
@@ -857,14 +862,15 @@ public static class ExplorationService
         switch (row.Effect)
         {
             case ExplorationEffectKind.Money:
-            {
-                int before = state.ArmyGold;
-                new NarrativeEffect { EffectExecutionId = key, Type = NarrativeEffectType.ChangeArmyGold, IntParam = RolledAmount(state, key, row) }.Apply(context);
-                int gained = state.ArmyGold - before;
-                if (gained != 0)
-                    outcome.Reports.Add(CurrencyLine(gained));
+                GrantMoney(state, key, row, context, outcome);
                 break;
-            }
+            case ExplorationEffectKind.Find:
+                outcome.Found = RolledFind(state, key, row);
+                if (outcome.Found == ExplorationFindResult.Gold)
+                    outcome.GoldFound = GrantMoney(state, key, row, context, outcome);
+                else if (outcome.Found == ExplorationFindResult.Item)
+                    GrantPoolItems(state, scheme, key, row, outcome);
+                break;
             case ExplorationEffectKind.Item:
             {
                 ItemDefinition definition = ItemCatalog.Find(row.EffectParam);
@@ -881,31 +887,8 @@ public static class ExplorationService
                 break;
             }
             case ExplorationEffectKind.RandomItem:
-            {
-                string poolId = !string.IsNullOrEmpty(row.EffectParam) ? row.EffectParam
-                    : !string.IsNullOrEmpty(row.LocationId) ? row.LocationId
-                    : scheme.SharedPoolIds != null && scheme.SharedPoolIds.Count > 0 ? scheme.SharedPoolIds[0] : string.Empty;
-                // Каждая штука — свой выбор из пула: могут выпасть разные вещи.
-                List<string> picked = new List<string>();
-                List<string> found = new List<string>();
-                int count = RolledItemCount(state, key, row);
-                for (int i = 0; i < count; i++)
-                {
-                    string grant = ItemGrantKey(key, i);
-                    ItemDefinition definition = PickPoolItem(state, poolId, grant);
-                    if (definition == null)
-                        continue;
-                    picked.Add(definition.Name);
-                    if (ItemService.GrantOnce(state, grant, definition.Id, state.GetSelectedCommander()?.Id) != null)
-                        found.Add(definition.Name);
-                }
-                if (picked.Count == 0)
-                    break;
-                outcome.ItemName = FoundList(picked);
-                if (found.Count > 0)
-                    outcome.Reports.Add("Находка: " + FoundList(found) + ".");
+                GrantPoolItems(state, scheme, key, row, outcome);
                 break;
-            }
             case ExplorationEffectKind.Knowledge:
                 new NarrativeEffect { EffectExecutionId = key, Type = NarrativeEffectType.AddKnowledge, StringParam = row.EffectParam }.Apply(context);
                 break;
@@ -930,6 +913,82 @@ public static class ExplorationService
                 Chronicle.Record(state, key, string.IsNullOrWhiteSpace(row.Title) ? scheme.DisplayName : row.Title,
                     row.ResultText, PlaceIdFor(state, scheme));
                 break;
+        }
+    }
+
+    // Деньги точки (с разбросом), однократно по ключу; возвращает полученное.
+    private static int GrantMoney(GameState state, string key, ExplorationSituationDefinition row,
+        NarrativeEvaluationContext context, ExplorationOutcome outcome)
+    {
+        int before = state.ArmyGold;
+        new NarrativeEffect { EffectExecutionId = key, Type = NarrativeEffectType.ChangeArmyGold, IntParam = RolledAmount(state, key, row) }.Apply(context);
+        int gained = state.ArmyGold - before;
+        if (gained != 0)
+            outcome.Reports.Add(CurrencyLine(gained));
+        return gained != 0 ? gained : RolledAmount(state, key, row);
+    }
+
+    // Вещи пула (EffectParam — пул; пусто — пул строки или первый пул вида).
+    // Каждая штука — свой выбор: могут выпасть разные вещи.
+    private static void GrantPoolItems(GameState state, ExplorationSchemeDefinition scheme, string key,
+        ExplorationSituationDefinition row, ExplorationOutcome outcome)
+    {
+        string poolId = !string.IsNullOrEmpty(row.EffectParam) ? row.EffectParam
+            : !string.IsNullOrEmpty(row.LocationId) ? row.LocationId
+            : scheme.SharedPoolIds != null && scheme.SharedPoolIds.Count > 0 ? scheme.SharedPoolIds[0] : string.Empty;
+        List<string> picked = new List<string>();
+        List<string> found = new List<string>();
+        int count = RolledItemCount(state, key, row);
+        for (int i = 0; i < count; i++)
+        {
+            string grant = ItemGrantKey(key, i);
+            ItemDefinition definition = PickPoolItem(state, poolId, grant);
+            if (definition == null)
+                continue;
+            picked.Add(definition.Name);
+            if (ItemService.GrantOnce(state, grant, definition.Id, state.GetSelectedCommander()?.Id) != null)
+                found.Add(definition.Name);
+        }
+        if (picked.Count == 0)
+            return;
+        outcome.ItemName = FoundList(picked);
+        if (found.Count > 0)
+            outcome.Reports.Add("Находка: " + FoundList(found) + ".");
+    }
+
+    // Исход находки: среди включённых вариантов по весам; бросок по seed
+    // партии и ключу точки. Ничего не включено — пусто.
+    public static ExplorationFindResult RolledFind(GameState state, string key, ExplorationSituationDefinition row)
+    {
+        if (row == null)
+            return ExplorationFindResult.Nothing;
+        int item = row.FindItemOn ? Math.Max(0, row.FindItemWeight) : 0;
+        int gold = row.FindGoldOn ? Math.Max(0, row.FindGoldWeight) : 0;
+        int nothing = row.FindNothingOn ? Math.Max(0, row.FindNothingWeight) : 0;
+        int total = item + gold + nothing;
+        if (total <= 0)
+            return ExplorationFindResult.Nothing;
+        int roll = (int)(SettlementService.StableHash((state?.WorldSeed ?? 0) + ":find:" + key) % (uint)total);
+        if (roll < item)
+            return ExplorationFindResult.Item;
+        if (roll < item + gold)
+            return ExplorationFindResult.Gold;
+        return ExplorationFindResult.Nothing;
+    }
+
+    // Текст итога находки: вещь — «Итог» с {item}; золото — свой текст с
+    // {gold}; пусто (или вещи в пуле нет) — свой текст или общий пустой.
+    private static string FindText(ExplorationSchemeDefinition scheme, ExplorationSituationDefinition row, ExplorationOutcome outcome, string itemText)
+    {
+        switch (outcome.Found)
+        {
+            case ExplorationFindResult.Item when !string.IsNullOrEmpty(outcome.ItemName):
+                return (string.IsNullOrWhiteSpace(itemText) ? "Нашлось: {item}." : itemText).Replace("{item}", outcome.ItemName);
+            case ExplorationFindResult.Gold:
+                return (string.IsNullOrWhiteSpace(row.FindGoldText) ? "Нашлось немного денег: {gold} зол." : row.FindGoldText)
+                    .Replace("{gold}", outcome.GoldFound.ToString());
+            default:
+                return string.IsNullOrWhiteSpace(row.FindNothingText) ? scheme.EmptyResultText : row.FindNothingText;
         }
     }
 

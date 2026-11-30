@@ -213,6 +213,7 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
                 case ExplorationEffectKind.Money: return "деньги";
                 case ExplorationEffectKind.Item: return "вещь";
                 case ExplorationEffectKind.RandomItem: return "случайная вещь пула";
+                case ExplorationEffectKind.Find: return "находка: вещь, золото или ничего";
                 case ExplorationEffectKind.Knowledge: return "сведение";
                 case ExplorationEffectKind.Flag: return "отметка истории";
                 case ExplorationEffectKind.RevealStage: return "открыть другую точку";
@@ -223,9 +224,54 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
 
         private static readonly ExplorationEffectKind[] EffectOrder =
         {
-            ExplorationEffectKind.ProgressOnly, ExplorationEffectKind.Money, ExplorationEffectKind.RandomItem, ExplorationEffectKind.Item,
-            ExplorationEffectKind.Knowledge, ExplorationEffectKind.Flag, ExplorationEffectKind.RevealStage, ExplorationEffectKind.Chronicle
+            ExplorationEffectKind.ProgressOnly, ExplorationEffectKind.Money, ExplorationEffectKind.RandomItem, ExplorationEffectKind.Find,
+            ExplorationEffectKind.Item, ExplorationEffectKind.Knowledge, ExplorationEffectKind.Flag, ExplorationEffectKind.RevealStage, ExplorationEffectKind.Chronicle
         };
+
+        // Находка «вещь / золото / ничего»: переключатели исходов, их веса и
+        // шансы в процентах; ниже — настройки вещи и золота, тексты исходов.
+        private void DrawFindEditor(SerializedProperty property, ExplorationSituationDefinition row)
+        {
+            DrawFindOption("Вещь", property.FindPropertyRelative("FindItemOn"), property.FindPropertyRelative("FindItemWeight"),
+                row.FindItemOn ? row.FindItemWeight : 0, row);
+            DrawFindOption("Золото", property.FindPropertyRelative("FindGoldOn"), property.FindPropertyRelative("FindGoldWeight"),
+                row.FindGoldOn ? row.FindGoldWeight : 0, row);
+            DrawFindOption("Ничего", property.FindPropertyRelative("FindNothingOn"), property.FindPropertyRelative("FindNothingWeight"),
+                row.FindNothingOn ? row.FindNothingWeight : 0, row);
+            if (row.FindItemOn)
+                DrawRangeRow("Вещей от / до, шт.", property.FindPropertyRelative("ItemCountMin"), property.FindPropertyRelative("ItemCountMax"));
+            if (row.FindGoldOn)
+            {
+                Field(property.FindPropertyRelative("Amount"), "Сумма, зол.");
+                DrawRangeRow("Коэффициент от / до", property.FindPropertyRelative("AmountFactorMin"), property.FindPropertyRelative("AmountFactorMax"));
+                EditorGUILayout.HelpBox(MoneyHint(row), MessageType.None);
+                TextArea(property.FindPropertyRelative("FindGoldText"), "Итог, если золото ({gold} — сумма; пусто — общий)", 2);
+            }
+            if (row.FindNothingOn)
+                TextArea(property.FindPropertyRelative("FindNothingText"), "Итог, если ничего (пусто — общий пустой)", 2);
+            EditorGUILayout.HelpBox("Исход выбирается один раз на партию среди включённых, по весам (чаще — больше). " +
+                "Вещь — из отмеченных для пула в Базе предметов; если в пуле вещей нет, выйдет «ничего».", MessageType.None);
+        }
+
+        private static void DrawFindOption(string label, SerializedProperty on, SerializedProperty weight, int activeWeight,
+            ExplorationSituationDefinition row)
+        {
+            int total = (row.FindItemOn ? Mathf.Max(0, row.FindItemWeight) : 0) + (row.FindGoldOn ? Mathf.Max(0, row.FindGoldWeight) : 0) +
+                (row.FindNothingOn ? Mathf.Max(0, row.FindNothingWeight) : 0);
+            Rect rect = EditorGUILayout.GetControlRect();
+            Rect field = EditorGUI.PrefixLabel(rect, new GUIContent(label));
+            int indent = EditorGUI.indentLevel;
+            EditorGUI.indentLevel = 0;
+            on.boolValue = EditorGUI.ToggleLeft(new Rect(field.x, field.y, 22f, field.height), GUIContent.none, on.boolValue);
+            using (new EditorGUI.DisabledScope(!on.boolValue))
+            {
+                EditorGUI.LabelField(new Rect(field.x + 22f, field.y, 34f, field.height), "вес");
+                weight.intValue = Mathf.Max(0, EditorGUI.IntField(new Rect(field.x + 56f, field.y, 50f, field.height), weight.intValue));
+            }
+            string chance = on.boolValue && total > 0 ? Mathf.RoundToInt(100f * Mathf.Max(0, activeWeight) / total) + "%" : "выкл.";
+            EditorGUI.LabelField(new Rect(field.x + 114f, field.y, Mathf.Max(0f, field.width - 114f), field.height), chance);
+            EditorGUI.indentLevel = indent;
+        }
 
         // Два числа в одной строке: «от» и «до».
         private static void DrawRangeRow(string label, SerializedProperty min, SerializedProperty max)
@@ -267,6 +313,18 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
                 }
                 case ExplorationEffectKind.Item:
                     return "вещь «" + (FindDatabaseItem(row.EffectParam)?.Name ?? row.EffectParam) + "»" + CountNote(row);
+                case ExplorationEffectKind.Find:
+                {
+                    List<string> parts = new List<string>();
+                    if (row.FindItemOn && row.FindItemWeight > 0)
+                        parts.Add("вещь" + CountNote(row) + " (" + row.FindItemWeight + ")");
+                    if (row.FindGoldOn && row.FindGoldWeight > 0)
+                        parts.Add(row.Amount + " зол." + (row.HasAmountSpread ? " ×" + row.FactorMin.ToString("0.##") + "–" + row.FactorMax.ToString("0.##") : string.Empty) +
+                            " (" + row.FindGoldWeight + ")");
+                    if (row.FindNothingOn && row.FindNothingWeight > 0)
+                        parts.Add("ничего (" + row.FindNothingWeight + ")");
+                    return "находка: " + (parts.Count > 0 ? string.Join(" / ", parts) : "нет исходов");
+                }
                 case ExplorationEffectKind.RandomItem:
                     return "случайная вещь пула «" + PoolName(string.IsNullOrEmpty(row.EffectParam) ? row.LocationId : row.EffectParam) + "»" + CountNote(row);
                 case ExplorationEffectKind.ProgressOnly: return "нет";
@@ -988,7 +1046,9 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
             }
             else
             {
-                TextArea(property.FindPropertyRelative("ResultText"), "Итог" + (row.Effect == ExplorationEffectKind.RandomItem ? " ({item} — название вещи)" : string.Empty));
+                TextArea(property.FindPropertyRelative("ResultText"),
+                    row.Effect == ExplorationEffectKind.Find ? "Итог, если вещь ({item} — название вещи)"
+                    : "Итог" + (row.Effect == ExplorationEffectKind.RandomItem ? " ({item} — название вещи)" : string.Empty));
                 DrawVariants(property.FindPropertyRelative("ResultVariants"));
                 DrawDialoguePopup(property.FindPropertyRelative("DialogueId"));
                 int effectIndex = Mathf.Max(0, System.Array.IndexOf(EffectOrder, row.Effect));
@@ -1004,6 +1064,9 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
                     case ExplorationEffectKind.Item:
                         DrawItemPopup(property.FindPropertyRelative("EffectParam"));
                         DrawRangeRow("Количество от / до, шт.", property.FindPropertyRelative("ItemCountMin"), property.FindPropertyRelative("ItemCountMax"));
+                        break;
+                    case ExplorationEffectKind.Find:
+                        DrawFindEditor(property, row);
                         break;
                     case ExplorationEffectKind.RandomItem:
                         DrawRangeRow("Количество от / до, шт.", property.FindPropertyRelative("ItemCountMin"), property.FindPropertyRelative("ItemCountMax"));
@@ -1039,7 +1102,7 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
                 Field(property.FindPropertyRelative("Id"), "ID (на него ссылаются сохранения)");
                 Field(property.FindPropertyRelative("RepeatUntilFlag"), "Повторять, пока нет отметки");
                 Field(property.FindPropertyRelative("LegacyInteractionId"), "Прежняя запись локальной карты");
-                if (row.Effect == ExplorationEffectKind.RandomItem)
+                if (row.Effect == ExplorationEffectKind.RandomItem || row.Effect == ExplorationEffectKind.Find)
                     Field(property.FindPropertyRelative("EffectParam"), "Другой пул вещей (пусто — свой)");
                 TextArea(property.FindPropertyRelative("AuthorNote"), "Заметка автора", 2);
                 EditorGUI.indentLevel--;

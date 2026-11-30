@@ -113,8 +113,23 @@ public static class ExplorationValidator
                 else if (!situation.AllPools().Exists(parent.InPool))
                     errors.Add(at + "идёт за строкой, у которой нет общего с ней пула.");
             }
-            if (situation.Effect != ExplorationEffectKind.RandomItem && !string.IsNullOrEmpty(situation.ResultText) && situation.ResultText.Contains("{item}"))
-                errors.Add(at + "{item} в итоге работает только с последствием «случайная вещь пула».");
+            if (situation.Effect != ExplorationEffectKind.RandomItem && situation.Effect != ExplorationEffectKind.Find &&
+                !string.IsNullOrEmpty(situation.ResultText) && situation.ResultText.Contains("{item}"))
+                errors.Add(at + "{item} в итоге работает только с последствиями «случайная вещь пула» и «находка».");
+            if (situation.Effect == ExplorationEffectKind.Find)
+            {
+                bool item = situation.FindItemOn && situation.FindItemWeight > 0;
+                bool gold = situation.FindGoldOn && situation.FindGoldWeight > 0;
+                bool nothing = situation.FindNothingOn && situation.FindNothingWeight > 0;
+                if (!item && !gold && !nothing)
+                    errors.Add(at + "у находки не включён ни один исход.");
+                if (gold && situation.Amount == 0)
+                    errors.Add(at + "у находки включено золото без суммы.");
+                if (situation.AmountFactorMax > 0f && situation.AmountFactorMin > situation.AmountFactorMax)
+                    errors.Add(at + "коэффициент денег «от» больше «до».");
+                if (situation.ItemCountMax > 0 && situation.ItemCountMin > situation.ItemCountMax)
+                    errors.Add(at + "количество вещей «от» больше «до».");
+            }
         }
         return errors;
     }

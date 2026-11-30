@@ -413,6 +413,60 @@ public sealed class ExplorationServiceTests
                 Effect = ExplorationEffectKind.Money, Amount = 5, AmountFactorMin = 2f, AmountFactorMax = 1f } })));
     }
 
+    // Находка «вещь / золото / ничего»: выключенный исход не выпадает, веса
+    // делят остальные; золото — с суммой и текстом {gold}, пусто — свой текст.
+    [Test]
+    public void Find_PicksEnabledOutcome_AndGrantsIt()
+    {
+        ExplorationSituationDefinition onlyGold = new ExplorationSituationDefinition { FindItemOn = false, FindNothingOn = false };
+        ExplorationSituationDefinition itemOrNothing = new ExplorationSituationDefinition { FindGoldOn = false, FindItemWeight = 3, FindNothingWeight = 1 };
+        ExplorationSituationDefinition none = new ExplorationSituationDefinition { FindItemOn = false, FindGoldOn = false, FindNothingOn = false };
+        int items = 0;
+        for (int seed = 1; seed <= 400; seed++)
+        {
+            GameState s = new GameState { WorldSeed = seed };
+            Assert.AreEqual(ExplorationFindResult.Gold, ExplorationService.RolledFind(s, "k", onlyGold));
+            ExplorationFindResult r = ExplorationService.RolledFind(s, "k", itemOrNothing);
+            Assert.AreNotEqual(ExplorationFindResult.Gold, r, "Выключенное золото не выпадает.");
+            if (r == ExplorationFindResult.Item)
+                items++;
+            Assert.AreEqual(ExplorationFindResult.Nothing, ExplorationService.RolledFind(s, "k", none));
+        }
+        Assert.That(items, Is.InRange(250, 350), "Вес 3 к 1 — около трёх четвертей.");
+
+        ExplorationSchemeDefinition scheme = FreePlayCampExploration.CreateScheme();
+        scheme.Id = "test.find";
+        scheme.SharedPoolIds = new List<string> { "pool.find" };
+        scheme.PoolPointsMin = 1;
+        scheme.PoolPointsMax = 1;
+        ExplorationCatalog.RegisterDefault(scheme, new List<ExplorationSituationDefinition>
+        {
+            new ExplorationSituationDefinition
+            {
+                Id = "test.find_gold", Title = "Кошель", LocationId = "pool.find", ActionLabel = "Подобрать",
+                Effect = ExplorationEffectKind.Find, FindItemOn = false, FindNothingOn = false, Amount = 7,
+                FindGoldText = "В кошеле {gold} зол."
+            }
+        });
+        CollectionAssert.IsEmpty(ExplorationValidator.ValidateSituations(ExplorationCatalog.SituationsInPool("pool.find")));
+        GameState state = AtMine(NewFreePlay());
+        ExplorationService.Enter(state, scheme, out _, true);
+        ExplorationStageDefinition slot = Picked(state, scheme).Single();
+        int gold = state.ArmyGold;
+        ExplorationOutcome outcome = Explore(state, slot);
+        Assert.AreEqual(gold + 7, state.ArmyGold);
+        Assert.AreEqual("В кошеле 7 зол.", outcome.ResultText);
+
+        string errors = string.Join("\n", ExplorationValidator.ValidateSituations(new List<ExplorationSituationDefinition>
+        {
+            new ExplorationSituationDefinition { Id = "x", Title = "X", LocationId = "p", Effect = ExplorationEffectKind.Find,
+                FindItemOn = false, FindGoldOn = false, FindNothingOn = false },
+            new ExplorationSituationDefinition { Id = "y", Title = "Y", LocationId = "p", Effect = ExplorationEffectKind.Find }
+        }));
+        StringAssert.Contains("не включён ни один исход", errors);
+        StringAssert.Contains("включено золото без суммы", errors);
+    }
+
     // Несколько вещей: у случайной вещи пула каждая штука выбирается отдельно,
     // выдача однократная (повтор не дублирует), {item} — перечень.
     [Test]

@@ -269,6 +269,8 @@ public partial class PrototypeUIController
 
         // Фон — случайная картинка пулов вида (устойчиво для партии и места).
         Texture2D background = ExplorationDatabaseAsset.Load()?.BackgroundFor(scheme, PictureKey()) ?? ExplorationDatabaseAsset.LoadBackground(scheme) ?? LayoutArtDefinition()?.Texture;
+        // Пропорция — у этой самой картинки (иначе рисунок растягивается).
+        textBackground = background;
         textArt.style.backgroundImage = background != null ? new StyleBackground(background) : new StyleBackground((Texture2D)null);
         textArt.style.backgroundColor = background != null ? new Color(0f, 0f, 0f, 0f) : new Color(0.13f, 0.12f, 0.1f);
 
@@ -423,9 +425,11 @@ public partial class PrototypeUIController
         RebuildTextRoutes(resized);
     }
 
+    private Texture2D textBackground;
+
     private float ImageAspect()
     {
-        Texture background = textArt?.resolvedStyle.backgroundImage.texture;
+        Texture background = textBackground != null ? textBackground : textArt?.resolvedStyle.backgroundImage.texture;
         if (background != null && background.height > 0)
             return background.width / (float)background.height;
         return textScheme != null && textScheme.ImageAspect > 0f ? textScheme.ImageAspect : 1.5f;
@@ -690,6 +694,8 @@ public partial class PrototypeUIController
         narrativeDialogueOverlay.RemoveFromClassList(ExplorationOverlayClass);
         textNarratorPicture = null;
         ResetNarratorCrop();
+        if (narrativePortrait != null)
+            narrativePortrait.style.backgroundImage = StyleKeyword.Null;
         narrativeDialogueOverlay.pickingMode = PickingMode.Position;
         if (narrativeSpeakerLabel != null)
             narrativeSpeakerLabel.pickingMode = PickingMode.Position;
@@ -733,11 +739,10 @@ public partial class PrototypeUIController
     {
         ExplorationDatabaseAsset database = ExplorationDatabaseAsset.Load();
         string name = database != null && !string.IsNullOrWhiteSpace(database.narratorName) ? database.narratorName : "Рассказчик";
-        // Своя картинка точки; нет — случайная из её пула; у входа — картинка
-        // фона места с её кадром.
+        // Своя картинка точки (только её); у входа — картинка фона места с её кадром.
         ExplorationPictureEntry entry = null;
         if (database != null && !unknown && row != null)
-            entry = database.NarratorPictureFor(row.Id, row.LocationId, PictureKey() + ":" + stage.Id);
+            entry = database.NarratorPictureFor(row.Id);
         else if (database != null && ExplorationService.IsEntry(textScheme, stage))
             entry = database.BackgroundEntryFor(textScheme, PictureKey());
         Texture2D picture = entry?.Picture;
@@ -1051,6 +1056,9 @@ public partial class PrototypeUIController
     {
         textNarratorPicture = null;
         ResetNarratorCrop();
+        // Сцена кладёт свой портрет сама — картинка места под ним не нужна.
+        if (narrativePortrait != null)
+            narrativePortrait.style.backgroundImage = StyleKeyword.Null;
         textPanelShown = false;
         textTimeLabel = null;
         if (narrativePortrait != null)

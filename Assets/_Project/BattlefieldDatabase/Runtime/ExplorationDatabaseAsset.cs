@@ -29,9 +29,9 @@ namespace KingdomSurvival.BattlefieldDatabase
         }
     }
 
-    // Картинки пула: одна и та же картинка — фон места (рисунок слева) и
-    // картинка окна рассказчика (по своему кадру). Игра выбирает их случайно,
-    // но устойчиво для партии и места.
+    // Картинки пула: фон места (рисунок слева); у входа та же картинка — в
+    // окне рассказчика по своему кадру. Игра выбирает случайно, но устойчиво
+    // для партии и места.
     [System.Serializable]
     public sealed class ExplorationPoolPictures
     {
@@ -90,15 +90,9 @@ namespace KingdomSurvival.BattlefieldDatabase
         public Texture2D BackgroundFor(ExplorationSchemeDefinition scheme, string key) =>
             BackgroundEntryFor(scheme, key)?.Picture ?? LoadBackground(scheme);
 
-        // Картинка окна рассказчика у точки: своя; нет — случайная из пула.
-        public ExplorationPictureEntry NarratorPictureFor(string situationId, string poolId, string key)
-        {
-            ExplorationPictureEntry own = PictureEntry(situationId);
-            if (own != null)
-                return own;
-            List<ExplorationPictureEntry> pool = PoolPictures(poolId)?.Pictures.FindAll(entry => entry != null && entry.Picture != null);
-            return pool != null && pool.Count > 0 ? pool[Pick(key + ":narrator", pool.Count)] : null;
-        }
+        // Картинка окна рассказчика у точки — только её собственная (картинки
+        // пула идут на фон места и на вход, в точки не подмешиваются).
+        public ExplorationPictureEntry NarratorPictureFor(string situationId) => PictureEntry(situationId);
 
         public Texture2D PictureOf(string situationId) =>
             pictures?.Find(entry => entry != null && entry.SituationId == situationId)?.Picture;

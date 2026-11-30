@@ -175,6 +175,11 @@ public sealed class TextExplorationPlayModeTests
         Button entryNode = root.Q<Button>("exploration-node-entry");
         Assert.IsNotNull(entryNode);
         Assert.Less(entryNode.resolvedStyle.width, 40f, "Точки вдвое меньше прежних 56.");
+        VisualElement art = root.Q("text-exploration-art");
+        Texture background = art.resolvedStyle.backgroundImage.texture;
+        if (background != null)
+            Assert.AreEqual(background.width / (float)background.height, art.resolvedStyle.width / art.resolvedStyle.height, 0.02f,
+                "Рисунок места не растянут: пропорции как у картинки.");
 
         // Справа — окно рассказчика без затемнения; рисунок слева от него.
         VisualElement overlay = root.Q("narrative-dialogue-overlay");

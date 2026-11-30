@@ -494,8 +494,8 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
                 selectedPicture = -1;
             }
             EditorGUILayout.EndHorizontal();
-            EditorGUILayout.HelpBox("Каждая картинка пула — и фон места (рисунок со схемой), и картинка окна рассказчика у точек без своей картинки. " +
-                                    "Игра выбирает их случайно для каждой партии. Кадр для окна рассказчика подгоняется у выбранной картинки справа.", MessageType.None);
+            EditorGUILayout.HelpBox("Каждая картинка пула — фон места (рисунок со схемой, целиком, без искажения); у входа она же в окне рассказчика по кадру справа. В точки картинки пула не подмешиваются — у точки только её своя картинка. " +
+                                    "Игра выбирает фон случайно для каждой партии.", MessageType.None);
 
             ExplorationPoolPictures pictures = database.PoolPictures(picturesPool);
             List<ExplorationPictureEntry> list = pictures?.Pictures ?? new List<ExplorationPictureEntry>();

@@ -23,8 +23,7 @@ public sealed class ExplorationOutcome
     public bool StageCompletedNow;
     // Случайная находка (RandomItem): название вещи для текста итога.
     public string ItemName = string.Empty;
-    // Находка «вещь / золото / ничего»: что выпало и сколько золота.
-    public ExplorationFindResult Found;
+    // Сколько золота выпало (для {gold} в итоге).
     public int GoldFound;
     // Проверка героя: строка для окна и её исход.
     public string CheckText = string.Empty;
@@ -554,8 +553,37 @@ public static class ExplorationService
             return string.Empty;
         if (IsBattle(row))
             return row.VictoryText;
-        string text = FirstVariant(state, row.ResultVariants);
+        string text = PickVariant(state, EffectKey(state, scheme, row), row)?.Text;
         return string.IsNullOrWhiteSpace(text) ? row.ResultText : text;
+    }
+
+    // Вариант итога: среди подходящих по условию — первый или случайный по
+    // весам (бросок по seed партии и ключу точки — загрузка не перебрасывает).
+    public static ExplorationTextVariant PickVariant(GameState state, string key, ExplorationSituationDefinition row)
+    {
+        if (row?.ResultVariants == null)
+            return null;
+        List<ExplorationTextVariant> matching = new List<ExplorationTextVariant>();
+        foreach (ExplorationTextVariant variant in row.ResultVariants)
+        {
+            if (variant != null && (!string.IsNullOrWhiteSpace(variant.Text) || variant.OwnEffect) && Check(state, variant.When))
+                matching.Add(variant);
+        }
+        if (matching.Count == 0)
+            return null;
+        if (row.VariantPick != ExplorationVariantPick.RandomByWeight || matching.Count == 1)
+            return matching[0];
+        int total = 0;
+        foreach (ExplorationTextVariant variant in matching)
+            total += Math.Max(1, variant.Weight);
+        int roll = (int)(SettlementService.StableHash((state?.WorldSeed ?? 0) + ":variant:" + key) % (uint)total);
+        foreach (ExplorationTextVariant variant in matching)
+        {
+            roll -= Math.Max(1, variant.Weight);
+            if (roll < 0)
+                return variant;
+        }
+        return matching[matching.Count - 1];
     }
 
     // Игрок уже действовал здесь (для строки «что сделал игрок»).
@@ -563,18 +591,6 @@ public static class ExplorationService
     {
         ExplorationRecordData record = FindRecord(state, scheme, stage?.Id);
         return (record != null && record.Count > 0) || IsStageCompleted(state, scheme, stage);
-    }
-
-    private static string FirstVariant(GameState state, List<ExplorationTextVariant> variants)
-    {
-        if (variants == null)
-            return string.Empty;
-        foreach (ExplorationTextVariant variant in variants)
-        {
-            if (variant != null && !string.IsNullOrWhiteSpace(variant.Text) && Check(state, variant.When))
-                return variant.Text;
-        }
-        return string.Empty;
     }
 
     // Полоса «Исследовано»: доля пройденных точек этой партии.
@@ -778,19 +794,24 @@ public static class ExplorationService
         string text;
         if (success)
         {
-            ApplyEffect(state, scheme, stage, row, outcome);
-            text = FirstVariant(state, row.ResultVariants);
+            // Вариант итога выбирается до последствия: у него может быть своё.
+            ExplorationTextVariant variant = PickVariant(state, EffectKey(state, scheme, row), row);
+            ExplorationSituationDefinition effective = row.WithEffectOf(variant);
+            ApplyEffect(state, scheme, stage, effective, outcome);
+            text = variant?.Text;
+            if (string.IsNullOrWhiteSpace(text) && variant != null && variant.OwnEffect && effective.Effect == ExplorationEffectKind.ProgressOnly)
+                text = scheme.EmptyResultText;
             if (string.IsNullOrWhiteSpace(text) && UsesCheck(row))
                 text = row.SuccessText;
             if (string.IsNullOrWhiteSpace(text))
                 text = row.ResultText;
+            if (effective.Effect == ExplorationEffectKind.RandomItem)
+                text = string.IsNullOrEmpty(outcome.ItemName) ? scheme.EmptyResultText : (text ?? string.Empty).Replace("{item}", outcome.ItemName);
+            if (!string.IsNullOrEmpty(text))
+                text = text.Replace("{gold}", outcome.GoldFound.ToString());
         }
         else
             text = string.IsNullOrWhiteSpace(row.FailureText) ? "Не вышло." : row.FailureText;
-        if (success && row.Effect == ExplorationEffectKind.RandomItem)
-            text = string.IsNullOrEmpty(outcome.ItemName) ? scheme.EmptyResultText : (text ?? string.Empty).Replace("{item}", outcome.ItemName);
-        if (success && row.Effect == ExplorationEffectKind.Find)
-            text = FindText(scheme, row, outcome, text);
         if (string.IsNullOrWhiteSpace(text))
             text = scheme.EmptyResultText;
         outcome.ResultText = text ?? string.Empty;
@@ -862,14 +883,7 @@ public static class ExplorationService
         switch (row.Effect)
         {
             case ExplorationEffectKind.Money:
-                GrantMoney(state, key, row, context, outcome);
-                break;
-            case ExplorationEffectKind.Find:
-                outcome.Found = RolledFind(state, key, row);
-                if (outcome.Found == ExplorationFindResult.Gold)
-                    outcome.GoldFound = GrantMoney(state, key, row, context, outcome);
-                else if (outcome.Found == ExplorationFindResult.Item)
-                    GrantPoolItems(state, scheme, key, row, outcome);
+                outcome.GoldFound = GrantMoney(state, key, row, context, outcome);
                 break;
             case ExplorationEffectKind.Item:
             {
@@ -954,42 +968,6 @@ public static class ExplorationService
         outcome.ItemName = FoundList(picked);
         if (found.Count > 0)
             outcome.Reports.Add("Находка: " + FoundList(found) + ".");
-    }
-
-    // Исход находки: среди включённых вариантов по весам; бросок по seed
-    // партии и ключу точки. Ничего не включено — пусто.
-    public static ExplorationFindResult RolledFind(GameState state, string key, ExplorationSituationDefinition row)
-    {
-        if (row == null)
-            return ExplorationFindResult.Nothing;
-        int item = row.FindItemOn ? Math.Max(0, row.FindItemWeight) : 0;
-        int gold = row.FindGoldOn ? Math.Max(0, row.FindGoldWeight) : 0;
-        int nothing = row.FindNothingOn ? Math.Max(0, row.FindNothingWeight) : 0;
-        int total = item + gold + nothing;
-        if (total <= 0)
-            return ExplorationFindResult.Nothing;
-        int roll = (int)(SettlementService.StableHash((state?.WorldSeed ?? 0) + ":find:" + key) % (uint)total);
-        if (roll < item)
-            return ExplorationFindResult.Item;
-        if (roll < item + gold)
-            return ExplorationFindResult.Gold;
-        return ExplorationFindResult.Nothing;
-    }
-
-    // Текст итога находки: вещь — «Итог» с {item}; золото — свой текст с
-    // {gold}; пусто (или вещи в пуле нет) — свой текст или общий пустой.
-    private static string FindText(ExplorationSchemeDefinition scheme, ExplorationSituationDefinition row, ExplorationOutcome outcome, string itemText)
-    {
-        switch (outcome.Found)
-        {
-            case ExplorationFindResult.Item when !string.IsNullOrEmpty(outcome.ItemName):
-                return (string.IsNullOrWhiteSpace(itemText) ? "Нашлось: {item}." : itemText).Replace("{item}", outcome.ItemName);
-            case ExplorationFindResult.Gold:
-                return (string.IsNullOrWhiteSpace(row.FindGoldText) ? "Нашлось немного денег: {gold} зол." : row.FindGoldText)
-                    .Replace("{gold}", outcome.GoldFound.ToString());
-            default:
-                return string.IsNullOrWhiteSpace(row.FindNothingText) ? scheme.EmptyResultText : row.FindNothingText;
-        }
     }
 
     // Первая штука — прежний ключ выдачи (старые сохранения не получат вещь

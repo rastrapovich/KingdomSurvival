@@ -413,58 +413,72 @@ public sealed class ExplorationServiceTests
                 Effect = ExplorationEffectKind.Money, Amount = 5, AmountFactorMin = 2f, AmountFactorMax = 1f } })));
     }
 
-    // Находка «вещь / золото / ничего»: выключенный исход не выпадает, веса
-    // делят остальные; золото — с суммой и текстом {gold}, пусто — свой текст.
+    // Варианты итога «вещь / золото / ничего»: случайный выбор по весам один
+    // раз на партию; у варианта своё описание и последствие; первый
+    // подходящий — прежнее поведение.
     [Test]
-    public void Find_PicksEnabledOutcome_AndGrantsIt()
+    public void Variants_RandomByWeight_WithOwnEffects()
     {
-        ExplorationSituationDefinition onlyGold = new ExplorationSituationDefinition { FindItemOn = false, FindNothingOn = false };
-        ExplorationSituationDefinition itemOrNothing = new ExplorationSituationDefinition { FindGoldOn = false, FindItemWeight = 3, FindNothingWeight = 1 };
-        ExplorationSituationDefinition none = new ExplorationSituationDefinition { FindItemOn = false, FindGoldOn = false, FindNothingOn = false };
-        int items = 0;
-        for (int seed = 1; seed <= 400; seed++)
+        ExplorationSituationDefinition row = new ExplorationSituationDefinition
+        {
+            Id = "test.cache", VariantPick = ExplorationVariantPick.RandomByWeight,
+            ResultVariants = new List<ExplorationTextVariant>
+            {
+                new ExplorationTextVariant { Text = "Вещь: {item}.", Weight = 3, OwnEffect = true, Effect = ExplorationEffectKind.RandomItem },
+                new ExplorationTextVariant { Text = "Серебро: {gold}.", Weight = 1, OwnEffect = true, Effect = ExplorationEffectKind.Money, Amount = 5 },
+                new ExplorationTextVariant { Text = "Пусто.", Weight = 0, OwnEffect = true }
+            }
+        };
+        int first = 0;
+        for (int seed = 1; seed <= 500; seed++)
         {
             GameState s = new GameState { WorldSeed = seed };
-            Assert.AreEqual(ExplorationFindResult.Gold, ExplorationService.RolledFind(s, "k", onlyGold));
-            ExplorationFindResult r = ExplorationService.RolledFind(s, "k", itemOrNothing);
-            Assert.AreNotEqual(ExplorationFindResult.Gold, r, "Выключенное золото не выпадает.");
-            if (r == ExplorationFindResult.Item)
-                items++;
-            Assert.AreEqual(ExplorationFindResult.Nothing, ExplorationService.RolledFind(s, "k", none));
+            ExplorationTextVariant picked = ExplorationService.PickVariant(s, "k", row);
+            Assert.AreSame(picked, ExplorationService.PickVariant(s, "k", row), "Бросок не меняется.");
+            if (picked == row.ResultVariants[0])
+                first++;
         }
-        Assert.That(items, Is.InRange(250, 350), "Вес 3 к 1 — около трёх четвертей.");
+        Assert.That(first, Is.InRange(250, 350), "Вес 3 из 5 (вес 0 — как 1) — около 60%.");
+        row.VariantPick = ExplorationVariantPick.FirstMatching;
+        Assert.AreSame(row.ResultVariants[0], ExplorationService.PickVariant(new GameState { WorldSeed = 9 }, "k", row), "Первый подходящий.");
 
+        // В игре: только вариант «золото» — сумма, своё описание с {gold}.
         ExplorationSchemeDefinition scheme = FreePlayCampExploration.CreateScheme();
-        scheme.Id = "test.find";
-        scheme.SharedPoolIds = new List<string> { "pool.find" };
+        scheme.Id = "test.variants";
+        scheme.SharedPoolIds = new List<string> { "pool.variants" };
         scheme.PoolPointsMin = 1;
         scheme.PoolPointsMax = 1;
         ExplorationCatalog.RegisterDefault(scheme, new List<ExplorationSituationDefinition>
         {
             new ExplorationSituationDefinition
             {
-                Id = "test.find_gold", Title = "Кошель", LocationId = "pool.find", ActionLabel = "Подобрать",
-                Effect = ExplorationEffectKind.Find, FindItemOn = false, FindNothingOn = false, Amount = 7,
-                FindGoldText = "В кошеле {gold} зол."
+                Id = "test.purse", Title = "Кошель", LocationId = "pool.variants", ActionLabel = "Подобрать", ResultText = "Общий итог.",
+                VariantPick = ExplorationVariantPick.RandomByWeight,
+                ResultVariants = new List<ExplorationTextVariant>
+                {
+                    new ExplorationTextVariant { Text = "В кошеле {gold} зол.", OwnEffect = true, Effect = ExplorationEffectKind.Money, Amount = 7 }
+                }
             }
         });
-        CollectionAssert.IsEmpty(ExplorationValidator.ValidateSituations(ExplorationCatalog.SituationsInPool("pool.find")));
+        CollectionAssert.IsEmpty(ExplorationValidator.ValidateSituations(ExplorationCatalog.SituationsInPool("pool.variants")));
         GameState state = AtMine(NewFreePlay());
         ExplorationService.Enter(state, scheme, out _, true);
         ExplorationStageDefinition slot = Picked(state, scheme).Single();
         int gold = state.ArmyGold;
         ExplorationOutcome outcome = Explore(state, slot);
-        Assert.AreEqual(gold + 7, state.ArmyGold);
+        Assert.AreEqual(gold + 7, state.ArmyGold, "Последствие варианта, а не точки.");
         Assert.AreEqual("В кошеле 7 зол.", outcome.ResultText);
 
         string errors = string.Join("\n", ExplorationValidator.ValidateSituations(new List<ExplorationSituationDefinition>
         {
-            new ExplorationSituationDefinition { Id = "x", Title = "X", LocationId = "p", Effect = ExplorationEffectKind.Find,
-                FindItemOn = false, FindGoldOn = false, FindNothingOn = false },
-            new ExplorationSituationDefinition { Id = "y", Title = "Y", LocationId = "p", Effect = ExplorationEffectKind.Find }
+            new ExplorationSituationDefinition { Id = "y", Title = "Y", LocationId = "p", ResultVariants = new List<ExplorationTextVariant>
+            {
+                new ExplorationTextVariant { Text = "x", OwnEffect = true, Effect = ExplorationEffectKind.Money },
+                new ExplorationTextVariant { Text = "{gold}" }
+            } }
         }));
-        StringAssert.Contains("не включён ни один исход", errors);
-        StringAssert.Contains("включено золото без суммы", errors);
+        StringAssert.Contains("вариант итога 1: деньги без суммы", errors);
+        StringAssert.Contains("вариант итога 2: {gold} работает только", errors);
     }
 
     // Несколько вещей: у случайной вещи пула каждая штука выбирается отдельно,

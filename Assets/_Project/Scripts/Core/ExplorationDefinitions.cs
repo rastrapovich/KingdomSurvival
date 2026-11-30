@@ -51,19 +51,7 @@ public enum ExplorationEffectKind
     // Случайная вещь из отмеченных в Базе предметов для пула (EffectParam —
     // ID пула; пусто — первый пул вида). В итоге {item} — название вещи;
     // подходящей вещи нет — пустой осмотр.
-    RandomItem = 7,
-    // Находка с исходом: вещь пула, золото или ничего — по включённым
-    // вариантам и их весам (FindItem*/FindGold*/FindNothing*); бросок один на партию.
-    Find = 8
-}
-
-// Исход находки (ExplorationEffectKind.Find).
-public enum ExplorationFindResult
-{
-    None = 0,
-    Item = 1,
-    Gold = 2,
-    Nothing = 3
+    RandomItem = 7
 }
 
 public enum ExplorationRepeatPolicy
@@ -77,7 +65,28 @@ public enum ExplorationRepeatPolicy
 public sealed class ExplorationTextVariant
 {
     public NarrativeConditionGroup When = new NarrativeConditionGroup();
+    // Описание итога этого варианта ({item} — вещь, {gold} — сумма).
     public string Text = string.Empty;
+    // Вес при случайном выборе среди подходящих (чаще — больше; меньше 1 — как 1).
+    public int Weight = 1;
+    // Своё последствие варианта вместо последствия точки. Поля — как у точки.
+    public bool OwnEffect;
+    public ExplorationEffectKind Effect = ExplorationEffectKind.ProgressOnly;
+    public int Amount;
+    public float AmountFactorMin = 1f;
+    public float AmountFactorMax = 1f;
+    public int ItemCountMin = 1;
+    public int ItemCountMax = 1;
+    public string EffectParam = string.Empty;
+}
+
+// Как выбрать вариант итога среди подходящих по условию.
+public enum ExplorationVariantPick
+{
+    // Первый подходящий (прежнее поведение).
+    FirstMatching = 0,
+    // Случайно по весам, один раз на партию.
+    RandomByWeight = 1
 }
 
 // Общий пул: виды мест берут из него точки. Галочкой того же пула
@@ -296,18 +305,9 @@ public sealed class ExplorationSituationDefinition
     // У случайной каждая штука выбирается отдельно. 0 и меньше — как 1.
     public int ItemCountMin = 1;
     public int ItemCountMax = 1;
-    // Находка «вещь / золото / ничего»: какие исходы включены и их веса
-    // (чаще — больше). Вещь — из пула (как «случайная вещь пула», с
-    // количеством), золото — Amount с коэффициентом. Свои тексты золота и
-    // пустоты ({gold} — сумма); пусто — общий текст.
-    public bool FindItemOn = true;
-    public int FindItemWeight = 1;
-    public bool FindGoldOn = true;
-    public int FindGoldWeight = 1;
-    public bool FindNothingOn = true;
-    public int FindNothingWeight = 1;
-    public string FindGoldText = string.Empty;
-    public string FindNothingText = string.Empty;
+    // Как выбрать вариант итога (ResultVariants): первый подходящий или
+    // случайно по весам среди подходящих.
+    public ExplorationVariantPick VariantPick = ExplorationVariantPick.FirstMatching;
     public string EffectParam = string.Empty;
 
     public float FactorMin => AmountFactorMin > 0f ? AmountFactorMin : 1f;
@@ -333,6 +333,23 @@ public sealed class ExplorationSituationDefinition
     // Совместимость со старыми данными базы.
     public ExplorationSituationMode Mode = ExplorationSituationMode.Pool;
     public ExplorationRepeatPolicy Repeat = ExplorationRepeatPolicy.OncePerLocation;
+
+    // Точка с последствием варианта: копия строки, где последствие и его
+    // поля взяты из варианта (если у варианта своё последствие).
+    public ExplorationSituationDefinition WithEffectOf(ExplorationTextVariant variant)
+    {
+        if (variant == null || !variant.OwnEffect)
+            return this;
+        ExplorationSituationDefinition copy = (ExplorationSituationDefinition)MemberwiseClone();
+        copy.Effect = variant.Effect;
+        copy.Amount = variant.Amount;
+        copy.AmountFactorMin = variant.AmountFactorMin;
+        copy.AmountFactorMax = variant.AmountFactorMax;
+        copy.ItemCountMin = variant.ItemCountMin;
+        copy.ItemCountMax = variant.ItemCountMax;
+        copy.EffectParam = variant.EffectParam ?? string.Empty;
+        return copy;
+    }
 
     public bool InPool(string poolId) =>
         !string.IsNullOrEmpty(poolId) && (LocationId == poolId || (ExtraPoolIds != null && ExtraPoolIds.Contains(poolId)));

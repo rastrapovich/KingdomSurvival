@@ -83,17 +83,25 @@ public static class ExplorationValidator
                 errors.Add(at + "отрицательная цена.");
             if (string.IsNullOrWhiteSpace(situation.LocationId))
                 errors.Add(at + "не выбран пул.");
-            if (situation.Effect == ExplorationEffectKind.Money && situation.Amount == 0)
-                errors.Add(at + "деньги без суммы.");
-            if (situation.Effect == ExplorationEffectKind.Money && situation.AmountFactorMax > 0f && situation.AmountFactorMin > situation.AmountFactorMax)
-                errors.Add(at + "коэффициент денег «от» больше «до».");
-            if ((situation.Effect == ExplorationEffectKind.Item || situation.Effect == ExplorationEffectKind.RandomItem) &&
-                situation.ItemCountMax > 0 && situation.ItemCountMin > situation.ItemCountMax)
-                errors.Add(at + "количество вещей «от» больше «до».");
-            if ((situation.Effect == ExplorationEffectKind.Item || situation.Effect == ExplorationEffectKind.Knowledge ||
-                 situation.Effect == ExplorationEffectKind.Flag || situation.Effect == ExplorationEffectKind.RevealStage) &&
-                string.IsNullOrWhiteSpace(situation.EffectParam))
-                errors.Add(at + "у последствия не указано, что именно.");
+            ValidateEffect(errors, at, situation);
+            bool anyRandomItem = situation.Effect == ExplorationEffectKind.RandomItem;
+            List<ExplorationTextVariant> variants = situation.ResultVariants ?? new List<ExplorationTextVariant>();
+            for (int i = 0; i < variants.Count; i++)
+            {
+                ExplorationTextVariant variant = variants[i];
+                if (variant == null)
+                    continue;
+                string variantAt = at + "вариант итога " + (i + 1) + ": ";
+                ExplorationSituationDefinition effective = situation.WithEffectOf(variant);
+                if (variant.OwnEffect)
+                    ValidateEffect(errors, variantAt, effective);
+                if (effective.Effect == ExplorationEffectKind.RandomItem)
+                    anyRandomItem = true;
+                else if (!string.IsNullOrEmpty(variant.Text) && variant.Text.Contains("{item}"))
+                    errors.Add(variantAt + "{item} работает только с последствием «случайная вещь пула».");
+                if (!string.IsNullOrEmpty(variant.Text) && variant.Text.Contains("{gold}") && effective.Effect != ExplorationEffectKind.Money)
+                    errors.Add(variantAt + "{gold} работает только с последствием «деньги».");
+            }
             if (!string.IsNullOrEmpty(situation.DialogueId) && dialogueExists != null && !dialogueExists(situation.DialogueId))
                 errors.Add(at + "нет сцены " + situation.DialogueId + ".");
             if (situation.HasCheck)
@@ -113,24 +121,25 @@ public static class ExplorationValidator
                 else if (!situation.AllPools().Exists(parent.InPool))
                     errors.Add(at + "идёт за строкой, у которой нет общего с ней пула.");
             }
-            if (situation.Effect != ExplorationEffectKind.RandomItem && situation.Effect != ExplorationEffectKind.Find &&
-                !string.IsNullOrEmpty(situation.ResultText) && situation.ResultText.Contains("{item}"))
-                errors.Add(at + "{item} в итоге работает только с последствиями «случайная вещь пула» и «находка».");
-            if (situation.Effect == ExplorationEffectKind.Find)
-            {
-                bool item = situation.FindItemOn && situation.FindItemWeight > 0;
-                bool gold = situation.FindGoldOn && situation.FindGoldWeight > 0;
-                bool nothing = situation.FindNothingOn && situation.FindNothingWeight > 0;
-                if (!item && !gold && !nothing)
-                    errors.Add(at + "у находки не включён ни один исход.");
-                if (gold && situation.Amount == 0)
-                    errors.Add(at + "у находки включено золото без суммы.");
-                if (situation.AmountFactorMax > 0f && situation.AmountFactorMin > situation.AmountFactorMax)
-                    errors.Add(at + "коэффициент денег «от» больше «до».");
-                if (situation.ItemCountMax > 0 && situation.ItemCountMin > situation.ItemCountMax)
-                    errors.Add(at + "количество вещей «от» больше «до».");
-            }
+            if (!anyRandomItem && !string.IsNullOrEmpty(situation.ResultText) && situation.ResultText.Contains("{item}"))
+                errors.Add(at + "{item} в итоге работает только с последствием «случайная вещь пула».");
         }
         return errors;
+    }
+
+    // Последствие точки или варианта: нужные поля заполнены, «от» не больше «до».
+    private static void ValidateEffect(List<string> errors, string at, ExplorationSituationDefinition effect)
+    {
+        if (effect.Effect == ExplorationEffectKind.Money && effect.Amount == 0)
+            errors.Add(at + "деньги без суммы.");
+        if (effect.Effect == ExplorationEffectKind.Money && effect.AmountFactorMax > 0f && effect.AmountFactorMin > effect.AmountFactorMax)
+            errors.Add(at + "коэффициент денег «от» больше «до».");
+        if ((effect.Effect == ExplorationEffectKind.Item || effect.Effect == ExplorationEffectKind.RandomItem) &&
+            effect.ItemCountMax > 0 && effect.ItemCountMin > effect.ItemCountMax)
+            errors.Add(at + "количество вещей «от» больше «до».");
+        if ((effect.Effect == ExplorationEffectKind.Item || effect.Effect == ExplorationEffectKind.Knowledge ||
+             effect.Effect == ExplorationEffectKind.Flag || effect.Effect == ExplorationEffectKind.RevealStage) &&
+            string.IsNullOrWhiteSpace(effect.EffectParam))
+            errors.Add(at + "у последствия не указано, что именно.");
     }
 }

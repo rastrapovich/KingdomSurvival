@@ -739,6 +739,15 @@ public partial class PrototypeUIController
         progressRow.Add(PanelLabel("text-exploration-progress-value", Mathf.RoundToInt(progress * 100f) + "%", "text-exploration-progress-value"));
         content.Add(progressRow);
 
+        // Картинка точки (база исследования) — после «Исследовать».
+        Texture2D picture = !unknown && row != null ? ExplorationDatabaseAsset.Load()?.PictureOf(row.Id) : null;
+        if (picture != null)
+        {
+            VisualElement image = new VisualElement { name = "text-exploration-picture" };
+            image.AddToClassList("text-exploration-picture");
+            image.style.backgroundImage = new StyleBackground(picture);
+            content.Add(image);
+        }
         content.Add(PanelLabel("text-exploration-stage-title", ExplorationService.StageTitle(gameState, textScheme, stage), "text-exploration-stage-title"));
         // Описание → что сделал отряд → итог.
         AddPanelText(content, "text-exploration-description", ExplorationService.StageDescription(gameState, textScheme, stage), null);

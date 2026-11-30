@@ -3,6 +3,15 @@ using UnityEngine;
 
 namespace KingdomSurvival.BattlefieldDatabase
 {
+    // Картинка точки (строки пула): показывается в карточке окна и в окне
+    // рассказчика после «Исследовать». Хранится здесь, а не в ядре: ядро без Unity.
+    [System.Serializable]
+    public sealed class ExplorationPictureEntry
+    {
+        public string SituationId = string.Empty;
+        public Texture2D Picture;
+    }
+
     // Текстовое исследование места: виды мест (рисунок, места карты, пулы,
     // число точек), общие пулы и их строки, рассказчик (имя и портрет окна).
     // Правится в окне «Исследование места» (и кнопкой в Базе локаций). Записи
@@ -21,6 +30,17 @@ namespace KingdomSurvival.BattlefieldDatabase
         // Окно рассказчика при исследовании.
         public string narratorName = "Рассказчик";
         public Sprite narratorPortrait;
+        public List<ExplorationPictureEntry> pictures = new List<ExplorationPictureEntry>();
+
+        public Texture2D PictureOf(string situationId) =>
+            pictures?.Find(entry => entry != null && entry.SituationId == situationId)?.Picture;
+
+        public void SetPicture(string situationId, Texture2D picture)
+        {
+            pictures.RemoveAll(entry => entry == null || entry.SituationId == situationId);
+            if (picture != null)
+                pictures.Add(new ExplorationPictureEntry { SituationId = situationId, Picture = picture });
+        }
 
         public ExplorationSchemeDefinition FindScheme(string id) => schemes?.Find(item => item != null && item.Id == id);
 

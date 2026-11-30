@@ -6,6 +6,7 @@
     "KingdomSurvival.BattleSandbox.Runtime",
     "KingdomSurvival.Core",
     "KingdomSurvival.DialogueDatabase",
+    "KingdomSurvival.ItemDatabase",
     "KingdomSurvival.UnitDatabase"
   ],
   "includePlatforms": [

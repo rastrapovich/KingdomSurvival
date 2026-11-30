@@ -231,7 +231,7 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
             switch (row.Effect)
             {
                 case ExplorationEffectKind.Money: return (row.Amount > 0 ? "+" : string.Empty) + row.Amount + " зол.";
-                case ExplorationEffectKind.Item: return "вещь «" + (ItemCatalog.Find(row.EffectParam)?.Name ?? row.EffectParam) + "»";
+                case ExplorationEffectKind.Item: return "вещь «" + (FindDatabaseItem(row.EffectParam)?.Name ?? row.EffectParam) + "»";
                 case ExplorationEffectKind.RandomItem:
                     return "случайная вещь пула «" + PoolName(string.IsNullOrEmpty(row.EffectParam) ? row.LocationId : row.EffectParam) + "»";
                 case ExplorationEffectKind.ProgressOnly: return "нет";
@@ -285,7 +285,7 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
             EditorGUILayout.EndHorizontal();
 
             EditorGUILayout.BeginHorizontal();
-            listScroll = EditorGUILayout.BeginScrollView(listScroll, GUILayout.Width(Mathf.Max(420f, position.width * 0.48f)));
+            listScroll = EditorGUILayout.BeginScrollView(listScroll, GUILayout.Width(Mathf.Clamp(position.width * 0.3f, 260f, 380f)));
             for (int i = 0; i < database.situations.Count; i++)
             {
                 ExplorationSituationDefinition row = database.situations[i];
@@ -307,30 +307,74 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
             EditorGUILayout.EndHorizontal();
         }
 
+        // Строка перечня: картинка и название, ничего лишнего.
         private void DrawCard(int index, ExplorationSituationDefinition row)
         {
-            GUIStyle box = new GUIStyle(index == selectedRow ? EditorStyles.helpBox : "box") { padding = new RectOffset(8, 8, 6, 6) };
-            EditorGUILayout.BeginVertical(box);
-            List<string> tags = new List<string>();
-            if (!row.Enabled) tags.Add("выключена");
-            if (row.Required) tags.Add("обязательная");
-            if (row.Kind == ExplorationActionKind.Battle) tags.Add("схватка");
-            EditorGUILayout.LabelField(row.Title + (tags.Count > 0 ? "   [" + string.Join(", ", tags) + "]" : string.Empty), EditorStyles.boldLabel);
+            GUIStyle box = new GUIStyle(index == selectedRow ? EditorStyles.helpBox : "box") { padding = new RectOffset(4, 6, 3, 3), margin = new RectOffset(2, 2, 1, 1) };
+            EditorGUILayout.BeginHorizontal(box, GUILayout.Height(44f));
+            Rect thumb = GUILayoutUtility.GetRect(58f, 38f, GUILayout.Width(58f), GUILayout.Height(38f));
+            Texture2D picture = database.PictureOf(row.Id);
+            if (picture != null)
+                GUI.DrawTexture(thumb, picture, ScaleMode.ScaleAndCrop);
+            else
+                EditorGUI.DrawRect(thumb, new Color(0.2f, 0.19f, 0.17f));
+            EditorGUILayout.BeginVertical();
+            GUIStyle title = new GUIStyle(EditorStyles.boldLabel);
+            if (!row.Enabled)
+                title.normal.textColor = Color.gray;
+            EditorGUILayout.LabelField(row.Title, title);
+            string kind = row.Kind == ExplorationActionKind.Battle ? "схватка" : !string.IsNullOrEmpty(row.DialogueId) ? "сцена" : "рассказчик";
+            EditorGUILayout.LabelField(PoolName(row.LocationId) + " · " + kind + (row.Required ? " · обязательная" : string.Empty) + (!row.Enabled ? " · выключена" : string.Empty), EditorStyles.miniLabel);
+            EditorGUILayout.EndVertical();
+            EditorGUILayout.EndHorizontal();
+            Rect rect = GUILayoutUtility.GetLastRect();
+            if (Event.current.type == EventType.MouseDown && rect.Contains(Event.current.mousePosition))
+            {
+                selectedRow = index;
+                GUI.FocusControl(null);
+                Event.current.Use();
+                Repaint();
+            }
+        }
+
+        // Карточка точки: картинка и всё, что о ней известно, одним взглядом.
+        private void DrawCardSummary(ExplorationSituationDefinition row)
+        {
+            Texture2D picture = database.PictureOf(row.Id);
+            float width = Mathf.Clamp(position.width - Mathf.Clamp(position.width * 0.3f, 260f, 380f) - 40f, 240f, 560f);
+            Rect image = GUILayoutUtility.GetRect(width, width * 0.56f, GUILayout.Width(width), GUILayout.Height(width * 0.56f));
+            if (picture != null)
+                GUI.DrawTexture(image, picture, ScaleMode.ScaleAndCrop);
+            else
+            {
+                EditorGUI.DrawRect(image, new Color(0.18f, 0.17f, 0.15f));
+                GUI.Label(image, "Картинки нет — выберите ниже", new GUIStyle(EditorStyles.centeredGreyMiniLabel) { alignment = TextAnchor.MiddleCenter });
+            }
+            Texture2D next = (Texture2D)EditorGUILayout.ObjectField("Картинка места", picture, typeof(Texture2D), false);
+            if (next != picture)
+            {
+                Undo.RecordObject(database, "Картинка точки");
+                database.SetPicture(row.Id, next);
+                EditorUtility.SetDirty(database);
+                serialized.Update();
+            }
+
+            EditorGUILayout.BeginVertical("box");
+            EditorGUILayout.LabelField(row.Title, new GUIStyle(EditorStyles.boldLabel) { fontSize = 14 });
             string where = "Пул: " + PoolName(row.LocationId);
             if (row.PlaceIds != null && row.PlaceIds.Count > 0)
                 where += " · только у: " + string.Join(", ", row.PlaceIds.Select(PlaceName));
             if (!string.IsNullOrEmpty(row.ParentId))
                 where += " · после «" + (database.situations.Find(item => item != null && item.Id == row.ParentId)?.Title ?? "?") + "»";
-            if (!row.Required)
-                where += " · вес " + row.Weight;
+            where += row.Required ? " · обязательная" : " · вес " + row.Weight;
             EditorGUILayout.LabelField(where, CardText);
-            EditorGUILayout.LabelField("Описание: " + Short(row.Description), CardText);
+            EditorGUILayout.LabelField("Описание: " + Short(row.Description, 400), CardText);
             EditorGUILayout.LabelField("Действие: " + ExplorationService.ActionLabel(row), CardText);
             string result = row.Kind == ExplorationActionKind.Battle
-                ? "Победа: " + Short(row.VictoryText, 100) + " Отход: " + Short(row.RetreatText, 100)
+                ? "Победа: " + Short(row.VictoryText, 200) + "  Отход: " + Short(row.RetreatText, 200)
                 : row.ResultVariants != null && row.ResultVariants.Count > 0
-                    ? string.Join(" / ", row.ResultVariants.Select(variant => Short(variant.Text, 90)))
-                    : Short(row.ResultText);
+                    ? string.Join(" / ", row.ResultVariants.Select(variant => Short(variant.Text, 200)))
+                    : Short(row.ResultText, 400);
             EditorGUILayout.LabelField("Итог: " + result, CardText);
             EditorGUILayout.LabelField("Последствие: " + Consequence(row), CardText);
             List<string> checks = new List<string>();
@@ -344,14 +388,6 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
                 checks.Add("можно повторять, пока не получится");
             EditorGUILayout.LabelField("Проверки: " + (checks.Count > 0 ? string.Join("; ", checks) : "нет"), CardText);
             EditorGUILayout.EndVertical();
-            Rect rect = GUILayoutUtility.GetLastRect();
-            if (Event.current.type == EventType.MouseDown && rect.Contains(Event.current.mousePosition))
-            {
-                selectedRow = index;
-                GUI.FocusControl(null);
-                Event.current.Use();
-                Repaint();
-            }
         }
 
         private void AddRow(ExplorationSituationDefinition source)
@@ -371,6 +407,7 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
 
         private void DrawRowEditor(SerializedProperty property, ExplorationSituationDefinition row)
         {
+            DrawCardSummary(row);
             Section("Что видит игрок");
             Field(property.FindPropertyRelative("Title"), "Название точки");
             Field(property.FindPropertyRelative("Enabled"), "Включена");
@@ -514,12 +551,27 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
             property.stringValue = next == 0 ? string.Empty : all[next - 1].Id;
         }
 
+        // Вещи — из «Базы предметов» (в редакторе ядро знает только исходные).
+        private static List<ItemDefinition> DatabaseItems()
+        {
+            KingdomSurvival.ItemDatabase.ItemDatabaseAsset items = AssetDatabase.LoadAssetAtPath<KingdomSurvival.ItemDatabase.ItemDatabaseAsset>(
+                KingdomSurvival.ItemDatabase.ItemDatabaseAsset.AssetPath);
+            List<ItemDefinition> result = items != null
+                ? items.items.Where(entry => entry?.Data != null && !string.IsNullOrWhiteSpace(entry.Data.Id)).Select(entry => entry.Data).ToList()
+                : ItemCatalog.All.ToList();
+            result.RemoveAll(item => item == null || item.IsSupplyResource);
+            result.Sort((x, y) => string.Compare(x.Name, y.Name, System.StringComparison.CurrentCulture));
+            return result;
+        }
+
+        private static ItemDefinition FindDatabaseItem(string id) => DatabaseItems().Find(item => item.Id == id);
+
         private void DrawItemPopup(SerializedProperty property)
         {
-            List<ItemDefinition> items = ItemCatalog.All.Where(item => item != null && !item.IsSupplyResource).ToList();
-            int index = Mathf.Max(0, items.FindIndex(item => item.Id == property.stringValue));
+            List<ItemDefinition> items = DatabaseItems();
             if (items.Count == 0)
                 return;
+            int index = Mathf.Max(0, items.FindIndex(item => item.Id == property.stringValue));
             int next = EditorGUILayout.Popup("Вещь", index, items.Select(item => item.Name).ToArray());
             property.stringValue = items[next].Id;
         }

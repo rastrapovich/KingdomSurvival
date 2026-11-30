@@ -51,6 +51,7 @@ public static class GeneratedMapPlaces
         List<WorldMapLocationTemplateData> templates = new List<WorldMapLocationTemplateData>();
         Dictionary<string, string> kinds = new Dictionary<string, string>();
         Dictionary<string, string> profileHints = new Dictionary<string, string>();
+        Dictionary<string, string> exploreKinds = new Dictionary<string, string>();
         Dictionary<string, int> numbers = new Dictionary<string, int>();
 
         foreach (GeneratedMapSite village in map.Villages)
@@ -83,10 +84,17 @@ public static class GeneratedMapPlaces
                 continue;
             string id = NextId(site.Kind, numbers);
             kinds[id] = site.Kind;
+            // Вид исследования: явный у места автора, иначе — по знаку карты.
+            ExplorationSchemeDefinition explore = ExplorationCatalog.FindScheme(site.ExplorationKindId) ?? ExplorationCatalog.ForMapKind(state, site.Kind);
+            if (explore != null)
+                exploreKinds[id] = explore.Id;
             templates.Add(new WorldMapLocationTemplateData
             {
                 Id = id,
-                Name = string.IsNullOrWhiteSpace(site.Name) ? "Приметное место" : site.Name,
+                // Без названия автора — случайное из пула названий вида.
+                Name = !string.IsNullOrWhiteSpace(site.Name) ? site.Name
+                    : explore != null ? ExplorationCatalog.NameFromPool(explore, state.WorldSeed + ":" + id)
+                    : "Приметное место",
                 InteractionDescription = site.Description ?? string.Empty,
                 Threat = string.IsNullOrWhiteSpace(site.Threat) ? "неизвестна" : site.Threat,
                 ExplorationHours = site.ExplorationHours,
@@ -106,9 +114,12 @@ public static class GeneratedMapPlaces
                 location.PlaceKind = kind ?? string.Empty;
             if (profileHints.TryGetValue(location.Id, out string hint))
                 location.SettlementProfileHint = hint;
+            if (exploreKinds.TryGetValue(location.Id, out string exploreKind))
+                location.ExplorationKindId = exploreKind;
             // Отбор после заполнения: поток случайных чисел и номера прочих
             // мест не меняются.
-            if (KindsWithoutContent.Contains(location.PlaceKind))
+            // Место вида исследования — уже с содержанием (точки, встречи).
+            if (KindsWithoutContent.Contains(location.PlaceKind) && string.IsNullOrEmpty(location.ExplorationKindId))
                 continue;
             // 12Т: деревня генератора — посещаемое поселение (вход, лагерь,
             // экран поселения). Поток случайных чисел генератора не меняется.

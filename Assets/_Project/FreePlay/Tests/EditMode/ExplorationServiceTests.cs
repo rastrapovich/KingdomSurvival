@@ -506,6 +506,37 @@ public sealed class ExplorationServiceTests
         CollectionAssert.Contains(ExplorationService.Candidates(state, burrow, ExplorationService.SandboxPlaceId), shared, "Норы получают общую точку.");
     }
 
+    // Место «Вид места: Пещера» на авторской карте: точка глобальной карты
+    // с названием из пула вида и исследованием этого вида; несколько мест
+    // одного вида — каждое своё.
+    [Test]
+    public void MapPlaces_OfPlaceKind_GetPoolNames_AndOpenTheirKind()
+    {
+        AuthoredWorldMapData data = AuthoredWorldMapData.CreateDefault(50, 30);
+        AuthoredPoint At(int column, int row)
+        {
+            data.Grid.CellCenter(new WorldMapHexCell(column, row), out double x, out double y);
+            return new AuthoredPoint(x, y);
+        }
+        data.Places.Add(new AuthoredPlace { At = At(10, 6), ExplorationKindId = "place.cave" });
+        data.Places.Add(new AuthoredPlace { At = At(30, 20), ExplorationKindId = "place.cave" });
+        data.Places.Add(new AuthoredPlace { At = At(20, 12), ExplorationKindId = "place.cave", Name = "Медвежий грот" });
+        GeneratedWorldMap map = AuthoredWorldMapBuilder.Build(data, 5);
+        GameState state = new CampaignSetup { WorldSeed = 5, MapHexesAcross = map.HexesAcross }.CreateCampaign(generatedMap: map);
+
+        List<LocationData> caves = state.Locations.FindAll(location => location.ExplorationKindId == "place.cave");
+        Assert.AreEqual(3, caves.Count, "Каждое место вида — своя точка карты.");
+        ExplorationSchemeDefinition cave = ExplorationCatalog.FindScheme("place.cave");
+        Assert.IsTrue(caves.Exists(location => location.Name == "Медвежий грот"), "Название автора сохраняется.");
+        foreach (LocationData location in caves)
+        {
+            Assert.AreEqual("cave", location.PlaceKind, "Знак карты — пещера.");
+            if (location.Name != "Медвежий грот")
+                CollectionAssert.Contains(cave.NamePool, location.Name, "Без своего названия — из пула вида.");
+            Assert.AreSame(cave, ExplorationCatalog.ForWorldLocation(state, location.Id), "Вход открывает исследование вида.");
+        }
+    }
+
     [Test]
     public void Validator_ReportsBrokenData()
     {

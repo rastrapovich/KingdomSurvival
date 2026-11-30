@@ -114,6 +114,9 @@ public class LocationData
     // генератора: cave, grove, village…) — по нему берётся иконка метки.
     // Пусто — место не из генератора.
     public string PlaceKind = string.Empty;
+    // Вид места исследования (Шахта, Пещера, Стоянка…): у входа — его
+    // текстовое исследование. Пусто — по месту карты или знаку (PlaceKind).
+    public string ExplorationKindId = string.Empty;
     // 12Ф-4: профиль поселения, выбранный автором карты (пусто — по весам).
     public string SettlementProfileHint = string.Empty;
 

@@ -559,6 +559,8 @@ public sealed class GeneratedMapSite
     // Место карты игры из правила (GeneratedMapPlaces): связанное место
     // Базы карты, скрытость до находки, описание, угроза, исследование.
     public string LocationId = string.Empty;
+    // Вид места исследования (общий вид: Шахта, Пещера, Стоянка…).
+    public string ExplorationKindId = string.Empty;
     public bool Hidden;
     public string Description = string.Empty;
     public string Threat = string.Empty;

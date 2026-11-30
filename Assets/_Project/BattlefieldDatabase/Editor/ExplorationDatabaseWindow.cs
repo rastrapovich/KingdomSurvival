@@ -1406,6 +1406,7 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
             }
 
             Section("Где открывается");
+            EditorGUILayout.LabelField("Места этого вида ставятся в «Редакторе карты» (палитра мест → «Вид места: …»); здесь — отдельно назначенные места карты.", EditorStyles.wordWrappedMiniLabel);
             if (!scheme.SandboxOnly)
             {
                 SerializedProperty places = property.FindPropertyRelative("WorldLocationIds");
@@ -1505,6 +1506,8 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
                 EditorGUI.indentLevel++;
                 Field(property.FindPropertyRelative("Id"), "ID вида (ключ сохранений)");
                 Field(property.FindPropertyRelative("LocalLocationId"), "Поле боя схваток");
+                Field(property.FindPropertyRelative("MapKinds"), "Знаки карты, которые открывают этот вид (mine, cave, lair…)");
+                Field(property.FindPropertyRelative("MapArtKind"), "Знак места этого вида на карте");
                 Field(property.FindPropertyRelative("ModeId"), "Режим игры");
                 Field(property.FindPropertyRelative("BackgroundResource"), "Путь рисунка в Resources");
                 Field(property.FindPropertyRelative("ImageAspect"), "Пропорция рисунка");

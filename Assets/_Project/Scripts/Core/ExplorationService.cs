@@ -82,11 +82,11 @@ public static class ExplorationService
     {
         if (scheme == null)
             return string.Empty;
-        List<string> names = scheme.NamePool?.FindAll(name => !string.IsNullOrWhiteSpace(name));
-        if (names == null || names.Count == 0)
-            return scheme.DisplayName;
-        uint hash = SettlementService.StableHash((state?.WorldSeed ?? 0) + ":" + PlaceKey(state, scheme) + ":name");
-        return names[(int)(hash % (uint)names.Count)];
+        // Место глобальной карты — то же название, что на карте.
+        LocationData location = state?.FindLocation(PlaceIdFor(state, scheme));
+        if (location != null && !string.IsNullOrWhiteSpace(location.Name))
+            return location.Name;
+        return ExplorationCatalog.NameFromPool(scheme, (state?.WorldSeed ?? 0) + ":" + PlaceKey(state, scheme) + ":name");
     }
 
     public static string PlaceKey(GameState state, ExplorationSchemeDefinition scheme) =>
@@ -95,7 +95,7 @@ public static class ExplorationService
     private static string EntrancePlace(GameState state, ExplorationSchemeDefinition scheme, bool sandbox)
     {
         string at = state.ActiveExpedition?.LocationId ?? string.Empty;
-        if (scheme.HasPlace(at))
+        if (scheme.HasPlace(at) || (!scheme.SandboxOnly && ExplorationCatalog.ForWorldLocation(state, at) == scheme))
             return at;
         return sandbox ? SandboxPlaceId : null;
     }
@@ -171,7 +171,8 @@ public static class ExplorationService
         ExplorationSchemeDefinition scheme = ActiveScheme(state);
         bool atEntrance = scheme != null && state.HasActiveExpedition &&
                           state.ActiveExpedition.Phase == CommanderState.AtLocation &&
-                          (sandbox || scheme.SandboxOnly || data.TextPlaceId == SandboxPlaceId || scheme.HasPlace(state.ActiveExpedition.LocationId));
+                          (sandbox || scheme.SandboxOnly || data.TextPlaceId == SandboxPlaceId || data.TextPlaceId == state.ActiveExpedition.LocationId ||
+                           (string.IsNullOrEmpty(data.TextPlaceId) && scheme.HasPlace(state.ActiveExpedition.LocationId)));
         if (scheme == null || !atEntrance)
         {
             string name = scheme != null ? scheme.DisplayName : "исследуемое место";

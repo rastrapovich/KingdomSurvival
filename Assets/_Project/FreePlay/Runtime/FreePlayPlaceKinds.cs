@@ -21,10 +21,13 @@ namespace KingdomSurvival.FreePlay
             "Брошенная стоянка", "Ночлег у дороги", "Стоянка обоза", "Охотничья стоянка", "Кострище у брода"
         };
 
-        private static ExplorationSchemeDefinition Kind(string id, string name, List<string> pools, string pictures, List<string> names)
+        private static ExplorationSchemeDefinition Kind(string id, string name, List<string> pools, string pictures, List<string> names,
+            string artKind = "", params string[] mapKinds)
         {
             return new ExplorationSchemeDefinition
             {
+                MapKinds = new List<string>(mapKinds),
+                MapArtKind = artKind,
                 Id = id,
                 DisplayName = name,
                 ModeId = FreePlayContent.ModeId,
@@ -46,15 +49,15 @@ namespace KingdomSurvival.FreePlay
             return new List<ExplorationSchemeDefinition>
             {
                 Kind("place.cave", "Пещера", new List<string> { ExplorationPools.Cave }, ExplorationPools.Cave,
-                    new List<string> { "Пещера у ручья", "Сырая пещера", "Каменный провал", "Волчья пещера", "Грот под обрывом" }),
+                    new List<string> { "Пещера у ручья", "Сырая пещера", "Каменный провал", "Волчья пещера", "Грот под обрывом" }, "cave", "cave"),
                 Kind("place.burrow", "Нора", new List<string> { ExplorationPools.Burrow, ExplorationPools.Cave }, "pics.burrow",
-                    new List<string> { "Барсучья нора", "Глубокая нора", "Лисья нора под корнями", "Логово в овраге" }),
+                    new List<string> { "Барсучья нора", "Глубокая нора", "Лисья нора под корнями", "Логово в овраге" }, "lair", "lair"),
                 Kind("place.bivouac", "Лагерь", new List<string> { ExplorationPools.Bivouac, ExplorationPools.Camp }, "pics.bivouac",
                     new List<string> { "Брошенный лагерь", "Лагерь углежогов", "Стан лесорубов", "Покинутый табор" }),
                 Kind("place.ruins", "Руины", new List<string> { ExplorationPools.Ruins }, ExplorationPools.Ruins,
-                    new List<string> { "Развалины сторожки", "Обгорелые срубы", "Старое городище", "Развалины водяной мельницы" }),
+                    new List<string> { "Развалины сторожки", "Обгорелые срубы", "Старое городище", "Развалины водяной мельницы" }, "ruins", "ruins", "hillfort"),
                 Kind("place.yard", "Брошенный двор", new List<string> { ExplorationPools.Yard }, "pics.yard",
-                    new List<string> { "Брошенный двор", "Пустой хутор", "Двор у старой дороги", "Заколоченная изба" })
+                    new List<string> { "Брошенный двор", "Пустой хутор", "Двор у старой дороги", "Заколоченная изба" }, "abandoned-yard", "abandoned-yard", "abandoned-village")
             };
         }
     }

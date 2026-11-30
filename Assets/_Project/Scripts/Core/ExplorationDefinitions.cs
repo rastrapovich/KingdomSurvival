@@ -181,6 +181,11 @@ public sealed class ExplorationSchemeDefinition
     // входят в это число, остальное — случайно.
     public int PoolPointsMin = 6;
     public int PoolPointsMax = 8;
+    // Знаки глобальной карты (PlaceKind: mine, cave, lair, ruins…), места с
+    // которыми открывают этот вид; и знак, которым на карте рисуется место,
+    // поставленное автором как «Вид места».
+    public List<string> MapKinds = new List<string>();
+    public string MapArtKind = string.Empty;
     // Пул названий: конкретное место вида получает случайное название
     // (устойчиво для партии и места); пусто — название вида.
     public List<string> NamePool = new List<string>();
@@ -427,19 +432,51 @@ public static class ExplorationCatalog
         return result;
     }
 
-    // Вид места у места глобальной карты в режиме этой партии; null — у места
-    // его нет, работает прежний маршрут открытия.
+    private static bool InMode(GameState state, ExplorationSchemeDefinition scheme)
+    {
+        string modeId = state?.Configuration != null ? state.Configuration.CrisisId : string.Empty;
+        return string.IsNullOrEmpty(scheme.ModeId) || scheme.ModeId == modeId;
+    }
+
+    // Вид места у места глобальной карты в режиме этой партии: назначенное
+    // место, вид места автора карты или знак карты; null — у места его нет,
+    // работает прежний маршрут открытия.
     public static ExplorationSchemeDefinition ForWorldLocation(GameState state, string worldLocationId)
     {
         if (string.IsNullOrEmpty(worldLocationId))
             return null;
-        string modeId = state?.Configuration != null ? state.Configuration.CrisisId : string.Empty;
         foreach (ExplorationSchemeDefinition scheme in Schemes)
         {
-            if (scheme != null && !scheme.SandboxOnly && scheme.HasPlace(worldLocationId) &&
-                (string.IsNullOrEmpty(scheme.ModeId) || scheme.ModeId == modeId))
+            if (scheme != null && !scheme.SandboxOnly && scheme.HasPlace(worldLocationId) && InMode(state, scheme))
+                return scheme;
+        }
+        LocationData location = state?.FindLocation(worldLocationId);
+        if (location == null)
+            return null;
+        ExplorationSchemeDefinition kind = FindScheme(location.ExplorationKindId);
+        if (kind != null && !kind.SandboxOnly && InMode(state, kind))
+            return kind;
+        return ForMapKind(state, location.PlaceKind);
+    }
+
+    public static ExplorationSchemeDefinition ForMapKind(GameState state, string placeKind)
+    {
+        if (string.IsNullOrEmpty(placeKind))
+            return null;
+        foreach (ExplorationSchemeDefinition scheme in Schemes)
+        {
+            if (scheme != null && !scheme.SandboxOnly && scheme.MapKinds != null && scheme.MapKinds.Contains(placeKind) && InMode(state, scheme))
                 return scheme;
         }
         return null;
+    }
+
+    // Случайное название из пула вида (устойчиво по ключу); пусто — название вида.
+    public static string NameFromPool(ExplorationSchemeDefinition scheme, string key)
+    {
+        List<string> names = scheme?.NamePool?.FindAll(name => !string.IsNullOrWhiteSpace(name));
+        if (names == null || names.Count == 0)
+            return scheme?.DisplayName ?? string.Empty;
+        return names[(int)(SettlementService.StableHash(key) % (uint)names.Count)];
     }
 }

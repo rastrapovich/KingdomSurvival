@@ -21,6 +21,9 @@ public sealed class AuthoredPlace
     public int RewardArmyGold;
     // Рисунок места на карте (ID набора MapLab); пусто — по виду.
     public string Visual = string.Empty;
+    // Вид места исследования (Шахта, Пещера, Стоянка…): место открывает его
+    // исследование, название без своего — случайное из пула вида.
+    public string ExplorationKindId = string.Empty;
 }
 
 [Serializable]
@@ -46,12 +49,25 @@ public static class AuthoredWorldMapPlaces
     public const string CustomKind = "place";
     public const string DecorKind = "decor";
 
-    public static string Kind(AuthoredPlace place) =>
-        string.IsNullOrWhiteSpace(place.LocationId) ? CustomKind : place.LocationId.Trim();
+    public static string Kind(AuthoredPlace place)
+    {
+        if (!string.IsNullOrWhiteSpace(place.LocationId))
+            return place.LocationId.Trim();
+        // Место вида исследования — знак карты этого вида (шахта, пещера…).
+        if (!string.IsNullOrWhiteSpace(place.ExplorationKindId))
+        {
+            ExplorationSchemeDefinition kind = ExplorationCatalog.FindScheme(place.ExplorationKindId.Trim());
+            if (kind != null && !string.IsNullOrWhiteSpace(kind.MapArtKind))
+                return kind.MapArtKind.Trim();
+        }
+        return CustomKind;
+    }
 
     public static string DisplayName(AuthoredPlace place, int index) =>
         !string.IsNullOrWhiteSpace(place.Name) ? place.Name
-        : !string.IsNullOrWhiteSpace(place.LocationId) ? place.LocationId : "Место " + (index + 1);
+        : !string.IsNullOrWhiteSpace(place.LocationId) ? place.LocationId
+        : !string.IsNullOrWhiteSpace(place.ExplorationKindId) ? (ExplorationCatalog.FindScheme(place.ExplorationKindId)?.DisplayName ?? place.ExplorationKindId)
+        : "Место " + (index + 1);
 
     // Места Базы карты, которые на авторской карте поставил автор.
     public static HashSet<string> LinkedLocationIds(GeneratedWorldMap map)
@@ -102,6 +118,7 @@ public static class AuthoredWorldMapPlaces
                 site.RewardArmySupply = Math.Max(0, place.RewardArmySupply);
                 site.RewardArmyGold = Math.Max(0, place.RewardArmyGold);
                 site.Visual = place.Visual ?? string.Empty;
+                site.ExplorationKindId = place.ExplorationKindId?.Trim() ?? string.Empty;
                 map.Landmarks.Add(site);
 
                 numbers.TryGetValue(kind, out int n);

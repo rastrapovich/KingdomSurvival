@@ -68,7 +68,45 @@ namespace KingdomSurvival.WorldMapVisual.Editor
             if (database != null)
                 foreach (WorldMapLocationTemplateData t in database.BuildRuntimeLocationTemplates())
                     items.Add(new PaletteItem { Key = t.Id, Title = string.IsNullOrWhiteSpace(t.Name) ? t.Id : t.Name, Hint = t.InteractionDescription });
+            // Общие виды мест исследования (окно «Исследование места»): сколько
+            // угодно мест одного вида; название — случайное из пула вида.
+            foreach ((string id, string name) in ExplorationKinds())
+                items.Add(new PaletteItem
+                {
+                    Key = ExploreKeyPrefix + id,
+                    Title = "Вид места: " + name,
+                    Hint = "Место исследования этого вида: точки, встречи, картинки и название — из базы «Исследование места»"
+                });
             return items;
+        }
+
+        private const string ExploreKeyPrefix = "explore:";
+
+        // Виды мест из базы исследования (без ссылки на её сборку).
+        private static List<(string Id, string Name)> ExplorationKinds()
+        {
+            List<(string, string)> result = new List<(string, string)>();
+            Object asset = AssetDatabase.LoadAssetAtPath<Object>("Assets/_Project/BattlefieldDatabase/Resources/BattlefieldDatabase/KingdomSurvivalExploration.asset");
+            SerializedProperty schemes = asset != null ? new SerializedObject(asset).FindProperty("schemes") : null;
+            for (int i = 0; schemes != null && i < schemes.arraySize; i++)
+            {
+                SerializedProperty scheme = schemes.GetArrayElementAtIndex(i);
+                if (scheme.FindPropertyRelative("SandboxOnly")?.boolValue ?? false)
+                    continue;
+                string id = scheme.FindPropertyRelative("Id")?.stringValue;
+                string name = scheme.FindPropertyRelative("DisplayName")?.stringValue;
+                if (!string.IsNullOrEmpty(id))
+                    result.Add((id, string.IsNullOrWhiteSpace(name) ? id : name));
+            }
+            return result;
+        }
+
+        private static string ExplorationKindName(string id)
+        {
+            foreach ((string kindId, string name) in ExplorationKinds())
+                if (kindId == id)
+                    return name;
+            return id;
         }
 
         private static List<PaletteItem> BuildFeaturePalette()
@@ -158,7 +196,7 @@ namespace KingdomSurvival.WorldMapVisual.Editor
             {
                 List<string> missing = new List<string>();
                 foreach (PaletteItem item in Palette)
-                    if (!string.IsNullOrEmpty(item.Key) && !Data.Places.Exists(p => p.LocationId == item.Key))
+                    if (!string.IsNullOrEmpty(item.Key) && !item.Key.StartsWith(ExploreKeyPrefix) && !Data.Places.Exists(p => p.LocationId == item.Key))
                         missing.Add(item.Title);
                 if (missing.Count > 0)
                     EditorGUILayout.HelpBox("Не на карте (в партии не появятся): " + string.Join(", ", missing), MessageType.None);
@@ -267,7 +305,10 @@ namespace KingdomSurvival.WorldMapVisual.Editor
 
         private void DrawPlaceInspector(AuthoredPlace place)
         {
-            Header(string.IsNullOrEmpty(place.LocationId) ? "Своё место" : "Место Базы карты: " + place.LocationId);
+            Header(!string.IsNullOrEmpty(place.ExplorationKindId) ? "Вид места: " + ExplorationKindName(place.ExplorationKindId)
+                : string.IsNullOrEmpty(place.LocationId) ? "Своё место" : "Место Базы карты: " + place.LocationId);
+            if (!string.IsNullOrEmpty(place.ExplorationKindId))
+                EditorGUILayout.HelpBox("Пустое название — в каждой партии случайное из пула названий вида. Исследование внутри — точки, встречи и картинки этого вида.", MessageType.None);
             EditorGUI.BeginChangeCheck();
             bool custom = string.IsNullOrEmpty(place.LocationId);
             string name = place.Name, description = place.Description, threat = place.Threat;
@@ -405,7 +446,10 @@ namespace KingdomSurvival.WorldMapVisual.Editor
             switch (mode)
             {
                 case PlaceMode.Places:
-                    Data.Places.Add(new AuthoredPlace { At = at, LocationId = key ?? string.Empty, Threat = string.IsNullOrEmpty(key) ? "неизвестна" : string.Empty });
+                    if (key != null && key.StartsWith(ExploreKeyPrefix))
+                        Data.Places.Add(new AuthoredPlace { At = at, ExplorationKindId = key.Substring(ExploreKeyPrefix.Length), Threat = "неизвестна" });
+                    else
+                        Data.Places.Add(new AuthoredPlace { At = at, LocationId = key ?? string.Empty, Threat = string.IsNullOrEmpty(key) ? "неизвестна" : string.Empty });
                     break;
                 case PlaceMode.Features:
                 {

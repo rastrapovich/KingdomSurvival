@@ -33,7 +33,7 @@ public static class ExplorationValidator
         List<ExplorationSituationDefinition> rows = new List<ExplorationSituationDefinition>();
         foreach (ExplorationSituationDefinition situation in situations ?? new List<ExplorationSituationDefinition>())
         {
-            if (situation != null && scheme.SharedPoolIds != null && scheme.SharedPoolIds.Contains(situation.LocationId))
+            if (situation != null && scheme.SharedPoolIds != null && scheme.SharedPoolIds.Exists(situation.InPool))
                 rows.Add(situation);
         }
         int usable = rows.FindAll(row => row.Enabled).Count;
@@ -103,8 +103,8 @@ public static class ExplorationValidator
                 ExplorationSituationDefinition parent = rows.Find(row => row.Id == situation.ParentId);
                 if (parent == null)
                     errors.Add(at + "идёт за неизвестной строкой.");
-                else if (parent.LocationId != situation.LocationId)
-                    errors.Add(at + "идёт за строкой другого пула.");
+                else if (!situation.AllPools().Exists(parent.InPool))
+                    errors.Add(at + "идёт за строкой, у которой нет общего с ней пула.");
             }
             if (situation.Effect != ExplorationEffectKind.RandomItem && !string.IsNullOrEmpty(situation.ResultText) && situation.ResultText.Contains("{item}"))
                 errors.Add(at + "{item} в итоге работает только с последствием «случайная вещь пула».");

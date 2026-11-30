@@ -238,7 +238,7 @@ public static class ExplorationService
             return result;
         foreach (ExplorationSituationDefinition row in ExplorationCatalog.Situations)
         {
-            if (row == null || !row.Enabled || (!row.Required && row.Weight <= 0) || !scheme.SharedPoolIds.Contains(row.LocationId) ||
+            if (row == null || !row.Enabled || (!row.Required && row.Weight <= 0) || !scheme.SharedPoolIds.Exists(row.InPool) ||
                 !row.AllowsPlace(placeId) || !Check(state, row.Conditions))
                 continue;
             result.Add(row);

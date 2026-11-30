@@ -261,7 +261,7 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
             foreach (ExplorationPoolDefinition pool in pools)
             {
                 poolIds.Add(pool.Id);
-                poolNames.Add(pool.Name + "  (" + database.situations.Count(row => row != null && row.LocationId == pool.Id) + ")");
+                poolNames.Add(pool.Name + "  (" + database.situations.Count(row => row != null && row.InPool(pool.Id)) + ")");
             }
             int poolIndex = Mathf.Max(0, poolIds.IndexOf(poolFilter));
             poolFilter = poolIds[EditorGUILayout.Popup(poolIndex, poolNames.ToArray(), GUILayout.Width(260f))];
@@ -290,7 +290,7 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
             for (int i = 0; i < database.situations.Count; i++)
             {
                 ExplorationSituationDefinition row = database.situations[i];
-                if (row == null || (!showDisabled && !row.Enabled) || (!string.IsNullOrEmpty(poolFilter) && row.LocationId != poolFilter))
+                if (row == null || (!showDisabled && !row.Enabled) || (!string.IsNullOrEmpty(poolFilter) && !row.InPool(poolFilter)))
                     continue;
                 if (!string.IsNullOrWhiteSpace(search) &&
                     (row.Title + " " + row.Description + " " + row.ResultText + " " + row.ActionLabel).IndexOf(search, System.StringComparison.OrdinalIgnoreCase) < 0)
@@ -326,7 +326,7 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
                 title.normal.textColor = Color.gray;
             EditorGUILayout.LabelField(row.Title, title);
             string kind = row.Kind == ExplorationActionKind.Battle ? "схватка" : !string.IsNullOrEmpty(row.DialogueId) ? "сцена" : "рассказчик";
-            EditorGUILayout.LabelField(PoolName(row.LocationId) + " · " + kind + (row.Required ? " · обязательная" : string.Empty) + (!row.Enabled ? " · выключена" : string.Empty), EditorStyles.miniLabel);
+            EditorGUILayout.LabelField(string.Join(", ", row.AllPools().Select(PoolName)) + " · " + kind + (row.Required ? " · обязательная" : string.Empty) + (!row.Enabled ? " · выключена" : string.Empty), EditorStyles.miniLabel);
             EditorGUILayout.EndVertical();
             EditorGUILayout.EndHorizontal();
             Rect rect = GUILayoutUtility.GetLastRect();
@@ -385,7 +385,7 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
 
             EditorGUILayout.BeginVertical("box");
             EditorGUILayout.LabelField(row.Title, new GUIStyle(EditorStyles.boldLabel) { fontSize = 14 });
-            string where = "Пул: " + PoolName(row.LocationId);
+            string where = "Пулы: " + string.Join(", ", row.AllPools().Select(PoolName));
             if (row.PlaceIds != null && row.PlaceIds.Count > 0)
                 where += " · только у: " + string.Join(", ", row.PlaceIds.Select(PlaceName));
             if (!string.IsNullOrEmpty(row.ParentId))
@@ -892,10 +892,30 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
 
             Section("Где встречается");
             List<ExplorationPoolDefinition> pools = Pools();
-            int pool = Mathf.Max(0, pools.FindIndex(item => item.Id == row.LocationId));
-            int nextPool = EditorGUILayout.Popup("Пул", pool, pools.Select(item => item.Name).ToArray());
-            if (pools.Count > 0 && pools[nextPool].Id != row.LocationId)
-                property.FindPropertyRelative("LocationId").stringValue = pools[nextPool].Id;
+            // Точка может входить сразу в несколько пулов: первый отмеченный —
+            // основной (LocationId), остальные — ExtraPoolIds.
+            EditorGUILayout.LabelField("Пулы (можно несколько)");
+            List<string> chosen = row.AllPools();
+            bool poolsChanged = false;
+            EditorGUI.indentLevel++;
+            foreach (ExplorationPoolDefinition item in pools)
+            {
+                bool on = chosen.Contains(item.Id);
+                bool nextOn = EditorGUILayout.ToggleLeft(item.Name, on);
+                if (nextOn == on)
+                    continue;
+                poolsChanged = true;
+                if (nextOn) chosen.Add(item.Id); else if (chosen.Count > 1) chosen.Remove(item.Id);
+            }
+            EditorGUI.indentLevel--;
+            if (poolsChanged)
+            {
+                property.FindPropertyRelative("LocationId").stringValue = chosen[0];
+                SerializedProperty extra = property.FindPropertyRelative("ExtraPoolIds");
+                extra.arraySize = chosen.Count - 1;
+                for (int i = 1; i < chosen.Count; i++)
+                    extra.GetArrayElementAtIndex(i - 1).stringValue = chosen[i];
+            }
             Field(property.FindPropertyRelative("Required"), "Обязательная", "Попадает в каждую партию, где подходит по месту и условиям.");
             if (!row.Required)
                 Field(property.FindPropertyRelative("Weight"), "Вес (чаще — больше)");
@@ -1011,7 +1031,7 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
 
         private void DrawRowPopup(SerializedProperty property, string label, ExplorationSituationDefinition row, string none = "—")
         {
-            List<ExplorationSituationDefinition> same = database.situations.FindAll(item => item != null && item != row && item.LocationId == row.LocationId);
+            List<ExplorationSituationDefinition> same = database.situations.FindAll(item => item != null && item != row && row.AllPools().Exists(item.InPool));
             List<string> names = new List<string> { none };
             names.AddRange(same.Select(item => item.Title));
             int index = same.FindIndex(item => item.Id == property.stringValue) + 1;
@@ -1060,7 +1080,7 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
             List<(string Id, string Name)> encounters = new List<(string, string)>();
             foreach (ExplorationSchemeDefinition scheme in database.schemes)
             {
-                if (scheme == null || !scheme.SharedPoolIds.Contains(row.LocationId))
+                if (scheme == null || !scheme.SharedPoolIds.Exists(row.InPool))
                     continue;
                 LocalLocationDefinition location = LocalLocationCatalog.Find(scheme.LocalLocationId);
                 if (location == null)
@@ -1399,7 +1419,7 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
             foreach (ExplorationPoolDefinition pool in Pools())
             {
                 bool on = poolIds.Contains(pool.Id);
-                int rows = database.situations.Count(row => row != null && row.Enabled && row.LocationId == pool.Id);
+                int rows = database.situations.Count(row => row != null && row.Enabled && row.InPool(pool.Id));
                 bool next = EditorGUILayout.ToggleLeft("Брать из пула «" + pool.Name + "» (" + rows + " точек)", on);
                 if (next == on)
                     continue;
@@ -1519,7 +1539,7 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
             {
                 SerializedProperty pool = pools.GetArrayElementAtIndex(i);
                 string id = pool.FindPropertyRelative("Id").stringValue;
-                int rows = database.situations.Count(row => row != null && row.LocationId == id);
+                int rows = database.situations.Count(row => row != null && row.InPool(id));
                 int used = database.schemes.Count(scheme => scheme != null && scheme.SharedPoolIds.Contains(id));
                 EditorGUILayout.BeginHorizontal();
                 EditorGUILayout.PropertyField(pool.FindPropertyRelative("Name"), GUIContent.none);

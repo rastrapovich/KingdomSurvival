@@ -488,6 +488,24 @@ public sealed class ExplorationServiceTests
         Assert.AreEqual(outcome.CheckFailed ? "Не поддался." : "Сняли.", outcome.ResultText);
     }
 
+    // Одна точка — в нескольких пулах: её получают виды мест любого из них.
+    [Test]
+    public void Row_InSeveralPools_ReachesEachPlaceKind()
+    {
+        Assert.AreEqual(7, ExplorationPools.Known.Length, "Отдельный пул у каждого рода места.");
+        ExplorationSituationDefinition shared = new ExplorationSituationDefinition
+        {
+            Id = "test.shared", Title = "Общая", LocationId = ExplorationPools.Cave, ExtraPoolIds = new List<string> { ExplorationPools.Burrow }
+        };
+        ExplorationCatalog.RegisterDefaultSituations(new[] { shared });
+        Assert.IsTrue(shared.InPool(ExplorationPools.Cave) && shared.InPool(ExplorationPools.Burrow) && !shared.InPool(ExplorationPools.Mine));
+        CollectionAssert.Contains(ExplorationCatalog.SituationsInPool(ExplorationPools.Burrow), shared);
+        ExplorationSchemeDefinition burrow = FreePlayCampExploration.CreateScheme();
+        burrow.SharedPoolIds = new List<string> { ExplorationPools.Burrow };
+        GameState state = AtMine(NewFreePlay());
+        CollectionAssert.Contains(ExplorationService.Candidates(state, burrow, ExplorationService.SandboxPlaceId), shared, "Норы получают общую точку.");
+    }
+
     [Test]
     public void Validator_ReportsBrokenData()
     {

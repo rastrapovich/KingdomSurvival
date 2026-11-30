@@ -88,7 +88,7 @@ public partial class PrototypeUIController
         ExplorationSchemeDefinition source = null;
         foreach (ExplorationSchemeDefinition scheme in ExplorationCatalog.Schemes)
         {
-            if (scheme != null && scheme.Id != ExplorationTestSchemeId && scheme.SharedPoolIds.Contains(row.LocationId))
+            if (scheme != null && scheme.Id != ExplorationTestSchemeId && scheme.SharedPoolIds.Exists(row.InPool))
             {
                 source = scheme;
                 break;

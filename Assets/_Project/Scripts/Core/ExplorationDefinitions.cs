@@ -79,17 +79,25 @@ public sealed class ExplorationPoolDefinition
 
 public static class ExplorationPools
 {
+    // Отдельный пул встреч у каждого рода места; одну точку можно включить
+    // сразу в несколько пулов (ExtraPoolIds у строки).
     public const string Mine = "pool.mine";
     public const string Cave = "pool.cave";
+    public const string Burrow = "pool.burrow";
     public const string Camp = "pool.camp";
+    public const string Bivouac = "pool.bivouac";
     public const string Ruins = "pool.ruins";
+    public const string Yard = "pool.yard";
 
     public static readonly (string Id, string Name)[] Known =
     {
-        (Mine, "Шахты и выработки"),
-        (Cave, "Пещеры и норы"),
-        (Camp, "Стоянки и лагеря"),
-        (Ruins, "Руины и брошенные дворы")
+        (Mine, "Шахты"),
+        (Cave, "Пещеры"),
+        (Burrow, "Норы"),
+        (Camp, "Стоянки"),
+        (Bivouac, "Лагеря"),
+        (Ruins, "Руины"),
+        (Yard, "Брошенные дворы")
     };
 
     private static List<ExplorationPoolDefinition> overrides;
@@ -215,8 +223,10 @@ public sealed class ExplorationSituationDefinition
     public string Id = string.Empty;
     public string Title = string.Empty;
     public bool Enabled = true;
-    // Пул (ExplorationPools).
+    // Основной пул (ExplorationPools) и, по желанию, ещё пулы: одна и та же
+    // точка может встречаться в шахтах и пещерах сразу.
     public string LocationId = string.Empty;
+    public List<string> ExtraPoolIds = new List<string>();
     // Обязательная: попадает в каждую партию, где подходит по местам и условиям.
     public bool Required;
     // Только у этих мест карты (пусто — у любого места с этим пулом).
@@ -277,6 +287,22 @@ public sealed class ExplorationSituationDefinition
     // Совместимость со старыми данными базы.
     public ExplorationSituationMode Mode = ExplorationSituationMode.Pool;
     public ExplorationRepeatPolicy Repeat = ExplorationRepeatPolicy.OncePerLocation;
+
+    public bool InPool(string poolId) =>
+        !string.IsNullOrEmpty(poolId) && (LocationId == poolId || (ExtraPoolIds != null && ExtraPoolIds.Contains(poolId)));
+
+    public List<string> AllPools()
+    {
+        List<string> result = new List<string>();
+        if (!string.IsNullOrEmpty(LocationId))
+            result.Add(LocationId);
+        foreach (string id in ExtraPoolIds ?? new List<string>())
+        {
+            if (!string.IsNullOrEmpty(id) && !result.Contains(id))
+                result.Add(id);
+        }
+        return result;
+    }
 
     public bool AllowsPlace(string placeId) => PlaceIds == null || PlaceIds.Count == 0 || PlaceIds.Contains(placeId);
 }
@@ -392,7 +418,7 @@ public static class ExplorationCatalog
         List<ExplorationSituationDefinition> result = new List<ExplorationSituationDefinition>();
         foreach (ExplorationSituationDefinition situation in Situations)
         {
-            if (situation != null && situation.LocationId == poolId)
+            if (situation != null && situation.InPool(poolId))
                 result.Add(situation);
         }
         return result;

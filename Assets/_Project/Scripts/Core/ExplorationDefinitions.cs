@@ -67,7 +67,8 @@ public sealed class ExplorationTextVariant
     public NarrativeConditionGroup When = new NarrativeConditionGroup();
     // Описание итога этого варианта ({item} — вещь, {gold} — сумма).
     public string Text = string.Empty;
-    // Вес при случайном выборе среди подходящих (чаще — больше; меньше 1 — как 1).
+    // Вес в розыгрыше с основным итогом (только у варианта без условия;
+    // чаще — больше; меньше 1 — как 1).
     public int Weight = 1;
     // Своё последствие варианта вместо последствия точки. Поля — как у точки.
     public bool OwnEffect;
@@ -78,15 +79,6 @@ public sealed class ExplorationTextVariant
     public int ItemCountMin = 1;
     public int ItemCountMax = 1;
     public string EffectParam = string.Empty;
-}
-
-// Как выбрать вариант итога среди подходящих по условию.
-public enum ExplorationVariantPick
-{
-    // Первый подходящий (прежнее поведение).
-    FirstMatching = 0,
-    // Случайно по весам, один раз на партию.
-    RandomByWeight = 1
 }
 
 // Общий пул: виды мест берут из него точки. Галочкой того же пула
@@ -305,9 +297,14 @@ public sealed class ExplorationSituationDefinition
     // У случайной каждая штука выбирается отдельно. 0 и меньше — как 1.
     public int ItemCountMin = 1;
     public int ItemCountMax = 1;
-    // Как выбрать вариант итога (ResultVariants): первый подходящий или
-    // случайно по весам среди подходящих.
-    public ExplorationVariantPick VariantPick = ExplorationVariantPick.FirstMatching;
+    // Вес основного итога («Итог» + «Последствие») в розыгрыше с вариантами
+    // итога без условия. Варианты с условием, когда оно выполнено, заменяют
+    // итог без розыгрыша. Меньше 1 — как 1.
+    public int ResultWeight = 1;
+
+    // Основной итог участвует в розыгрыше, только если в нём что-то есть.
+    public bool HasMainResult =>
+        !string.IsNullOrWhiteSpace(ResultText) || !string.IsNullOrWhiteSpace(SuccessText) || Effect != ExplorationEffectKind.ProgressOnly;
     public string EffectParam = string.Empty;
 
     public float FactorMin => AmountFactorMin > 0f ? AmountFactorMin : 1f;

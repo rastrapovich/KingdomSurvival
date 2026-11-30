@@ -413,34 +413,61 @@ public sealed class ExplorationServiceTests
                 Effect = ExplorationEffectKind.Money, Amount = 5, AmountFactorMin = 2f, AmountFactorMax = 1f } })));
     }
 
-    // Варианты итога «вещь / золото / ничего»: случайный выбор по весам один
-    // раз на партию; у варианта своё описание и последствие; первый
-    // подходящий — прежнее поведение.
+    // Варианты итога равноценны основному: «ничего» (основной итог), вещь и
+    // золото выпадают по весам, один раз на партию; вариант с условием, когда
+    // оно выполнено, заменяет итог; пустой основной итог не участвует.
     [Test]
-    public void Variants_RandomByWeight_WithOwnEffects()
+    public void Variants_AreEqualToMainResult_ByWeight()
     {
         ExplorationSituationDefinition row = new ExplorationSituationDefinition
         {
-            Id = "test.cache", VariantPick = ExplorationVariantPick.RandomByWeight,
+            Id = "test.cache", ResultText = "Пусто.",
             ResultVariants = new List<ExplorationTextVariant>
             {
-                new ExplorationTextVariant { Text = "Вещь: {item}.", Weight = 3, OwnEffect = true, Effect = ExplorationEffectKind.RandomItem },
-                new ExplorationTextVariant { Text = "Серебро: {gold}.", Weight = 1, OwnEffect = true, Effect = ExplorationEffectKind.Money, Amount = 5 },
-                new ExplorationTextVariant { Text = "Пусто.", Weight = 0, OwnEffect = true }
+                new ExplorationTextVariant { Text = "Вещь: {item}.", OwnEffect = true, Effect = ExplorationEffectKind.RandomItem },
+                new ExplorationTextVariant { Text = "Серебро: {gold}.", OwnEffect = true, Effect = ExplorationEffectKind.Money, Amount = 5 }
             }
         };
-        int first = 0;
-        for (int seed = 1; seed <= 500; seed++)
+        int main = 0, item = 0, money = 0;
+        for (int seed = 1; seed <= 600; seed++)
         {
             GameState s = new GameState { WorldSeed = seed };
             ExplorationTextVariant picked = ExplorationService.PickVariant(s, "k", row);
             Assert.AreSame(picked, ExplorationService.PickVariant(s, "k", row), "Бросок не меняется.");
-            if (picked == row.ResultVariants[0])
-                first++;
+            if (picked == null) main++;
+            else if (picked == row.ResultVariants[0]) item++;
+            else money++;
         }
-        Assert.That(first, Is.InRange(250, 350), "Вес 3 из 5 (вес 0 — как 1) — около 60%.");
-        row.VariantPick = ExplorationVariantPick.FirstMatching;
-        Assert.AreSame(row.ResultVariants[0], ExplorationService.PickVariant(new GameState { WorldSeed = 9 }, "k", row), "Первый подходящий.");
+        foreach (int count in new[] { main, item, money })
+            Assert.That(count, Is.InRange(150, 250), "Вес 1 у всех — поровну, около трети.");
+
+        row.ResultWeight = 4;
+        int mainHeavy = 0;
+        for (int seed = 1; seed <= 600; seed++)
+            if (ExplorationService.PickVariant(new GameState { WorldSeed = seed }, "k", row) == null)
+                mainHeavy++;
+        Assert.That(mainHeavy, Is.InRange(340, 460), "Вес основного 4 из 6 — около двух третей.");
+
+        // Вариант с условием заменяет итог без розыгрыша; пустой основной итог не выпадает.
+        GameState flagged = new GameState { WorldSeed = 3 };
+        flagged.Narrative = new NarrativeStateData();
+        flagged.Narrative.SetFlag("test.flag");
+        ExplorationSituationDefinition story = new ExplorationSituationDefinition
+        {
+            Id = "test.story",
+            ResultVariants = new List<ExplorationTextVariant>
+            {
+                new ExplorationTextVariant { Text = "С отметкой.", When = new NarrativeConditionGroup
+                {
+                    Conditions = new List<NarrativeCondition> { new NarrativeCondition { Type = NarrativeConditionType.FlagSet, StringParam = "test.flag" } }
+                } },
+                new ExplorationTextVariant { Text = "Без отметки." }
+            }
+        };
+        Assert.AreSame(story.ResultVariants[0], ExplorationService.PickVariant(flagged, "k", story));
+        for (int seed = 1; seed <= 50; seed++)
+            Assert.AreSame(story.ResultVariants[1], ExplorationService.PickVariant(new GameState { WorldSeed = seed }, "k", story),
+                "Основной итог пуст — выпадает только вариант без условия.");
 
         // В игре: только вариант «золото» — сумма, своё описание с {gold}.
         ExplorationSchemeDefinition scheme = FreePlayCampExploration.CreateScheme();
@@ -452,8 +479,7 @@ public sealed class ExplorationServiceTests
         {
             new ExplorationSituationDefinition
             {
-                Id = "test.purse", Title = "Кошель", LocationId = "pool.variants", ActionLabel = "Подобрать", ResultText = "Общий итог.",
-                VariantPick = ExplorationVariantPick.RandomByWeight,
+                Id = "test.purse", Title = "Кошель", LocationId = "pool.variants", ActionLabel = "Подобрать",
                 ResultVariants = new List<ExplorationTextVariant>
                 {
                     new ExplorationTextVariant { Text = "В кошеле {gold} зол.", OwnEffect = true, Effect = ExplorationEffectKind.Money, Amount = 7 }

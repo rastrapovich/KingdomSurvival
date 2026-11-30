@@ -557,34 +557,49 @@ public static class ExplorationService
         return string.IsNullOrWhiteSpace(text) ? row.ResultText : text;
     }
 
-    // Вариант итога: среди подходящих по условию — первый или случайный по
-    // весам (бросок по seed партии и ключу точки — загрузка не перебрасывает).
+    // Выбор итога точки. null — основной итог («Итог» + «Последствие»).
+    // 1) Вариант с условием, чьё условие выполнено (первый по порядку),
+    //    заменяет итог. 2) Иначе — розыгрыш по весам между основным итогом
+    //    (если в нём что-то есть) и вариантами без условия; бросок по seed
+    //    партии и ключу точки — загрузка не перебрасывает.
     public static ExplorationTextVariant PickVariant(GameState state, string key, ExplorationSituationDefinition row)
     {
         if (row?.ResultVariants == null)
             return null;
-        List<ExplorationTextVariant> matching = new List<ExplorationTextVariant>();
+        List<ExplorationTextVariant> pool = new List<ExplorationTextVariant>();
         foreach (ExplorationTextVariant variant in row.ResultVariants)
         {
-            if (variant != null && (!string.IsNullOrWhiteSpace(variant.Text) || variant.OwnEffect) && Check(state, variant.When))
-                matching.Add(variant);
+            if (variant == null || (string.IsNullOrWhiteSpace(variant.Text) && !variant.OwnEffect))
+                continue;
+            if (HasCondition(variant))
+            {
+                if (Check(state, variant.When))
+                    return variant;
+                continue;
+            }
+            pool.Add(variant);
         }
-        if (matching.Count == 0)
-            return null;
-        if (row.VariantPick != ExplorationVariantPick.RandomByWeight || matching.Count == 1)
-            return matching[0];
-        int total = 0;
-        foreach (ExplorationTextVariant variant in matching)
+        int mainWeight = row.HasMainResult ? Math.Max(1, row.ResultWeight) : 0;
+        int total = mainWeight;
+        foreach (ExplorationTextVariant variant in pool)
             total += Math.Max(1, variant.Weight);
+        if (pool.Count == 0 || total <= 0)
+            return null;
         int roll = (int)(SettlementService.StableHash((state?.WorldSeed ?? 0) + ":variant:" + key) % (uint)total);
-        foreach (ExplorationTextVariant variant in matching)
+        if (roll < mainWeight)
+            return null;
+        roll -= mainWeight;
+        foreach (ExplorationTextVariant variant in pool)
         {
             roll -= Math.Max(1, variant.Weight);
             if (roll < 0)
                 return variant;
         }
-        return matching[matching.Count - 1];
+        return pool[pool.Count - 1];
     }
+
+    public static bool HasCondition(ExplorationTextVariant variant) =>
+        variant?.When?.Conditions != null && variant.When.Conditions.Count > 0;
 
     // Игрок уже действовал здесь (для строки «что сделал игрок»).
     public static bool HasActed(GameState state, ExplorationSchemeDefinition scheme, ExplorationStageDefinition stage)

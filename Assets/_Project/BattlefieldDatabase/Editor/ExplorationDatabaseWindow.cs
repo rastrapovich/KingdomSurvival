@@ -438,14 +438,16 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
                     : Short(row.ResultText, 400);
             EditorGUILayout.LabelField("Итог: " + result, CardText);
             EditorGUILayout.LabelField("Последствие: " + Consequence(row), CardText);
-            if (row.ResultVariants != null && row.ResultVariants.Exists(v => v != null && v.OwnEffect))
+            List<ExplorationTextVariant> equal = EqualVariants(row);
+            if (equal.Count > 0)
             {
-                bool random = row.VariantPick == ExplorationVariantPick.RandomByWeight;
-                int total = random ? row.ResultVariants.Where(v => v != null).Sum(v => Mathf.Max(1, v.Weight)) : 0;
-                IEnumerable<string> parts = row.ResultVariants.Where(v => v != null).Select(v =>
-                    (v.OwnEffect ? Consequence(row.WithEffectOf(v)) : "как у точки") +
-                    (random && total > 0 ? " — " + Mathf.RoundToInt(100f * Mathf.Max(1, v.Weight) / total) + "%" : string.Empty));
-                EditorGUILayout.LabelField("Варианты" + (random ? " (случайно)" : string.Empty) + ": " + string.Join(" / ", parts), CardText);
+                int total = EqualTotal(row);
+                List<string> parts = new List<string>();
+                if (row.HasMainResult)
+                    parts.Add("основной: " + Consequence(row) + " — " + Percent(Mathf.Max(1, row.ResultWeight), total));
+                foreach (ExplorationTextVariant v in equal)
+                    parts.Add((v.OwnEffect ? Consequence(row.WithEffectOf(v)) : Consequence(row)) + " — " + Percent(Mathf.Max(1, v.Weight), total));
+                EditorGUILayout.LabelField("Итоги (случайно): " + string.Join(" / ", parts), CardText);
             }
             List<string> checks = new List<string>();
             if (ExplorationService.UsesCheck(row))
@@ -1144,40 +1146,56 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
             property.stringValue = encounters[next].Id;
         }
 
-        // Варианты итога: у каждого — условие, вес (при случайном выборе),
-        // описание и, по желанию, своё последствие вместо последствия точки.
-        // Пример «вещь / золото / ничего» — три варианта со случайным выбором.
+        // Равноценные варианты (без условия) — разыгрываются с основным итогом.
+        private static List<ExplorationTextVariant> EqualVariants(ExplorationSituationDefinition row) =>
+            row.ResultVariants == null ? new List<ExplorationTextVariant>()
+                : row.ResultVariants.Where(v => v != null && !ExplorationService.HasCondition(v) && (!string.IsNullOrWhiteSpace(v.Text) || v.OwnEffect)).ToList();
+
+        private static int EqualTotal(ExplorationSituationDefinition row) =>
+            (row.HasMainResult ? Mathf.Max(1, row.ResultWeight) : 0) + EqualVariants(row).Sum(v => Mathf.Max(1, v.Weight));
+
+        private static string Percent(int weight, int total) => total > 0 ? Mathf.RoundToInt(100f * weight / total) + "%" : "—";
+
+        // Варианты итога равноценны основному итогу: варианты без условия
+        // разыгрываются вместе с ним по весам (один раз на партию); вариант с
+        // условием, когда оно выполнено, заменяет итог без розыгрыша.
+        // «Вещь / золото / ничего» — основной итог и два варианта.
         private void DrawVariants(SerializedProperty property, ExplorationSituationDefinition row)
         {
             SerializedProperty variants = property.FindPropertyRelative("ResultVariants");
+            int total = EqualTotal(row);
+            bool hasEqual = EqualVariants(row).Count > 0;
+            if (hasEqual)
+            {
+                EditorGUILayout.BeginHorizontal();
+                EditorGUILayout.LabelField("Основной итог (выше): вес", GUILayout.Width(EditorGUIUtility.labelWidth));
+                SerializedProperty mainWeight = property.FindPropertyRelative("ResultWeight");
+                mainWeight.intValue = Mathf.Max(1, EditorGUILayout.IntField(mainWeight.intValue, GUILayout.Width(50f)));
+                EditorGUILayout.LabelField(row.HasMainResult ? Percent(Mathf.Max(1, row.ResultWeight), total) : "пусто — не выпадает", GUILayout.Width(140f));
+                EditorGUILayout.EndHorizontal();
+            }
             Section("Варианты итога");
-            SerializedProperty pick = property.FindPropertyRelative("VariantPick");
-            pick.enumValueIndex = EditorGUILayout.Popup("Как выбирать", pick.enumValueIndex,
-                new[] { "Первый подходящий по условию", "Случайно по весам (один раз на партию)" });
-            bool random = pick.enumValueIndex == (int)ExplorationVariantPick.RandomByWeight;
-            int total = 0;
-            if (random && row.ResultVariants != null)
-                total = row.ResultVariants.Where(v => v != null).Sum(v => Mathf.Max(1, v.Weight));
-            EditorGUILayout.HelpBox(random
-                ? "Выпадает один вариант среди подходящих по условию, чаще — с большим весом; процент — если условия у всех выполнены. " +
-                  "Пример: «вещь», «золото», «ничего» — три варианта со своими последствиями."
-                : "Берётся первый вариант, чьё условие выполнено (пустое условие — всегда). Нет подходящего — «Итог» и последствие точки.",
-                MessageType.None);
+            EditorGUILayout.HelpBox("Вариант без условия равноценен основному итогу: выпадает один из них по весам, один раз на партию " +
+                "(вес 1 у всех — поровну). Вариант с условием, когда оно выполнено, заменяет итог. " +
+                "Пример «вещь / золото / ничего»: основной итог — ничего, вариант — случайная вещь пула, вариант — деньги.", MessageType.None);
             for (int i = 0; i < variants.arraySize; i++)
             {
                 SerializedProperty variant = variants.GetArrayElementAtIndex(i);
                 ExplorationTextVariant data = row.ResultVariants != null && i < row.ResultVariants.Count ? row.ResultVariants[i] : null;
+                bool conditional = data != null && ExplorationService.HasCondition(data);
                 EditorGUILayout.BeginVertical("box");
                 EditorGUILayout.BeginHorizontal();
                 EditorGUILayout.LabelField("Вариант " + (i + 1), EditorStyles.boldLabel, GUILayout.Width(90f));
-                if (random)
+                if (!conditional)
                 {
                     SerializedProperty weight = variant.FindPropertyRelative("Weight");
                     EditorGUILayout.LabelField("вес", GUILayout.Width(28f));
                     weight.intValue = Mathf.Max(1, EditorGUILayout.IntField(weight.intValue, GUILayout.Width(50f)));
-                    if (total > 0 && data != null)
-                        EditorGUILayout.LabelField(Mathf.RoundToInt(100f * Mathf.Max(1, data.Weight) / total) + "%", GUILayout.Width(44f));
+                    if (data != null)
+                        EditorGUILayout.LabelField(Percent(Mathf.Max(1, data.Weight), total), GUILayout.Width(44f));
                 }
+                else
+                    EditorGUILayout.LabelField("по условию — заменяет итог", GUILayout.Width(180f));
                 GUILayout.FlexibleSpace();
                 bool remove = GUILayout.Button("Убрать", GUILayout.Width(70f));
                 EditorGUILayout.EndHorizontal();
@@ -1209,7 +1227,7 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
                 SerializedProperty added = variants.GetArrayElementAtIndex(variants.arraySize - 1);
                 added.FindPropertyRelative("Text").stringValue = string.Empty;
                 added.FindPropertyRelative("Weight").intValue = 1;
-                added.FindPropertyRelative("OwnEffect").boolValue = false;
+                added.FindPropertyRelative("OwnEffect").boolValue = true;
                 added.FindPropertyRelative("Effect").enumValueIndex = (int)ExplorationEffectKind.ProgressOnly;
                 added.FindPropertyRelative("Amount").intValue = 0;
                 added.FindPropertyRelative("AmountFactorMin").floatValue = 1f;

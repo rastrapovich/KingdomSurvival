@@ -180,8 +180,19 @@ public partial class PrototypeUIController
                 return;
             }
         }
-        // Сцена закончилась и закрыла окно — окно снова показывает место.
-        if (!dialogue && (!textPanelShown || narrativeDialogueOverlay == null ||
+        // Сцена закрылась без итога (вышли из разговора) — начатое действие
+        // снимается, иначе кнопки остались бы заблокированы. Точка открыта,
+        // действие можно начать снова.
+        if (!dialogue && !HasBlockingModalWork() && textDeferredOutcome == null && !textBattleLaunchRequested)
+        {
+            LocalExplorationStateData data = gameState.LocalExploration;
+            if (!string.IsNullOrEmpty(data.TextPendingStageId))
+                ExplorationService.CancelPending(gameState);
+            if (!string.IsNullOrEmpty(data.TextBattleStageId))
+                ExplorationService.CancelBattle(gameState);
+        }
+        // Сцена или событие закрыли окно — окно снова показывает место.
+        if (!dialogue && !HasBlockingModalWork() && (!textPanelShown || narrativeDialogueOverlay == null ||
                           narrativeDialogueOverlay.style.display == DisplayStyle.None ||
                           narrativeHistoryContainer?.Q(TextPanelContentName) == null))
             RefreshTextExploration();
@@ -706,8 +717,10 @@ public partial class PrototypeUIController
         if (!IsTextExplorationOpen || gameState?.LocalExploration == null)
             return;
         RefreshTextNodes();
-        if (!IsNarrativeDialogueActive && !textBattleHosting)
+        if (!IsNarrativeDialogueActive && !textBattleHosting && !HasBlockingModalWork())
             RenderTextPanel();
+        else if (HasBlockingModalWork())
+            textPanelShown = false;
         LayoutTextArt();
     }
 
@@ -738,6 +751,8 @@ public partial class PrototypeUIController
         }
         if (narrativePortrait != null)
         {
+            // Портрет прошлой сцены (отдельный слой поверх рамки) — убрать.
+            UILayoutRuntimeApplier.ClearDynamicImage(narrativePortrait);
             narrativePortrait.style.backgroundImage = picture != null ? new StyleBackground(picture)
                 : narrator != null ? new StyleBackground(narrator) : new StyleBackground((Texture2D)null);
             narrativePortrait.style.unityBackgroundScaleMode = ScaleMode.ScaleAndCrop;
@@ -918,8 +933,9 @@ public partial class PrototypeUIController
                 hint = hint != null ? check + " · " + hint : check;
             }
             AddTextChoice("exploration-attempt", ExplorationService.ActionLabel(row), hint, () => OnTextAttemptClicked(stageId))?.SetEnabled(!pending);
-            AddTextChoice("exploration-skip", string.IsNullOrWhiteSpace(row.SkipLabel) ? "Пойти дальше" : row.SkipLabel, null,
-                () => OnTextSkipClicked(stageId))?.SetEnabled(!pending);
+            if (!(ExplorationService.FindRecord(gameState, textScheme, stageId)?.Skipped ?? false))
+                AddTextChoice("exploration-skip", string.IsNullOrWhiteSpace(row.SkipLabel) ? "Пойти дальше" : row.SkipLabel, null,
+                    () => OnTextSkipClicked(stageId))?.SetEnabled(!pending);
         }
         else if (ExplorationService.CanRepeat(gameState, textScheme, stage))
             AddTextChoice("exploration-repeat", ExplorationService.ActionLabel(row), CostText(minutes), () => OnTextAttemptClicked(stageId))?.SetEnabled(!pending);

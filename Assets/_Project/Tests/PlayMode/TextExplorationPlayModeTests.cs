@@ -213,9 +213,13 @@ public sealed class TextExplorationPlayModeTests
         Assert.AreEqual(hours + 0.25, Hours(campaign), 1e-4, "Цена — ровно 15 минут.");
         Assert.AreEqual("Отвалы", StageTitle(root));
         StringAssert.Contains("Перебрать отвалы", root.Q<Label>("text-exploration-player").text, "Что сделал отряд.");
+        Assert.IsNull(root.Q("narrative-dialogue-portrait").Q("__ui-layout-dynamic-image"), "Портрет сцены не остаётся в окне рассказчика.");
         Assert.IsNotNull(root.Q<Label>("text-exploration-result"), "Итог показан.");
         Assert.IsNull(root.Q("exploration-explore"), "Сделанное в кнопки не попадает.");
         Assert.AreEqual(Percent(campaign, scheme.Id), root.Q<Label>("text-exploration-progress-value").text);
+
+        // Событие похода в том же окне не затирается экраном места.
+        Assert.IsFalse((bool)Invoke(main, "HasBlockingModalWork"), "После сцены ничего не висит.");
 
         // Кольцо выбора крутится, центр стоит.
         VisualElement ring = root.Q<Button>("exploration-node-" + dumps.Id).Q("exploration-node-ring");

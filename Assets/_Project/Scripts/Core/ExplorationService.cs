@@ -666,7 +666,8 @@ public static class ExplorationService
         return true;
     }
 
-    // «Пойти дальше»: точка пройдена без попытки и без последствия.
+    // «Пойти дальше»: отряд проходит мимо без попытки и без последствия;
+    // точка остаётся открытой — к ней можно вернуться и попробовать.
     public static ExplorationOutcome Skip(GameState state, string stageId)
     {
         ExplorationSchemeDefinition scheme = ActiveScheme(state);
@@ -676,10 +677,9 @@ public static class ExplorationService
         ExplorationSituationDefinition row = RowAt(state, scheme, stage);
         ExplorationRecordData record = Record(state, scheme, stage.Id);
         record.Skipped = true;
-        record.Completed = true;
         record.Count++;
         record.ResultText = string.IsNullOrWhiteSpace(row.SkipText) ? "Вы не стали задерживаться и пошли дальше." : row.SkipText;
-        return new ExplorationOutcome { StageId = stage.Id, SituationId = row.Id, ResultText = record.ResultText, StageCompletedNow = true };
+        return new ExplorationOutcome { StageId = stage.Id, SituationId = row.Id, ResultText = record.ResultText };
     }
 
     public static void CancelPending(GameState state)
@@ -725,7 +725,7 @@ public static class ExplorationService
         {
             StageId = stage.Id,
             SituationId = row.Id,
-            Minutes = record.Count > 0 || record.Completed ? Minutes(scheme, row) : Math.Max(0, row.Minutes)
+            Minutes = record.Completed ? Minutes(scheme, row) : Math.Max(0, row.Minutes)
         };
         bool success = ResolveCheck(state, scheme, row, outcome);
         string text;
@@ -747,6 +747,7 @@ public static class ExplorationService
         record.Explored = true;
         record.Count++;
         record.Completed = true;
+        record.Skipped = false;
         record.ResultText = outcome.ResultText;
         record.CheckText = outcome.CheckText;
         outcome.StageCompletedNow = !wasCompleted;

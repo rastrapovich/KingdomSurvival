@@ -434,18 +434,23 @@ public sealed class ExplorationServiceTests
         Assert.IsFalse(ExplorationService.Explore(state, slot.Id, out _, out _), "Вторая попытка не даётся.");
         Assert.IsFalse(ExplorationService.Attempt(state, slot.Id, out _, out _));
 
-        // Отказ: точка пройдена без проверки и без вещи.
+        // «Пойти дальше»: без проверки и без вещи, но к точке можно вернуться.
         GameState other = AtMine(NewFreePlay(77));
         ExplorationService.Enter(other, scheme, out _, true);
         ExplorationStageDefinition point = Picked(other, scheme).Single();
         int items = ItemService.Get(other).Items.Count;
         ExplorationService.Explore(other, point.Id, out _, out _);
-        ExplorationOutcome skip = ExplorationService.Skip(other, point.Id);
-        Assert.IsNotNull(skip);
+        Assert.IsNotNull(ExplorationService.Skip(other, point.Id));
         Assert.IsTrue(ExplorationService.FindRecord(other, scheme, point.Id).Skipped);
-        Assert.AreEqual(ExplorationStageStatus.Completed, ExplorationService.StageStatus(other, scheme, point));
         Assert.AreEqual(items, ItemService.Get(other).Items.Count);
         Assert.IsTrue(string.IsNullOrEmpty(ExplorationService.FindRecord(other, scheme, point.Id).CheckText), "Без проверки.");
+        Assert.AreEqual(ExplorationStageStatus.Available, ExplorationService.StageStatus(other, scheme, point), "Точка остаётся открытой.");
+        Assert.AreEqual(0f, ExplorationService.Progress(other, scheme), "Мимо — не пройдено.");
+        Assert.IsTrue(ExplorationService.Attempt(other, point.Id, out _, out string again), again);
+        ExplorationOutcome later = ExplorationService.CompletePending(other);
+        Assert.IsTrue(later.StageCompletedNow, "Вернулись и попробовали.");
+        Assert.IsFalse(ExplorationService.FindRecord(other, scheme, point.Id).Skipped);
+        StringAssert.StartsWith("Проверка: ", later.CheckText);
     }
 
     [Test]

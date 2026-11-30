@@ -314,6 +314,7 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
             EditorGUILayout.BeginHorizontal(box, GUILayout.Height(44f));
             Rect thumb = GUILayoutUtility.GetRect(58f, 38f, GUILayout.Width(58f), GUILayout.Height(38f));
             Texture2D picture = database.PictureOf(row.Id);
+            HandlePictureDrop(thumb, row.Id);
             if (picture != null)
                 GUI.DrawTexture(thumb, picture, ScaleMode.ScaleAndCrop);
             else
@@ -328,6 +329,7 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
             EditorGUILayout.EndVertical();
             EditorGUILayout.EndHorizontal();
             Rect rect = GUILayoutUtility.GetLastRect();
+            HandlePictureDrop(rect, row.Id);
             if (Event.current.type == EventType.MouseDown && rect.Contains(Event.current.mousePosition))
             {
                 selectedRow = index;
@@ -348,8 +350,9 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
             else
             {
                 EditorGUI.DrawRect(image, new Color(0.18f, 0.17f, 0.15f));
-                GUI.Label(image, "Картинки нет — выберите ниже", new GUIStyle(EditorStyles.centeredGreyMiniLabel) { alignment = TextAnchor.MiddleCenter });
+                GUI.Label(image, "Перетащите сюда картинку — из проекта или из папки на диске", new GUIStyle(EditorStyles.centeredGreyMiniLabel) { alignment = TextAnchor.MiddleCenter, wordWrap = true });
             }
+            HandlePictureDrop(image, row.Id);
             Texture2D next = (Texture2D)EditorGUILayout.ObjectField("Картинка места", picture, typeof(Texture2D), false);
             if (next != picture)
             {
@@ -378,6 +381,9 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
             EditorGUILayout.LabelField("Итог: " + result, CardText);
             EditorGUILayout.LabelField("Последствие: " + Consequence(row), CardText);
             List<string> checks = new List<string>();
+            if (ExplorationService.UsesCheck(row))
+                checks.Add(ExplorationService.CheckName(row) + ", сложность " + row.CheckDifficulty + " (" + DifficultyName(row.CheckDifficulty) +
+                           "); провал: " + Short(string.IsNullOrWhiteSpace(row.FailureText) ? "«Не вышло.»" : row.FailureText, 120));
             if (!string.IsNullOrEmpty(row.DialogueId))
                 checks.Add("сцена «" + DialogueTitle(row.DialogueId) + "»");
             if (row.Conditions?.Conditions?.Count > 0)
@@ -388,6 +394,123 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
                 checks.Add("можно повторять, пока не получится");
             EditorGUILayout.LabelField("Проверки: " + (checks.Count > 0 ? string.Join("; ", checks) : "нет"), CardText);
             EditorGUILayout.EndVertical();
+        }
+
+        // Картинка перетаскиванием: из окна проекта (текстура или спрайт) или
+        // файлом с диска — тогда он копируется в проект и импортируется.
+        private const string PictureFolder = "Assets/_Project/BattlefieldDatabase/ExplorationPictures";
+
+        private void HandlePictureDrop(Rect rect, string rowId)
+        {
+            Event current = Event.current;
+            if ((current.type != EventType.DragUpdated && current.type != EventType.DragPerform) || !rect.Contains(current.mousePosition))
+                return;
+            Texture2D texture = DraggedTexture(false);
+            bool externalFile = texture == null && DragAndDrop.paths.Any(IsImageFile);
+            if (texture == null && !externalFile)
+                return;
+            DragAndDrop.visualMode = DragAndDropVisualMode.Copy;
+            if (current.type == EventType.DragPerform)
+            {
+                DragAndDrop.AcceptDrag();
+                texture = DraggedTexture(true);
+                if (texture != null)
+                {
+                    Undo.RecordObject(database, "Картинка точки");
+                    database.SetPicture(rowId, texture);
+                    EditorUtility.SetDirty(database);
+                    serialized.Update();
+                    Repaint();
+                }
+            }
+            current.Use();
+        }
+
+        private static Texture2D DraggedTexture(bool importFiles)
+        {
+            foreach (Object dragged in DragAndDrop.objectReferences)
+            {
+                if (dragged is Texture2D texture)
+                    return texture;
+                if (dragged is Sprite sprite)
+                    return sprite.texture;
+            }
+            if (!importFiles)
+                return null;
+            foreach (string path in DragAndDrop.paths)
+            {
+                if (!IsImageFile(path))
+                    continue;
+                string projectPath = path.Replace('\\', '/');
+                if (!projectPath.StartsWith("Assets/"))
+                {
+                    System.IO.Directory.CreateDirectory(PictureFolder);
+                    projectPath = AssetDatabase.GenerateUniqueAssetPath(PictureFolder + "/" + System.IO.Path.GetFileName(path));
+                    System.IO.File.Copy(path, projectPath);
+                    AssetDatabase.ImportAsset(projectPath);
+                }
+                Texture2D imported = AssetDatabase.LoadAssetAtPath<Texture2D>(projectPath);
+                if (imported != null)
+                    return imported;
+            }
+            return null;
+        }
+
+        private static readonly int[] DifficultyValues = { 9, 11, 13, 15, 17, 19, 21, 23 };
+        private static readonly string[] DifficultyNames = { "очевидно", "просто", "обычно", "требовательно", "трудно", "очень трудно", "исключительно", "легендарно" };
+
+        private static string DifficultyName(int value)
+        {
+            int index = System.Array.IndexOf(DifficultyValues, value);
+            return index >= 0 ? DifficultyNames[index] : "своя";
+        }
+
+        private static List<(string Id, string Name)> CompetencyChoices()
+        {
+            List<(string, string)> result = new List<(string, string)> { (string.Empty, "без компетенции") };
+            foreach (System.Reflection.FieldInfo field in typeof(NarrativeCompetencyIds).GetFields(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static))
+            {
+                if (field.IsLiteral && field.FieldType == typeof(string))
+                {
+                    string id = (string)field.GetRawConstantValue();
+                    result.Add((id, NarrativeCompetencyLabels.GetLabel(id)));
+                }
+            }
+            return result;
+        }
+
+        private void DrawCheckEditor(SerializedProperty property, ExplorationSituationDefinition row)
+        {
+            Section("Проверка героя");
+            if (row.Kind == ExplorationActionKind.Battle || !string.IsNullOrEmpty(row.DialogueId))
+            {
+                EditorGUILayout.HelpBox("У схватки и у точки со сценой проверку задаёт сама сцена или бой.", MessageType.None);
+                return;
+            }
+            SerializedProperty has = property.FindPropertyRelative("HasCheck");
+            has.boolValue = EditorGUILayout.ToggleLeft("Проверять героя при осмотре", has.boolValue);
+            if (!has.boolValue)
+                return;
+            EditorGUI.indentLevel++;
+            HeroQuality[] qualities = (HeroQuality[])System.Enum.GetValues(typeof(HeroQuality));
+            SerializedProperty quality = property.FindPropertyRelative("CheckQuality");
+            int qualityIndex = Mathf.Max(0, System.Array.IndexOf(qualities, row.CheckQuality));
+            quality.enumValueIndex = (int)qualities[EditorGUILayout.Popup("Качество", qualityIndex, qualities.Select(NarrativeQualityLabels.GetLabel).ToArray())];
+
+            List<(string Id, string Name)> competencies = CompetencyChoices();
+            SerializedProperty competency = property.FindPropertyRelative("CheckCompetencyId");
+            int competencyIndex = Mathf.Max(0, competencies.FindIndex(item => item.Id == competency.stringValue));
+            competency.stringValue = competencies[EditorGUILayout.Popup("Компетенция", competencyIndex, competencies.Select(item => item.Name).ToArray())].Id;
+
+            SerializedProperty difficulty = property.FindPropertyRelative("CheckDifficulty");
+            int difficultyIndex = System.Array.IndexOf(DifficultyValues, difficulty.intValue);
+            if (difficultyIndex < 0)
+                difficultyIndex = 2;
+            difficulty.intValue = DifficultyValues[EditorGUILayout.Popup("Сложность", difficultyIndex,
+                DifficultyValues.Select((value, i) => value + " — " + DifficultyNames[i]).ToArray())];
+            EditorGUILayout.LabelField("Успех: «Итог» и последствие (вещь, деньги…). Провал: текст ниже, последствия нет.", EditorStyles.wordWrappedMiniLabel);
+            TextArea(property.FindPropertyRelative("FailureText"), "Итог при провале", 2);
+            EditorGUI.indentLevel--;
         }
 
         private void AddRow(ExplorationSituationDefinition source)
@@ -466,6 +589,8 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
                         break;
                 }
             }
+            DrawCheckEditor(property, row);
+            Section("Цена и учёт");
             Field(property.FindPropertyRelative("Minutes"), "Цена, мин (−1 — как у вида места)");
             Field(property.FindPropertyRelative("CountsForProgress"), "Входит в «Исследовано»");
 

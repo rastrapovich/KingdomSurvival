@@ -378,6 +378,48 @@ public sealed class ExplorationServiceTests
         }
     }
 
+    // Проверка героя у точки: успех — вещь и итог, провал — свой итог без вещи;
+    // строка проверки показывается, повтор не перебрасывает.
+    [Test]
+    public void Check_DecidesItem_OncePerPoint()
+    {
+        ExplorationSchemeDefinition scheme = FreePlayCampExploration.CreateScheme();
+        scheme.Id = "test.check";
+        scheme.SharedPoolIds = new List<string> { "pool.check" };
+        scheme.PoolPointsMin = 1;
+        scheme.PoolPointsMax = 1;
+        ExplorationCatalog.RegisterDefault(scheme, new List<ExplorationSituationDefinition>
+        {
+            new ExplorationSituationDefinition
+            {
+                Id = "test.rope", Title = "Верёвка на сосне", LocationId = "pool.check", ActionLabel = "Снять верёвку",
+                ResultText = "Верёвка ваша.", FailureText = "Узел не поддался.",
+                Effect = ExplorationEffectKind.Item, EffectParam = ItemCatalog.RopeWithHooks,
+                HasCheck = true, CheckQuality = HeroQuality.Dexterity, CheckCompetencyId = NarrativeCompetencyIds.Craft, CheckDifficulty = 13
+            }
+        });
+        CollectionAssert.IsEmpty(ExplorationValidator.ValidateSituations(ExplorationCatalog.SituationsInPool("pool.check")));
+        GameState state = AtMine(NewFreePlay());
+        ExplorationService.Enter(state, scheme, out _, true);
+        ExplorationStageDefinition slot = Picked(state, scheme).Single();
+        int before = ItemService.Get(state).Items.Count;
+        ExplorationOutcome outcome = Explore(state, slot);
+        StringAssert.StartsWith("Проверка: ", outcome.CheckText);
+        StringAssert.Contains("против 13", outcome.CheckText);
+        if (outcome.CheckFailed)
+        {
+            Assert.AreEqual("Узел не поддался.", outcome.ResultText);
+            Assert.AreEqual(before, ItemService.Get(state).Items.Count, "Провал — без вещи.");
+        }
+        else
+        {
+            Assert.AreEqual("Верёвка ваша.", outcome.ResultText);
+            Assert.AreEqual(before + 1, ItemService.Get(state).Items.Count, "Успех — вещь.");
+        }
+        Assert.AreEqual(outcome.CheckText, ExplorationService.FindRecord(state, scheme, slot.Id).CheckText, "Строка проверки сохранена.");
+        Assert.IsFalse(ExplorationService.Explore(state, slot.Id, out _, out _), "Вторая попытка не даётся.");
+    }
+
     [Test]
     public void Validator_ReportsBrokenData()
     {

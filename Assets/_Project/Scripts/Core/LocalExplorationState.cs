@@ -64,6 +64,8 @@ public sealed class ExplorationRecordData
     // Действие: ID ситуации фиксируется, как только итог может стать известен.
     public string SituationId = string.Empty;
     public string ResultText = string.Empty;
+    // Строка проверки героя (что проверяли, кости, итог) для окна рассказчика.
+    public string CheckText = string.Empty;
     public int Count;
 }
 

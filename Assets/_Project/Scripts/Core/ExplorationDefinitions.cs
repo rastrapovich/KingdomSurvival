@@ -230,6 +230,14 @@ public sealed class ExplorationSituationDefinition
     public string ActionLabel = string.Empty;
     public string ResultText = string.Empty;
     public List<ExplorationTextVariant> ResultVariants = new List<ExplorationTextVariant>();
+    // Проверка героя при осмотре (одна попытка, обычная математика проверок:
+    // 2к6 + качество + компетенция против сложности). Успех — итог и
+    // последствие строки; провал — свой итог без последствия.
+    public bool HasCheck;
+    public HeroQuality CheckQuality = HeroQuality.Judgment;
+    public string CheckCompetencyId = string.Empty;
+    public int CheckDifficulty = NarrativeDifficulty.Ordinary;
+    public string FailureText = string.Empty;
     // Сцена Базы диалогов вместо текста рассказчика; итог — после неё.
     public string DialogueId = string.Empty;
     // -1 — цена вида.

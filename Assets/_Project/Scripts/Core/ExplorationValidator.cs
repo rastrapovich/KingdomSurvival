@@ -89,6 +89,13 @@ public static class ExplorationValidator
                 errors.Add(at + "у последствия не указано, что именно.");
             if (!string.IsNullOrEmpty(situation.DialogueId) && dialogueExists != null && !dialogueExists(situation.DialogueId))
                 errors.Add(at + "нет сцены " + situation.DialogueId + ".");
+            if (situation.HasCheck)
+            {
+                if (!NarrativeDifficulty.IsInValidRange(situation.CheckDifficulty))
+                    errors.Add(at + "сложность проверки вне " + NarrativeDifficulty.MinDifficulty + "–" + NarrativeDifficulty.MaxDifficulty + ".");
+                if (situation.Kind == ExplorationActionKind.Battle || !string.IsNullOrEmpty(situation.DialogueId))
+                    errors.Add(at + "проверка работает только у точки рассказчика (у сцены и схватки — свои).");
+            }
             if (situation.Kind == ExplorationActionKind.Battle && string.IsNullOrWhiteSpace(situation.EncounterId))
                 errors.Add(at + "схватка без столкновения.");
             if (!string.IsNullOrEmpty(situation.ParentId))

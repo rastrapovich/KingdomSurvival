@@ -23,6 +23,9 @@ public sealed class ExplorationOutcome
     public bool StageCompletedNow;
     // Случайная находка (RandomItem): название вещи для текста итога.
     public string ItemName = string.Empty;
+    // Проверка героя: строка для окна и её исход.
+    public string CheckText = string.Empty;
+    public bool CheckFailed;
     public List<string> Reports = new List<string>();
 }
 
@@ -685,11 +688,18 @@ public static class ExplorationService
             SituationId = row.Id,
             Minutes = record.Count > 0 ? Minutes(scheme, row) : DisplayedMinutes(state, scheme, stage)
         };
-        ApplyEffect(state, scheme, stage, row, outcome);
-        string text = FirstVariant(state, row.ResultVariants);
-        if (string.IsNullOrWhiteSpace(text))
-            text = row.ResultText;
-        if (row.Effect == ExplorationEffectKind.RandomItem)
+        bool success = ResolveCheck(state, scheme, row, outcome);
+        string text;
+        if (success)
+        {
+            ApplyEffect(state, scheme, stage, row, outcome);
+            text = FirstVariant(state, row.ResultVariants);
+            if (string.IsNullOrWhiteSpace(text))
+                text = row.ResultText;
+        }
+        else
+            text = string.IsNullOrWhiteSpace(row.FailureText) ? "Не вышло." : row.FailureText;
+        if (success && row.Effect == ExplorationEffectKind.RandomItem)
             text = string.IsNullOrEmpty(outcome.ItemName) ? scheme.EmptyResultText : (text ?? string.Empty).Replace("{item}", outcome.ItemName);
         if (string.IsNullOrWhiteSpace(text))
             text = scheme.EmptyResultText;
@@ -699,9 +709,53 @@ public static class ExplorationService
         record.Count++;
         record.Completed = true;
         record.ResultText = outcome.ResultText;
+        record.CheckText = outcome.CheckText;
         outcome.StageCompletedNow = !wasCompleted;
         return outcome;
     }
+
+    public static bool UsesCheck(ExplorationSituationDefinition row) =>
+        row != null && row.HasCheck && !IsBattle(row) && string.IsNullOrEmpty(row.DialogueId);
+
+    public static NarrativeCheckSpec CheckSpec(GameState state, ExplorationSchemeDefinition scheme, ExplorationSituationDefinition row) =>
+        new NarrativeCheckSpec
+        {
+            CheckId = RecordKeyPrefix + PlaceKey(state, scheme) + "." + row.Id + ".check",
+            Kind = NarrativeCheckKind.ActiveDecisive,
+            Quality = row.CheckQuality,
+            CompetencyId = row.CheckCompetencyId ?? string.Empty,
+            Difficulty = row.CheckDifficulty
+        };
+
+    // Проверка героя той же математикой, что в диалогах (одна попытка на
+    // точку: повтор, загрузка и выход её не перебрасывают). Нет проверки —
+    // успех.
+    private static bool ResolveCheck(GameState state, ExplorationSchemeDefinition scheme, ExplorationSituationDefinition row, ExplorationOutcome outcome)
+    {
+        if (!UsesCheck(row) || state == null)
+            return true;
+        if (state.Narrative == null)
+            state.Narrative = new NarrativeStateData();
+        NarrativeCheckAttempt attempt = NarrativeCheckResolver.TryResolveActive(CheckSpec(state, scheme, row), Context(state), state.WorldSeed);
+        NarrativeCheckResult result = attempt?.Result;
+        if (result == null)
+            return true;
+        outcome.CheckText = CheckLine(row, result);
+        outcome.CheckFailed = !result.Success;
+        return result.Success;
+    }
+
+    public static string CheckName(ExplorationSituationDefinition row)
+    {
+        string name = NarrativeQualityLabels.GetLabel(row.CheckQuality);
+        if (!string.IsNullOrEmpty(row.CheckCompetencyId))
+            name += " + " + NarrativeCompetencyLabels.GetLabel(row.CheckCompetencyId);
+        return name;
+    }
+
+    public static string CheckLine(ExplorationSituationDefinition row, NarrativeCheckResult result) =>
+        "Проверка: " + CheckName(row) + " — " + result.DieOne + " + " + result.DieTwo + " на костях, итог " + result.Total +
+        " против " + result.Difficulty + ": " + (result.Success ? "успех" : "провал") + ".";
 
     public static string EffectKey(GameState state, ExplorationSchemeDefinition scheme, ExplorationSituationDefinition row) =>
         RecordKeyPrefix + PlaceKey(state, scheme) + "." + row.Id;

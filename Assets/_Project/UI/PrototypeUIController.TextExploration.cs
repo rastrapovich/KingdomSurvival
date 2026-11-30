@@ -756,6 +756,7 @@ public partial class PrototypeUIController
             if (ExplorationService.HasActed(gameState, textScheme, stage))
             {
                 content.Add(PanelLabel("text-exploration-player", "— " + ExplorationService.ActionLabel(row), "narrative-dialogue-history-player"));
+                AddPanelText(content, "text-exploration-check", ExplorationService.FindRecord(gameState, textScheme, stage.Id)?.CheckText, "narrative-dialogue-history-check-result");
                 AddPanelText(content, "text-exploration-result", ExplorationService.StageResultText(gameState, textScheme, stage), "text-exploration-result");
             }
             if (ExplorationService.IsBattleAvailable(gameState, textScheme, stage))

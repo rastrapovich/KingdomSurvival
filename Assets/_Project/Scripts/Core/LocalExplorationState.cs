@@ -66,6 +66,8 @@ public sealed class ExplorationRecordData
     public string ResultText = string.Empty;
     // Строка проверки героя (что проверяли, кости, итог) для окна рассказчика.
     public string CheckText = string.Empty;
+    // Игрок не стал пробовать («Пойти дальше»).
+    public bool Skipped;
     public int Count;
 }
 

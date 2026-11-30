@@ -403,7 +403,15 @@ public sealed class ExplorationServiceTests
         ExplorationService.Enter(state, scheme, out _, true);
         ExplorationStageDefinition slot = Picked(state, scheme).Single();
         int before = ItemService.Get(state).Items.Count;
-        ExplorationOutcome outcome = Explore(state, slot);
+        // Сначала — описание и выбор: попробовать или пойти дальше.
+        Assert.IsTrue(ExplorationService.Explore(state, slot.Id, out ExplorationActionPlan plan, out string why), why);
+        Assert.IsTrue(plan.RevealOnly, "«Исследовать» только открывает точку.");
+        Assert.AreEqual(before, ItemService.Get(state).Items.Count, "До решения проверки нет.");
+        Assert.IsTrue(ExplorationService.CanAttempt(state, scheme, slot));
+        Assert.AreEqual(ExplorationStageStatus.Available, ExplorationService.StageStatus(state, scheme, slot));
+        Assert.That(ExplorationService.CheckChance(state, scheme, ExplorationService.RowAt(state, scheme, slot)), Is.InRange(0.0, 1.0));
+        Assert.IsTrue(ExplorationService.Attempt(state, slot.Id, out string reason), reason);
+        ExplorationOutcome outcome = ExplorationService.CompletePending(state);
         StringAssert.StartsWith("Проверка: ", outcome.CheckText);
         StringAssert.Contains("против 13", outcome.CheckText);
         if (outcome.CheckFailed)
@@ -418,6 +426,20 @@ public sealed class ExplorationServiceTests
         }
         Assert.AreEqual(outcome.CheckText, ExplorationService.FindRecord(state, scheme, slot.Id).CheckText, "Строка проверки сохранена.");
         Assert.IsFalse(ExplorationService.Explore(state, slot.Id, out _, out _), "Вторая попытка не даётся.");
+        Assert.IsFalse(ExplorationService.Attempt(state, slot.Id, out _));
+
+        // Отказ: точка пройдена без проверки и без вещи.
+        GameState other = AtMine(NewFreePlay(77));
+        ExplorationService.Enter(other, scheme, out _, true);
+        ExplorationStageDefinition point = Picked(other, scheme).Single();
+        int items = ItemService.Get(other).Items.Count;
+        ExplorationService.Explore(other, point.Id, out _, out _);
+        ExplorationOutcome skip = ExplorationService.Skip(other, point.Id);
+        Assert.IsNotNull(skip);
+        Assert.IsTrue(ExplorationService.FindRecord(other, scheme, point.Id).Skipped);
+        Assert.AreEqual(ExplorationStageStatus.Completed, ExplorationService.StageStatus(other, scheme, point));
+        Assert.AreEqual(items, ItemService.Get(other).Items.Count);
+        Assert.IsTrue(string.IsNullOrEmpty(ExplorationService.FindRecord(other, scheme, point.Id).CheckText), "Без проверки.");
     }
 
     [Test]

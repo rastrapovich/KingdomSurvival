@@ -238,6 +238,10 @@ public sealed class ExplorationSituationDefinition
     public string CheckCompetencyId = string.Empty;
     public int CheckDifficulty = NarrativeDifficulty.Ordinary;
     public string FailureText = string.Empty;
+    // Выбор перед проверкой: после «Исследовать» игрок видит описание и
+    // решает — попробовать (ActionLabel, проверка) или пойти дальше.
+    public string SkipLabel = "Пойти дальше";
+    public string SkipText = string.Empty;
     // Сцена Базы диалогов вместо текста рассказчика; итог — после неё.
     public string DialogueId = string.Empty;
     // -1 — цена вида.

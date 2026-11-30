@@ -343,16 +343,34 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
         private void DrawCardSummary(ExplorationSituationDefinition row)
         {
             Texture2D picture = database.PictureOf(row.Id);
-            float width = Mathf.Clamp(position.width - Mathf.Clamp(position.width * 0.3f, 260f, 380f) - 40f, 240f, 560f);
-            Rect image = GUILayoutUtility.GetRect(width, width * 0.56f, GUILayout.Width(width), GUILayout.Height(width * 0.56f));
-            if (picture != null)
-                GUI.DrawTexture(image, picture, ScaleMode.ScaleAndCrop);
+            ExplorationPictureEntry entry = database.PictureEntry(row.Id);
+            Vector2 frameSize = NarratorFrameSize();
+            float height = 340f;
+            float width = height * frameSize.x / frameSize.y;
+            EditorGUILayout.BeginHorizontal();
+            Rect image = GUILayoutUtility.GetRect(width, height, GUILayout.Width(width), GUILayout.Height(height));
+            if (picture != null && entry != null)
+                DrawFramedPicture(image, entry);
             else
             {
                 EditorGUI.DrawRect(image, new Color(0.18f, 0.17f, 0.15f));
                 GUI.Label(image, "Перетащите сюда картинку — из проекта или из папки на диске", new GUIStyle(EditorStyles.centeredGreyMiniLabel) { alignment = TextAnchor.MiddleCenter, wordWrap = true });
             }
             HandlePictureDrop(image, row.Id);
+            if (entry != null)
+            {
+                EditorGUILayout.BeginVertical(GUILayout.Width(220f));
+                EditorGUILayout.LabelField("Кадр в окне рассказчика", EditorStyles.boldLabel);
+                EditorGUILayout.LabelField("Тяните картинку мышью, колесо — приблизить. Рамка — как в игре.", EditorStyles.wordWrappedMiniLabel);
+                EditorGUI.BeginChangeCheck();
+                float zoom = EditorGUILayout.Slider("Приближение", entry.Zoom, 1f, 4f);
+                if (EditorGUI.EndChangeCheck())
+                    ChangeFrame(entry, entry.Focus, zoom);
+                if (GUILayout.Button("По центру"))
+                    ChangeFrame(entry, new Vector2(0.5f, 0.5f), 1f);
+                EditorGUILayout.EndVertical();
+            }
+            EditorGUILayout.EndHorizontal();
             Texture2D next = (Texture2D)EditorGUILayout.ObjectField("Картинка места", picture, typeof(Texture2D), false);
             if (next != picture)
             {
@@ -394,6 +412,73 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
                 checks.Add("можно повторять, пока не получится");
             EditorGUILayout.LabelField("Проверки: " + (checks.Count > 0 ? string.Join("; ", checks) : "нет"), CardText);
             EditorGUILayout.EndVertical();
+        }
+
+        // Рамка рассказчика — размер портрета экрана «Диалог» UI Конструктора.
+        private static Vector2 NarratorFrameSize()
+        {
+            Object layouts = AssetDatabase.LoadAssetAtPath<Object>("Assets/_Project/UILayout/Resources/UILayout/KingdomSurvivalUILayouts.asset");
+            SerializedProperty screens = layouts != null ? new SerializedObject(layouts).FindProperty("screens") : null;
+            if (screens != null && screens.isArray)
+            {
+                for (int i = 0; i < screens.arraySize; i++)
+                {
+                    SerializedProperty screen = screens.GetArrayElementAtIndex(i);
+                    if (screen.FindPropertyRelative("id")?.stringValue != "narrative-dialogue")
+                        continue;
+                    SerializedProperty elements = screen.FindPropertyRelative("elements");
+                    for (int j = 0; elements != null && j < elements.arraySize; j++)
+                    {
+                        SerializedProperty element = elements.GetArrayElementAtIndex(j);
+                        if (element.FindPropertyRelative("id")?.stringValue != "portrait")
+                            continue;
+                        Rect rect = element.FindPropertyRelative("rect").rectValue;
+                        if (rect.width > 1f && rect.height > 1f)
+                            return rect.size;
+                    }
+                }
+            }
+            return new Vector2(250f, 350f);
+        }
+
+        private void DrawFramedPicture(Rect frame, ExplorationPictureEntry entry)
+        {
+            Texture2D picture = entry.Picture;
+            Rect crop = ExplorationPictureEntry.Crop(frame.size, new Vector2(picture.width, picture.height), entry.Focus, entry.Zoom);
+            GUI.BeginClip(frame);
+            GUI.DrawTexture(crop, picture, ScaleMode.StretchToFill);
+            GUI.EndClip();
+            Handles.BeginGUI();
+            Handles.color = new Color(0.44f, 0.4f, 0.3f);
+            Handles.DrawSolidRectangleWithOutline(frame, Color.clear, new Color(0.44f, 0.4f, 0.3f));
+            Handles.EndGUI();
+
+            Event current = Event.current;
+            if (!frame.Contains(current.mousePosition))
+                return;
+            EditorGUIUtility.AddCursorRect(frame, MouseCursor.Pan);
+            if (current.type == EventType.MouseDrag && current.button == 0)
+            {
+                // Сдвиг кадра: картинка едет за мышью.
+                Vector2 focus = entry.Focus - new Vector2(current.delta.x / crop.width, current.delta.y / crop.height);
+                ChangeFrame(entry, new Vector2(Mathf.Clamp01(focus.x), Mathf.Clamp01(focus.y)), entry.Zoom);
+                current.Use();
+            }
+            else if (current.type == EventType.ScrollWheel)
+            {
+                ChangeFrame(entry, entry.Focus, Mathf.Clamp(entry.Zoom * (current.delta.y < 0f ? 1.08f : 1f / 1.08f), 1f, 4f));
+                current.Use();
+            }
+        }
+
+        private void ChangeFrame(ExplorationPictureEntry entry, Vector2 focus, float zoom)
+        {
+            Undo.RecordObject(database, "Кадр картинки");
+            entry.Focus = focus;
+            entry.Zoom = zoom;
+            EditorUtility.SetDirty(database);
+            serialized.Update();
+            Repaint();
         }
 
         // Картинка перетаскиванием: из окна проекта (текстура или спрайт) или
@@ -508,8 +593,11 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
                 difficultyIndex = 2;
             difficulty.intValue = DifficultyValues[EditorGUILayout.Popup("Сложность", difficultyIndex,
                 DifficultyValues.Select((value, i) => value + " — " + DifficultyNames[i]).ToArray())];
-            EditorGUILayout.LabelField("Успех: «Итог» и последствие (вещь, деньги…). Провал: текст ниже, последствия нет.", EditorStyles.wordWrappedMiniLabel);
+            EditorGUILayout.LabelField("После «Исследовать» игрок видит описание и выбирает: «" + ExplorationService.ActionLabel(row) +
+                "» (проверка, на кнопке — шанс) или отказ. Успех: «Итог» и последствие (вещь, деньги…). Провал: текст ниже, последствия нет.", EditorStyles.wordWrappedMiniLabel);
             TextArea(property.FindPropertyRelative("FailureText"), "Итог при провале", 2);
+            Field(property.FindPropertyRelative("SkipLabel"), "Кнопка отказа");
+            TextArea(property.FindPropertyRelative("SkipText"), "Итог отказа (пусто — «Вы не стали задерживаться…»)", 2);
             EditorGUI.indentLevel--;
         }
 

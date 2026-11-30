@@ -652,7 +652,13 @@ public partial class PrototypeUIController
         if (narrativeDialogueOverlay == null)
             return;
         narrativeDialogueOverlay.RemoveFromClassList(ExplorationOverlayClass);
+        textNarratorPicture = null;
+        ResetNarratorCrop();
         narrativeDialogueOverlay.pickingMode = PickingMode.Position;
+        if (narrativeSpeakerLabel != null)
+            narrativeSpeakerLabel.pickingMode = PickingMode.Position;
+        if (narrativeRoleLabel != null)
+            narrativeRoleLabel.pickingMode = PickingMode.Position;
         narrativeDialogueOverlay.style.backgroundColor = StyleKeyword.Null;
     }
 
@@ -682,25 +688,78 @@ public partial class PrototypeUIController
     }
 
     // Рассказчик: имя и портрет из базы исследования, иначе — рассказчик Базы диалогов.
-    private void ApplyExplorationNarrator()
+    // Окно рассказчика (рамка портрета окна диалога) видно всегда: в нём
+    // картинка точки после «Исследовать»; у «?» — портрет рассказчика; у
+    // входа — рисунок места. Подписи над рисунком клики не перехватывают.
+    private void ApplyExplorationNarrator(ExplorationStageDefinition stage, ExplorationSituationDefinition row, bool unknown)
     {
         ExplorationDatabaseAsset database = ExplorationDatabaseAsset.Load();
         string name = database != null && !string.IsNullOrWhiteSpace(database.narratorName) ? database.narratorName : "Рассказчик";
-        Sprite portrait = database != null ? database.narratorPortrait : null;
-        if (portrait == null)
-            portrait = narrativeDialogueDatabase?.FindSpeaker("narrator")?.Portrait;
+        ExplorationPictureEntry entry = !unknown && row != null && database != null ? database.PictureEntry(row.Id) : null;
+        Texture2D picture = entry?.Picture;
+        Sprite narrator = database != null ? database.narratorPortrait : null;
+        if (narrator == null)
+            narrator = narrativeDialogueDatabase?.FindSpeaker("narrator")?.Portrait;
+        if (picture == null && narrator == null && ExplorationService.IsEntry(textScheme, stage))
+            picture = ExplorationDatabaseAsset.LoadBackground(textScheme);
         if (narrativeSpeakerLabel != null)
+        {
             narrativeSpeakerLabel.text = name;
+            narrativeSpeakerLabel.pickingMode = PickingMode.Ignore;
+        }
         if (narrativeRoleLabel != null)
+        {
             narrativeRoleLabel.text = string.Empty;
+            narrativeRoleLabel.pickingMode = PickingMode.Ignore;
+        }
         if (narrativePortrait != null)
         {
-            narrativePortrait.style.backgroundImage = portrait != null ? new StyleBackground(portrait) : new StyleBackground((Texture2D)null);
+            narrativePortrait.style.backgroundImage = picture != null ? new StyleBackground(picture)
+                : narrator != null ? new StyleBackground(narrator) : new StyleBackground((Texture2D)null);
             narrativePortrait.style.unityBackgroundScaleMode = ScaleMode.ScaleAndCrop;
-            narrativePortrait.style.display = portrait != null ? DisplayStyle.Flex : DisplayStyle.None;
+            narrativePortrait.style.display = DisplayStyle.Flex;
         }
         if (narrativePortraitPlaceholder != null)
             narrativePortraitPlaceholder.style.display = DisplayStyle.None;
+        textNarratorPicture = entry;
+        if (narrativePortrait != null && !textNarratorCropBound)
+        {
+            narrativePortrait.RegisterCallback<GeometryChangedEvent>(_ => ApplyNarratorCrop());
+            textNarratorCropBound = true;
+        }
+        ApplyNarratorCrop();
+    }
+
+    private ExplorationPictureEntry textNarratorPicture;
+    private bool textNarratorCropBound;
+
+    // Кадр картинки точки в рамке рассказчика (сдвиг и приближение из базы).
+    private void ApplyNarratorCrop()
+    {
+        if (narrativePortrait == null)
+            return;
+        ExplorationPictureEntry entry = textPanelShown || !IsNarrativeDialogueActive ? textNarratorPicture : null;
+        Vector2 frame = narrativePortrait.layout.size;
+        if (!IsNarrativeOverExploration || entry?.Picture == null || frame.x < 1f || frame.y < 1f)
+        {
+            ResetNarratorCrop();
+            return;
+        }
+        Rect crop = ExplorationPictureEntry.Crop(frame, new Vector2(entry.Picture.width, entry.Picture.height), entry.Focus, entry.Zoom);
+        narrativePortrait.style.backgroundRepeat = new BackgroundRepeat(Repeat.NoRepeat, Repeat.NoRepeat);
+        narrativePortrait.style.backgroundSize = new BackgroundSize(new Length(crop.width), new Length(crop.height));
+        narrativePortrait.style.backgroundPositionX = new BackgroundPosition(BackgroundPositionKeyword.Left, new Length(crop.x));
+        narrativePortrait.style.backgroundPositionY = new BackgroundPosition(BackgroundPositionKeyword.Top, new Length(crop.y));
+    }
+
+    private void ResetNarratorCrop()
+    {
+        if (narrativePortrait == null)
+            return;
+        narrativePortrait.style.backgroundRepeat = StyleKeyword.Null;
+        narrativePortrait.style.backgroundSize = StyleKeyword.Null;
+        narrativePortrait.style.backgroundPositionX = StyleKeyword.Null;
+        narrativePortrait.style.backgroundPositionY = StyleKeyword.Null;
     }
 
     private void RenderTextPanel()
@@ -708,11 +767,11 @@ public partial class PrototypeUIController
         if (narrativeDialogueOverlay == null || narrativeHistoryContainer == null || narrativeChoicesContainer == null)
             return;
         EnterExplorationOverlayMode();
-        ApplyExplorationNarrator();
         ExplorationStageDefinition stage = textScheme.FindStage(gameState.LocalExploration.TextSelectedStageId) ?? textScheme.EntryStage;
         ExplorationSituationDefinition row = ExplorationService.RowAt(gameState, textScheme, stage);
         ExplorationStageStatus status = ExplorationService.StageStatus(gameState, textScheme, stage);
         bool unknown = status == ExplorationStageStatus.Unknown;
+        ApplyExplorationNarrator(stage, row, unknown);
 
         narrativeHistoryContainer.Clear();
         VisualElement content = new VisualElement { name = TextPanelContentName };
@@ -739,15 +798,6 @@ public partial class PrototypeUIController
         progressRow.Add(PanelLabel("text-exploration-progress-value", Mathf.RoundToInt(progress * 100f) + "%", "text-exploration-progress-value"));
         content.Add(progressRow);
 
-        // Картинка точки (база исследования) — после «Исследовать».
-        Texture2D picture = !unknown && row != null ? ExplorationDatabaseAsset.Load()?.PictureOf(row.Id) : null;
-        if (picture != null)
-        {
-            VisualElement image = new VisualElement { name = "text-exploration-picture" };
-            image.AddToClassList("text-exploration-picture");
-            image.style.backgroundImage = new StyleBackground(picture);
-            content.Add(image);
-        }
         content.Add(PanelLabel("text-exploration-stage-title", ExplorationService.StageTitle(gameState, textScheme, stage), "text-exploration-stage-title"));
         // Описание → что сделал отряд → итог.
         AddPanelText(content, "text-exploration-description", ExplorationService.StageDescription(gameState, textScheme, stage), null);
@@ -755,7 +805,8 @@ public partial class PrototypeUIController
         {
             if (ExplorationService.HasActed(gameState, textScheme, stage))
             {
-                content.Add(PanelLabel("text-exploration-player", "— " + ExplorationService.ActionLabel(row), "narrative-dialogue-history-player"));
+                bool skipped = ExplorationService.FindRecord(gameState, textScheme, stage.Id)?.Skipped ?? false;
+                content.Add(PanelLabel("text-exploration-player", "— " + (skipped ? row.SkipLabel : ExplorationService.ActionLabel(row)), "narrative-dialogue-history-player"));
                 AddPanelText(content, "text-exploration-check", ExplorationService.FindRecord(gameState, textScheme, stage.Id)?.CheckText, "narrative-dialogue-history-check-result");
                 AddPanelText(content, "text-exploration-result", ExplorationService.StageResultText(gameState, textScheme, stage), "text-exploration-result");
             }
@@ -831,6 +882,16 @@ public partial class PrototypeUIController
         else if (ExplorationService.IsBattleAvailable(gameState, textScheme, stage))
             AddTextChoice("exploration-battle", ExplorationService.ActionLabel(row), CostText(minutes), () => OnTextBattleClicked(stageId),
                 "exploration-choice--danger")?.SetEnabled(!pending);
+        else if (ExplorationService.CanAttempt(gameState, textScheme, stage))
+        {
+            // Выбор перед проверкой: попробовать (видна проверка и шанс) или пойти дальше.
+            int chance = Mathf.RoundToInt((float)ExplorationService.CheckChance(gameState, textScheme, row) * 100f);
+            string check = ExplorationService.CheckName(row) + ", сложность " + row.CheckDifficulty + ", шанс " + chance + "%";
+            AddTextChoice("exploration-attempt", ExplorationService.ActionLabel(row), check + (CostText(minutes) != null ? " · " + CostText(minutes) : string.Empty),
+                () => OnTextAttemptClicked(stageId))?.SetEnabled(!pending);
+            AddTextChoice("exploration-skip", string.IsNullOrWhiteSpace(row.SkipLabel) ? "Пойти дальше" : row.SkipLabel, null,
+                () => OnTextSkipClicked(stageId))?.SetEnabled(!pending);
+        }
         else if (ExplorationService.CanRepeat(gameState, textScheme, stage))
             AddTextChoice("exploration-repeat", ExplorationService.ActionLabel(row), CostText(minutes), () => OnTextExploreClicked(stageId))?.SetEnabled(!pending);
         AddTextChoice("text-exploration-exit-button", "Выйти", null, OnTextExitClicked, "narrative-dialogue-choice-exit")?.SetEnabled(!pending);
@@ -844,6 +905,14 @@ public partial class PrototypeUIController
             return;
         float screenWidth = textScreen.layout.width;
         float left = panel.layout.x;
+        // Окно рассказчика (рамка и имя) — тоже вне рисунка: точки под него не заходят.
+        if (narrativePortrait != null && narrativePortrait.resolvedStyle.display == DisplayStyle.Flex && narrativePortrait.layout.width > 1f)
+            left = Mathf.Min(left, narrativePortrait.layout.x - 8f);
+        if (narrativeSpeakerLabel != null && !string.IsNullOrEmpty(narrativeSpeakerLabel.text) && narrativeSpeakerLabel.layout.width > 1f)
+        {
+            float text = narrativeSpeakerLabel.MeasureTextSize(narrativeSpeakerLabel.text, 0f, VisualElement.MeasureMode.Undefined, 0f, VisualElement.MeasureMode.Undefined).x;
+            left = Mathf.Min(left, narrativeSpeakerLabel.layout.xMax - text - 8f);
+        }
         if (screenWidth < 1f || panel.layout.width < 1f || left <= 0f || left >= screenWidth)
             return;
         float right = screenWidth - left;
@@ -876,6 +945,8 @@ public partial class PrototypeUIController
     // Сцена разговора займёт окно: портрет — по обычным правилам окна.
     private void PrepareTextDialogue()
     {
+        textNarratorPicture = null;
+        ResetNarratorCrop();
         textPanelShown = false;
         textTimeLabel = null;
         if (narrativePortrait != null)
@@ -913,6 +984,31 @@ public partial class PrototypeUIController
             return;
         }
         FinishTextAction(ExplorationService.CompletePending(gameState));
+    }
+
+    private void OnTextAttemptClicked(string stageId)
+    {
+        if (TextCommandsBlocked)
+            return;
+        textNotice = null;
+        if (!ExplorationService.Attempt(gameState, stageId, out string reason))
+        {
+            ShowTextNotice(reason);
+            return;
+        }
+        FinishTextAction(ExplorationService.CompletePending(gameState));
+    }
+
+    private void OnTextSkipClicked(string stageId)
+    {
+        if (TextCommandsBlocked)
+            return;
+        textNotice = null;
+        if (ExplorationService.Skip(gameState, stageId) == null)
+            return;
+        RefreshInterface();
+        RefreshTextExploration();
+        Autosave();
     }
 
     private void FinishTextAction(ExplorationOutcome outcome)

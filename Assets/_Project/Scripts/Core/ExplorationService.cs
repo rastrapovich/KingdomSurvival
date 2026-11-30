@@ -468,7 +468,7 @@ public static class ExplorationService
             return ExplorationStageStatus.Available;
         if (!IsExplored(state, scheme, stage))
             return ExplorationStageStatus.Unknown;
-        if (CanRepeat(state, scheme, stage) || IsBattleAvailable(state, scheme, stage))
+        if (CanRepeat(state, scheme, stage) || IsBattleAvailable(state, scheme, stage) || CanAttempt(state, scheme, stage))
             return ExplorationStageStatus.Available;
         return IsStageCompleted(state, scheme, stage) ? ExplorationStageStatus.Completed : ExplorationStageStatus.Locked;
     }
@@ -590,6 +590,8 @@ public static class ExplorationService
         ExplorationSituationDefinition row = RowAt(state, scheme, stage);
         if (IsBattle(row))
             return IsExplored(state, scheme, stage) ? Math.Max(0, row.Minutes) : Math.Max(0, scheme.DefaultActionMinutes);
+        if (UsesCheck(row))
+            return IsExplored(state, scheme, stage) ? Math.Max(0, row.Minutes) : Minutes(scheme, row);
         return IsExplored(state, scheme, stage) ? Minutes(scheme, row) : Math.Max(0, scheme.DefaultActionMinutes);
     }
 
@@ -620,7 +622,9 @@ public static class ExplorationService
         }
         ExplorationRecordData record = Record(state, scheme, stage.Id);
         state.LocalExploration.TextSelectedStageId = stage.Id;
-        if (IsBattle(row))
+        // Схватка и точка с проверкой: сначала только открываются — решение
+        // (бой; попробовать или пойти дальше) принимается следующей кнопкой.
+        if (IsBattle(row) || UsesCheck(row))
         {
             record.Explored = true;
             plan = new ExplorationActionPlan { StageId = stage.Id, Situation = row, Minutes = Math.Max(0, scheme.DefaultActionMinutes), RevealOnly = true };
@@ -637,6 +641,56 @@ public static class ExplorationService
             Minutes = explored ? Minutes(scheme, row) : DisplayedMinutes(state, scheme, stage)
         };
         return true;
+    }
+
+    // Точка с проверкой открыта, решение ещё не принято.
+    public static bool CanAttempt(GameState state, ExplorationSchemeDefinition scheme, ExplorationStageDefinition stage)
+    {
+        ExplorationSituationDefinition row = RowAt(state, scheme, stage);
+        return UsesCheck(row) && IsExplored(state, scheme, stage) && !IsStageCompleted(state, scheme, stage);
+    }
+
+    // Шанс успеха до решения (та же формула, что у проверок в диалогах).
+    public static double CheckChance(GameState state, ExplorationSchemeDefinition scheme, ExplorationSituationDefinition row)
+    {
+        if (!UsesCheck(row) || state == null)
+            return 0.0;
+        if (state.Narrative == null)
+            state.Narrative = new NarrativeStateData();
+        return NarrativeCheckResolver.GetActiveSuccessProbability(CheckSpec(state, scheme, row), Context(state));
+    }
+
+    // «Попробовать»: проверка и итог — CompletePending.
+    public static bool Attempt(GameState state, string stageId, out string reason)
+    {
+        reason = string.Empty;
+        ExplorationSchemeDefinition scheme = ActiveScheme(state);
+        ExplorationStageDefinition stage = scheme?.FindStage(stageId);
+        if (!CanAttempt(state, scheme, stage) || HasPending(state))
+        {
+            reason = "Сейчас не получится.";
+            return false;
+        }
+        state.LocalExploration.TextSelectedStageId = stage.Id;
+        state.LocalExploration.TextPendingStageId = stage.Id;
+        state.LocalExploration.TextPendingActionId = RowAt(state, scheme, stage).Id;
+        return true;
+    }
+
+    // «Пойти дальше»: точка пройдена без попытки и без последствия.
+    public static ExplorationOutcome Skip(GameState state, string stageId)
+    {
+        ExplorationSchemeDefinition scheme = ActiveScheme(state);
+        ExplorationStageDefinition stage = scheme?.FindStage(stageId);
+        if (!CanAttempt(state, scheme, stage) || HasPending(state))
+            return null;
+        ExplorationSituationDefinition row = RowAt(state, scheme, stage);
+        ExplorationRecordData record = Record(state, scheme, stage.Id);
+        record.Skipped = true;
+        record.Completed = true;
+        record.Count++;
+        record.ResultText = string.IsNullOrWhiteSpace(row.SkipText) ? "Вы не стали задерживаться и пошли дальше." : row.SkipText;
+        return new ExplorationOutcome { StageId = stage.Id, SituationId = row.Id, ResultText = record.ResultText, StageCompletedNow = true };
     }
 
     public static void CancelPending(GameState state)
@@ -686,7 +740,7 @@ public static class ExplorationService
         {
             StageId = stage.Id,
             SituationId = row.Id,
-            Minutes = record.Count > 0 ? Minutes(scheme, row) : DisplayedMinutes(state, scheme, stage)
+            Minutes = UsesCheck(row) ? Math.Max(0, row.Minutes) : record.Count > 0 ? Minutes(scheme, row) : DisplayedMinutes(state, scheme, stage)
         };
         bool success = ResolveCheck(state, scheme, row, outcome);
         string text;

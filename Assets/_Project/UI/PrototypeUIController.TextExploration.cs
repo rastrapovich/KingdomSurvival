@@ -52,6 +52,12 @@ public partial class PrototypeUIController
     private float textNodeDiameter = 28f;
     // Правая граница точек (координаты экрана): левее окна рассказчика.
     private float textNodesRight;
+    // Где на рисунке (в его пикселях) раскладывается схема партии.
+    private Rect textNodeArea;
+
+    // Положение точки на рисунке в пикселях: доли схемы — внутри области точек.
+    private Vector2 NodePx(Vector2 normalized) =>
+        new Vector2(textNodeArea.x + normalized.x * textNodeArea.width, textNodeArea.y + normalized.y * textNodeArea.height);
     private Rect textImageRect;
     private string textRouteSignature;
     private ExplorationOutcome textDeferredOutcome;
@@ -345,50 +351,27 @@ public partial class PrototypeUIController
             textRouteWidth = Mathf.Max(1f, (route.Rect.height > 0f ? route.Rect.height : 4f) * resolution);
         }
 
-        // Вход может стоять и под окном рассказчика; остальные точки — нет.
-        List<Vector2> points = new List<Vector2>();
-        Vector2 entryPoint = StagePoint(textScheme.EntryStage);
-        foreach (ExplorationStageDefinition stage in ExplorationService.VisibleStages(gameState, textScheme))
-        {
-            if (!ExplorationService.IsEntry(textScheme, stage))
-                points.Add(StagePoint(stage));
-        }
+        // Рисунок стоит на месте — как задано в UI Конструкторе (режим, масштаб,
+        // смещение); точки его не двигают. Схема партии раскладывается в
+        // видимой части рисунка левее окна рассказчика и его имени.
         Vector2 offset = art != null ? new Vector2(art.ImageOffset.x * resolution, art.ImageOffset.y * resolution) : Vector2.zero;
-        // Запас — на кольцо выбора: оно шире точки и не должно обрезаться.
-        // Точки раскладываются в части рисунка левее окна рассказчика; сам
-        // рисунок при этом закрывает всю колонку до панели, без пустой полосы.
+        Rect rect = UILayoutExplorationArt.Fit(frame, ImageAspect(), art != null ? art.ImageMode : UILayoutImageMode.Cover,
+            art != null ? art.ImageScale : 1f, offset, null, 0f);
+        if (rect.width < 1f)
+            return;
         float nodesRight = textNodesRight > 1f ? Mathf.Min(frame.x, textNodesRight - textArtColumn.worldBound.x + textScreen.worldBound.x) : frame.x;
         if (nodesRight < frame.x * 0.4f)
             nodesRight = frame.x;
-        Rect rect = UILayoutExplorationArt.Fit(new Vector2(nodesRight, frame.y), ImageAspect(), art != null ? art.ImageMode : UILayoutImageMode.Cover,
-            art != null ? art.ImageScale : 1f, offset, points, diameter * NodeArtScale);
-        if (rect.width < 1f)
-            return;
-        if (rect.xMax < frame.x)
-        {
-            float margin = diameter * NodeArtScale * 0.75f;
-            float maxPoint = float.MinValue;
-            foreach (Vector2 point in points)
-                maxPoint = Mathf.Max(maxPoint, UILayoutExplorationArt.PointIn(rect, point).x);
-            float slack = points.Count > 0 ? nodesRight - margin - maxPoint : frame.x;
-            float gap = frame.x - rect.xMax;
-            rect.x += Mathf.Min(gap, Mathf.Max(0f, slack));
-            if (rect.xMax < frame.x)
-            {
-                // Не хватило сдвига — чуть крупнее, чтобы рисунок дошёл до панели.
-                float grow = frame.x / Mathf.Max(1f, rect.xMax);
-                rect = new Rect(rect.x * grow, rect.y, rect.width * grow, rect.height * grow);
-            }
-        }
-        // Вход — в пределах колонки (может заходить под окно рассказчика).
-        float entryMargin = diameter * NodeArtScale * 0.75f;
-        Vector2 entryPx = UILayoutExplorationArt.PointIn(rect, entryPoint);
-        if (entryPx.x > frame.x - entryMargin)
-            rect.x = Mathf.Max(rect.x - (entryPx.x - (frame.x - entryMargin)), Mathf.Min(rect.x, frame.x - rect.width));
-        if (entryPx.y > frame.y - entryMargin)
-            rect.y = Mathf.Max(rect.y - (entryPx.y - (frame.y - entryMargin)), Mathf.Min(rect.y, frame.y - rect.height));
+        float margin = diameter * NodeArtScale * 0.6f;
+        float left = Mathf.Max(rect.x, 0f) + margin;
+        float right = Mathf.Min(rect.xMax, nodesRight) - margin;
+        float top = Mathf.Max(rect.y, 0f) + margin;
+        float bottom = Mathf.Min(rect.yMax, frame.y) - margin;
+        Rect area = new Rect(left - rect.x, top - rect.y, Mathf.Max(1f, right - left), Mathf.Max(1f, bottom - top));
+        bool areaChanged = area != textNodeArea;
+        textNodeArea = area;
 
-        bool resized = rect != textImageRect || !Mathf.Approximately(diameter, textNodeDiameter);
+        bool resized = areaChanged || rect != textImageRect || !Mathf.Approximately(diameter, textNodeDiameter);
         textNodeDiameter = diameter;
         if (rect != textImageRect)
         {
@@ -417,6 +400,13 @@ public partial class PrototypeUIController
                 layer.style.top = (diameter - artSize) / 2f;
             }
             button.Q<Label>("exploration-node-icon").style.fontSize = Mathf.Max(9f, diameter * 0.42f);
+            ExplorationStageDefinition placed = textScheme.FindStage(entry.Key);
+            if (placed != null)
+            {
+                Vector2 px = NodePx(StagePoint(placed));
+                button.style.left = px.x;
+                button.style.top = px.y;
+            }
         }
         RebuildTextRoutes(resized);
     }
@@ -450,7 +440,7 @@ public partial class PrototypeUIController
             links.Add((from, stage, status));
             signature.Append(stage.Id).Append((int)status).Append(stage.Id == selected ? "*" : "").Append(';');
         }
-        string key = signature + "|" + textImageRect + "|" + textRouteWidth + "|" + textNodeDiameter;
+        string key = signature + "|" + textImageRect + "|" + textNodeArea + "|" + textRouteWidth + "|" + textNodeDiameter;
         if (!force && key == textRouteSignature)
             return;
         textRouteSignature = key;
@@ -477,9 +467,8 @@ public partial class PrototypeUIController
 
     private VisualElement BuildRouteSegment(Vector2 fromPoint, Vector2 toPoint, string tone)
     {
-        Vector2 size = textImageRect.size;
-        Vector2 a = new Vector2(fromPoint.x * size.x, fromPoint.y * size.y);
-        Vector2 b = new Vector2(toPoint.x * size.x, toPoint.y * size.y);
+        Vector2 a = NodePx(fromPoint);
+        Vector2 b = NodePx(toPoint);
         Vector2 direction = b - a;
         float full = direction.magnitude;
         // Линия не заходит в центр значков: обрезаем у оправы.
@@ -542,7 +531,6 @@ public partial class PrototypeUIController
             return;
         Painter2D painter = context.painter2D;
         painter.lineCap = LineCap.Round;
-        Vector2 size = textImageRect.size;
         for (int pass = 0; pass < 2; pass++)
         {
             painter.strokeColor = pass == 0 ? new Color(0f, 0f, 0f, 0.55f * textRouteColor.a) : textRouteColor;
@@ -552,8 +540,8 @@ public partial class PrototypeUIController
                 Vector2 a = StagePoint(from);
                 Vector2 b = StagePoint(to);
                 painter.BeginPath();
-                painter.MoveTo(new Vector2(a.x * size.x, a.y * size.y));
-                painter.LineTo(new Vector2(b.x * size.x, b.y * size.y));
+                painter.MoveTo(NodePx(a));
+                painter.LineTo(NodePx(b));
                 painter.Stroke();
             }
         }
@@ -600,8 +588,9 @@ public partial class PrototypeUIController
             bool isSelected = stage.Id == selected;
             bool battle = ExplorationService.IsBattleAvailable(gameState, textScheme, stage);
             Vector2 point = StagePoint(stage);
-            button.style.left = Length.Percent(point.x * 100f);
-            button.style.top = Length.Percent(point.y * 100f);
+            Vector2 px = NodePx(point);
+            button.style.left = px.x;
+            button.style.top = px.y;
             button.EnableInClassList("exploration-node--art", art);
             button.EnableInClassList("exploration-node--entry", entry);
             button.EnableInClassList("exploration-node--unknown", status == ExplorationStageStatus.Unknown);

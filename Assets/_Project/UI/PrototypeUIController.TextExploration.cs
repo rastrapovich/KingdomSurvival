@@ -908,17 +908,36 @@ public partial class PrototypeUIController
                 "exploration-choice--danger")?.SetEnabled(!pending);
         else if (ExplorationService.CanAttempt(gameState, textScheme, stage))
         {
-            // Выбор перед проверкой: попробовать (видна проверка и шанс) или пойти дальше.
-            int chance = Mathf.RoundToInt((float)ExplorationService.CheckChance(gameState, textScheme, row) * 100f);
-            string check = ExplorationService.CheckName(row) + ", сложность " + row.CheckDifficulty + ", шанс " + chance + "%";
-            AddTextChoice("exploration-attempt", ExplorationService.ActionLabel(row), check + (CostText(minutes) != null ? " · " + CostText(minutes) : string.Empty),
-                () => OnTextAttemptClicked(stageId))?.SetEnabled(!pending);
+            // Выбор после «Исследовать»: действие точки (с проверкой — её
+            // качество, сложность и шанс на кнопке) или пойти дальше.
+            string hint = CostText(minutes);
+            if (ExplorationService.UsesCheck(row))
+            {
+                int chance = Mathf.RoundToInt((float)ExplorationService.CheckChance(gameState, textScheme, row) * 100f);
+                string check = ExplorationService.CheckName(row) + ", сложность " + row.CheckDifficulty + ", шанс " + chance + "%";
+                hint = hint != null ? check + " · " + hint : check;
+            }
+            AddTextChoice("exploration-attempt", ExplorationService.ActionLabel(row), hint, () => OnTextAttemptClicked(stageId))?.SetEnabled(!pending);
             AddTextChoice("exploration-skip", string.IsNullOrWhiteSpace(row.SkipLabel) ? "Пойти дальше" : row.SkipLabel, null,
                 () => OnTextSkipClicked(stageId))?.SetEnabled(!pending);
         }
         else if (ExplorationService.CanRepeat(gameState, textScheme, stage))
-            AddTextChoice("exploration-repeat", ExplorationService.ActionLabel(row), CostText(minutes), () => OnTextExploreClicked(stageId))?.SetEnabled(!pending);
-        AddTextChoice("text-exploration-exit-button", "Выйти", null, OnTextExitClicked, "narrative-dialogue-choice-exit")?.SetEnabled(!pending);
+            AddTextChoice("exploration-repeat", ExplorationService.ActionLabel(row), CostText(minutes), () => OnTextAttemptClicked(stageId))?.SetEnabled(!pending);
+        // С точки — сначала ко входу; выйти из места можно только от входа.
+        if (ExplorationService.IsEntry(textScheme, stage))
+            AddTextChoice("text-exploration-exit-button", "Выйти", null, OnTextExitClicked, "narrative-dialogue-choice-exit")?.SetEnabled(!pending);
+        else
+            AddTextChoice("text-exploration-to-entry", "Ко входу", null, OnTextToEntryClicked, "narrative-dialogue-choice-exit")?.SetEnabled(!pending);
+    }
+
+    private void OnTextToEntryClicked()
+    {
+        if (TextCommandsBlocked)
+            return;
+        if (!ExplorationService.Select(gameState, textScheme.EntryStageId))
+            return;
+        textNotice = null;
+        RefreshTextExploration();
     }
 
     // Рисунок занимает место слева от панели окна диалога.
@@ -1018,9 +1037,20 @@ public partial class PrototypeUIController
         if (TextCommandsBlocked)
             return;
         textNotice = null;
-        if (!ExplorationService.Attempt(gameState, stageId, out string reason))
+        if (!ExplorationService.Attempt(gameState, stageId, out ExplorationActionPlan plan, out string reason))
         {
             ShowTextNotice(reason);
+            return;
+        }
+        if (!string.IsNullOrEmpty(plan.DialogueId))
+        {
+            PrepareTextDialogue();
+            if (!TryOpenNarrativeDialogueById(plan.DialogueId))
+            {
+                ExplorationService.CancelPending(gameState);
+                ShowTextNotice("Сейчас не получится.");
+            }
+            RefreshTextNodes();
             return;
         }
         FinishTextAction(ExplorationService.CompletePending(gameState));

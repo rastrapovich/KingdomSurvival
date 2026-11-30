@@ -196,6 +196,14 @@ public sealed class TextExplorationPlayModeTests
         Assert.IsNotNull(explore, "Кнопка «Исследовать».");
         StringAssert.StartsWith("Исследовать", explore.text);
         Invoke(main, "OnTextExploreClicked", dumps.Id);
+        yield return Frames(3);
+        Assert.IsFalse(DialogueActive(main), "«Исследовать» только открывает точку.");
+        Assert.AreEqual("Отвалы", StageTitle(root));
+        Assert.IsNotNull(root.Q<Button>("exploration-attempt"), "Выбор: действие точки.");
+        Assert.IsNotNull(root.Q<Button>("exploration-skip"), "Выбор: пойти дальше.");
+        Assert.IsNotNull(root.Q<Button>("text-exploration-to-entry"), "С точки — «Ко входу».");
+        Assert.IsNull(root.Q("narrative-dialogue-choices").Q("text-exploration-exit-button"), "«Выйти» — только у входа.");
+        Invoke(main, "OnTextAttemptClicked", dumps.Id);
         yield return Until(() => DialogueActive(main), 5f);
         Assert.IsNull(root.Q("narrative-dialogue-history").Q("text-exploration-panel-content"), "Окно занято сценой.");
         yield return Choose(main, "freeplay.mine.local.dumps.search");
@@ -235,8 +243,11 @@ public sealed class TextExplorationPlayModeTests
         Assert.IsNull(root.Q("exploration-node-" + face.Id), "Отход не открывает забой.");
         StringAssert.Contains("Звери остались", root.Q<Label>("text-exploration-result").text);
 
-        // Выйти и вернуться: схема и прогресс на месте.
+        // Ко входу, выйти и вернуться: схема и прогресс на месте.
         string partial = Percent(campaign, scheme.Id);
+        Invoke(main, "OnTextToEntryClicked");
+        yield return Frames(2);
+        Assert.IsNotNull(root.Q("narrative-dialogue-choices").Q("text-exploration-exit-button"), "У входа — «Выйти».");
         Invoke(main, "OnTextExitClicked");
         yield return Frames(3);
         Assert.IsFalse(ExplorationService.IsActive(campaign));
@@ -255,6 +266,8 @@ public sealed class TextExplorationPlayModeTests
         Assert.IsFalse(ExplorationService.IsBattleAvailable(campaign, scheme, lair));
         Invoke(main, "OnTextNodeClicked", face.Id);
         Invoke(main, "OnTextExploreClicked", face.Id);
+        yield return Frames(2);
+        Invoke(main, "OnTextAttemptClicked", face.Id);
         yield return Frames(5);
         StringAssert.Contains("сложенное аккуратно", root.Q<Label>("text-exploration-result").text);
     }
@@ -285,6 +298,8 @@ public sealed class TextExplorationPlayModeTests
                 break;
             Invoke(main, "OnTextNodeClicked", next.Id);
             Invoke(main, "OnTextExploreClicked", next.Id);
+            yield return Frames(2);
+            Invoke(main, "OnTextAttemptClicked", next.Id);
             yield return Frames(3);
             Assert.AreEqual(ExplorationService.RowAt(campaign, scheme, next).Title, StageTitle(root), "После «Исследовать» точка подписана.");
         }

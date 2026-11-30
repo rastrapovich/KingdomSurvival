@@ -170,12 +170,6 @@ public static class ExplorationService
         if (string.IsNullOrEmpty(data.TextPlaceId))
             data.TextPlaceId = EntrancePlace(state, scheme, true);
         EnsurePlace(state, scheme);
-        if (!string.IsNullOrEmpty(data.TextPendingStageId))
-        {
-            ExplorationRecordData pending = FindRecord(state, scheme, data.TextPendingStageId);
-            if (pending != null && !pending.Completed)
-                pending.Explored = false;
-        }
         if (!string.IsNullOrEmpty(data.TextBattleStageId) && LocalExplorationService.IsActive(state))
             LocalExplorationService.Exit(state);
         ClearPending(data);
@@ -590,9 +584,13 @@ public static class ExplorationService
         ExplorationSituationDefinition row = RowAt(state, scheme, stage);
         if (IsBattle(row))
             return IsExplored(state, scheme, stage) ? Math.Max(0, row.Minutes) : Math.Max(0, scheme.DefaultActionMinutes);
-        if (UsesCheck(row))
-            return IsExplored(state, scheme, stage) ? Math.Max(0, row.Minutes) : Minutes(scheme, row);
-        return IsExplored(state, scheme, stage) ? Minutes(scheme, row) : Math.Max(0, scheme.DefaultActionMinutes);
+        // «Исследовать» стоит цену вида; действие после него — своя цена
+        // строки (по умолчанию без времени), повтор (крепь) — полная цена.
+        if (!IsExplored(state, scheme, stage))
+            return Math.Max(0, scheme.DefaultActionMinutes);
+        if (IsStageCompleted(state, scheme, stage))
+            return Minutes(scheme, row);
+        return Math.Max(0, row?.Minutes ?? 0);
     }
 
     // Исследовать «?» или повторить действие (крепь). Осмотр: сцена или итог
@@ -614,40 +612,25 @@ public static class ExplorationService
             reason = "Сначала закончите начатое.";
             return false;
         }
-        bool explored = IsExplored(state, scheme, stage);
-        if (explored && !CanRepeat(state, scheme, stage))
+        if (IsExplored(state, scheme, stage))
         {
-            reason = "Здесь уже всё осмотрено.";
+            reason = "Точка уже открыта — выберите действие.";
             return false;
         }
+        // «Исследовать» только открывает точку: описание и выбор. Действие
+        // (осмотр, сцена, проверка, бой) — следующей кнопкой, по решению игрока.
         ExplorationRecordData record = Record(state, scheme, stage.Id);
         state.LocalExploration.TextSelectedStageId = stage.Id;
-        // Схватка и точка с проверкой: сначала только открываются — решение
-        // (бой; попробовать или пойти дальше) принимается следующей кнопкой.
-        if (IsBattle(row) || UsesCheck(row))
-        {
-            record.Explored = true;
-            plan = new ExplorationActionPlan { StageId = stage.Id, Situation = row, Minutes = Math.Max(0, scheme.DefaultActionMinutes), RevealOnly = true };
-            return true;
-        }
         record.Explored = true;
-        state.LocalExploration.TextPendingStageId = stage.Id;
-        state.LocalExploration.TextPendingActionId = row.Id;
-        plan = new ExplorationActionPlan
-        {
-            StageId = stage.Id,
-            Situation = row,
-            DialogueId = row.DialogueId ?? string.Empty,
-            Minutes = explored ? Minutes(scheme, row) : DisplayedMinutes(state, scheme, stage)
-        };
+        plan = new ExplorationActionPlan { StageId = stage.Id, Situation = row, Minutes = Math.Max(0, scheme.DefaultActionMinutes), RevealOnly = true };
         return true;
     }
 
-    // Точка с проверкой открыта, решение ещё не принято.
+    // Точка открыта, решение ещё не принято (действие или «Пойти дальше»).
     public static bool CanAttempt(GameState state, ExplorationSchemeDefinition scheme, ExplorationStageDefinition stage)
     {
         ExplorationSituationDefinition row = RowAt(state, scheme, stage);
-        return UsesCheck(row) && IsExplored(state, scheme, stage) && !IsStageCompleted(state, scheme, stage);
+        return row != null && !IsBattle(row) && IsExplored(state, scheme, stage) && !IsStageCompleted(state, scheme, stage);
     }
 
     // Шанс успеха до решения (та же формула, что у проверок в диалогах).
@@ -661,19 +644,25 @@ public static class ExplorationService
     }
 
     // «Попробовать»: проверка и итог — CompletePending.
-    public static bool Attempt(GameState state, string stageId, out string reason)
+    // Действие точки по выбору игрока: сцена (DialogueId) или сразу итог
+    // (CompletePending, с проверкой героя, если она задана). Также повтор (крепь).
+    public static bool Attempt(GameState state, string stageId, out ExplorationActionPlan plan, out string reason)
     {
+        plan = null;
         reason = string.Empty;
         ExplorationSchemeDefinition scheme = ActiveScheme(state);
         ExplorationStageDefinition stage = scheme?.FindStage(stageId);
-        if (!CanAttempt(state, scheme, stage) || HasPending(state))
+        if (!(CanAttempt(state, scheme, stage) || CanRepeat(state, scheme, stage)) || HasPending(state))
         {
             reason = "Сейчас не получится.";
             return false;
         }
+        ExplorationSituationDefinition row = RowAt(state, scheme, stage);
+        int minutes = DisplayedMinutes(state, scheme, stage);
         state.LocalExploration.TextSelectedStageId = stage.Id;
         state.LocalExploration.TextPendingStageId = stage.Id;
-        state.LocalExploration.TextPendingActionId = RowAt(state, scheme, stage).Id;
+        state.LocalExploration.TextPendingActionId = row.Id;
+        plan = new ExplorationActionPlan { StageId = stage.Id, Situation = row, DialogueId = row.DialogueId ?? string.Empty, Minutes = minutes };
         return true;
     }
 
@@ -698,10 +687,6 @@ public static class ExplorationService
         LocalExplorationStateData data = state?.LocalExploration;
         if (data == null)
             return;
-        ExplorationSchemeDefinition scheme = ActiveScheme(state);
-        ExplorationRecordData record = FindRecord(state, scheme, data.TextPendingStageId);
-        if (record != null && !record.Completed && record.Count == 0)
-            record.Explored = false;
         data.TextPendingStageId = string.Empty;
         data.TextPendingActionId = string.Empty;
     }
@@ -740,7 +725,7 @@ public static class ExplorationService
         {
             StageId = stage.Id,
             SituationId = row.Id,
-            Minutes = UsesCheck(row) ? Math.Max(0, row.Minutes) : record.Count > 0 ? Minutes(scheme, row) : DisplayedMinutes(state, scheme, stage)
+            Minutes = record.Count > 0 || record.Completed ? Minutes(scheme, row) : Math.Max(0, row.Minutes)
         };
         bool success = ResolveCheck(state, scheme, row, outcome);
         string text;

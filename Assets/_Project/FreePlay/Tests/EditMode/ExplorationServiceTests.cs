@@ -85,8 +85,11 @@ public sealed class ExplorationServiceTests
 
     private static ExplorationOutcome Explore(GameState state, ExplorationStageDefinition stage)
     {
-        Assert.IsTrue(ExplorationService.Explore(state, stage.Id, out ExplorationActionPlan plan, out string reason), reason);
-        Assert.IsFalse(plan.RevealOnly);
+        // «Исследовать» только открывает точку; действие — по выбору игрока.
+        Assert.IsTrue(ExplorationService.Explore(state, stage.Id, out ExplorationActionPlan reveal, out string reason), reason);
+        Assert.IsTrue(reveal.RevealOnly, "Сначала — только описание и выбор.");
+        Assert.IsTrue(ExplorationService.CanAttempt(state, ExplorationService.ActiveScheme(state), stage));
+        Assert.IsTrue(ExplorationService.Attempt(state, stage.Id, out ExplorationActionPlan plan, out reason), reason);
         Assert.IsTrue(string.IsNullOrEmpty(plan.DialogueId), "Точка без сцены.");
         return ExplorationService.CompletePending(state);
     }
@@ -197,9 +200,9 @@ public sealed class ExplorationServiceTests
                                                                      ExplorationService.RowAt(state, Mine, stage).RevealWhen.Conditions.Count == 0);
         Assert.IsFalse(ExplorationService.IsStageVisible(state, Mine, child), "Следующая точка и путь к ней скрыты.");
 
-        Assert.AreEqual(15, ExplorationService.DisplayedMinutes(state, Mine, target));
+        Assert.AreEqual(15, ExplorationService.DisplayedMinutes(state, Mine, target), "«Исследовать» — цена вида.");
         ExplorationOutcome outcome = Explore(state, target);
-        Assert.AreEqual(15, outcome.Minutes);
+        Assert.AreEqual(0, outcome.Minutes, "Действие после «Исследовать» времени не добавляет.");
         Assert.IsTrue(outcome.StageCompletedNow);
         Assert.AreEqual(ExplorationService.RowAt(state, Mine, target).Title, ExplorationService.StageTitle(state, Mine, target));
         Assert.IsTrue(ExplorationService.HasActed(state, Mine, target), "Есть строка «что сделал отряд».");
@@ -215,7 +218,9 @@ public sealed class ExplorationServiceTests
         ExplorationService.Enter(state, Mine, out _);
         ExplorationStageDefinition dumps = StageOf(state, Mine, FreePlayMineExploration.DumpsRowId);
         OpenPathTo(state, Mine, dumps);
-        Assert.IsTrue(ExplorationService.Explore(state, dumps.Id, out ExplorationActionPlan plan, out string reason), reason);
+        Assert.IsTrue(ExplorationService.Explore(state, dumps.Id, out ExplorationActionPlan reveal, out string reason), reason);
+        Assert.IsTrue(reveal.RevealOnly, "Сцена начинается только по выбору игрока.");
+        Assert.IsTrue(ExplorationService.Attempt(state, dumps.Id, out ExplorationActionPlan plan, out reason), reason);
         Assert.AreEqual(FreePlayMineLocal.DumpsDialogueId, plan.DialogueId);
         Assert.IsNull(ExplorationService.OnDialogueCompleted(state, FreePlayMineLocal.MarkDialogueId), "Чужая сцена итог не даёт.");
         state.Narrative.SetFlag(FreePlayMineStory.Flags.Entered);
@@ -298,11 +303,12 @@ public sealed class ExplorationServiceTests
         ExplorationStageDefinition dumps = StageOf(state, Mine, FreePlayMineExploration.DumpsRowId);
         OpenPathTo(state, Mine, dumps);
         ExplorationService.Explore(state, dumps.Id, out _, out _);
+        ExplorationService.Attempt(state, dumps.Id, out _, out _);
         GameState loaded = Reload(state);
         ExplorationService.NormalizeAfterLoad(loaded);
         Assert.IsTrue(ExplorationService.IsActive(loaded));
         Assert.IsFalse(ExplorationService.HasPending(loaded), "Прерванная сцена не засчитана.");
-        Assert.AreEqual(ExplorationStageStatus.Unknown, ExplorationService.StageStatus(loaded, Mine, dumps), "Точку можно исследовать снова.");
+        Assert.IsTrue(ExplorationService.CanAttempt(loaded, Mine, dumps), "Точка открыта, действие можно начать снова.");
     }
 
     [Test]
@@ -410,7 +416,7 @@ public sealed class ExplorationServiceTests
         Assert.IsTrue(ExplorationService.CanAttempt(state, scheme, slot));
         Assert.AreEqual(ExplorationStageStatus.Available, ExplorationService.StageStatus(state, scheme, slot));
         Assert.That(ExplorationService.CheckChance(state, scheme, ExplorationService.RowAt(state, scheme, slot)), Is.InRange(0.0, 1.0));
-        Assert.IsTrue(ExplorationService.Attempt(state, slot.Id, out string reason), reason);
+        Assert.IsTrue(ExplorationService.Attempt(state, slot.Id, out _, out string reason), reason);
         ExplorationOutcome outcome = ExplorationService.CompletePending(state);
         StringAssert.StartsWith("Проверка: ", outcome.CheckText);
         StringAssert.Contains("против 13", outcome.CheckText);
@@ -426,7 +432,7 @@ public sealed class ExplorationServiceTests
         }
         Assert.AreEqual(outcome.CheckText, ExplorationService.FindRecord(state, scheme, slot.Id).CheckText, "Строка проверки сохранена.");
         Assert.IsFalse(ExplorationService.Explore(state, slot.Id, out _, out _), "Вторая попытка не даётся.");
-        Assert.IsFalse(ExplorationService.Attempt(state, slot.Id, out _));
+        Assert.IsFalse(ExplorationService.Attempt(state, slot.Id, out _, out _));
 
         // Отказ: точка пройдена без проверки и без вещи.
         GameState other = AtMine(NewFreePlay(77));

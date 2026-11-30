@@ -11,7 +11,8 @@ namespace KingdomSurvival.ItemDatabase.Editor
 {
     // 12Т: «База предметов» — единый каталог вещей игры. Слева поиск по
     // названию и фильтр по виду со списком миниатюр; справа карточка вещи:
-    // изображение (перетащить в поле), описание и история отдельно от
+    // изображение (перетащить из Project или файлом с диска — на квадрат
+    // карточки или на строку списка), описание и история отдельно от
     // механики, торговля, «пока надето», эффекты «при использовании»,
     // рассчитанная подпись механики, проверка и «где используется».
     // Правки — через SerializedObject: Undo/Redo и сохранение как обычно.
@@ -137,6 +138,12 @@ namespace KingdomSurvival.ItemDatabase.Editor
                     EditorGUI.DrawRect(row, new Color(0.24f, 0.33f, 0.45f, 1f));
                 Rect icon = new Rect(row.x + 4f, row.y + 4f, 32f, 32f);
                 DrawSprite(icon, entry.Icon);
+                int rowIndex = i;
+                if (ItemIconDrop.Handle(row, entry.Data.Id, sprite =>
+                    {
+                        serialized.FindProperty("items").GetArrayElementAtIndex(rowIndex).FindPropertyRelative("Icon").objectReferenceValue = sprite;
+                    }, ReportDrop))
+                    selectedId = entry.Data.Id;
                 bool broken = ItemCatalogValidator.Validate(entry.Data, AllDefinitions()).Count > 0;
                 GUI.Label(new Rect(icon.xMax + 6f, row.y + 3f, row.width - 48f, 18f),
                     (broken ? "⚠ " : string.Empty) + (string.IsNullOrEmpty(entry.Data.Name) ? "(без названия)" : entry.Data.Name), EditorStyles.boldLabel);
@@ -194,7 +201,9 @@ namespace KingdomSurvival.ItemDatabase.Editor
             EditorGUILayout.BeginVertical(GUILayout.Width(132f));
             Rect iconRect = GUILayoutUtility.GetRect(128f, 128f, GUILayout.Width(128f), GUILayout.Height(128f));
             DrawSprite(iconRect, entry.Icon);
-            HandleSpriteDrop(iconRect, icon);
+            string iconItemId = entry.Data.Id;
+            ItemIconDrop.Handle(iconRect, iconItemId, sprite => icon.objectReferenceValue = sprite, ReportDrop);
+            EditorGUILayout.LabelField("Рисунок — перетащите на квадрат: из Project или файл с диска.", EditorStyles.wordWrappedMiniLabel);
             EditorGUILayout.PropertyField(icon, GUIContent.none);
             if (icon.objectReferenceValue != null && GUILayout.Button("Очистить"))
                 icon.objectReferenceValue = null;
@@ -451,29 +460,10 @@ namespace KingdomSurvival.ItemDatabase.Editor
             GUI.DrawTextureWithTexCoords(fit, texture, uv, true);
         }
 
-        private static void HandleSpriteDrop(Rect rect, SerializedProperty property)
+        private void ReportDrop(string message)
         {
-            Event e = Event.current;
-            if (!rect.Contains(e.mousePosition) || (e.type != EventType.DragUpdated && e.type != EventType.DragPerform))
-                return;
-            Sprite sprite = null;
-            foreach (UnityEngine.Object dragged in DragAndDrop.objectReferences)
-            {
-                sprite = dragged as Sprite;
-                if (sprite == null && dragged is Texture2D texture)
-                    sprite = AssetDatabase.LoadAssetAtPath<Sprite>(AssetDatabase.GetAssetPath(texture));
-                if (sprite != null)
-                    break;
-            }
-            if (sprite == null)
-                return;
-            DragAndDrop.visualMode = DragAndDropVisualMode.Copy;
-            if (e.type == EventType.DragPerform)
-            {
-                DragAndDrop.AcceptDrag();
-                property.objectReferenceValue = sprite;
-            }
-            e.Use();
+            if (!string.IsNullOrEmpty(message))
+                ShowNotification(new GUIContent(message));
         }
 
         private int FindIndex(string itemId)

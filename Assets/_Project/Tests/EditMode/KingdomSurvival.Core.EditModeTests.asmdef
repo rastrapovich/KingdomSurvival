@@ -8,7 +8,8 @@
     "KingdomSurvival.UILayout",
     "KingdomSurvival.WorldMapVisual",
     "KingdomSurvival.WorldMapVisual.Editor",
-    "KingdomSurvival.DevelopmentTracker.Editor"
+    "KingdomSurvival.DevelopmentTracker.Editor",
+    "KingdomSurvival.ItemDatabase.Editor"
   ],
   "includePlatforms": ["Editor"],
   "excludePlatforms": [],

@@ -262,8 +262,8 @@
     -unity-background-scale-mode: stretch-to-fill;
 }
 
-/* Красная кнопка — пока только «Выйти». */
-.narrative-dialogue-overlay--exploration #text-exploration-exit-button {
+/* Красная подложка — у всех ответов окна в режиме исследования. */
+.narrative-dialogue-overlay--exploration .narrative-dialogue-choice {
     background-color: rgba(0, 0, 0, 0);
     background-image: resource("ExplorationUI/Skin/button_oxblood_9slice");
     -unity-slice-left: 19; -unity-slice-top: 10; -unity-slice-right: 19; -unity-slice-bottom: 10;
@@ -271,21 +271,24 @@
     border-left-color: rgba(0, 0, 0, 0); border-right-color: rgba(0, 0, 0, 0);
     border-top-color: rgba(0, 0, 0, 0); border-bottom-color: rgba(0, 0, 0, 0);
 }
-.narrative-dialogue-overlay--exploration #text-exploration-exit-button:hover {
+.narrative-dialogue-overlay--exploration .narrative-dialogue-choice:hover {
     background-color: rgba(0, 0, 0, 0);
     -unity-background-image-tint-color: rgb(255, 226, 214);
     border-left-color: rgba(0, 0, 0, 0); border-right-color: rgba(0, 0, 0, 0);
     border-top-color: rgba(0, 0, 0, 0); border-bottom-color: rgba(0, 0, 0, 0);
 }
-.narrative-dialogue-overlay--exploration #text-exploration-exit-button:active { -unity-background-image-tint-color: rgb(196, 170, 160); }
-.narrative-dialogue-overlay--exploration #text-exploration-exit-button:focus {
+.narrative-dialogue-overlay--exploration .narrative-dialogue-choice:active { -unity-background-image-tint-color: rgb(196, 170, 160); }
+.narrative-dialogue-overlay--exploration .narrative-dialogue-choice:focus {
     border-left-color: rgb(231, 212, 173); border-right-color: rgb(231, 212, 173);
     border-top-color: rgb(231, 212, 173); border-bottom-color: rgb(231, 212, 173);
 }
-.narrative-dialogue-overlay--exploration #text-exploration-exit-button:disabled {
+.narrative-dialogue-overlay--exploration .narrative-dialogue-choice:disabled {
     -unity-background-image-tint-color: rgb(120, 112, 108);
     opacity: 0.6;
 }
+/* Схватка среди ответов сохраняет свою метку слева. */
+.narrative-dialogue-overlay--exploration .narrative-dialogue-choice.exploration-choice--danger,
+.narrative-dialogue-overlay--exploration .narrative-dialogue-choice.exploration-choice--danger:hover { border-left-color: rgb(214, 140, 104); }
 
 /* ---------------- Полигон исследования ---------------- */
 .exploration-sandbox-screen {

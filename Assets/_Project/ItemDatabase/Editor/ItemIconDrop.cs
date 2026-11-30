@@ -96,18 +96,69 @@ namespace KingdomSurvival.ItemDatabase.Editor
                 error = "У картинки нет файла в проекте.";
                 return null;
             }
-            Sprite sprite = AssetDatabase.LoadAssetAtPath<Sprite>(assetPath);
-            if (sprite != null)
-                return sprite;
-            if (AssetImporter.GetAtPath(assetPath) is TextureImporter importer)
+            TextureImporter importer = AssetImporter.GetAtPath(assetPath) as TextureImporter;
+            // Иконка — один целый спрайт. Unity по умолчанию может импортировать
+            // новую картинку как «Multiple» и нарезать её на куски; тогда первым
+            // спрайтом оказывается обрезок фона. Свои иконки (Icons/Catalog) и
+            // картинки без спрайта переводим в Single; чужие листы спрайтов не трогаем.
+            if (importer != null && NeedsIconImport(assetPath, importer))
             {
                 Configure(importer);
                 importer.SaveAndReimport();
-                sprite = AssetDatabase.LoadAssetAtPath<Sprite>(assetPath);
             }
+            Sprite sprite = AssetDatabase.LoadAssetAtPath<Sprite>(assetPath);
             if (sprite == null)
                 error = "Unity не смогла сделать из картинки спрайт: " + assetPath;
             return sprite;
+        }
+
+        private static bool NeedsIconImport(string assetPath, TextureImporter importer)
+        {
+            bool isSingleSprite = importer.textureType == TextureImporterType.Sprite &&
+                                  importer.spriteImportMode == SpriteImportMode.Single;
+            if (isSingleSprite)
+                return false;
+            bool ownIcon = assetPath.StartsWith(ItemCatalogImport.IconFolder + "/", StringComparison.Ordinal);
+            return ownIcon || AssetDatabase.LoadAssetAtPath<Sprite>(assetPath) == null;
+        }
+
+        // Починка уже добавленных иконок: картинка в Icons/Catalog, нарезанная
+        // на куски, переводится в один спрайт, и вещь ссылается на него.
+        // Возвращает число исправленных вещей.
+        public static int RepairCatalogIcons(ItemDatabaseAsset database)
+        {
+            if (database?.items == null)
+                return 0;
+            int repaired = 0;
+            foreach (ItemDatabaseEntry entry in database.items)
+            {
+                if (entry?.Icon == null)
+                    continue;
+                string path = AssetDatabase.GetAssetPath(entry.Icon);
+                if (!path.StartsWith(ItemCatalogImport.IconFolder + "/", StringComparison.Ordinal))
+                    continue;
+                if (!(AssetImporter.GetAtPath(path) is TextureImporter importer) || !NeedsIconImport(path, importer))
+                    continue;
+                Sprite whole = FromAsset(path, out _);
+                if (whole == null)
+                    continue;
+                Undo.RecordObject(database, "Починить иконку вещи");
+                entry.Icon = whole;
+                repaired++;
+            }
+            if (repaired > 0)
+            {
+                EditorUtility.SetDirty(database);
+                AssetDatabase.SaveAssetIfDirty(database);
+            }
+            return repaired;
+        }
+
+        // Для запуска из командной строки: -executeMethod ...ItemIconDrop.RepairCatalogIconsBatch
+        public static void RepairCatalogIconsBatch()
+        {
+            int repaired = RepairCatalogIcons(ItemDatabaseBootstrap.LoadOrCreate());
+            Debug.Log("ItemIconDrop: исправлено иконок — " + repaired);
         }
 
         public static void Configure(TextureImporter importer)

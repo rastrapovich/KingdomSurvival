@@ -41,6 +41,27 @@ public sealed class ItemIconDropTests
     }
 
     [Test]
+    public void IconSlicedIntoPiecesByImport_BecomesOneWholeSprite()
+    {
+        Texture2D texture = new Texture2D(64, 32, TextureFormat.RGBA32, false);
+        createdAsset = ItemCatalogImport.IconFolder + "/" + ItemId + "_sliced.png";
+        File.WriteAllBytes(createdAsset, texture.EncodeToPNG());
+        Object.DestroyImmediate(texture);
+        AssetDatabase.ImportAsset(createdAsset, ImportAssetOptions.ForceSynchronousImport);
+        TextureImporter importer = (TextureImporter)AssetImporter.GetAtPath(createdAsset);
+        importer.textureType = TextureImporterType.Sprite;
+        importer.spriteImportMode = SpriteImportMode.Multiple;
+        importer.SaveAndReimport();
+
+        Sprite sprite = ItemIconDrop.FromAsset(createdAsset, out string error);
+
+        Assert.IsNull(error, error);
+        Assert.AreEqual(SpriteImportMode.Single, ((TextureImporter)AssetImporter.GetAtPath(createdAsset)).spriteImportMode);
+        Assert.AreEqual(64f, sprite.rect.width, "Иконка — вся картинка, а не обрезок.");
+        Assert.AreEqual(32f, sprite.rect.height);
+    }
+
+    [Test]
     public void OnlyImageFilesAreAccepted()
     {
         Assert.IsTrue(ItemIconDrop.IsImageFile("C:/art/bag.PNG"));

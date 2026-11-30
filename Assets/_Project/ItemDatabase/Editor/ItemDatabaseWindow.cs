@@ -53,6 +53,8 @@ namespace KingdomSurvival.ItemDatabase.Editor
         private void OnEnable()
         {
             database = ItemDatabaseBootstrap.LoadOrCreate();
+            // Иконки, нарезанные Unity на куски при импорте, — снова целые.
+            ItemIconDrop.RepairCatalogIcons(database);
             serialized = database != null ? new SerializedObject(database) : null;
             Undo.undoRedoPerformed += Repaint;
         }

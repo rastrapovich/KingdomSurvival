@@ -247,7 +247,7 @@
 }
 /* Тень рамки врезки: текстуру мягкого края строит код. */
 .text-exploration-skin-portrait-shadow { opacity: 0.26; }
-.text-exploration-skin-speaker-halo { opacity: 0.9; }
+.text-exploration-skin-speaker-halo { opacity: 0.45; }
 
 /* Строка места и шкала. Цвет и шрифт текста истории и кнопок задаёт раскладка. */
 .narrative-dialogue-overlay--exploration .text-exploration-place { color: rgb(231, 212, 173); }

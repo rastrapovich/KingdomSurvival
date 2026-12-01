@@ -440,6 +440,8 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
                     : Short(row.ResultText, 400);
             EditorGUILayout.LabelField("Итог: " + result, CardText);
             EditorGUILayout.LabelField("Последствие: " + Consequence(row), CardText);
+            if (ExplorationService.UsesCheck(row) && row.SuccessResult != null && row.SuccessResult.OwnEffect)
+                EditorGUILayout.LabelField("При успехе: " + Consequence(row.WithEffectOf(row.SuccessResult)), CardText);
             if (ExplorationService.UsesCheck(row) && row.FailureResult != null && row.FailureResult.OwnEffect)
                 EditorGUILayout.LabelField("При провале: " + Consequence(row.WithEffectOf(row.FailureResult)), CardText);
             List<ExplorationTextVariant> equal = EqualVariants(row);
@@ -893,6 +895,20 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
             return result;
         }
 
+        // Галочка «своё последствие» исхода проверки и его поля.
+        private void DrawOutcomeEffect(SerializedProperty outcome, ExplorationTextVariant data, ExplorationSituationDefinition row, string label)
+        {
+            if (outcome == null)
+                return;
+            SerializedProperty own = outcome.FindPropertyRelative("OwnEffect");
+            own.boolValue = EditorGUILayout.ToggleLeft(label, own.boolValue);
+            if (!own.boolValue)
+                return;
+            EditorGUI.indentLevel++;
+            DrawEffectFields(outcome, row.WithEffectOf(data), row, "Последствие");
+            EditorGUI.indentLevel--;
+        }
+
         private void DrawCheckEditor(SerializedProperty property, ExplorationSituationDefinition row)
         {
             Section("Проверка героя");
@@ -925,21 +941,16 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
             EditorGUILayout.LabelField("После «Исследовать» игрок видит описание и выбирает: «" + ExplorationService.ActionLabel(row) +
                 "» (проверка, на кнопке — шанс) или отказ. Успех: итог и последствие точки (и варианты итога). " +
                 "Провал: свой итог и, по галочке, своё последствие.", EditorStyles.wordWrappedMiniLabel);
-            TextArea(property.FindPropertyRelative("SuccessText"), "Итог при успехе (пусто — «Итог»)", 2);
-            TextArea(property.FindPropertyRelative("FailureText"), "Итог при провале ({gold}, {item} — если есть)", 2);
-            SerializedProperty failure = property.FindPropertyRelative("FailureResult");
-            if (failure != null)
-            {
-                SerializedProperty own = failure.FindPropertyRelative("OwnEffect");
-                own.boolValue = EditorGUILayout.ToggleLeft("Последствие при провале", own.boolValue);
-                if (own.boolValue)
-                {
-                    EditorGUI.indentLevel++;
-                    DrawEffectFields(failure, row.WithEffectOf(row.FailureResult), row, "Последствие");
-                    EditorGUILayout.HelpBox("Деньги при провале можно задать с минусом — отряд потеряет серебро.", MessageType.None);
-                    EditorGUI.indentLevel--;
-                }
-            }
+            EditorGUILayout.BeginVertical("box");
+            TextArea(property.FindPropertyRelative("SuccessText"), "Итог при успехе (пусто — «Итог»; {gold}, {item})", 2);
+            DrawOutcomeEffect(property.FindPropertyRelative("SuccessResult"), row.SuccessResult, row,
+                "Последствие при успехе (иначе — последствие точки: " + Consequence(row) + ")");
+            EditorGUILayout.EndVertical();
+            EditorGUILayout.BeginVertical("box");
+            TextArea(property.FindPropertyRelative("FailureText"), "Итог при провале ({gold}, {item})", 2);
+            DrawOutcomeEffect(property.FindPropertyRelative("FailureResult"), row.FailureResult, row, "Последствие при провале (иначе — никакого)");
+            EditorGUILayout.HelpBox("Деньги можно задать с минусом — отряд потеряет серебро.", MessageType.None);
+            EditorGUILayout.EndVertical();
             Field(property.FindPropertyRelative("SkipLabel"), "Кнопка отказа");
             TextArea(property.FindPropertyRelative("SkipText"), "Итог отказа (пусто — «Вы не стали задерживаться…»)", 2);
             EditorGUI.indentLevel--;

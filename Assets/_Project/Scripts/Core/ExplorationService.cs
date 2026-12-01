@@ -818,7 +818,10 @@ public static class ExplorationService
         {
             // Вариант итога выбирается до последствия: у него может быть своё.
             ExplorationTextVariant variant = PickVariant(state, EffectKey(state, scheme, row, stage), row);
-            ExplorationSituationDefinition effective = row.WithEffectOf(variant);
+            // Последствие: варианта (если своё) → успеха проверки (если своё) → точки.
+            ExplorationSituationDefinition effective = variant != null && variant.OwnEffect ? row.WithEffectOf(variant)
+                : UsesCheck(row) && row.SuccessResult != null && row.SuccessResult.OwnEffect ? row.WithEffectOf(row.SuccessResult)
+                : row;
             ApplyEffect(state, scheme, stage, effective, outcome);
             text = variant?.Text;
             if (string.IsNullOrWhiteSpace(text) && variant != null && variant.OwnEffect && effective.Effect == ExplorationEffectKind.ProgressOnly)

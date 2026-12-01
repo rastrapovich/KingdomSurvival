@@ -285,6 +285,9 @@ public sealed class ExplorationSituationDefinition
     // Последствие при провале проверки (по галочке OwnEffect; поля — как у
     // точки; деньги могут быть и с минусом). Текст провала — FailureText.
     public ExplorationTextVariant FailureResult = new ExplorationTextVariant();
+    // Последствие при успехе проверки (по галочке OwnEffect) — вместо
+    // последствия точки; вариант итога со своим последствием главнее.
+    public ExplorationTextVariant SuccessResult = new ExplorationTextVariant();
     // Итог при успехе проверки (пусто — «Итог» / итог по условию).
     public string SuccessText = string.Empty;
     // Необязательный первый шаг: «Осмотреть узел» и что видно. Попытка

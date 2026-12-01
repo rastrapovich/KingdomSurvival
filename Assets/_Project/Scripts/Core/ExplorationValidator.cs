@@ -90,6 +90,8 @@ public static class ExplorationValidator
             ValidateEffect(errors, at, situation);
             if (situation.HasCheck && situation.FailureResult != null && situation.FailureResult.OwnEffect)
                 ValidateEffect(errors, at + "при провале: ", situation.WithEffectOf(situation.FailureResult));
+            if (situation.HasCheck && situation.SuccessResult != null && situation.SuccessResult.OwnEffect)
+                ValidateEffect(errors, at + "при успехе: ", situation.WithEffectOf(situation.SuccessResult));
             bool anyRandomItem = situation.Effect == ExplorationEffectKind.RandomItem;
             List<ExplorationTextVariant> variants = situation.ResultVariants ?? new List<ExplorationTextVariant>();
             for (int i = 0; i < variants.Count; i++)

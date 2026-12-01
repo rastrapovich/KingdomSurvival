@@ -523,7 +523,9 @@ public sealed class ExplorationServiceTests
             {
                 Id = "test.ledge", Title = "Уступ", LocationId = "pool.check_fail", ActionLabel = "Влезть на уступ",
                 HasCheck = true, CheckQuality = HeroQuality.Dexterity, CheckDifficulty = 13,
-                SuccessText = "Наверху — 5 зол.", Effect = ExplorationEffectKind.Money, Amount = 5,
+                // Последствие точки (100) заменяется последствием успеха (+5).
+                SuccessText = "Наверху — {gold} зол.", Effect = ExplorationEffectKind.Money, Amount = 100,
+                SuccessResult = new ExplorationTextVariant { OwnEffect = true, Effect = ExplorationEffectKind.Money, Amount = 5 },
                 FailureText = "Сорвались, кошель порвался: −{gold} зол.",
                 FailureResult = new ExplorationTextVariant { OwnEffect = true, Effect = ExplorationEffectKind.Money, Amount = -3 }
             }

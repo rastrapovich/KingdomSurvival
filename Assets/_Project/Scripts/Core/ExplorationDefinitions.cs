@@ -282,6 +282,9 @@ public sealed class ExplorationSituationDefinition
     public string CheckCompetencyId = string.Empty;
     public int CheckDifficulty = NarrativeDifficulty.Ordinary;
     public string FailureText = string.Empty;
+    // Последствие при провале проверки (по галочке OwnEffect; поля — как у
+    // точки; деньги могут быть и с минусом). Текст провала — FailureText.
+    public ExplorationTextVariant FailureResult = new ExplorationTextVariant();
     // Итог при успехе проверки (пусто — «Итог» / итог по условию).
     public string SuccessText = string.Empty;
     // Необязательный первый шаг: «Осмотреть узел» и что видно. Попытка

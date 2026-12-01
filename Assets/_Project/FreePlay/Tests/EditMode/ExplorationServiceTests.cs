@@ -507,6 +507,51 @@ public sealed class ExplorationServiceTests
         StringAssert.Contains("вариант итога 2: {gold} работает только", errors);
     }
 
+    // Проверка героя: успех — итог 1 и последствие точки, провал — итог 2 и
+    // своё последствие провала (здесь — потеря серебра).
+    [Test]
+    public void Check_Failure_HasOwnResultAndEffect()
+    {
+        ExplorationSchemeDefinition scheme = FreePlayCampExploration.CreateScheme();
+        scheme.Id = "test.check_fail";
+        scheme.SharedPoolIds = new List<string> { "pool.check_fail" };
+        scheme.PoolPointsMin = 1;
+        scheme.PoolPointsMax = 1;
+        ExplorationCatalog.RegisterDefault(scheme, new List<ExplorationSituationDefinition>
+        {
+            new ExplorationSituationDefinition
+            {
+                Id = "test.ledge", Title = "Уступ", LocationId = "pool.check_fail", ActionLabel = "Влезть на уступ",
+                HasCheck = true, CheckQuality = HeroQuality.Dexterity, CheckDifficulty = 13,
+                SuccessText = "Наверху — 5 зол.", Effect = ExplorationEffectKind.Money, Amount = 5,
+                FailureText = "Сорвались, кошель порвался: −{gold} зол.",
+                FailureResult = new ExplorationTextVariant { OwnEffect = true, Effect = ExplorationEffectKind.Money, Amount = -3 }
+            }
+        });
+        CollectionAssert.IsEmpty(ExplorationValidator.ValidateSituations(ExplorationCatalog.SituationsInPool("pool.check_fail")));
+        bool sawSuccess = false, sawFailure = false;
+        for (int seed = 1; seed <= 40 && !(sawSuccess && sawFailure); seed++)
+        {
+            GameState state = AtMine(NewFreePlay(seed));
+            state.ArmyGold = 10;
+            ExplorationService.Enter(state, scheme, out _, true);
+            ExplorationOutcome outcome = Explore(state, Picked(state, scheme).Single());
+            if (outcome.CheckFailed)
+            {
+                sawFailure = true;
+                Assert.AreEqual(7, state.ArmyGold, "Провал — своё последствие.");
+                Assert.AreEqual("Сорвались, кошель порвался: −3 зол.", outcome.ResultText);
+            }
+            else
+            {
+                sawSuccess = true;
+                Assert.AreEqual(15, state.ArmyGold, "Успех — последствие точки.");
+                Assert.AreEqual("Наверху — 5 зол.", outcome.ResultText);
+            }
+        }
+        Assert.IsTrue(sawSuccess && sawFailure, "Встретились оба исхода.");
+    }
+
     // Повтор точки в месте: «3–3» — три отдельные точки, у каждой своя выдача;
     // схватка не повторяется.
     [Test]

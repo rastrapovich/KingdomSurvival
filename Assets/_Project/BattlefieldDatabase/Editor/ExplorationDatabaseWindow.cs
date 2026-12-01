@@ -440,6 +440,8 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
                     : Short(row.ResultText, 400);
             EditorGUILayout.LabelField("Итог: " + result, CardText);
             EditorGUILayout.LabelField("Последствие: " + Consequence(row), CardText);
+            if (ExplorationService.UsesCheck(row) && row.FailureResult != null && row.FailureResult.OwnEffect)
+                EditorGUILayout.LabelField("При провале: " + Consequence(row.WithEffectOf(row.FailureResult)), CardText);
             List<ExplorationTextVariant> equal = EqualVariants(row);
             if (equal.Count > 0)
             {
@@ -921,9 +923,23 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
             difficulty.intValue = DifficultyValues[EditorGUILayout.Popup("Сложность", difficultyIndex,
                 DifficultyValues.Select((value, i) => value + " — " + DifficultyNames[i]).ToArray())];
             EditorGUILayout.LabelField("После «Исследовать» игрок видит описание и выбирает: «" + ExplorationService.ActionLabel(row) +
-                "» (проверка, на кнопке — шанс) или отказ. Успех: «Итог» и последствие (вещь, деньги…). Провал: текст ниже, последствия нет.", EditorStyles.wordWrappedMiniLabel);
+                "» (проверка, на кнопке — шанс) или отказ. Успех: итог и последствие точки (и варианты итога). " +
+                "Провал: свой итог и, по галочке, своё последствие.", EditorStyles.wordWrappedMiniLabel);
             TextArea(property.FindPropertyRelative("SuccessText"), "Итог при успехе (пусто — «Итог»)", 2);
-            TextArea(property.FindPropertyRelative("FailureText"), "Итог при провале", 2);
+            TextArea(property.FindPropertyRelative("FailureText"), "Итог при провале ({gold}, {item} — если есть)", 2);
+            SerializedProperty failure = property.FindPropertyRelative("FailureResult");
+            if (failure != null)
+            {
+                SerializedProperty own = failure.FindPropertyRelative("OwnEffect");
+                own.boolValue = EditorGUILayout.ToggleLeft("Последствие при провале", own.boolValue);
+                if (own.boolValue)
+                {
+                    EditorGUI.indentLevel++;
+                    DrawEffectFields(failure, row.WithEffectOf(row.FailureResult), row, "Последствие");
+                    EditorGUILayout.HelpBox("Деньги при провале можно задать с минусом — отряд потеряет серебро.", MessageType.None);
+                    EditorGUI.indentLevel--;
+                }
+            }
             Field(property.FindPropertyRelative("SkipLabel"), "Кнопка отказа");
             TextArea(property.FindPropertyRelative("SkipText"), "Итог отказа (пусто — «Вы не стали задерживаться…»)", 2);
             EditorGUI.indentLevel--;

@@ -833,7 +833,18 @@ public static class ExplorationService
                 text = text.Replace("{gold}", outcome.GoldFound.ToString());
         }
         else
+        {
             text = string.IsNullOrWhiteSpace(row.FailureText) ? "Не вышло." : row.FailureText;
+            // Своё последствие провала (одна попытка на точку — ключ общий с успехом).
+            if (row.FailureResult != null && row.FailureResult.OwnEffect)
+            {
+                ExplorationSituationDefinition failure = row.WithEffectOf(row.FailureResult);
+                ApplyEffect(state, scheme, stage, failure, outcome);
+                if (failure.Effect == ExplorationEffectKind.RandomItem && !string.IsNullOrEmpty(outcome.ItemName))
+                    text = text.Replace("{item}", outcome.ItemName);
+                text = text.Replace("{gold}", Math.Abs(outcome.GoldFound).ToString());
+            }
+        }
         if (string.IsNullOrWhiteSpace(text))
             text = scheme.EmptyResultText;
         outcome.ResultText = text ?? string.Empty;

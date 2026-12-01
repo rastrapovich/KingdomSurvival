@@ -88,6 +88,8 @@ public static class ExplorationValidator
             if (string.IsNullOrWhiteSpace(situation.LocationId))
                 errors.Add(at + "не выбран пул.");
             ValidateEffect(errors, at, situation);
+            if (situation.HasCheck && situation.FailureResult != null && situation.FailureResult.OwnEffect)
+                ValidateEffect(errors, at + "при провале: ", situation.WithEffectOf(situation.FailureResult));
             bool anyRandomItem = situation.Effect == ExplorationEffectKind.RandomItem;
             List<ExplorationTextVariant> variants = situation.ResultVariants ?? new List<ExplorationTextVariant>();
             for (int i = 0; i < variants.Count; i++)

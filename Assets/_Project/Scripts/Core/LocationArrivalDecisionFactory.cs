@@ -39,8 +39,9 @@ public static class LocationArrivalDecisionFactory
         // Стратегический BattleSystem удалён. Пока отдельный мост кампании в
         // BattleSandbox не спроектирован, прибытие всегда остаётся обычным
         // сюжетно-исследовательским решением и не запускает скрытый автобой.
-        bool researchImplemented =
-            location.ExplorationHours > 0 && !location.IsExplored;
+        // Исследование места — по точкам (по времени убрано 01.12.2026):
+        // «Исследовать» доступно всегда и открывает схему места.
+        bool researchImplemented = !location.IsWaypoint;
 
         occurrence = new ExpeditionDecisionOccurrence
         {
@@ -59,9 +60,7 @@ public static class LocationArrivalDecisionFactory
                 Label = "Исследовать",
                 ConsequencePreview = researchImplemented
                     ? "Начать исследование локации"
-                    : location.IsExplored
-                        ? "Локация уже исследована"
-                        : "Исследование этой локации пока не реализовано"
+                    : "Исследование этой локации недоступно"
             },
             OptionB = new ExpeditionDecisionOptionView
             {

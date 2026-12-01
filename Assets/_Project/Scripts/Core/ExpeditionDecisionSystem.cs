@@ -162,14 +162,8 @@ public static class ExpeditionDecisionSystem
                 LocationData location =
                     state.FindLocation(state.ActiveExpedition.LocationId);
 
-                if (location == null || location.IsWaypoint)
-                    return false;
-
-                if (location.ExplorationHours <= 0 || location.IsExplored)
-                    return true;
-
-                return
-                    state.ArmySupply >= state.ExpeditionSupplyConsumption;
+                // Исследование — по точкам: остаться у места можно всегда.
+                return location != null && !location.IsWaypoint;
             }
 
             return false;
@@ -429,41 +423,11 @@ public static class ExpeditionDecisionSystem
         if (optionId != InvestigateDiscoveredLocationOptionId)
             return false;
 
-        if (location.ExplorationHours > 0 &&
-            !location.IsExplored &&
-            state.ArmySupply < state.ExpeditionSupplyConsumption)
-        {
-            resultMessage =
-                "Для исследования нужен достаточный запас припасов. Требуется: " +
-                state.ExpeditionSupplyConsumption + ".";
-            return false;
-        }
-
+        // Исследование по времени убрано (01.12.2026): отряд остаётся у места,
+        // интерфейс сразу открывает исследование по точкам.
         expedition.PendingDecision = null;
         expedition.HasInterruptedRoute = false;
-
-        if (location.ExplorationHours > 0 && !location.IsExplored)
-        {
-            string researchMessage;
-
-            if (state.TryStartLocationResearch(out researchMessage))
-            {
-                resultMessage =
-                    "Армия остаётся у обнаруженной локации. " +
-                    researchMessage;
-                return true;
-            }
-
-            resultMessage = researchMessage;
-            return false;
-        }
-
-        resultMessage = location.IsExplored
-            ? "Локация «" + location.Name +
-              "» уже исследована. Армия остаётся на месте."
-            : "Армия остановилась у локации «" + location.Name +
-              "». Полноценное исследование этой локации пока не реализовано.";
-
+        resultMessage = "Отряд остаётся у локации «" + location.Name + "».";
         return true;
     }
 

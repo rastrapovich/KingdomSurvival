@@ -189,14 +189,14 @@
 .exploration-node--art:hover > .exploration-node-body { -unity-background-image-tint-color: rgb(255, 244, 222); }
 
 /* ---------------- Тема окна исследования (набор «Старая шахта», 30.11.2026) ----------------
-   Только при классе режима исследования у общего окна. Картинки —
+   Класс .narrative-dialogue-overlay--skin у общего окна диалога всегда (с 01.12.2026 тема — у всех окон диалога). Картинки —
    UI/Resources/ExplorationUI/Skin (PNG вне Git); слои и их геометрию по
    живой раскладке создаёт PrototypeUIController.TextExplorationSkin.cs.
    Позиции и размеры панели, врезки, имени и кнопок не меняются. */
 .text-exploration-skin { display: none; position: absolute; }
-.narrative-dialogue-overlay--exploration .text-exploration-skin { display: flex; }
+.narrative-dialogue-overlay--skin .text-exploration-skin { display: flex; }
 
-.narrative-dialogue-overlay--exploration > .narrative-dialogue-panel {
+.narrative-dialogue-overlay--skin > .narrative-dialogue-panel {
     background-color: rgba(0, 0, 0, 0);
     border-left-width: 0px;
 }
@@ -227,7 +227,7 @@
 
 /* Рамка врезки: портрет → вышитый уголок → фаска. Своя тонкая кайма
    окна рассказчика в теме заменена фаской. */
-.narrative-dialogue-overlay--exploration > .narrative-dialogue-portrait {
+.narrative-dialogue-overlay--skin > .narrative-dialogue-portrait {
     border-left-width: 0px; border-right-width: 0px; border-top-width: 0px; border-bottom-width: 0px;
     /* Скругление как у внешнего угла рамки: прямые углы картинки не торчат из-под неё. */
     border-radius: 5px;
@@ -255,7 +255,7 @@
     -unity-slice-left: 18; -unity-slice-top: 18; -unity-slice-right: 18; -unity-slice-bottom: 18;
 }
 /* Имя рассказчика: короткая тень букв; дымчатое затемнение за словом и размер — код темы. */
-.narrative-dialogue-overlay--exploration > .narrative-dialogue-speaker {
+.narrative-dialogue-overlay--skin > .narrative-dialogue-speaker {
     text-shadow: 1px 2px 3px rgba(0, 0, 0, 0.85);
 }
 /* Тень рамки врезки: текстуру мягкого края строит код. */
@@ -263,11 +263,11 @@
 .text-exploration-skin-speaker-halo { opacity: 0.45; }
 
 /* Строка места и шкала. Цвет и шрифт текста истории и кнопок задаёт раскладка. */
-.narrative-dialogue-overlay--exploration .text-exploration-place { color: rgb(231, 212, 173); }
-.narrative-dialogue-overlay--exploration .text-exploration-time,
-.narrative-dialogue-overlay--exploration .text-exploration-progress-label,
-.narrative-dialogue-overlay--exploration .text-exploration-progress-value { color: rgb(200, 186, 163); }
-.narrative-dialogue-overlay--exploration .text-exploration-progress-bar {
+.narrative-dialogue-overlay--skin .text-exploration-place { color: rgb(231, 212, 173); }
+.narrative-dialogue-overlay--skin .text-exploration-time,
+.narrative-dialogue-overlay--skin .text-exploration-progress-label,
+.narrative-dialogue-overlay--skin .text-exploration-progress-value { color: rgb(200, 186, 163); }
+.narrative-dialogue-overlay--skin .text-exploration-progress-bar {
     height: 12px;
     border-radius: 0px;
     padding-left: 3px; padding-right: 3px; padding-top: 2px; padding-bottom: 2px;
@@ -276,14 +276,14 @@
     -unity-slice-left: 9; -unity-slice-top: 3; -unity-slice-right: 9; -unity-slice-bottom: 3;
 }
 /* Ширину (доля внутренней канавки) ставит контроллер; на 0% заливки нет. */
-.narrative-dialogue-overlay--exploration .text-exploration-progress-fill {
+.narrative-dialogue-overlay--skin .text-exploration-progress-fill {
     background-color: rgba(0, 0, 0, 0);
     background-image: resource("ExplorationUI/Skin/progress_fill");
     -unity-background-scale-mode: stretch-to-fill;
 }
 
 /* Красная подложка — у всех ответов окна в режиме исследования. */
-.narrative-dialogue-overlay--exploration .narrative-dialogue-choice {
+.narrative-dialogue-overlay--skin .narrative-dialogue-choice {
     background-color: rgba(0, 0, 0, 0);
     background-image: resource("ExplorationUI/Skin/button_oxblood_9slice");
     -unity-slice-left: 19; -unity-slice-top: 10; -unity-slice-right: 19; -unity-slice-bottom: 10;
@@ -291,24 +291,24 @@
     border-left-color: rgba(0, 0, 0, 0); border-right-color: rgba(0, 0, 0, 0);
     border-top-color: rgba(0, 0, 0, 0); border-bottom-color: rgba(0, 0, 0, 0);
 }
-.narrative-dialogue-overlay--exploration .narrative-dialogue-choice:hover {
+.narrative-dialogue-overlay--skin .narrative-dialogue-choice:hover {
     background-color: rgba(0, 0, 0, 0);
     -unity-background-image-tint-color: rgb(255, 226, 214);
     border-left-color: rgba(0, 0, 0, 0); border-right-color: rgba(0, 0, 0, 0);
     border-top-color: rgba(0, 0, 0, 0); border-bottom-color: rgba(0, 0, 0, 0);
 }
-.narrative-dialogue-overlay--exploration .narrative-dialogue-choice:active { -unity-background-image-tint-color: rgb(196, 170, 160); }
-.narrative-dialogue-overlay--exploration .narrative-dialogue-choice:focus {
+.narrative-dialogue-overlay--skin .narrative-dialogue-choice:active { -unity-background-image-tint-color: rgb(196, 170, 160); }
+.narrative-dialogue-overlay--skin .narrative-dialogue-choice:focus {
     border-left-color: rgb(231, 212, 173); border-right-color: rgb(231, 212, 173);
     border-top-color: rgb(231, 212, 173); border-bottom-color: rgb(231, 212, 173);
 }
-.narrative-dialogue-overlay--exploration .narrative-dialogue-choice:disabled {
+.narrative-dialogue-overlay--skin .narrative-dialogue-choice:disabled {
     -unity-background-image-tint-color: rgb(120, 112, 108);
     opacity: 0.6;
 }
 /* Схватка среди ответов сохраняет свою метку слева. */
-.narrative-dialogue-overlay--exploration .narrative-dialogue-choice.exploration-choice--danger,
-.narrative-dialogue-overlay--exploration .narrative-dialogue-choice.exploration-choice--danger:hover { border-left-color: rgb(214, 140, 104); }
+.narrative-dialogue-overlay--skin .narrative-dialogue-choice.exploration-choice--danger,
+.narrative-dialogue-overlay--skin .narrative-dialogue-choice.exploration-choice--danger:hover { border-left-color: rgb(214, 140, 104); }
 
 /* ---------------- Полигон исследования ---------------- */
 .exploration-sandbox-screen {

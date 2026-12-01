@@ -115,8 +115,16 @@ public sealed class ContinuousMovementTimeTests
     {
         GameState state = CreateArmyAtRuinsWithSupply();
 
-        string message;
-        Assert.That(state.TryStartLocationResearch(out message), Is.True, message);
+        // Новое исследование по времени не начинается (убрано 01.12.2026), но
+        // старое сохранение может прийти с уже идущим — оно занимает отряд.
+        state.ActiveExpedition.ActiveActivity = new ExpeditionActivityData
+        {
+            Id = "research:ruins",
+            Kind = ExpeditionActivityKind.LocationResearch,
+            LocationId = "ruins",
+            TotalHours = 2.0,
+            RemainingHours = 2.0
+        };
 
         Assert.IsTrue(ContinuousSimulationSystem.HasMovementOrActivityInProgress(state));
     }

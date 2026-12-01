@@ -942,9 +942,16 @@ public partial class PrototypeUIController : MonoBehaviour
             HideIncidentModal();
 
         RefreshInterface();
+        // «Исследовать» найденное место — сразу исследование по точкам
+        // (прежнее исследование по времени убрано 01.12.2026).
+        if (optionId == InvestigateDiscoveredLocationOptionId && gameState != null && gameState.HasActiveExpedition &&
+            TryOpenLocationInteraction(gameState.ActiveExpedition.LocationId))
+            return;
         TryShowNextQueuedModal();
         ResumeAfterBlockingModalIfReady();
     }
+
+    private const string InvestigateDiscoveredLocationOptionId = "investigate_discovered_location";
 
     private void HideIncidentModal()
     {

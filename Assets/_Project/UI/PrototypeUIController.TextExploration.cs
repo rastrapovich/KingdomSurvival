@@ -83,6 +83,39 @@ public partial class PrototypeUIController
     // Вход
     // ------------------------------------------------------------------
 
+    // Картинка места для окна, где его ещё только нашли: та же, что встретит
+    // игрока у входа (картинка фона места по ключу партии), иначе — фон вида.
+    private Texture2D PlacePictureFor(LocationData location, out ExplorationPictureEntry entry)
+    {
+        entry = null;
+        if (gameState == null || location == null)
+            return null;
+        ExplorationSchemeDefinition scheme = ExplorationCatalog.ForWorldLocation(gameState, location.Id);
+        if (scheme == null)
+            return null;
+        ExplorationDatabaseAsset database = ExplorationDatabaseAsset.Load();
+        string key = gameState.WorldSeed + ":" + ExplorationService.PlaceKey(gameState, scheme);
+        entry = database?.BackgroundEntryFor(scheme, key);
+        if (entry?.Picture == null)
+            entry = null;
+        return entry?.Picture ?? ExplorationDatabaseAsset.LoadBackground(scheme);
+    }
+
+    // Кадр картинки места во врезке — как у входа (сдвиг и приближение из базы).
+    private void ApplyPictureCrop(ExplorationPictureEntry entry)
+    {
+        if (narrativePortrait == null || entry?.Picture == null)
+            return;
+        Vector2 frame = narrativePortrait.layout.size;
+        if (frame.x < 1f || frame.y < 1f)
+            return;
+        Rect crop = ExplorationPictureEntry.Crop(frame, new Vector2(entry.Picture.width, entry.Picture.height), entry.Focus, entry.Zoom);
+        narrativePortrait.style.backgroundRepeat = new BackgroundRepeat(Repeat.NoRepeat, Repeat.NoRepeat);
+        narrativePortrait.style.backgroundSize = new BackgroundSize(new Length(crop.width), new Length(crop.height));
+        narrativePortrait.style.backgroundPositionX = new BackgroundPosition(BackgroundPositionKeyword.Left, new Length(crop.x));
+        narrativePortrait.style.backgroundPositionY = new BackgroundPosition(BackgroundPositionKeyword.Top, new Length(crop.y));
+    }
+
     private bool TryEnterTextExploration(LocationData location)
     {
         if (gameState == null || location == null)
@@ -702,6 +735,8 @@ public partial class PrototypeUIController
         if (narrativeDialogueOverlay == null)
             return;
         narrativeDialogueOverlay.RemoveFromClassList(ExplorationOverlayClass);
+        // Знак «?» — только у неизвестной точки исследования.
+        SetExplorationUnknownPortrait(false);
         textNarratorPicture = null;
         ResetNarratorCrop();
         if (narrativePortrait != null)

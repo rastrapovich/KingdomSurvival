@@ -270,23 +270,12 @@ public partial class PrototypeUIController
             return false;
         }
 
-        if (location.ExplorationHours <= 0.0)
-        {
-            buttonText = "ИССЛЕДОВАТЬ";
-            hint = "Исследование этой локации пока не реализовано.";
-            return false;
-        }
-
-        if (gameState.ArmySupply < gameState.ExpeditionSupplyConsumption)
-        {
-            buttonText = "ИССЛЕДОВАТЬ";
-            hint = "Недостаточно припасов.";
-            return false;
-        }
-
+        // Исследование по времени убрано (01.12.2026): места со схемой
+        // открываются исследованием по точкам ещё до этого окна; здесь —
+        // места, у которых схемы пока нет.
         buttonText = "ИССЛЕДОВАТЬ";
-        hint = "Время: " + ContinuousExpeditionCommands.FormatHours(location.ExplorationHours) + ".";
-        return gameState.CanResearchActiveLocation;
+        hint = "У этого места пока нет исследования по точкам.";
+        return false;
     }
 
     private void OnLocationInteractionResearchClicked()

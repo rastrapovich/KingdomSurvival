@@ -378,28 +378,12 @@ public class GameState
         !ActiveExpedition.HasTimedActivity &&
         !ContinuousSimulationSystem.HasExpeditionStartedMoving(this);
 
-    public bool CanResearchActiveLocation
-    {
-        get
-        {
-            if (!HasActiveExpedition || HasPendingExpeditionDecision)
-                return false;
-
-            ExpeditionData expedition = ActiveExpedition;
-            if (expedition.Phase != CommanderState.AtLocation ||
-                expedition.HasTimedActivity)
-            {
-                return false;
-            }
-
-            LocationData location = FindLocation(expedition.LocationId);
-            return location != null &&
-                   !location.IsWaypoint &&
-                   location.ExplorationHours > 0.0 &&
-                   !location.IsExplored &&
-                   ArmySupply >= ExpeditionSupplyConsumption;
-        }
-    }
+    // Исследование места по времени («ИССЛЕДОВАНИЕ · N ч.») убрано
+    // 01.12.2026 по решению пользователя: места исследуются только по
+    // точкам (ExplorationService). Свойство и метод ниже оставлены для
+    // совместимости вызовов и всегда отказывают; уже начатое в старом
+    // сохранении исследование доигрывается прежним кодом.
+    public bool CanResearchActiveLocation => false;
 
     public void CreateNewGame(
         int? worldSeed = null,
@@ -781,51 +765,8 @@ public class GameState
 
     public bool TryStartLocationResearch(out string resultMessage)
     {
-        resultMessage = "Исследование сейчас недоступно.";
-
-        if (!HasActiveExpedition || HasPendingExpeditionDecision)
-            return false;
-
-        ExpeditionData expedition = ActiveExpedition;
-        LocationData location = FindLocation(expedition.LocationId);
-
-        if (location == null ||
-            location.IsWaypoint ||
-            expedition.Phase != CommanderState.AtLocation ||
-            expedition.HasTimedActivity ||
-            location.ExplorationHours <= 0.0 ||
-            location.IsExplored)
-        {
-            return false;
-        }
-
-        int requiredSupply = ExpeditionSupplyConsumption;
-        if (ArmySupply < requiredSupply)
-        {
-            resultMessage =
-                "Для исследования нужен достаточный запас припасов. Требуется: " +
-                requiredSupply + ".";
-            return false;
-        }
-
-        expedition.ActiveActivity = new ExpeditionActivityData
-        {
-            Id = "research:" + location.Id,
-            DisplayName = "ИССЛЕДОВАНИЕ",
-            Kind = ExpeditionActivityKind.LocationResearch,
-            LocationId = location.Id,
-            TotalHours = location.ExplorationHours,
-            RemainingHours = location.ExplorationHours,
-            RewardArmyGold = location.RewardArmyGold,
-            RewardArmySupply = location.RewardArmySupply
-        };
-
-        resultMessage =
-            "Отряд начал исследование локации «" + location.Name +
-            "». Требуется времени: " +
-            ContinuousExpeditionCommands.FormatHours(location.ExplorationHours) +
-            ". До завершения исследования приказ о возвращении недоступен.";
-        return true;
+        resultMessage = "Место исследуется по точкам: войдите в него.";
+        return false;
     }
 
     public bool TryStartRoadActivity(

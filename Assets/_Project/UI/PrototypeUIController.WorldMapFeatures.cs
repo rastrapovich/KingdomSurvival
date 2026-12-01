@@ -45,8 +45,10 @@ public partial class PrototypeUIController
         if (worldMapMapLab == null || world == null || !world.Ready || location == null || location.IsSettlement || string.IsNullOrEmpty(location.PlaceKind))
             return false;
         // Видимое место плана нарисовано MapLab — значок не нужен, цель уже есть.
+        // Связь — по ID места (локация стоит в ближайшей проходимой клетке и
+        // может отстоять от рисунка); без ID — по виду и близости.
         foreach ((GeneratedMapSite site, Rect _, List<(Rect Rect, string ArtId)> _) in world.Features)
-            if (site.Kind == location.PlaceKind && Mathf.Abs(site.XPercent - location.MapXPercent) < 0.6f && Mathf.Abs(site.YPercent - location.MapYPercent) < 0.6f)
+            if (SiteIsLocation(site, location))
                 return true;
         if (!MapLabGameMap.PlaceArt(location.PlaceKind, out Texture2D texture, out float worldHeight, out float aspect, out Vector2 pivot))
             return false;
@@ -202,7 +204,15 @@ public partial class PrototypeUIController
             {
                 foreach (VisualElement g in glows)
                     g.style.opacity = on ? 1f : 0f;
-                label.style.display = on ? DisplayStyle.Flex : DisplayStyle.None;
+                if (on)
+                {
+                    // Найденное место — его имя; деталь без названия — без подписи.
+                    string name = PlaceLocationFor(captured)?.Name ?? captured.Name;
+                    label.text = name ?? string.Empty;
+                    label.style.display = string.IsNullOrWhiteSpace(name) ? DisplayStyle.None : DisplayStyle.Flex;
+                }
+                else
+                    label.style.display = DisplayStyle.None;
             }
             foreach ((Rect rect, string artId) in parts)
             {
@@ -329,7 +339,10 @@ public partial class PrototypeUIController
 
     private void ShowWorldMapFeatureCard(GeneratedMapSite site, Rect union)
     {
-        ShowWorldMapInfoCard(site.Name, site.Description, null, null);
+        // Без названия и описания (место ещё не найдено) — не пустая карточка «—».
+        ShowWorldMapInfoCard(string.IsNullOrWhiteSpace(site.Name) ? "Неизвестное место" : site.Name,
+            string.IsNullOrWhiteSpace(site.Description) ? "Издалека не разобрать, что здесь. Нужно подойти и осмотреться." : site.Description,
+            null, null);
         if (worldMapInfoCard == null)
             return;
         // Карточка — рядом с местом, а не в углу экрана.
@@ -340,16 +353,27 @@ public partial class PrototypeUIController
         worldMapInfoCard.style.top = Mathf.Clamp(at.y, 8f, Mathf.Max(8f, vh - 160f));
     }
 
-    // Место игры, созданное из места плана (по виду и точке); null — деталь.
+    // Место игры, созданное из места плана; null — деталь. Сначала — по ID
+    // места (локация стоит в ближайшей проходимой клетке и может отстоять от
+    // рисунка), иначе — по виду и близости.
     private LocationData PlaceLocationFor(GeneratedMapSite site)
     {
         if (gameState?.Locations == null || site == null)
             return null;
         foreach (LocationData location in gameState.Locations)
-            if (location != null && !location.IsWaypoint && location.PlaceKind == site.Kind && location.IsVisibleOnMap
-                && Mathf.Abs(location.MapXPercent - site.XPercent) < 0.6f && Mathf.Abs(location.MapYPercent - site.YPercent) < 0.6f)
+            if (location != null && !location.IsWaypoint && location.IsVisibleOnMap && SiteIsLocation(site, location))
                 return location;
         return null;
+    }
+
+    private static bool SiteIsLocation(GeneratedMapSite site, LocationData location)
+    {
+        if (site == null || location == null)
+            return false;
+        if (!string.IsNullOrEmpty(site.LocationId))
+            return site.LocationId == location.Id;
+        return site.Kind == location.PlaceKind &&
+               Mathf.Abs(location.MapXPercent - site.XPercent) < 0.6f && Mathf.Abs(location.MapYPercent - site.YPercent) < 0.6f;
     }
 
     private Label MakeWorldMapHoverLabel(string text)

@@ -3,8 +3,10 @@ using NUnit.Framework;
 
 public class TimedExpeditionActivityTests
 {
+    // Исследование места по времени убрано (01.12.2026): места исследуются
+    // по точкам, старое исследование не запускается и ничего не выдаёт.
     [Test]
-    public void LocationResearch_TakesConfiguredHoursAndRewardsOnCompletion()
+    public void LocationResearch_ByTime_IsRemoved()
     {
         GameState state = CreateArmyAtRuins();
         LocationData ruins = state.FindLocation("ruins");
@@ -12,37 +14,11 @@ public class TimedExpeditionActivityTests
         ContinuousSimulationSystem.Reset(state);
 
         string message;
-        Assert.That(
-            state.TryStartLocationResearch(out message),
-            Is.True,
-            message);
-        Assert.That(ruins.ExplorationHours, Is.EqualTo(2.0));
-
-        // WM-13: было захардкожено 5f (1 час активности при старом
-        // GameHoursPerRealSecond) — считаем из константы, чтобы ускорение
-        // времени не сдвигало момент "прошёл ровно 1 час из 2".
-        float oneActivityHourSeconds = (float)(
-            1.0 / ContinuousSimulationSystem.GameHoursPerRealSecond);
-
-        ContinuousSimulationSystem.SetPaused(state, false);
-        ContinuousSimulationSystem.Advance(state, oneActivityHourSeconds, false);
-
-        Assert.That(ruins.IsExplored, Is.False);
-        Assert.That(state.ArmyGold, Is.EqualTo(0));
-        Assert.That(state.ArmySupply, Is.EqualTo(100));
-        Assert.That(
-            state.ActiveExpedition.ActiveActivity.RemainingHours,
-            Is.EqualTo(1.0).Within(0.01));
-
-        ContinuousSimulationBatch completed =
-            ContinuousSimulationSystem.Advance(state, oneActivityHourSeconds, false);
-
-        Assert.That(ruins.IsExplored, Is.True);
+        Assert.That(state.TryStartLocationResearch(out message), Is.False);
+        Assert.That(state.CanResearchActiveLocation, Is.False);
         Assert.That(state.ActiveExpedition.ActiveActivity, Is.Null);
-        Assert.That(state.ArmyGold, Is.EqualTo(20));
-        Assert.That(state.ArmySupply, Is.EqualTo(106));
-        Assert.That(completed.RequestAutoPause, Is.True);
-        Assert.That(ContinuousSimulationSystem.IsPaused(state), Is.True);
+        Assert.That(ruins.IsExplored, Is.False);
+        Assert.That(state.ArmySupply, Is.EqualTo(100));
     }
 
     [Test]

@@ -1,4 +1,7 @@
 using System.Collections.Generic;
+using KingdomSurvival.BattlefieldDatabase;
+using KingdomSurvival.UILayout;
+using UnityEngine;
 using UnityEngine.UIElements;
 
 // Бриф правок (22 пункта) п. 15: события похода, решения и результаты
@@ -16,6 +19,9 @@ public partial class PrototypeUIController
     private bool eventDialogueShown;
     private bool eventDialoguePending;
     private bool eventDialogueSoftened;
+    // В окно события положена картинка места (снимается при закрытии).
+    private bool eventDialoguePicture;
+    private const string LocationDiscoveredDefinitionId = "location_discovered";
 
     private bool IsIncidentModalRequested =>
         openedIncident != null || openedDecision != null || (activeQueuedModal != null && activeQueuedModal.Decision == null);
@@ -34,12 +40,34 @@ public partial class PrototypeUIController
         eventDialoguePending = false;
         eventDialogueShown = true;
 
+        // Найденное место — его картинка в окне и его имя как у говорящего
+        // (как в исследовании места); прочие события — без портрета.
+        LocationData discovered = openedDecision != null && openedDecision.DefinitionId == LocationDiscoveredDefinitionId && gameState?.ActiveExpedition != null
+            ? gameState.FindLocation(gameState.ActiveExpedition.LocationId)
+            : null;
+        Texture2D picture = PlacePictureFor(discovered, out ExplorationPictureEntry pictureEntry);
         if (narrativePortrait != null)
-            narrativePortrait.style.display = DisplayStyle.None;
+        {
+            if (picture != null)
+            {
+                UILayoutRuntimeApplier.ClearDynamicImage(narrativePortrait);
+                narrativePortrait.style.backgroundImage = new StyleBackground(picture);
+                narrativePortrait.style.unityBackgroundScaleMode = ScaleMode.ScaleAndCrop;
+                narrativePortrait.style.display = DisplayStyle.Flex;
+                if (narrativePortraitPlaceholder != null)
+                    narrativePortraitPlaceholder.style.display = DisplayStyle.None;
+                eventDialoguePicture = true;
+                // Кадр — как у входа в место (после раскладки врезки).
+                ApplyPictureCrop(pictureEntry);
+                narrativePortrait.schedule.Execute(() => { if (eventDialoguePicture) ApplyPictureCrop(pictureEntry); });
+            }
+            else
+                narrativePortrait.style.display = DisplayStyle.None;
+        }
         if (narrativeSpeakerLabel != null)
-            narrativeSpeakerLabel.text = incidentModalTitle.text;
+            narrativeSpeakerLabel.text = discovered != null ? discovered.Name : incidentModalTitle.text;
         if (narrativeRoleLabel != null)
-            narrativeRoleLabel.text = openedDecision != null ? "НУЖЕН ПРИКАЗ" : "СОБЫТИЕ";
+            narrativeRoleLabel.text = discovered != null ? string.Empty : openedDecision != null ? "НУЖЕН ПРИКАЗ" : "СОБЫТИЕ";
 
         if (narrativeHistoryContainer != null)
         {
@@ -66,6 +94,12 @@ public partial class PrototypeUIController
                 narrativeChoicesContainer.Add(choice);
             }
         }
+
+        // Шрифт и цвет текста — из раскладки окна диалога, вид имени — тема
+        // (как в разговорах и исследовании); затемнение — своё, мягкое.
+        NarrativeDialogueRendering.ApplyLayoutPresentation(null, narrativeSpeakerLabel, narrativeRoleLabel,
+            narrativeHistoryContainer, narrativeChoicesContainer, GetNarrativeScreenSize());
+        ApplyExplorationSpeakerStyle();
 
         if (!narrativeDialogueOverlay.ClassListContains(DialogueOverPlaceClass))
         {
@@ -117,7 +151,15 @@ public partial class PrototypeUIController
         narrativeChoicesContainer?.Clear();
         narrativeHistoryContainer?.Clear();
         if (narrativePortrait != null)
+        {
+            if (eventDialoguePicture)
+            {
+                narrativePortrait.style.backgroundImage = StyleKeyword.Null;
+                ResetNarratorCrop();
+            }
             narrativePortrait.style.display = DisplayStyle.Flex;
+        }
+        eventDialoguePicture = false;
     }
 
     // Отложенное событие — как только слой диалога освободился.

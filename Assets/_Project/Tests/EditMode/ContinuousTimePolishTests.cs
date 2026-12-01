@@ -167,7 +167,7 @@ public class ContinuousTimePolishTests
     }
 
     [Test]
-    public void LocationArrival_InvestigateStartsResearch()
+    public void LocationArrival_Investigate_StaysAtLocation_WithoutTimedResearch()
     {
         GameState state = CreateArmyAtRuins();
         state.ArmySupply = 100;
@@ -185,7 +185,10 @@ public class ContinuousTimePolishTests
 
         Assert.That(resolved, Is.True, message);
         Assert.That(state.HasPendingExpeditionDecision, Is.False);
-        Assert.That(state.ActiveExpedition.IsLocationResearchInProgress, Is.True);
+        // Исследование по времени убрано: отряд остаётся у места, схему места
+        // открывает интерфейс.
+        Assert.That(state.ActiveExpedition.IsLocationResearchInProgress, Is.False);
+        Assert.That(state.ActiveExpedition.Phase, Is.EqualTo(CommanderState.AtLocation));
     }
 
     private static GameState CreatePreparedExpedition()

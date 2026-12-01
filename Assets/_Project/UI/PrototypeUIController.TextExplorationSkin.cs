@@ -1,17 +1,19 @@
 using UnityEngine;
 using UnityEngine.UIElements;
 
-// Оформление окна исследования места (набор «Старая шахта», 30.11.2026).
+// Оформление общего окна диалога (набор «Старая шахта», 30.11.2026; с
+// 01.12.2026 — для всех окон диалога, не только исследования места).
 // Только декоративные слои вокруг уже работающих элементов общего окна
 // диалога: матовый фон и фаска панели, тесьма у правой границы панели,
-// рамка, вышитый уголок и тень врезки рассказчика, вид имени. Картинки и
-// поля нарезки — TextExploration.uss (класс темы
-// .narrative-dialogue-overlay--exploration); здесь — только создание слоёв
-// один раз и их геометрия по живой раскладке. Позиции и размеры панели,
-// врезки, имени и кнопок не меняются. Декор не ловит клики и фокус и живёт
-// вне очищаемых контейнеров истории и кнопок.
+// рамка, вышитый уголок и тень врезки, вид имени. Картинки и поля нарезки —
+// TextExploration.uss (класс темы .narrative-dialogue-overlay--skin, он у
+// окна всегда); здесь — только создание слоёв один раз и их геометрия по
+// живой раскладке. Позиции и размеры панели, врезки, имени и кнопок не
+// меняются. Декор не ловит клики и фокус и живёт вне очищаемых контейнеров
+// истории и кнопок.
 public partial class PrototypeUIController
 {
+    private const string SkinOverlayClass = "narrative-dialogue-overlay--skin";
     private const string SkinClass = "text-exploration-skin";
     private const string SkinPanelFillName = "text-exploration-skin-panel-fill";
     private const string SkinPanelFrameName = "text-exploration-skin-panel-frame";
@@ -76,6 +78,7 @@ public partial class PrototypeUIController
     {
         if (narrativeDialogueOverlay == null)
             return;
+        narrativeDialogueOverlay.AddToClassList(SkinOverlayClass);
         VisualElement panel = narrativeDialogueOverlay.Q<VisualElement>("narrative-dialogue-panel");
         if (panel == null)
             return;
@@ -177,7 +180,7 @@ public partial class PrototypeUIController
 
     private void LayoutExplorationSkin()
     {
-        if (narrativeDialogueOverlay == null || !narrativeDialogueOverlay.ClassListContains(ExplorationOverlayClass))
+        if (narrativeDialogueOverlay == null || !narrativeDialogueOverlay.ClassListContains(SkinOverlayClass))
             return;
         VisualElement panel = narrativeDialogueOverlay.Q<VisualElement>("narrative-dialogue-panel");
         Rect screen = narrativeDialogueOverlay.layout;
@@ -381,7 +384,7 @@ public partial class PrototypeUIController
     private void ApplyExplorationSpeakerStyle()
     {
         if (narrativeSpeakerLabel == null || narrativeDialogueOverlay == null ||
-            !narrativeDialogueOverlay.ClassListContains(ExplorationOverlayClass))
+            !narrativeDialogueOverlay.ClassListContains(SkinOverlayClass))
             return;
         // Уменьшается только свежий размер раскладки, а не уже уменьшенный.
         StyleLength size = narrativeSpeakerLabel.style.fontSize;

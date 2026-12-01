@@ -554,6 +554,40 @@ public sealed class ExplorationServiceTests
         Assert.IsTrue(sawSuccess && sawFailure, "Встретились оба исхода.");
     }
 
+    // Без описания итога: выданная вещь — «Нашлось: …», а не «ничего не нашли».
+    [Test]
+    public void EmptyText_WithFind_SaysFound()
+    {
+        ItemCatalogData previous = ItemCatalog.Current;
+        try
+        {
+            List<ItemDefinition> items = ItemCatalog.DefaultDefinitions();
+            items.Add(new ItemDefinition { Id = "item.test.hook", Name = "Тестовый крюк", Kind = ItemKind.TradeGood, ExplorationPools = new[] { "pool.notext" } });
+            ItemCatalog.Current = new ItemCatalogData(items);
+            ExplorationSchemeDefinition scheme = FreePlayCampExploration.CreateScheme();
+            scheme.Id = "test.notext";
+            scheme.SharedPoolIds = new List<string> { "pool.notext" };
+            scheme.PoolPointsMin = 1;
+            scheme.PoolPointsMax = 1;
+            ExplorationCatalog.RegisterDefault(scheme, new List<ExplorationSituationDefinition>
+            {
+                new ExplorationSituationDefinition
+                {
+                    Id = "test.notext_row", Title = "Навес", LocationId = "pool.notext", ActionLabel = "Заглянуть",
+                    Effect = ExplorationEffectKind.RandomItem
+                }
+            });
+            GameState state = AtMine(NewFreePlay());
+            ExplorationService.Enter(state, scheme, out _, true);
+            ExplorationOutcome outcome = Explore(state, Picked(state, scheme).Single());
+            Assert.AreEqual("Нашлось: Тестовый крюк.", outcome.ResultText);
+        }
+        finally
+        {
+            ItemCatalog.Current = previous;
+        }
+    }
+
     // Повтор точки в месте: «3–3» — три отдельные точки, у каждой своя выдача;
     // схватка не повторяется.
     [Test]

@@ -831,7 +831,8 @@ public static class ExplorationService
             if (string.IsNullOrWhiteSpace(text))
                 text = row.ResultText;
             if (effective.Effect == ExplorationEffectKind.RandomItem)
-                text = string.IsNullOrEmpty(outcome.ItemName) ? scheme.EmptyResultText : (text ?? string.Empty).Replace("{item}", outcome.ItemName);
+                text = string.IsNullOrEmpty(outcome.ItemName) ? scheme.EmptyResultText
+                    : string.IsNullOrWhiteSpace(text) ? FoundText(outcome) : text.Replace("{item}", outcome.ItemName);
             if (!string.IsNullOrEmpty(text))
                 text = text.Replace("{gold}", outcome.GoldFound.ToString());
         }
@@ -848,8 +849,10 @@ public static class ExplorationService
                 text = text.Replace("{gold}", Math.Abs(outcome.GoldFound).ToString());
             }
         }
+        // Описания нет: если что-то выдано — нейтральное «Нашлось», а
+        // «ничего не нашли» — только для действительно пустого исхода.
         if (string.IsNullOrWhiteSpace(text))
-            text = scheme.EmptyResultText;
+            text = FoundText(outcome) ?? scheme.EmptyResultText;
         outcome.ResultText = text ?? string.Empty;
 
         record.Explored = true;
@@ -947,7 +950,10 @@ public static class ExplorationService
                         found.Add(name);
                 }
                 if (found.Count > 0)
+                {
+                    outcome.ItemName = FoundList(found);
                     outcome.Reports.Add("Находка: " + FoundList(found) + ".");
+                }
                 break;
             }
             case ExplorationEffectKind.RandomItem:
@@ -1018,6 +1024,22 @@ public static class ExplorationService
         outcome.ItemName = FoundList(picked);
         if (found.Count > 0)
             outcome.Reports.Add("Находка: " + FoundList(found) + ".");
+    }
+
+    // Запасной текст итога без описания: что выдано (вещи и деньги); ничего —
+    // null (тогда — пустой текст вида).
+    private static string FoundText(ExplorationOutcome outcome)
+    {
+        List<string> parts = new List<string>();
+        if (!string.IsNullOrEmpty(outcome.ItemName))
+            parts.Add(outcome.ItemName);
+        if (outcome.GoldFound > 0)
+            parts.Add(outcome.GoldFound + " " + CurrencyShort);
+        if (parts.Count > 0)
+            return "Нашлось: " + string.Join(", ", parts) + ".";
+        if (outcome.GoldFound < 0)
+            return "Потеряли " + (-outcome.GoldFound) + " " + CurrencyShort;
+        return null;
     }
 
     // Первая штука — прежний ключ выдачи (старые сохранения не получат вещь

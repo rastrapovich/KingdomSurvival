@@ -580,7 +580,8 @@ public sealed class ExplorationServiceTests
             GameState state = AtMine(NewFreePlay());
             ExplorationService.Enter(state, scheme, out _, true);
             ExplorationOutcome outcome = Explore(state, Picked(state, scheme).Single());
-            Assert.AreEqual("Нашлось: Тестовый крюк.", outcome.ResultText);
+            Assert.AreEqual("Находка: Тестовый крюк.", outcome.ResultText);
+            CollectionAssert.DoesNotContain(outcome.Reports, "Находка: Тестовый крюк.", "Надпись одна — без повтора в донесении.");
         }
         finally
         {

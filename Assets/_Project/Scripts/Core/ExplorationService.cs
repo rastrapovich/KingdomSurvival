@@ -849,7 +849,7 @@ public static class ExplorationService
                 text = text.Replace("{gold}", Math.Abs(outcome.GoldFound).ToString());
             }
         }
-        // Описания нет: если что-то выдано — нейтральное «Нашлось», а
+        // Описания нет: если что-то выдано — сама находка («Находка: …»), а
         // «ничего не нашли» — только для действительно пустого исхода.
         if (string.IsNullOrWhiteSpace(text))
             text = FoundText(outcome) ?? scheme.EmptyResultText;
@@ -952,7 +952,7 @@ public static class ExplorationService
                 if (found.Count > 0)
                 {
                     outcome.ItemName = FoundList(found);
-                    outcome.Reports.Add("Находка: " + FoundList(found) + ".");
+                    outcome.Reports.Add(FoundPrefix + FoundList(found) + ".");
                 }
                 break;
             }
@@ -1023,22 +1023,26 @@ public static class ExplorationService
             return;
         outcome.ItemName = FoundList(picked);
         if (found.Count > 0)
-            outcome.Reports.Add("Находка: " + FoundList(found) + ".");
+            outcome.Reports.Add(FoundPrefix + FoundList(found) + ".");
     }
 
-    // Запасной текст итога без описания: что выдано (вещи и деньги); ничего —
-    // null (тогда — пустой текст вида).
+    public const string FoundPrefix = "Находка: ";
+
+    // Запасной текст итога без описания: сама находка («Находка: Топор, 3
+    // зол.»), а её строки донесения убираются — надпись одна. Ничего не
+    // выдано — null (тогда — пустой текст вида).
     private static string FoundText(ExplorationOutcome outcome)
     {
+        outcome.Reports.RemoveAll(line => line.StartsWith(FoundPrefix) || (outcome.GoldFound != 0 && line == CurrencyLine(outcome.GoldFound)));
         List<string> parts = new List<string>();
         if (!string.IsNullOrEmpty(outcome.ItemName))
             parts.Add(outcome.ItemName);
         if (outcome.GoldFound > 0)
             parts.Add(outcome.GoldFound + " " + CurrencyShort);
         if (parts.Count > 0)
-            return "Нашлось: " + string.Join(", ", parts) + ".";
+            return FoundPrefix + string.Join(", ", parts) + ".";
         if (outcome.GoldFound < 0)
-            return "Потеряли " + (-outcome.GoldFound) + " " + CurrencyShort;
+            return "Потеряли " + (-outcome.GoldFound) + " " + CurrencyShort + ".";
         return null;
     }
 

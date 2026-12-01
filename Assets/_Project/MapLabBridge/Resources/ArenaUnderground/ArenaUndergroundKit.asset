@@ -1,0 +1,90 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d9b04d42356b5ec40a52fc86523499b9, type: 3}
+  m_Name: ArenaUndergroundKit
+  m_EditorClassIdentifier: KingdomSurvival.MapLabBridge::KingdomSurvival.MapLabBridge.ArenaUndergroundKit
+  Sets:
+  - Id: cave
+    RockTop:
+    - {fileID: 2800000, guid: d2280ae408e58ea4bb7450337473d18f, type: 3}
+    - {fileID: 2800000, guid: 0e3394211382e1c4091b740b7e49df75, type: 3}
+    WallFace:
+    - {fileID: 2800000, guid: 0da70052a7e163f4d9abccb037dd5eca, type: 3}
+    - {fileID: 2800000, guid: 9ebf62dd7b7e0494186e925a74b362b9, type: 3}
+    - {fileID: 2800000, guid: 1eeabdf2c67f3174da3154eaa2788b4e, type: 3}
+    Rim:
+    - {fileID: 2800000, guid: f228d5ad6dbf30a4294dbd29c00cb63c, type: 3}
+    - {fileID: 2800000, guid: a3bf171b87baab14d88366b9e1005904, type: 3}
+    Inserts:
+    - {fileID: 2800000, guid: 4a4d48b1326280a49b97f59fd865b0ef, type: 3}
+    - {fileID: 2800000, guid: 86497ba6eff0d3a4e8ba60b8106979ca, type: 3}
+    ObjectSet: cave
+    FloorLight: {r: 0.65882355, g: 0.6117647, b: 0.50980395, a: 1}
+    FloorMid: {r: 0.5882353, g: 0.5411765, b: 0.44705883, a: 1}
+    FloorDark: {r: 0.4862745, g: 0.4392157, b: 0.36078432, a: 1}
+    FloorDry: {r: 0.6901961, g: 0.6392157, b: 0.5254902, a: 1}
+    Ambient: {r: 0.58, g: 0.56, b: 0.54, a: 1}
+    TorchStrength: 0.55
+  - Id: lair
+    RockTop:
+    - {fileID: 2800000, guid: 075677b0593fe59429345da1f5fd905e, type: 3}
+    - {fileID: 2800000, guid: bc25065561b4dc244becb78176b3635b, type: 3}
+    WallFace:
+    - {fileID: 2800000, guid: 1315ed1c752d7504d8ae721aff0dc9d0, type: 3}
+    - {fileID: 2800000, guid: cf22453b842e1db4b85f513288b50a1b, type: 3}
+    Rim:
+    - {fileID: 2800000, guid: 093ca464eec116a4684d9b46d4384d9d, type: 3}
+    Inserts:
+    - {fileID: 2800000, guid: 86497ba6eff0d3a4e8ba60b8106979ca, type: 3}
+    ObjectSet: cave
+    FloorLight: {r: 0.6117647, g: 0.5176471, b: 0.4, a: 1}
+    FloorMid: {r: 0.5411765, g: 0.4509804, b: 0.34117648, a: 1}
+    FloorDark: {r: 0.43529412, g: 0.36078432, b: 0.27058825, a: 1}
+    FloorDry: {r: 0.6509804, g: 0.5568628, b: 0.42352942, a: 1}
+    Ambient: {r: 0.56, g: 0.53, b: 0.5, a: 1}
+    TorchStrength: 0.55
+  - Id: mine
+    RockTop:
+    - {fileID: 2800000, guid: 0e3394211382e1c4091b740b7e49df75, type: 3}
+    - {fileID: 2800000, guid: d2280ae408e58ea4bb7450337473d18f, type: 3}
+    WallFace:
+    - {fileID: 2800000, guid: b7a5ae78ad182ff4fa3aa082f74ba134, type: 3}
+    - {fileID: 2800000, guid: 579485e2ef48607438c333deb51b8c64, type: 3}
+    Rim:
+    - {fileID: 2800000, guid: a3bf171b87baab14d88366b9e1005904, type: 3}
+    Inserts:
+    - {fileID: 2800000, guid: 21077adab87a802499a4d48bbfa5d00a, type: 3}
+    - {fileID: 2800000, guid: 4a4d48b1326280a49b97f59fd865b0ef, type: 3}
+    ObjectSet: mine
+    FloorLight: {r: 0.61960787, g: 0.5803922, b: 0.50980395, a: 1}
+    FloorMid: {r: 0.54901963, g: 0.5137255, b: 0.4392157, a: 1}
+    FloorDark: {r: 0.44705883, g: 0.41568628, b: 0.3529412, a: 1}
+    FloorDry: {r: 0.65882355, g: 0.6156863, b: 0.53333336, a: 1}
+    Ambient: {r: 0.57, g: 0.55, b: 0.54, a: 1}
+    TorchStrength: 0.55
+  - Id: ruin_cellar
+    RockTop:
+    - {fileID: 2800000, guid: bc25065561b4dc244becb78176b3635b, type: 3}
+    - {fileID: 2800000, guid: 075677b0593fe59429345da1f5fd905e, type: 3}
+    WallFace:
+    - {fileID: 2800000, guid: 65207ccd6cf8299419202bd0121b7253, type: 3}
+    - {fileID: 2800000, guid: 0b03dbe59b250d64abee677523a97a34, type: 3}
+    Rim:
+    - {fileID: 2800000, guid: 093ca464eec116a4684d9b46d4384d9d, type: 3}
+    Inserts: []
+    ObjectSet: ruin
+    FloorLight: {r: 0.5882353, g: 0.5019608, b: 0.41568628, a: 1}
+    FloorMid: {r: 0.5137255, g: 0.43137255, b: 0.34509805, a: 1}
+    FloorDark: {r: 0.41568628, g: 0.34509805, b: 0.27450982, a: 1}
+    FloorDry: {r: 0.627451, g: 0.5411765, b: 0.4392157, a: 1}
+    Ambient: {r: 0.6, g: 0.57, b: 0.54, a: 1}
+    TorchStrength: 0.55

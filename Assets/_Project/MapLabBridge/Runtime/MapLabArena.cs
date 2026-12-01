@@ -13,6 +13,8 @@ namespace KingdomSurvival.MapLabBridge
         Open,
         Hill,
         Blocked,
+        // Толща породы подземной арены (клетка вырезана формой поля).
+        Wall,
     }
 
     // Принятая тактическая раскладка обычной арены в координатах кадра поля:
@@ -55,6 +57,12 @@ namespace KingdomSurvival.MapLabBridge
         public MapLabArenaLook Look;
         // Обработка кадра (null — без неё). Меняется и после сборки.
         public KingdomSurvival.BattlefieldDatabase.LocationPostEffects Frame;
+        // 01.12.2026: подземная арена — набор облика (cave, lair, mine,
+        // ruin_cellar; пусто — обычная арена), набор объектов клеток (слоты
+        // «arena-object:<набор>.<вид>») и центры гексов за полем (порода).
+        public string Underground = string.Empty;
+        public string UndergroundObjectSet = string.Empty;
+        public readonly List<Vector2> RockCenters = new List<Vector2>();
     }
 
     // Боевая арена в стиле карты: маленький мир MapLab по раскладке боя.
@@ -385,8 +393,6 @@ namespace KingdomSurvival.MapLabBridge
             Transform markerRoot = view.transform.Find(MapLabMarker.RootName);
             if (markerRoot != null)
                 markerRoot.gameObject.SetActive(false);
-            SetLayer(view.transform);
-            SplitOverlay();
             // Опорная высота — ровная земля открытых клеток: на них подъём 0,
             // и сетка там лежит как прежде.
             float sum = 0f;
@@ -400,6 +406,11 @@ namespace KingdomSurvival.MapLabBridge
                 count++;
             }
             mean = count > 0 ? sum / count : 0f;
+            // Подземная арена: толща, стены, срезы и темнота (до разделения слоёв).
+            if (IsUnderground)
+                BuildUnderground();
+            SetLayer(view.transform);
+            SplitOverlay();
             // До активации мира: чужие камеры (сцена боя, URP 2D) слой арены не
             // рисуют — иначе террейн и шейдеры MapLab попадали в кадр сцены.
             StripOtherCameras();
@@ -462,6 +473,8 @@ namespace KingdomSurvival.MapLabBridge
             // Камыш MapLab у воды реки арены (настройка «Генератора арен»).
             if (Look.ReedDensity > 0f)
                 s.Stage05.ReedDensity = Mathf.Max(0f, assetsReed * Look.ReedDensity);
+            if (IsUnderground)
+                ConfigureUnderground(s);
         }
 
         // Кадр поля (доли высоты кадра, Y вниз) → мир MapLab (x, z) на земле.
@@ -507,6 +520,8 @@ namespace KingdomSurvival.MapLabBridge
             // Рисунки Базы ассетов для арены есть — деревья, трава и камни
             // ставятся явно (MapLabArena.Decor.cs); иначе прежний лес MapLab.
             UsesAssetDatabase = decorArt.FindAll(art => art.Role == MapLabDecorRole.Tree).Count >= 3;
+            if (IsUnderground)
+                ComputeCaveField(side);
             for (int z = 0; z < cols; z++)
             {
                 for (int x = 0; x < cols; x++)
@@ -514,9 +529,13 @@ namespace KingdomSurvival.MapLabBridge
                     Vector2 p = new Vector2(x / (float)(cols - 1) * side, z / (float)(cols - 1) * side);
                     int i = z * cols + x;
                     c.PlanHeight[i] = HillHeight(hills, p, h);
-                    c.PlanForest[i] = UsesAssetDatabase ? 0f : Forest(cells, p, h, shadowDepth, frameCenter);
+                    c.PlanForest[i] = UsesAssetDatabase || IsUnderground ? 0f : Forest(cells, p, h, shadowDepth, frameCenter);
                 }
             }
+
+            // Подземная арена без рисунков Базы ассетов: только свет и границы.
+            if (IsUnderground && !UsesAssetDatabase)
+                PlaceUndergroundDecor(c, MapLabRandom.ForStream(Spec.Seed, "arena-decor", MapLabData.AlgorithmVersion), new List<Vector2>(), new List<Vector2>());
 
             if (UsesAssetDatabase)
             {
@@ -645,6 +664,7 @@ namespace KingdomSurvival.MapLabBridge
             bool graded = BeginFrame();
             ApplyWalkers();
             ApplyWind(true);
+            ApplyArenaLights();
             UpdateParticles(focus, rotation, k * 0.5f * camera.aspect, k * 0.5f);
             SetShadows(true);
             try
@@ -667,8 +687,9 @@ namespace KingdomSurvival.MapLabBridge
                     camera.Render();
                     camera.targetTexture = null;
                 }
+                // Под землёй цвет слоя объектов — всегда из нижнего кадра (там темнота).
                 if (!SkipOverlayForBench)
-                    RenderOverlay(graded);
+                    RenderOverlay(graded || IsUnderground);
             }
             finally
             {
@@ -805,6 +826,7 @@ namespace KingdomSurvival.MapLabBridge
             if (settings != null)
                 Object.DestroyImmediate(settings);
             ReleaseOverlay();
+            DisposeUnderground();
             framePost?.Dispose();
             DisposeParticles();
             framePost = null;

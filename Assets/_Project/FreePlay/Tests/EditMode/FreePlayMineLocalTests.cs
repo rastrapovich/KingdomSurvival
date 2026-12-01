@@ -263,16 +263,14 @@ public sealed class FreePlayMineLocalTests
         Assert.IsNotNull(lair, "Шаг за проход поднимает зверей.");
         Assert.IsNull(LocalExplorationService.EncounterAt(state, mine, 368, 551), "У входа тихо.");
 
-        Assert.IsTrue(Geometry(mine).TryBuildEncounterRequest(state, lair, PartyNearPassage(state),
-            out CampaignBattleRequest request, out Vector2 center, out string error), error);
-        Assert.AreEqual(new Vector2(960, 540), center, "Кадр боя шахты — весь рисунок.");
-        Assert.IsTrue(request.IgnoreFieldDisabledCells);
-        Assert.IsTrue(request.Participants.All(participant => participant.HasCell));
+        // 01.12.2026: бой места — генерируемая арена шахты, поле постоянно.
+        CampaignBattleRequest request = LocalExplorationService.BuildEncounterRequest(state, mine, lair);
+        Assert.AreEqual("mine", request.ArenaTheme, "Шахта — тема «Шахта».");
+        Assert.AreEqual(string.Empty, request.BattlefieldId, "Поле — генерируемая арена, не рисунок места.");
         Assert.IsTrue(request.IsLocal);
-        Assert.AreEqual(FreePlayMineLocal.BattlefieldId, request.BattlefieldId);
         StringAssert.StartsWith(FreePlayMineStory.LairBattlePrefix, request.BattleId);
         Assert.AreEqual(2, request.Enemies.Count);
-        Assert.IsTrue(request.Enemies.All(enemy => enemy.UnitTypeId == "forest_beast" && enemy.HasCell && !string.IsNullOrEmpty(enemy.InstanceId)));
+        Assert.IsTrue(request.Enemies.All(enemy => enemy.UnitTypeId == "forest_beast" && !string.IsNullOrEmpty(enemy.InstanceId)));
         Assert.IsTrue(request.AllowRetreat);
         Assert.AreEqual(PartyPresence.IsPresent(state, CampRest.AgnessaId), request.PreparedStart, "Подготовленное начало — если Агнесса здесь.");
 

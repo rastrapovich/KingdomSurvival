@@ -77,7 +77,8 @@ namespace KingdomSurvival.BattleSandbox.Tests
             IReadOnlyCollection<SandboxUnitState> units = Units();
             HashSet<HexCoord> spawns = new HashSet<HexCoord>(units.Select(u => u.Position));
             SandboxArenaGenerationSettings.Current = new SandboxArenaGenerationSettings();
-            foreach (SandboxArenaTheme theme in SandboxArenaThemes.All)
+            // Под землёй леса нет намеренно (01.12.2026).
+            foreach (SandboxArenaTheme theme in SandboxArenaThemes.All.Where(t => !SandboxArenaThemes.IsUnderground(t)))
             {
                 int forest = 0;
                 for (int seed = 0; seed < 8; seed++)

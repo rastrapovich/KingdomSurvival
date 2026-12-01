@@ -155,6 +155,11 @@ public sealed class LocalEncounterDefinition
     public string PreparedStartCompanionId = string.Empty;
     // Флаг истории, исчерпывающий столкновение (например, «логово очищено»).
     public string ResolvedFlag = string.Empty;
+    // 01.12.2026: поле боя — генерируемая арена: тема и форма (PlaceArena).
+    // Пусто — по виду места; у строки этапа текстового исследования может
+    // быть своя тема и форма.
+    public string ArenaTheme = string.Empty;
+    public string ArenaForm = string.Empty;
 }
 
 // Вид записи Базы локаций: исследуемое место или поле боя, собранное из

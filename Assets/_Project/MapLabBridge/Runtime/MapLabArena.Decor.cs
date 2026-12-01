@@ -161,7 +161,8 @@ namespace KingdomSurvival.MapLabBridge
             // 1в. Щебень: кроме краски земли — 2–3 мелких камня на клетке
             // (пол: под сеткой клеток, не в слое объектов).
             ulong rubbleBit = MapLabArenaSurfaces.Bit(MapLabArenaSurface.Rubble);
-            if (small.Count > 0)
+            // Под землёй щебень — пятном пола своего набора (PlaceUndergroundDecor).
+            if (small.Count > 0 && !IsUnderground)
                 foreach ((Vector2 center, ulong layers) in Spec.Surfaces)
                 {
                     if ((layers & rubbleBit) == 0UL)
@@ -388,6 +389,10 @@ namespace KingdomSurvival.MapLabBridge
             // решётка по всему кадру, свой поток случайности — прочий декор от
             // них не зависит. Пол: под сеткой клеток.
             PlaceCarpet(c, frame, keep, blocked, low, zone);
+
+            // 6. Подземная арена: пятна пола, предметы набора, факелы и свет.
+            if (IsUnderground)
+                PlaceUndergroundDecor(c, MapLabRandom.ForStream(Spec.Seed, "arena-cave-decor", MapLabData.AlgorithmVersion), keep, blocked);
         }
 
         private void PlaceCarpet(MapLabComposition c, Rect frame, List<Vector2> keep, List<Vector2> blocked, List<MapLabDecorArt> low, GrassZone zone)

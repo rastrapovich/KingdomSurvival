@@ -138,8 +138,9 @@ namespace KingdomSurvival.BattleSandbox
             if (!SandboxArenaShape.MatchesDimensions(battle.Width, battle.Height))
                 return null;
             board.ArtBackedObjects.Clear();
+            string objectSet = UndergroundObjectSet(battle);
             foreach (SandboxBattleObject item in battle.TerrainObjects)
-                if (item.Kind == SandboxObjectKind.Boulder || (SandboxTerrainObjects.Get(item.Kind).Indestructible && MapLabArtAssets.HasArenaObjectArt(ObjectKindId(item.Kind))))
+                if (item.Kind == SandboxObjectKind.Boulder || (SandboxTerrainObjects.Get(item.Kind).Indestructible && MapLabArtAssets.HasArenaObjectArt(ObjectArtKind(item.Kind, objectSet))))
                     board.ArtBackedObjects.UnionWith(item.Cells);
             // Лесные клетки рисует арена (деревья Базы ассетов есть).
             board.ArtBackedForest.Clear();
@@ -159,6 +160,11 @@ namespace KingdomSurvival.BattleSandbox
             // Рисунок — по общим настройкам «Генератора арен» (их запоминает игра).
             // У темы раскладки могут быть свои настройки рисунка (иначе стандартные).
             MapLabArenaLook look = (battle?.ArenaReport != null ? ArenaGeneratorAsset.LookFor(battle.ArenaReport.Theme) : ArenaGeneratorAsset.CurrentLook).Clone();
+            string underground = UndergroundSet(battle);
+            string objectSet = UndergroundObjectSet(battle);
+            // Под землёй нет травы, бурьяна, пней и деревьев по краям.
+            if (!string.IsNullOrEmpty(underground))
+                look.MakeUnderground();
             MapLabArenaSpec spec = new MapLabArenaSpec
             {
                 Aspect = BattlefieldFrame.Aspect,
@@ -169,15 +175,30 @@ namespace KingdomSurvival.BattleSandbox
                 DecorDensity = look.DecorDensity,
                 AssetScale = look.AssetScale,
                 Frame = ArenaGeneratorAsset.CurrentFrame(),
+                Underground = underground,
+                UndergroundObjectSet = objectSet,
             };
             StringBuilder key = new StringBuilder(field != null ? field.Id : string.Empty);
-            foreach (HexCoord cell in BattlefieldFrame.ActiveCells(field))
+            key.Append(underground);
+            System.Collections.Generic.HashSet<HexCoord> active = new System.Collections.Generic.HashSet<HexCoord>(BattlefieldFrame.ActiveCells(field));
+            // Подземная арена: центры гексов вокруг поля — порода за рамкой.
+            if (!string.IsNullOrEmpty(underground))
+                for (int r = -4; r < SandboxArenaShape.Height + 4; r++)
+                for (int q = -4; q < SandboxArenaShape.Width + 4; q++)
+                {
+                    HexCoord around = new HexCoord(q, r);
+                    if (!active.Contains(around))
+                        spec.RockCenters.Add(layout.GetCenter(q, r));
+                }
+            foreach (HexCoord cell in active)
             {
                 SandboxTerrain terrain = battle.GetTerrain(cell);
                 // Бриф «Поверхности арены», этап 5: валун местности — тем же
                 // рисунком валуна MapLab, что непроходимая клетка.
                 bool boulder = battle.TerrainObjectAt(cell)?.Kind == SandboxObjectKind.Boulder;
-                MapLabArenaCellKind kind = terrain == SandboxTerrain.Difficult && !boulder ? MapLabArenaCellKind.Hill
+                // Подземная арена: вырезанная формой клетка — толща породы.
+                MapLabArenaCellKind kind = !string.IsNullOrEmpty(underground) && battle.IsDisabledCell(cell) ? MapLabArenaCellKind.Wall
+                    : terrain == SandboxTerrain.Difficult && !boulder ? MapLabArenaCellKind.Hill
                     : terrain == SandboxTerrain.Impassable || boulder ? MapLabArenaCellKind.Blocked
                     : MapLabArenaCellKind.Open;
                 spec.Cells.Add((layout.GetCenter(cell.Q, cell.R), kind));
@@ -200,7 +221,7 @@ namespace KingdomSurvival.BattleSandbox
                     continue;
                 foreach (HexCoord cell in item.Cells)
                 {
-                    spec.Objects.Add((layout.GetCenter(cell.Q, cell.R), ObjectKindId(item.Kind)));
+                    spec.Objects.Add((layout.GetCenter(cell.Q, cell.R), ObjectArtKind(item.Kind, objectSet)));
                     key.Append(ObjectKindId(item.Kind));
                 }
             }
@@ -267,6 +288,32 @@ namespace KingdomSurvival.BattleSandbox
             }
             return mask;
         }
+
+        // 01.12.2026: облик подземной арены по теме (пусто — обычная арена).
+        public static string UndergroundSet(SandboxBattle battle)
+        {
+            if (battle?.ArenaReport == null || !SandboxArenaThemes.IsUnderground(battle.ArenaReport.Theme))
+                return string.Empty;
+            return SandboxArenaThemes.Id(battle.ArenaReport.Theme);
+        }
+
+        // Набор объектов клеток: нора — объекты пещеры, погреб — руин.
+        public static string UndergroundObjectSet(SandboxBattle battle)
+        {
+            switch (UndergroundSet(battle))
+            {
+                case "cave":
+                case "lair": return "cave";
+                case "mine": return "mine";
+                case "ruin_cellar": return "ruin";
+                default: return string.Empty;
+            }
+        }
+
+        // Слот рисунка объекта: под землёй — «<набор>.<вид>» (колонна вместо
+        // ствола, натёки вместо каменной стенки), иначе прежний вид.
+        public static string ObjectArtKind(SandboxObjectKind kind, string objectSet) =>
+            string.IsNullOrEmpty(objectSet) ? ObjectKindId(kind) : objectSet + "." + ObjectKindId(kind);
 
         // Вид объекта для слота Базы ассетов: FallenLog → fallen_log.
         public static string ObjectKindId(SandboxObjectKind kind) =>

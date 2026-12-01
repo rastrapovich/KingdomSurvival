@@ -88,7 +88,8 @@ namespace KingdomSurvival.BattleSandbox
             IEnumerable<HexCoord> disabledCells = null,
             bool hiddenUnitsScouted = false,
             SandboxArenaTheme? theme = null,
-            string themeSource = null)
+            string themeSource = null,
+            SandboxArenaForm form = SandboxArenaForm.Open)
         {
             if (fighters == null)
                 throw new ArgumentNullException(nameof(fighters));
@@ -132,6 +133,17 @@ namespace KingdomSurvival.BattleSandbox
             HashSet<HexCoord> blocked = disabledCells != null
                 ? new HashSet<HexCoord>(disabledCells.Where(SandboxArenaShape.Contains))
                 : new HashSet<HexCoord>();
+            int seed = terrainSeed ?? Guid.NewGuid().GetHashCode();
+            // 01.12.2026: подземная тема — проходимая часть вырезается формой
+            // (без формы — случайная по seed); остальное — толща породы.
+            bool underground = theme.HasValue && SandboxArenaThemes.IsUnderground(theme.Value);
+            if (underground)
+            {
+                form = SandboxArenaForms.Resolve(form == SandboxArenaForm.Open ? SandboxArenaForm.Random : form, seed);
+                blocked.UnionWith(SandboxArenaForms.Carve(form, seed, fighters.Count + enemies.Count));
+            }
+            else
+                form = SandboxArenaForm.Open;
             if (SandboxArenaShape.CellCount - blocked.Count < fighters.Count + enemies.Count + MinImpassableCells)
                 blocked.Clear();
 
@@ -155,11 +167,10 @@ namespace KingdomSurvival.BattleSandbox
                     PlaceSpawn(enemyPositions[i], SandboxTeam.Enemy, blocked, taken)));
             }
 
-            int seed = terrainSeed ?? Guid.NewGuid().GetHashCode();
             // Бриф «Поверхности арены», этап 4: тема арены. Без темы — прежний
             // генератор (те же холмы и преграды для старых seed).
             SandboxArenaPlan plan = theme.HasValue
-                ? SandboxArenaGenerator.Generate(theme.Value, seed, units, blocked, themeSource)
+                ? SandboxArenaGenerator.Generate(theme.Value, seed, units, blocked, themeSource, form)
                 : null;
             Dictionary<HexCoord, SandboxTerrain> terrain = plan != null
                 ? new Dictionary<HexCoord, SandboxTerrain>(plan.Terrain)
@@ -174,6 +185,8 @@ namespace KingdomSurvival.BattleSandbox
                 blocked);
             battle.PlayerFirstRoundInitiativeBonus = playerFirstRoundInitiativeBonus;
             battle.HiddenUnitsScouted = hiddenUnitsScouted;
+            // Под землёй — темнота (−1 Атака любого удара, −1 дальность).
+            battle.IsUndergroundDark = underground;
             plan?.ApplyTo(battle);
             battle.Start();
             return battle;

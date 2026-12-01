@@ -21,7 +21,7 @@ namespace KingdomSurvival.MapLabBridge
 
         private static readonly HashSet<string> OverlayGroups = new HashSet<string>
         {
-            "ArtDecor05", "ArtVegetation", "ArtBoulders", "ArtCliffDecor", "Vegetation", "Boulders",
+            "ArtDecor05", "ArtVegetation", "ArtBoulders", "ArtCliffDecor", "Vegetation", "Boulders", UndergroundGroup,
         };
 
         // Рисунки «пола» (низкая трава, настил моста) — не в верхнем слое.
@@ -127,7 +127,7 @@ namespace KingdomSurvival.MapLabBridge
                 camera.cullingMask = 1 << OverlayLayer;
                 camera.backgroundColor = new Color(0f, 0f, 0f, 0f);
                 if (graded)
-                    framePost.Suspend(camera);
+                    framePost?.Suspend(camera);
                 // Ключевой режим (общий слой строк «впереди бойца»): только ключ и альфа,
                 // цвет строки берётся из нижнего кадра (ComposeFront).
                 if (keyTarget != null)

@@ -281,15 +281,12 @@ public sealed class KnockingCaveBattlePlayModeTests
         object controller = Field(main, "localBattle");
         SandboxBattle battle = (SandboxBattle)Field(controller, "battle");
         HexBoardElement board = (HexBoardElement)Field(controller, "board");
-        object renderer = Field(main, "localRenderer");
         yield return Frames(5);
         yield return Capture(main, "cave_01_battle_start");
 
         // Показ и расчёт: фигура каждого бойца стоит там же, где его клетка.
         StringBuilder log = new StringBuilder();
-        Assert.Greater((int)Member(renderer, "BattleFigureCount"), 0, "Фигуры боя нарисованы.");
-        IList frames = (IList)Field(main, "localBattleFrames");
-        log.AppendLine("Фигуры: " + frames.Count + ", бойцов: " + battle.Units.Count);
+        log.AppendLine("Бойцов: " + battle.Units.Count);
         Rect field = board.worldBound;
         foreach (SandboxUnitState unit in battle.Units)
         {
@@ -327,11 +324,12 @@ public sealed class KnockingCaveBattlePlayModeTests
             {
                 if (!shotAfterWolf)
                 {
-                    foreach (object frame in (IList)Field(main, "localBattleFrames"))
+                    // Фигуры рисует поле боя арены (не рендерер места).
+                    foreach (BoardFigure figure in board.Figures)
                     {
-                        string id = (string)frame.GetType().GetField("Id").GetValue(frame);
-                        Sprite sprite = (Sprite)frame.GetType().GetField("Sprite").GetValue(frame);
-                        Vector2 at = ((Rect)frame.GetType().GetField("Rect").GetValue(frame)).center;
+                        string id = figure.UnitId;
+                        Sprite sprite = figure.Sprite;
+                        Vector2 at = figure.Rect.center;
                         if (!sprites.ContainsKey(id))
                         {
                             sprites[id] = new HashSet<Sprite>();

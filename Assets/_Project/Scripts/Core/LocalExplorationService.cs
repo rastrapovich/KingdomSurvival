@@ -317,17 +317,17 @@ public static class LocalExplorationService
         return encounter.BattleIdPrefix + attempt;
     }
 
-    // Запрос боя на месте. Клетки кадра арены (участников, противников, стен)
-    // считает слой места по разметке и кадру поля; в бой идут только
-    // кандидаты присутствия.
+    // Запрос боя на месте (01.12.2026: генерируемая арена, как у дорожного
+    // боя). Тема и форма поля — строка этапа (rowTheme/rowForm), иначе
+    // столкновение, иначе вид места; seed постоянный для места и схватки.
+    // Пустая тема — обычная арена по местности (выбирает вызывающий). В бой
+    // идут только кандидаты присутствия; противники — живые этого столкновения.
     public static CampaignBattleRequest BuildEncounterRequest(
         GameState state,
         LocalLocationDefinition definition,
         LocalEncounterDefinition encounter,
-        IReadOnlyDictionary<string, LocalCellData> partyCells,
-        IReadOnlyDictionary<string, LocalCellData> enemyCells,
-        IEnumerable<LocalCellData> blockedCells,
-        IEnumerable<LocalCellData> difficultCells = null)
+        string rowTheme = null,
+        string rowForm = null)
     {
         if (state == null || definition == null || encounter == null)
             throw new ArgumentNullException(nameof(encounter));
@@ -338,39 +338,36 @@ public static class LocalExplorationService
         request.SourceId = encounter.Id;
         request.EncounterId = encounter.Id;
         request.LocalLocationId = definition.Id;
-        request.BattlefieldId = definition.BattlefieldId;
+        // Поле — общая рамка арены (не рисунок места).
+        request.BattlefieldId = string.Empty;
         request.AllowRetreat = encounter.AllowRetreat;
-        request.IgnoreFieldDisabledCells = true;
-        foreach (LocalCellData cell in blockedCells ?? new List<LocalCellData>())
-            request.BlockedCells.Add(new CampaignBattleCell { Q = cell.Q, R = cell.R });
-        foreach (LocalCellData cell in difficultCells ?? new List<LocalCellData>())
-            request.DifficultCells.Add(new CampaignBattleCell { Q = cell.Q, R = cell.R });
-
-        foreach (CampaignBattleParticipant participant in request.Participants)
-        {
-            if (partyCells != null && partyCells.TryGetValue(participant.PersonId, out LocalCellData cell) && cell != null)
-            {
-                participant.HasCell = true;
-                participant.CellQ = cell.Q;
-                participant.CellR = cell.R;
-            }
-        }
+        request.Seed = PlaceArena.Seed(state, definition, encounter);
+        ExplorationSchemeDefinition scheme = ExplorationService.ActiveScheme(state);
+        if (scheme != null && scheme.LocalLocationId != definition.Id)
+            scheme = null;
+        if (scheme == null)
+            foreach (ExplorationSchemeDefinition candidate in ExplorationCatalog.Schemes)
+                if (candidate != null && candidate.LocalLocationId == definition.Id)
+                {
+                    scheme = candidate;
+                    break;
+                }
+        request.ArenaTheme = PlaceArena.ResolveTheme(rowTheme, encounter, definition, scheme, request.Seed);
+        request.ArenaForm = PlaceArena.ResolveForm(rowForm, encounter);
+        request.ArenaThemeSource = !string.IsNullOrEmpty(rowTheme) ? "строка этапа"
+            : !string.IsNullOrEmpty(encounter.ArenaTheme) ? "столкновение места"
+            : "вид места";
 
         foreach (LocalActorStateData actor in AliveEnemies(state, definition, encounter.Id))
         {
             LocalEnemyDefinition enemy = definition.FindEnemy(actor.ActorId);
-            LocalCellData cell = null;
-            enemyCells?.TryGetValue(enemy.InstanceId, out cell);
             request.Enemies.Add(new CampaignBattleEnemy
             {
                 UnitTypeId = enemy.UnitTypeId,
                 Level = Math.Max(1, enemy.Level),
                 Count = 1,
                 InstanceId = enemy.InstanceId,
-                CurrentHitPoints = actor.HitPoints,
-                HasCell = cell != null,
-                CellQ = cell?.Q ?? 0,
-                CellR = cell?.R ?? 0
+                CurrentHitPoints = actor.HitPoints
             });
         }
 

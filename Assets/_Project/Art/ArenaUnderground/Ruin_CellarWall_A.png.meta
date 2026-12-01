@@ -1,0 +1,2171 @@
+fileFormatVersion: 2
+guid: 65207ccd6cf8299419202bd0121b7253
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 8151333315566359400
+    second: Ruin_CellarWall_A_0
+  - first:
+      213: -1292599829730873217
+    second: Ruin_CellarWall_A_1
+  - first:
+      213: 8975088394820620468
+    second: Ruin_CellarWall_A_2
+  - first:
+      213: 7368678948243677004
+    second: Ruin_CellarWall_A_3
+  - first:
+      213: -654360919616524260
+    second: Ruin_CellarWall_A_4
+  - first:
+      213: 8299442170006703890
+    second: Ruin_CellarWall_A_5
+  - first:
+      213: 8060180137061414497
+    second: Ruin_CellarWall_A_6
+  - first:
+      213: 1974918910343090483
+    second: Ruin_CellarWall_A_7
+  - first:
+      213: -7607206808500198720
+    second: Ruin_CellarWall_A_8
+  - first:
+      213: 8627381791659063444
+    second: Ruin_CellarWall_A_9
+  - first:
+      213: -90556183763822443
+    second: Ruin_CellarWall_A_10
+  - first:
+      213: 6852771356123247328
+    second: Ruin_CellarWall_A_11
+  - first:
+      213: -6166885730013712331
+    second: Ruin_CellarWall_A_12
+  - first:
+      213: 6819621157664948741
+    second: Ruin_CellarWall_A_13
+  - first:
+      213: 3234723015738179131
+    second: Ruin_CellarWall_A_14
+  - first:
+      213: 5222506260518382963
+    second: Ruin_CellarWall_A_15
+  - first:
+      213: 1134390041782485188
+    second: Ruin_CellarWall_A_16
+  - first:
+      213: 7500414656832274681
+    second: Ruin_CellarWall_A_17
+  - first:
+      213: -430298274705850071
+    second: Ruin_CellarWall_A_18
+  - first:
+      213: 5812814172218433163
+    second: Ruin_CellarWall_A_19
+  - first:
+      213: -919850391661556024
+    second: Ruin_CellarWall_A_20
+  - first:
+      213: -6291809879267887718
+    second: Ruin_CellarWall_A_21
+  - first:
+      213: -7499361399946579077
+    second: Ruin_CellarWall_A_22
+  - first:
+      213: -8334260959268562081
+    second: Ruin_CellarWall_A_23
+  - first:
+      213: 2395417504380465965
+    second: Ruin_CellarWall_A_24
+  - first:
+      213: -7931026214827360125
+    second: Ruin_CellarWall_A_25
+  - first:
+      213: 9163894614952913956
+    second: Ruin_CellarWall_A_26
+  - first:
+      213: -8347107944922260432
+    second: Ruin_CellarWall_A_27
+  - first:
+      213: -4070502370302038907
+    second: Ruin_CellarWall_A_28
+  - first:
+      213: 968343391445387217
+    second: Ruin_CellarWall_A_29
+  - first:
+      213: -7735385522644859147
+    second: Ruin_CellarWall_A_30
+  - first:
+      213: -2823081153157118319
+    second: Ruin_CellarWall_A_31
+  - first:
+      213: 3841214713578595507
+    second: Ruin_CellarWall_A_32
+  - first:
+      213: 4713899821909960812
+    second: Ruin_CellarWall_A_33
+  - first:
+      213: -4483236189053352748
+    second: Ruin_CellarWall_A_34
+  - first:
+      213: 5475530726580079489
+    second: Ruin_CellarWall_A_35
+  - first:
+      213: -9094047377699969943
+    second: Ruin_CellarWall_A_36
+  - first:
+      213: 8518722298044876105
+    second: Ruin_CellarWall_A_37
+  - first:
+      213: 8558370202243033911
+    second: Ruin_CellarWall_A_38
+  - first:
+      213: 6095168383839177561
+    second: Ruin_CellarWall_A_39
+  - first:
+      213: -4967450659832640289
+    second: Ruin_CellarWall_A_40
+  - first:
+      213: 5562890167539471060
+    second: Ruin_CellarWall_A_41
+  - first:
+      213: 8008820387270022976
+    second: Ruin_CellarWall_A_42
+  - first:
+      213: -6642021991385171088
+    second: Ruin_CellarWall_A_43
+  - first:
+      213: 3555817181526100157
+    second: Ruin_CellarWall_A_44
+  - first:
+      213: -1350331220420434676
+    second: Ruin_CellarWall_A_45
+  - first:
+      213: 3913458400572401811
+    second: Ruin_CellarWall_A_46
+  - first:
+      213: -8204812525008088666
+    second: Ruin_CellarWall_A_47
+  - first:
+      213: 7067393064786708008
+    second: Ruin_CellarWall_A_48
+  - first:
+      213: 2218869037051416907
+    second: Ruin_CellarWall_A_49
+  - first:
+      213: -2193669429435672367
+    second: Ruin_CellarWall_A_50
+  - first:
+      213: 54790247729107166
+    second: Ruin_CellarWall_A_51
+  - first:
+      213: 710466513756438342
+    second: Ruin_CellarWall_A_52
+  - first:
+      213: 500306128436773216
+    second: Ruin_CellarWall_A_53
+  - first:
+      213: -8683500415714170621
+    second: Ruin_CellarWall_A_54
+  - first:
+      213: 7855595694283447080
+    second: Ruin_CellarWall_A_55
+  - first:
+      213: 3662664891129398894
+    second: Ruin_CellarWall_A_56
+  - first:
+      213: 545524610408695455
+    second: Ruin_CellarWall_A_57
+  - first:
+      213: 1794062425032350451
+    second: Ruin_CellarWall_A_58
+  - first:
+      213: -5198979488823752204
+    second: Ruin_CellarWall_A_59
+  - first:
+      213: 2953728541106935881
+    second: Ruin_CellarWall_A_60
+  - first:
+      213: 5779680387740977545
+    second: Ruin_CellarWall_A_61
+  - first:
+      213: 4831031030543730795
+    second: Ruin_CellarWall_A_62
+  - first:
+      213: 948307964980008576
+    second: Ruin_CellarWall_A_63
+  - first:
+      213: 6883943128902351854
+    second: Ruin_CellarWall_A_64
+  - first:
+      213: 3999425624032920804
+    second: Ruin_CellarWall_A_65
+  - first:
+      213: -8623257350754219568
+    second: Ruin_CellarWall_A_66
+  - first:
+      213: -8875925951333026655
+    second: Ruin_CellarWall_A_67
+  - first:
+      213: 6275212419357153751
+    second: Ruin_CellarWall_A_68
+  - first:
+      213: -4967850822659008471
+    second: Ruin_CellarWall_A_69
+  - first:
+      213: 2444070978571426881
+    second: Ruin_CellarWall_A_70
+  - first:
+      213: 3855555072656072175
+    second: Ruin_CellarWall_A_71
+  - first:
+      213: 4516829956405722810
+    second: Ruin_CellarWall_A_72
+  - first:
+      213: 6385682645956512214
+    second: Ruin_CellarWall_A_73
+  - first:
+      213: 1029397400660376952
+    second: Ruin_CellarWall_A_74
+  - first:
+      213: -6575191294274065265
+    second: Ruin_CellarWall_A_75
+  - first:
+      213: 6814361083287264264
+    second: Ruin_CellarWall_A_76
+  - first:
+      213: 3298196585437346949
+    second: Ruin_CellarWall_A_77
+  - first:
+      213: 4452242304831177343
+    second: Ruin_CellarWall_A_78
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 1
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 2
+    aniso: 4
+    mipBias: 0
+    wrapU: 0
+    wrapV: 0
+    wrapW: 0
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 0
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 2
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Ruin_CellarWall_A_0
+      rect:
+        serializedVersion: 2
+        x: 298
+        y: 757
+        width: 16
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 863d320867a5f1170800000000000000
+      internalID: 8151333315566359400
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ruin_CellarWall_A_1
+      rect:
+        serializedVersion: 2
+        x: 1616
+        y: 717
+        width: 35
+        height: 43
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f703928ad43cf0ee0800000000000000
+      internalID: -1292599829730873217
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ruin_CellarWall_A_2
+      rect:
+        serializedVersion: 2
+        x: 1670
+        y: 700
+        width: 50
+        height: 60
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4b09301d75bed8c70800000000000000
+      internalID: 8975088394820620468
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ruin_CellarWall_A_3
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 2048
+        height: 750
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c4f96f5667ec24660800000000000000
+      internalID: 7368678948243677004
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ruin_CellarWall_A_4
+      rect:
+        serializedVersion: 2
+        x: 184
+        y: 735
+        width: 23
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c10fb57e53e3be6f0800000000000000
+      internalID: -654360919616524260
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ruin_CellarWall_A_5
+      rect:
+        serializedVersion: 2
+        x: 280
+        y: 733
+        width: 7
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 21f85296eaa8d2370800000000000000
+      internalID: 8299442170006703890
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ruin_CellarWall_A_6
+      rect:
+        serializedVersion: 2
+        x: 357
+        y: 719
+        width: 14
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 166743741238bdf60800000000000000
+      internalID: 8060180137061414497
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ruin_CellarWall_A_7
+      rect:
+        serializedVersion: 2
+        x: 776
+        y: 733
+        width: 12
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 331933f0942586b10800000000000000
+      internalID: 1974918910343090483
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ruin_CellarWall_A_8
+      rect:
+        serializedVersion: 2
+        x: 840
+        y: 735
+        width: 7
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0c2a96e56b5cd6690800000000000000
+      internalID: -7607206808500198720
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ruin_CellarWall_A_9
+      rect:
+        serializedVersion: 2
+        x: 902
+        y: 735
+        width: 15
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 498f289970e9ab770800000000000000
+      internalID: 8627381791659063444
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ruin_CellarWall_A_10
+      rect:
+        serializedVersion: 2
+        x: 950
+        y: 721
+        width: 21
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 598da8271a74ebef0800000000000000
+      internalID: -90556183763822443
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ruin_CellarWall_A_11
+      rect:
+        serializedVersion: 2
+        x: 966
+        y: 725
+        width: 27
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0e2b2b8ad3fe91f50800000000000000
+      internalID: 6852771356123247328
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ruin_CellarWall_A_12
+      rect:
+        serializedVersion: 2
+        x: 983
+        y: 743
+        width: 10
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5307b142a12da6aa0800000000000000
+      internalID: -6166885730013712331
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ruin_CellarWall_A_13
+      rect:
+        serializedVersion: 2
+        x: 1268
+        y: 718
+        width: 17
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5028b5d9f4924ae50800000000000000
+      internalID: 6819621157664948741
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ruin_CellarWall_A_14
+      rect:
+        serializedVersion: 2
+        x: 1398
+        y: 709
+        width: 47
+        height: 35
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b3ebadbc17b04ec20800000000000000
+      internalID: 3234723015738179131
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ruin_CellarWall_A_15
+      rect:
+        serializedVersion: 2
+        x: 1740
+        y: 717
+        width: 25
+        height: 36
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 37da37f16c11a7840800000000000000
+      internalID: 5222506260518382963
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ruin_CellarWall_A_16
+      rect:
+        serializedVersion: 2
+        x: 1924
+        y: 733
+        width: 9
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4c08f259bb92ebf00800000000000000
+      internalID: 1134390041782485188
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ruin_CellarWall_A_17
+      rect:
+        serializedVersion: 2
+        x: 19
+        y: 727
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9f00f983463d61860800000000000000
+      internalID: 7500414656832274681
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ruin_CellarWall_A_18
+      rect:
+        serializedVersion: 2
+        x: 72
+        y: 722
+        width: 10
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 921c1bcbff5470af0800000000000000
+      internalID: -430298274705850071
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ruin_CellarWall_A_19
+      rect:
+        serializedVersion: 2
+        x: 91
+        y: 717
+        width: 9
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b8e9f6821b34ba050800000000000000
+      internalID: 5812814172218433163
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ruin_CellarWall_A_20
+      rect:
+        serializedVersion: 2
+        x: 150
+        y: 687
+        width: 29
+        height: 51
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8ce428e31f80c33f0800000000000000
+      internalID: -919850391661556024
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ruin_CellarWall_A_21
+      rect:
+        serializedVersion: 2
+        x: 286
+        y: 697
+        width: 55
+        height: 44
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a95b1ff00400fa8a0800000000000000
+      internalID: -6291809879267887718
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ruin_CellarWall_A_22
+      rect:
+        serializedVersion: 2
+        x: 592
+        y: 727
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b7378e14a8aece790800000000000000
+      internalID: -7499361399946579077
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ruin_CellarWall_A_23
+      rect:
+        serializedVersion: 2
+        x: 645
+        y: 722
+        width: 10
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f5b146970d1c65c80800000000000000
+      internalID: -8334260959268562081
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ruin_CellarWall_A_24
+      rect:
+        serializedVersion: 2
+        x: 664
+        y: 717
+        width: 9
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d23b95d578b3e3120800000000000000
+      internalID: 2395417504380465965
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ruin_CellarWall_A_25
+      rect:
+        serializedVersion: 2
+        x: 1170
+        y: 729
+        width: 9
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 38087e09da55fe190800000000000000
+      internalID: -7931026214827360125
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ruin_CellarWall_A_26
+      rect:
+        serializedVersion: 2
+        x: 1174
+        y: 729
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 42c22639991bc2f70800000000000000
+      internalID: 9163894614952913956
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ruin_CellarWall_A_27
+      rect:
+        serializedVersion: 2
+        x: 1288
+        y: 724
+        width: 19
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 03c51198c8d192c80800000000000000
+      internalID: -8347107944922260432
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ruin_CellarWall_A_28
+      rect:
+        serializedVersion: 2
+        x: 1448
+        y: 729
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 58ce2c029aba287c0800000000000000
+      internalID: -4070502370302038907
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ruin_CellarWall_A_29
+      rect:
+        serializedVersion: 2
+        x: 1468
+        y: 733
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1d703bb1f2f307d00800000000000000
+      internalID: 968343391445387217
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ruin_CellarWall_A_30
+      rect:
+        serializedVersion: 2
+        x: 1764
+        y: 724
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5f6cd0ad9d366a490800000000000000
+      internalID: -7735385522644859147
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ruin_CellarWall_A_31
+      rect:
+        serializedVersion: 2
+        x: 1894
+        y: 687
+        width: 37
+        height: 51
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 19648f506a662d8d0800000000000000
+      internalID: -2823081153157118319
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ruin_CellarWall_A_32
+      rect:
+        serializedVersion: 2
+        x: 67
+        y: 721
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3b42bdc2e6cbe4530800000000000000
+      internalID: 3841214713578595507
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ruin_CellarWall_A_33
+      rect:
+        serializedVersion: 2
+        x: 280
+        y: 723
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c6868b7a9e22b6140800000000000000
+      internalID: 4713899821909960812
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ruin_CellarWall_A_34
+      rect:
+        serializedVersion: 2
+        x: 470
+        y: 719
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4d48c43707858c1c0800000000000000
+      internalID: -4483236189053352748
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ruin_CellarWall_A_35
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 721
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 18bca8a6f2efcfb40800000000000000
+      internalID: 5475530726580079489
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ruin_CellarWall_A_36
+      rect:
+        serializedVersion: 2
+        x: 678
+        y: 709
+        width: 25
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 964ee91a7147bc180800000000000000
+      internalID: -9094047377699969943
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ruin_CellarWall_A_37
+      rect:
+        serializedVersion: 2
+        x: 742
+        y: 719
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9450a23cbc4983670800000000000000
+      internalID: 8518722298044876105
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ruin_CellarWall_A_38
+      rect:
+        serializedVersion: 2
+        x: 748
+        y: 716
+        width: 11
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 73bebf0da5075c670800000000000000
+      internalID: 8558370202243033911
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ruin_CellarWall_A_39
+      rect:
+        serializedVersion: 2
+        x: 1216
+        y: 719
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 95b0decf953669450800000000000000
+      internalID: 6095168383839177561
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ruin_CellarWall_A_40
+      rect:
+        serializedVersion: 2
+        x: 1308
+        y: 703
+        width: 23
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fdc456d81f1101bb0800000000000000
+      internalID: -4967450659832640289
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ruin_CellarWall_A_41
+      rect:
+        serializedVersion: 2
+        x: 1374
+        y: 716
+        width: 9
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4d214b8422b533d40800000000000000
+      internalID: 5562890167539471060
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ruin_CellarWall_A_42
+      rect:
+        serializedVersion: 2
+        x: 1775
+        y: 721
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 047d22da5bb052f60800000000000000
+      internalID: 8008820387270022976
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ruin_CellarWall_A_43
+      rect:
+        serializedVersion: 2
+        x: 1944
+        y: 719
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 07b7725903cc2d3a0800000000000000
+      internalID: -6642021991385171088
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ruin_CellarWall_A_44
+      rect:
+        serializedVersion: 2
+        x: 125
+        y: 701
+        width: 18
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: db8081713ecc85130800000000000000
+      internalID: 3555817181526100157
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ruin_CellarWall_A_45
+      rect:
+        serializedVersion: 2
+        x: 338
+        y: 697
+        width: 13
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c0568bdc8e8a24de0800000000000000
+      internalID: -1350331220420434676
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ruin_CellarWall_A_46
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 709
+        width: 15
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 398e2615ea56f4630800000000000000
+      internalID: 3913458400572401811
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ruin_CellarWall_A_47
+      rect:
+        serializedVersion: 2
+        x: 500
+        y: 687
+        width: 23
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6a1973eba76a22e80800000000000000
+      internalID: -8204812525008088666
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ruin_CellarWall_A_48
+      rect:
+        serializedVersion: 2
+        x: 752
+        y: 703
+        width: 9
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 826cbaa3c8c641260800000000000000
+      internalID: 7067393064786708008
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ruin_CellarWall_A_49
+      rect:
+        serializedVersion: 2
+        x: 1192
+        y: 711
+        width: 9
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b41109412a10bce10800000000000000
+      internalID: 2218869037051416907
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ruin_CellarWall_A_50
+      rect:
+        serializedVersion: 2
+        x: 1262
+        y: 703
+        width: 9
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1d85ad7c6458e81e0800000000000000
+      internalID: -2193669429435672367
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ruin_CellarWall_A_51
+      rect:
+        serializedVersion: 2
+        x: 1414
+        y: 685
+        width: 32
+        height: 29
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ed09c05a077a2c000800000000000000
+      internalID: 54790247729107166
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ruin_CellarWall_A_52
+      rect:
+        serializedVersion: 2
+        x: 1926
+        y: 701
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 64f3341b7851cd900800000000000000
+      internalID: 710466513756438342
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ruin_CellarWall_A_53
+      rect:
+        serializedVersion: 2
+        x: 1974
+        y: 687
+        width: 23
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 061cc68e5c171f600800000000000000
+      internalID: 500306128436773216
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ruin_CellarWall_A_54
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 690
+        width: 15
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 309666a01620e7780800000000000000
+      internalID: -8683500415714170621
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ruin_CellarWall_A_55
+      rect:
+        serializedVersion: 2
+        x: 928
+        y: 699
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 82b5ad8c9aea40d60800000000000000
+      internalID: 7855595694283447080
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ruin_CellarWall_A_56
+      rect:
+        serializedVersion: 2
+        x: 1326
+        y: 691
+        width: 17
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e660017105664d230800000000000000
+      internalID: 3662664891129398894
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ruin_CellarWall_A_57
+      rect:
+        serializedVersion: 2
+        x: 168
+        y: 47
+        width: 9
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f96c4ab2eb7129700800000000000000
+      internalID: 545524610408695455
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ruin_CellarWall_A_58
+      rect:
+        serializedVersion: 2
+        x: 1317
+        y: 29
+        width: 26
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3faddec254ac5e810800000000000000
+      internalID: 1794062425032350451
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ruin_CellarWall_A_59
+      rect:
+        serializedVersion: 2
+        x: 1388
+        y: 30
+        width: 27
+        height: 28
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4f94e1643b389d7b0800000000000000
+      internalID: -5198979488823752204
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ruin_CellarWall_A_60
+      rect:
+        serializedVersion: 2
+        x: 1430
+        y: 29
+        width: 27
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9489c976570cdf820800000000000000
+      internalID: 2953728541106935881
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ruin_CellarWall_A_61
+      rect:
+        serializedVersion: 2
+        x: 1742
+        y: 45
+        width: 35
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 989c79ac0bc853050800000000000000
+      internalID: 5779680387740977545
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ruin_CellarWall_A_62
+      rect:
+        serializedVersion: 2
+        x: 1818
+        y: 39
+        width: 20
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b68c27a50254b0340800000000000000
+      internalID: 4831031030543730795
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ruin_CellarWall_A_63
+      rect:
+        serializedVersion: 2
+        x: 1896
+        y: 49
+        width: 10
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0869e4ed111192d00800000000000000
+      internalID: 948307964980008576
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ruin_CellarWall_A_64
+      rect:
+        serializedVersion: 2
+        x: 1904
+        y: 47
+        width: 9
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eeb37349dcda88f50800000000000000
+      internalID: 6883943128902351854
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ruin_CellarWall_A_65
+      rect:
+        serializedVersion: 2
+        x: 178
+        y: 25
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4e4c31a4a60d08730800000000000000
+      internalID: 3999425624032920804
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ruin_CellarWall_A_66
+      rect:
+        serializedVersion: 2
+        x: 238
+        y: 19
+        width: 17
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0d9c481a029045880800000000000000
+      internalID: -8623257350754219568
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ruin_CellarWall_A_67
+      rect:
+        serializedVersion: 2
+        x: 544
+        y: 17
+        width: 17
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1a4bf1abf5062d480800000000000000
+      internalID: -8875925951333026655
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ruin_CellarWall_A_68
+      rect:
+        serializedVersion: 2
+        x: 564
+        y: 25
+        width: 9
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7d917e9a278061750800000000000000
+      internalID: 6275212419357153751
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ruin_CellarWall_A_69
+      rect:
+        serializedVersion: 2
+        x: 726
+        y: 17
+        width: 17
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 92817426ff5ae0bb0800000000000000
+      internalID: -4967850822659008471
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ruin_CellarWall_A_70
+      rect:
+        serializedVersion: 2
+        x: 1046
+        y: 23
+        width: 9
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 14c57931b951be120800000000000000
+      internalID: 2444070978571426881
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ruin_CellarWall_A_71
+      rect:
+        serializedVersion: 2
+        x: 1304
+        y: 25
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fedde9539eea18530800000000000000
+      internalID: 3855555072656072175
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ruin_CellarWall_A_72
+      rect:
+        serializedVersion: 2
+        x: 1365
+        y: 12
+        width: 17
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: abef7660ae00fae30800000000000000
+      internalID: 4516829956405722810
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ruin_CellarWall_A_73
+      rect:
+        serializedVersion: 2
+        x: 1862
+        y: 31
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6d94d90a8808e9850800000000000000
+      internalID: 6385682645956512214
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ruin_CellarWall_A_74
+      rect:
+        serializedVersion: 2
+        x: 2018
+        y: 15
+        width: 17
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 87d721f5b77294e00800000000000000
+      internalID: 1029397400660376952
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ruin_CellarWall_A_75
+      rect:
+        serializedVersion: 2
+        x: 2038
+        y: 23
+        width: 9
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f8cad8eca5a30c4a0800000000000000
+      internalID: -6575191294274065265
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ruin_CellarWall_A_76
+      rect:
+        serializedVersion: 2
+        x: 53
+        y: 17
+        width: 13
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 80c559c1d49719e50800000000000000
+      internalID: 6814361083287264264
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ruin_CellarWall_A_77
+      rect:
+        serializedVersion: 2
+        x: 626
+        y: 17
+        width: 13
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 58c3662e15c85cd20800000000000000
+      internalID: 3298196585437346949
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ruin_CellarWall_A_78
+      rect:
+        serializedVersion: 2
+        x: 1382
+        y: 21
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f72cd6989ca89cd30800000000000000
+      internalID: 4452242304831177343
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Ruin_CellarWall_A_0: 8151333315566359400
+      Ruin_CellarWall_A_1: -1292599829730873217
+      Ruin_CellarWall_A_10: -90556183763822443
+      Ruin_CellarWall_A_11: 6852771356123247328
+      Ruin_CellarWall_A_12: -6166885730013712331
+      Ruin_CellarWall_A_13: 6819621157664948741
+      Ruin_CellarWall_A_14: 3234723015738179131
+      Ruin_CellarWall_A_15: 5222506260518382963
+      Ruin_CellarWall_A_16: 1134390041782485188
+      Ruin_CellarWall_A_17: 7500414656832274681
+      Ruin_CellarWall_A_18: -430298274705850071
+      Ruin_CellarWall_A_19: 5812814172218433163
+      Ruin_CellarWall_A_2: 8975088394820620468
+      Ruin_CellarWall_A_20: -919850391661556024
+      Ruin_CellarWall_A_21: -6291809879267887718
+      Ruin_CellarWall_A_22: -7499361399946579077
+      Ruin_CellarWall_A_23: -8334260959268562081
+      Ruin_CellarWall_A_24: 2395417504380465965
+      Ruin_CellarWall_A_25: -7931026214827360125
+      Ruin_CellarWall_A_26: 9163894614952913956
+      Ruin_CellarWall_A_27: -8347107944922260432
+      Ruin_CellarWall_A_28: -4070502370302038907
+      Ruin_CellarWall_A_29: 968343391445387217
+      Ruin_CellarWall_A_3: 7368678948243677004
+      Ruin_CellarWall_A_30: -7735385522644859147
+      Ruin_CellarWall_A_31: -2823081153157118319
+      Ruin_CellarWall_A_32: 3841214713578595507
+      Ruin_CellarWall_A_33: 4713899821909960812
+      Ruin_CellarWall_A_34: -4483236189053352748
+      Ruin_CellarWall_A_35: 5475530726580079489
+      Ruin_CellarWall_A_36: -9094047377699969943
+      Ruin_CellarWall_A_37: 8518722298044876105
+      Ruin_CellarWall_A_38: 8558370202243033911
+      Ruin_CellarWall_A_39: 6095168383839177561
+      Ruin_CellarWall_A_4: -654360919616524260
+      Ruin_CellarWall_A_40: -4967450659832640289
+      Ruin_CellarWall_A_41: 5562890167539471060
+      Ruin_CellarWall_A_42: 8008820387270022976
+      Ruin_CellarWall_A_43: -6642021991385171088
+      Ruin_CellarWall_A_44: 3555817181526100157
+      Ruin_CellarWall_A_45: -1350331220420434676
+      Ruin_CellarWall_A_46: 3913458400572401811
+      Ruin_CellarWall_A_47: -8204812525008088666
+      Ruin_CellarWall_A_48: 7067393064786708008
+      Ruin_CellarWall_A_49: 2218869037051416907
+      Ruin_CellarWall_A_5: 8299442170006703890
+      Ruin_CellarWall_A_50: -2193669429435672367
+      Ruin_CellarWall_A_51: 54790247729107166
+      Ruin_CellarWall_A_52: 710466513756438342
+      Ruin_CellarWall_A_53: 500306128436773216
+      Ruin_CellarWall_A_54: -8683500415714170621
+      Ruin_CellarWall_A_55: 7855595694283447080
+      Ruin_CellarWall_A_56: 3662664891129398894
+      Ruin_CellarWall_A_57: 545524610408695455
+      Ruin_CellarWall_A_58: 1794062425032350451
+      Ruin_CellarWall_A_59: -5198979488823752204
+      Ruin_CellarWall_A_6: 8060180137061414497
+      Ruin_CellarWall_A_60: 2953728541106935881
+      Ruin_CellarWall_A_61: 5779680387740977545
+      Ruin_CellarWall_A_62: 4831031030543730795
+      Ruin_CellarWall_A_63: 948307964980008576
+      Ruin_CellarWall_A_64: 6883943128902351854
+      Ruin_CellarWall_A_65: 3999425624032920804
+      Ruin_CellarWall_A_66: -8623257350754219568
+      Ruin_CellarWall_A_67: -8875925951333026655
+      Ruin_CellarWall_A_68: 6275212419357153751
+      Ruin_CellarWall_A_69: -4967850822659008471
+      Ruin_CellarWall_A_7: 1974918910343090483
+      Ruin_CellarWall_A_70: 2444070978571426881
+      Ruin_CellarWall_A_71: 3855555072656072175
+      Ruin_CellarWall_A_72: 4516829956405722810
+      Ruin_CellarWall_A_73: 6385682645956512214
+      Ruin_CellarWall_A_74: 1029397400660376952
+      Ruin_CellarWall_A_75: -6575191294274065265
+      Ruin_CellarWall_A_76: 6814361083287264264
+      Ruin_CellarWall_A_77: 3298196585437346949
+      Ruin_CellarWall_A_78: 4452242304831177343
+      Ruin_CellarWall_A_8: -7607206808500198720
+      Ruin_CellarWall_A_9: 8627381791659063444
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

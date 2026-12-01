@@ -88,7 +88,8 @@ namespace KingdomSurvival.BattleSandbox
             if (unit == null)
                 return 0;
 
-            return Math.Max(1, unit.Definition.AttackRange + GetAttackRangeBonus(unit));
+            int darkness = BattleByUnit.TryGetValue(unit, out SandboxBattle battle) ? battle.DarknessRangePenalty(unit) : 0;
+            return Math.Max(1, unit.Definition.AttackRange + GetAttackRangeBonus(unit) - darkness);
         }
 
         public static bool IsOnHill(SandboxUnitState unit)

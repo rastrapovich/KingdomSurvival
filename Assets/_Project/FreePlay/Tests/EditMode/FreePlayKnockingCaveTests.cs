@@ -97,7 +97,7 @@ public sealed class FreePlayKnockingCaveTests
     private static void Win(GameState state, CampaignBattleOutcome outcome)
     {
         LocalLocationDefinition cave = Cave(state);
-        CampaignBattleRequest request = LocalExplorationService.BuildEncounterRequest(state, cave, cave.FindEncounter(EncounterId), null, null, null);
+        CampaignBattleRequest request = LocalExplorationService.BuildEncounterRequest(state, cave, cave.FindEncounter(EncounterId));
         StringAssert.StartsWith("freeplay.battle.cave_den.", request.BattleId);
         string hero = state.GetSelectedCommander().Id;
         CampaignBattleResult result = new CampaignBattleResult

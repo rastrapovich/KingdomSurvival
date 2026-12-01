@@ -1035,6 +1035,11 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
                 TextArea(property.FindPropertyRelative("VictoryText"), "Итог после победы", 2);
                 TextArea(property.FindPropertyRelative("RetreatText"), "Итог после отхода", 2);
                 DrawEncounterPopup(property.FindPropertyRelative("EncounterId"), row);
+                // 01.12.2026: поле боя схватки — генерируемая арена (тема и форма).
+                DrawChoicePopup(property.FindPropertyRelative("ArenaTheme"), "Поле боя: тема", PlaceArena.ThemeChoices);
+                DrawChoicePopup(property.FindPropertyRelative("ArenaForm"), "Поле боя: форма", PlaceArena.FormChoices);
+                EditorGUILayout.HelpBox("По умолчанию — как у столкновения, затем по виду места. Форма действует у подземных тем " +
+                                        "(пещера, нора, шахта, погреб); поле одно и то же при каждом возвращении к этой схватке.", MessageType.None);
             }
             else
             {
@@ -1155,6 +1160,15 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
             int index = Mathf.Max(0, items.FindIndex(item => item.Id == property.stringValue));
             int next = EditorGUILayout.Popup("Вещь", index, items.Select(item => item.Name).ToArray());
             property.stringValue = items[next].Id;
+        }
+
+        private static void DrawChoicePopup(SerializedProperty property, string label, (string Id, string Label)[] choices)
+        {
+            if (property == null)
+                return;
+            int index = Mathf.Max(0, System.Array.FindIndex(choices, item => item.Id == (property.stringValue ?? string.Empty)));
+            int next = EditorGUILayout.Popup(label, index, choices.Select(item => item.Label).ToArray());
+            property.stringValue = choices[next].Id;
         }
 
         private void DrawEncounterPopup(SerializedProperty property, ExplorationSituationDefinition row)

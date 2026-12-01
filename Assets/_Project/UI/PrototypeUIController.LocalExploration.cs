@@ -158,13 +158,10 @@ public partial class PrototypeUIController
             return;
 
         HandleLocalCameraHotkeys();
+        // 01.12.2026: бой места — на генерируемой арене поверх экрана места;
+        // рисунок места под ней не обновляется.
         if (IsLocalBattleRunning)
-        {
-            AlignLocalBattleCamera();
-            SyncLocalBattleFigures();
-            RenderLocalWorld();
             return;
-        }
 
         bool blocked = HasBlockingModalWork() || IsNarrativeDialogueActive;
         if (!blocked)
@@ -471,22 +468,17 @@ public partial class PrototypeUIController
         if (!LocalExplorationService.IsEncounterActive(gameState, localDefinition, encounter))
             return;
 
-        // Кадр поля ложится на рисунок; каждый боец — на ближайшую свободную
-        // клетку кадра со своей стороны стены, клетки противников заняты.
+        // 01.12.2026 (решение пользователя): бой места — на генерируемой
+        // арене, как дорожный: тема и форма поля — от строки этапа, от
+        // столкновения или по виду места; поле постоянно для места и схватки.
         List<string> candidates = PartyPresence.BattleCandidateIds(gameState);
-        List<KeyValuePair<string, Vector2>> party = new List<KeyValuePair<string, Vector2>>();
-        foreach (LocalHexMover.Member member in localMover.Members)
-        {
-            if (candidates.Contains(member.Id))
-                party.Add(new KeyValuePair<string, Vector2>(member.Id, new Vector2((float)member.X, (float)member.Y)));
-        }
-        if (!localGeometry.TryBuildEncounterRequest(gameState, encounter, party,
-                out CampaignBattleRequest request, out Vector2 arenaCenter, out string buildError))
-        {
-            Debug.LogError("Бой на месте не начат: " + buildError);
-            ShowLocalNotice("Здесь не развернуться для боя.");
-            return;
-        }
+        CampaignBattleRequest request = LocalExplorationService.BuildEncounterRequest(gameState, localDefinition, encounter,
+            localPendingArenaTheme, localPendingArenaForm);
+        localPendingArenaTheme = null;
+        localPendingArenaForm = null;
+        // Тема не задана (лагерь, стоянка, двор) — обычная арена по местности.
+        if (string.IsNullOrEmpty(request.ArenaTheme))
+            SelectRoadArenaTheme(request);
 
         // ПР-04: предбоевая точка возврата — до показа боя.
         AddLocalHours(0, true);
@@ -505,13 +497,15 @@ public partial class PrototypeUIController
                 (int)LocationWorldRenderer.FacingFrom(new Vector2((float)member.DirectionX, (float)member.DirectionY)));
         }
 
+        // Арена закрывает экран места целиком (своя рамка 16:9 и фон).
         localBattleHost = new VisualElement { name = "local-battle-host" };
         localBattleHost.style.position = Position.Absolute;
         localBattleHost.style.left = 0f;
         localBattleHost.style.right = 0f;
         localBattleHost.style.top = 0f;
         localBattleHost.style.bottom = 0f;
-        localField.Add(localBattleHost);
+        localBattleHost.style.backgroundColor = new Color(0.035f, 0.043f, 0.050f, 1f);
+        localScreen.Add(localBattleHost);
 
         int generation = localGeneration;
         localBattle = BattleSandboxController.HostLocalBattle(localBattleHost, request,
@@ -524,89 +518,17 @@ public partial class PrototypeUIController
             return;
         }
 
-        // Удар в бою — всплеск обработки кадра места («Всплеск при ударе»).
-        localBattle.Board.ImpactShown += (record, targetOurs) => localRenderer?.BattleHit(targetOurs, record.TargetDefeated);
-        localArenaCenter = arenaCenter;
         CampaignSession.EnterBattle(request);
-        // Фигуры боя рисует поле боя; рисунок места остаётся под ним.
         localRenderer.ActorsVisible = false;
         localOverlay.style.display = DisplayStyle.None;
         localHud.style.display = DisplayStyle.None;
         BindLocalBattleCamera();
-        AlignLocalBattleCamera();
     }
 
-    // Камера места совмещает кадр арены на рисунке с кадром поля боя на
-    // экране: фон и клетки при начале боя не сдвигаются.
-    private void AlignLocalBattleCamera()
-    {
-        BattlefieldView surface = localBattle?.BattlefieldSurface;
-        if (surface == null || localImage == null)
-            return;
-        Rect image = localImage.worldBound;
-        Rect frame = surface.FrameRect;
-        if (image.width < 1f || image.height < 1f || frame.width < 1f)
-            return;
-        Vector2 min = surface.LocalToWorld(frame.min);
-        Vector2 max = surface.LocalToWorld(frame.max);
-        Rect viewport = Rect.MinMaxRect(
-            (min.x - image.x) / image.width, (min.y - image.y) / image.height,
-            (max.x - image.x) / image.width, (max.y - image.y) / image.height);
-        // Поле на всю локацию — весь рисунок места; иначе — кадр арены.
-        Rect canvasRect = surface.HasLocationGrid ? new Rect(0f, 0f, localGeometry.CanvasWidth, localGeometry.CanvasHeight) : localGeometry.FrameRect(localArenaCenter);
-        localRenderer.AlignFrame(canvasRect, viewport);
-        // Сетка поля — в мире места, под людьми и предметами, а не поверх картинки.
-        surface.GridDrawnBelow = true;
-        if (surface.GridOnCanvas(canvasRect, localBattleGridCenters, out float radius, out float verticalScale, out Color fill, out Color line, out float lineWidth))
-            localRenderer.SetBattleGrid(localBattleGridCenters, radius, verticalScale, fill, line, lineWidth, surface.GridInkOpacity);
-    }
+    // Тема и форма поля схватки текстового этапа (строка таблицы ситуаций).
+    private string localPendingArenaTheme;
+    private string localPendingArenaForm;
 
-    private readonly List<Vector2> localBattleGridCenters = new List<Vector2>();
-
-    // ПР-12М: фигуры боя рисует рендерер места — под его светом и тенями.
-    // Поле боя отдаёт кадр, прямоугольник и отражение каждой фигуры.
-    private readonly List<LocationWorldRenderer.BattleFigureFrame> localBattleFrames = new List<LocationWorldRenderer.BattleFigureFrame>();
-
-    private void SyncLocalBattleFigures()
-    {
-        HexBoardElement board = localBattle?.Board;
-        if (board == null || localImage == null)
-            return;
-        Rect image = localImage.worldBound;
-        if (image.width < 1f || image.height < 1f)
-            return;
-        Vector2 ToPixel(Vector2 boardPoint)
-        {
-            Vector2 world = board.LocalToWorld(boardPoint);
-            return localRenderer.ViewportToPixel(new Vector2((world.x - image.x) / image.width, (world.y - image.y) / image.height));
-        }
-        localBattleFrames.Clear();
-        foreach (BoardFigure figure in board.Figures)
-        {
-            Vector2 min = ToPixel(figure.Rect.min);
-            Vector2 max = ToPixel(figure.Rect.max);
-            localBattleFrames.Add(new LocationWorldRenderer.BattleFigureFrame
-            {
-                Id = figure.UnitId,
-                UnitTypeId = figure.UnitTypeId,
-                Sprite = figure.Sprite,
-                Rect = Rect.MinMaxRect(min.x, min.y, max.x, max.y),
-                Ground = ToPixel(figure.Ground),
-                Mirrored = figure.Mirrored,
-                FitInside = figure.FitInside,
-                Tint = figure.Tint,
-                Corpse = figure.Corpse
-            });
-        }
-        localRenderer.SetBattleFigures(localBattleFrames);
-        localRenderer.SetHeroHealth(board.LeaderHealthShare);
-        // Клетки хода, цель, путь и кольца — в мире места, под фигурами.
-        board.MarksDrawnBelow = true;
-        BoardMarksInWorld.Convert(board.Marks, ToPixel, localBattleMarks);
-        localRenderer.SetBattleMarks(localBattleMarks);
-    }
-
-    private readonly List<LocationWorldRenderer.BattleMark> localBattleMarks = new List<LocationWorldRenderer.BattleMark>();
 
     private void OnLocalBattleFinished(CampaignBattleResult result, int generation)
     {
@@ -622,8 +544,7 @@ public partial class PrototypeUIController
         if (generation != localGeneration || gameState == null || localBoundState != gameState)
             return;
 
-        // Клетки, где закончили бой, — обратно в точки рисунка места.
-        localGeometry.WritePoints(result, localArenaCenter);
+        // Выжившие остаются там, где начали бой (при отходе — у точки отхода).
         CampaignSession.CompleteBattle(result);
         if (!ApplyReturnedCampaignBattle())
         {

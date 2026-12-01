@@ -44,6 +44,7 @@ namespace KingdomSurvival.FreePlay
                 DisplayName = "Шахта",
                 MapKinds = new List<string> { "mine" },
                 MapArtKind = "mine",
+                ArenaTheme = PlaceArena.Mine,
                 NamePool = new List<string>(FreePlayPlaceKinds.MineNames),
                 ModeId = FreePlayContent.ModeId,
                 WorldLocationIds = new List<string> { StoryPlaceId },

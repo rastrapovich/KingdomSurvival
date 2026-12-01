@@ -158,7 +158,7 @@ public sealed class LocalCameraPlayModeTests
         yield return Frames(60);
         Assert.Greater(Vector2.Distance(lockedCenter, ViewCenter(main)), 1f, "Отпущенная камера следует за командиром.");
 
-        // Бой на месте: приближается поле, рисунок места — вместе с ним.
+        // Бой на месте (генерируемая арена поверх экрана места): поле приближается.
         yield return WalkTo(main, new Vector2(1180, 590));
         yield return Until(() => DialogueActive(main), 5f);
         object session = Member(main, "narrativeDialogueSession");
@@ -178,16 +178,13 @@ public sealed class LocalCameraPlayModeTests
         yield return Frames(10);
         VisualElement surfaceBefore = (VisualElement)Member(battle, "BattlefieldSurface");
         Assert.IsNotNull(surfaceBefore);
-        Assert.Greater((int)Member(Renderer(main), "BattleFigureCount"), 0, "Фигуры боя на месте.");
         Assert.AreEqual("100%", root.Q<Label>("local-camera-zoom").text, "Новый бой — обычный масштаб.");
         yield return Capture(main, "camera_03_battle");
 
-        float battleHeight = ViewHeight(main);
         Invoke(main, "ZoomLocalCamera", 1.6f);
         yield return Frames(5);
         VisualElement surface = (VisualElement)Member(battle, "BattlefieldSurface");
         Assert.AreEqual(1.6f, surface.resolvedStyle.scale.value.x, 1e-3f, "Поле боя приблизилось.");
-        Assert.AreEqual(battleHeight / 1.6f, ViewHeight(main), battleHeight * 0.02f, "Рисунок места приблизился вместе с полем.");
         yield return Capture(main, "camera_04_battle_zoomed");
 
         Invoke(main, "ToggleLocalCameraLock");

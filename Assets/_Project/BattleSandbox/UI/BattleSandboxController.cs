@@ -118,7 +118,6 @@ namespace KingdomSurvival.BattleSandbox
         // Поле боя — фигуры для рендерера места (бой на месте).
         public HexBoardElement Board => board;
 
-        private bool IsWorldUnderlayBattle => hosted && campaignBattle != null && campaignBattle.IsLocal && campaignBattle.IgnoreFieldDisabledCells;
 
         // Идущий встроенный бой (один за раз) — для оформления боевого экрана.
         internal static BattleSandboxController HostedInstance { get; private set; }
@@ -282,25 +281,8 @@ namespace KingdomSurvival.BattleSandbox
             }
 
             campaignEnemyInstances.Clear();
-            if (campaignBattle.IsLocal)
-            {
-                if (!TryCreateLocalBattle(fighters))
-                {
-                    Debug.LogError("Бой на месте не начат: " + startError);
-                    return false;
-                }
-                campaignRetreated = false;
-                battleLog.Clear();
-                // Журнал боя показывает первую строку целиком: пояснения
-                // (кто не сражается, что дали особенности) — в ней.
-                battleLog.Add("Бой начался." + (campaignBattle.Notes != null && campaignBattle.Notes.Count > 0
-                    ? " " + string.Join(" ", campaignBattle.Notes)
-                    : string.Empty));
-                selectedTargetId = null;
-                BuildBattleScreen();
-                RefreshBattleScreen();
-                return true;
-            }
+            // 01.12.2026: бой на месте — тоже генерируемая арена (тема и форма
+            // места в запросе); прежний бой на гексах рисунка места убран.
 
             // Тот же формат ID, что задаёт SandboxRoster.CreateBattle.
             campaignUnitIds.Clear();
@@ -319,11 +301,12 @@ namespace KingdomSurvival.BattleSandbox
                 arenaTheme = SandboxArenaThemes.Ordinary[new System.Random(campaignBattle.Seed).Next(SandboxArenaThemes.Ordinary.Length)];
                 themeSource = "в запросе нет темы — обычная тема по seed боя";
             }
+            SandboxArenaForms.TryParse(campaignBattle.ArenaForm, out SandboxArenaForm arenaForm);
             battle = SandboxRoster.CreateBattle(fighters, BuildCampaignEnemies(), campaignBattle.Seed,
                 campaignBattle.PlayerFirstRoundInitiativeBonus, BattlefieldFrame.DisabledCells(ActiveBattlefield()),
-                theme: arenaTheme, themeSource: themeSource);
+                theme: arenaTheme, themeSource: themeSource, form: arenaForm);
             if (battle.ArenaReport != null)
-                Debug.Log("Арена дорожного боя: " + battle.ArenaReport.Summary());
+                Debug.Log((campaignBattle.IsLocal ? "Арена боя на месте: " : "Арена дорожного боя: ") + battle.ArenaReport.Summary());
             ConfigureAbilityBattle();
 
             // ПР-10: пал герой — бой проигран.
@@ -359,117 +342,16 @@ namespace KingdomSurvival.BattleSandbox
             }
 
             battleLog.Clear();
-            battleLog.Add("Бой начался. Отряд встречает засаду.");
+            battleLog.Add(campaignBattle.IsLocal ? "Бой начался." : "Бой начался. Отряд встречает засаду.");
+            // 01.12.2026: темнота подземного места — у всех −1 Атака и −1 дальность.
+            if (battle.IsUndergroundDark)
+                battleLog.Add("Темнота: у всех бойцов −1 Атака и −1 дальность (не меньше 1).");
             // 12Е-6: что особенности отряда дали ещё до первого удара.
             if (campaignBattle.Notes != null)
                 battleLog.AddRange(campaignBattle.Notes);
             selectedTargetId = null;
             BuildBattleScreen();
             RefreshBattleScreen();
-            return true;
-        }
-
-        // ПР-12К: бой на месте — из явной геометрии места. Стены — отключённые
-        // гексы поля места, трудная местность — из места, клетки участников и
-        // противников — из запроса. Ничего не подменяется и не генерируется:
-        // неверные данные — ошибка, бой не начинается.
-        private bool TryCreateLocalBattle(List<SandboxUnitDefinition> fighters)
-        {
-            BattlefieldDefinitionData field = battlefieldDatabase != null
-                ? battlefieldDatabase.FindById(campaignBattle.BattlefieldId)
-                : null;
-            if (field == null)
-            {
-                startError = "Нет поля места '" + campaignBattle.BattlefieldId + "' в Базе полей боя.";
-                return false;
-            }
-
-            SandboxBattleLayout layout = new SandboxBattleLayout
-            {
-                PlayerFirstRoundInitiativeBonus = campaignBattle.PlayerFirstRoundInitiativeBonus
-            };
-            // ПР-12К: поле — гексы всей локации.
-            if (campaignBattle.UsesLocationGrid)
-            {
-                layout.Width = campaignBattle.GridWidth;
-                layout.Height = campaignBattle.GridHeight;
-            }
-            // Бой поверх рисунка места: стены — из разметки места (в запросе),
-            // отключённые гексы поля не применяются.
-            if (!campaignBattle.IgnoreFieldDisabledCells)
-            {
-                foreach (HexCoord blocked in BattlefieldFrame.DisabledCells(field))
-                    layout.BlockedCells.Add(blocked);
-            }
-            foreach (CampaignBattleCell cell in campaignBattle.BlockedCells ?? new List<CampaignBattleCell>())
-            {
-                HexCoord blocked = new HexCoord(cell.Q, cell.R);
-                if (layout.InBoard(blocked))
-                    layout.BlockedCells.Add(blocked);
-            }
-            foreach (CampaignBattleCell cell in campaignBattle.DifficultCells ?? new List<CampaignBattleCell>())
-                layout.DifficultCells.Add(new HexCoord(cell.Q, cell.R));
-
-            campaignUnitIds.Clear();
-            for (int i = 0; i < campaignParticipants.Count; i++)
-            {
-                CampaignBattleParticipant participant = campaignParticipants[i];
-                if (!participant.HasCell)
-                {
-                    startError = participant.DisplayName + ": не задана клетка поля.";
-                    return false;
-                }
-                string unitId = "player:" + participant.PersonId;
-                campaignUnitIds.Add(unitId);
-                layout.Units.Add(new SandboxLayoutUnit
-                {
-                    InstanceId = unitId,
-                    Definition = fighters[i],
-                    Team = SandboxTeam.Player,
-                    Position = new HexCoord(participant.CellQ, participant.CellR),
-                    StartingHitPoints = participant.CurrentHitPoints
-                });
-                // ПР-10: пал герой — бой проигран.
-                if (participant.IsHero)
-                    layout.LeaderUnitId = unitId;
-            }
-
-            campaignEnemyLevels.Clear();
-            foreach (CampaignBattleEnemy enemy in campaignBattle.Enemies ?? new List<CampaignBattleEnemy>())
-            {
-                if (enemy == null || string.IsNullOrWhiteSpace(enemy.InstanceId) || !enemy.HasCell)
-                {
-                    startError = "Противник места без устойчивого ID или клетки.";
-                    return false;
-                }
-                if (string.IsNullOrWhiteSpace(enemy.UnitTypeId) ||
-                    !unitContent.CreaturesById.TryGetValue(enemy.UnitTypeId, out SandboxUnitDefinition definition))
-                {
-                    startError = "Нет существа '" + enemy.UnitTypeId + "' для противника " + enemy.InstanceId + ".";
-                    return false;
-                }
-                int level = Mathf.Clamp(enemy.Level, 1, ProgressionProfile.LevelCount);
-                string unitId = "enemy:" + enemy.InstanceId;
-                campaignEnemyInstances[unitId] = enemy.InstanceId;
-                campaignEnemyLevels.Add(level);
-                layout.Units.Add(new SandboxLayoutUnit
-                {
-                    InstanceId = unitId,
-                    Definition = ApplyEnemyLevel(definition, level),
-                    Team = SandboxTeam.Enemy,
-                    Position = new HexCoord(enemy.CellQ, enemy.CellR),
-                    StartingHitPoints = enemy.CurrentHitPoints
-                });
-            }
-
-            List<string> errors = layout.Validate();
-            if (errors.Count > 0)
-            {
-                startError = string.Join(" ", errors);
-                return false;
-            }
-            battle = layout.CreateBattle();
-            ConfigureAbilityBattle();
             return true;
         }
 
@@ -574,7 +456,6 @@ namespace KingdomSurvival.BattleSandbox
                 LocalLocationId = campaignBattle.LocalLocationId ?? string.Empty,
                 EncounterId = campaignBattle.EncounterId ?? string.Empty
             };
-            bool local = campaignBattle.IsLocal;
 
             for (int i = 0; i < campaignParticipants.Count; i++)
             {
@@ -588,7 +469,7 @@ namespace KingdomSurvival.BattleSandbox
                     {
                         PersonId = campaignParticipants[i].PersonId,
                         HitPoints = unit.HitPoints,
-                        HasCell = local,
+                        HasCell = false,
                         CellQ = unit.Position.Q,
                         CellR = unit.Position.R
                     });
@@ -642,7 +523,7 @@ namespace KingdomSurvival.BattleSandbox
                     // ПР-12К: конкретный противник места — по InstanceId.
                     InstanceId = campaignEnemyInstances.TryGetValue(enemy.Id, out string instanceId) ? instanceId : string.Empty,
                     HitPoints = enemy.HitPoints,
-                    HasCell = local,
+                    HasCell = false,
                     CellQ = enemy.Position.Q,
                     CellR = enemy.Position.R
                 });
@@ -1050,37 +931,11 @@ namespace KingdomSurvival.BattleSandbox
             surface.style.position = Position.Relative;
             surface.style.backgroundColor = new Color(0.035f, 0.043f, 0.050f, 1f);
             surface.Show(field, style);
-            // ПР-12К: бой на месте — поверх рисунка места, кадр прозрачный.
-            if (IsWorldUnderlayBattle)
-            {
-                surface.style.backgroundColor = Color.clear;
-                surface.SetWorldUnderlay((campaignBattle.BlockedCells ?? new List<CampaignBattleCell>()).Select(cell => new HexCoord(cell.Q, cell.R)));
-            }
-            // Гексы всей локации: поле — весь рисунок места (его размер и
-            // положение на экране задаёт камера боя места).
-            if (campaignBattle != null && campaignBattle.UsesLocationGrid)
-            {
-                LocationBattleGrid grid = new LocationBattleGrid(
-                    new Vector2(campaignBattle.GridCanvasWidth, campaignBattle.GridCanvasHeight), campaignBattle.GridHexSize,
-                    new Vector2(campaignBattle.GridShiftX, campaignBattle.GridShiftY));
-                surface.SetLocationGrid(grid);
-                boardElement.SetLocationGrid(grid);
-                surface.style.flexGrow = 0f;
-                surface.style.flexShrink = 0f;
-                surface.style.minWidth = 0f;
-                surface.style.minHeight = 0f;
-                surface.style.position = Position.Absolute;
-                surface.style.left = 0f;
-                surface.style.top = 0f;
-            }
             BattlefieldSurface = surface;
-            // Обычная арена (дорожный бой и полигон; бой на месте уже идёт
-            // поверх места) — генерируемый рисунок MapLab по раскладке боя
-            // («Генератор арен»). Выключен в MapLabGameAssets или ошибка —
-            // картинка поля из базы полей боя. Собранных вручную полей боя
-            // больше нет (20.11.2026).
-            if (!IsWorldUnderlayBattle && (campaignBattle == null || !campaignBattle.UsesLocationGrid))
-                MapLabArenaDriver.TryCreate(field, surface, boardElement, battle, QueueEnemyStepIfNeeded);
+            // Арена (дорожный бой, бой на месте, полигон) — генерируемый
+            // рисунок MapLab по раскладке боя («Генератор арен»). Выключен в
+            // MapLabGameAssets или ошибка — картинка поля из базы полей боя.
+            MapLabArenaDriver.TryCreate(field, surface, boardElement, battle, QueueEnemyStepIfNeeded);
             // В редакторе правки окна базы видны в идущем бою.
             if (Application.isEditor)
             {
@@ -1183,7 +1038,7 @@ namespace KingdomSurvival.BattleSandbox
 
             board = new HexBoardElement();
             // ПР-12М: бой на месте — фигуры рисует рендерер места под его светом.
-            board.ExternalFigures = IsWorldUnderlayBattle;
+            board.ExternalFigures = false;
             board.SetUnitVisuals(unitContent.Visuals, unitContent.AnimationDatabase);
             board.HexClicked += OnBoardHexClicked;
             board.UnitDetailsRequested += OnBoardUnitDetailsRequested;

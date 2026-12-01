@@ -247,6 +247,25 @@ namespace KingdomSurvival.MapLabBridge
         public float PaintTexelsPerUnit = 24f;
 
         public MapLabArenaLook Clone() => (MapLabArenaLook)MemberwiseClone();
+
+        // 01.12.2026: подземная арена — без травы, бурьяна, пней и деревьев;
+        // мелкие камни остаются.
+        public void MakeUnderground()
+        {
+            EdgeTrees = false;
+            WeedChance = 0f;
+            StumpChance = 0f;
+            WeedClumps = 0f;
+            GrassPatchesMin = 0f;
+            GrassPatchesMax = 0f;
+            TallGrassShare = 0f;
+            GrassCarpet = 0f;
+            GrassSingles = 0f;
+            ReedDensity = 0f;
+            ForestTreesMin = ForestTreesMax = 0;
+            ForestBushesMin = ForestBushesMax = 0;
+            ForestStumpChance = 0f;
+        }
     }
 
     // Обработка кадра арены: одна общая для всех арен.

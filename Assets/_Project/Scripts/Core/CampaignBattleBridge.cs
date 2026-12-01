@@ -182,44 +182,26 @@ public sealed class CampaignBattleRequest
     public int PlayerFirstRoundInitiativeBonus;
     public List<string> Notes = new List<string>();
 
-    // ПР-12К (канон v1.53 §28.3): источник боя и его пространство.
-    // Дорожный бой: BattlefieldId — арена по местности (пусто — общее поле
-    // полигона, отмеченный временный вариант). Бой на месте: поле
-    // исследуемого места, явные клетки участников и противников, трудная
-    // местность места; стены — отключённые гексы этого поля.
+    // ПР-12К: источник боя. Дорожный бой и бой на месте (01.12.2026) идут на
+    // генерируемой арене: BattlefieldId — запись Базы полей боя для сетки
+    // (пусто — общее поле полигона), тема и форма — ArenaTheme/ArenaForm.
+    // Прежний бой на гексах всего рисунка места убран (решение пользователя).
     public CampaignBattleSourceKind SourceKind = CampaignBattleSourceKind.Road;
     public string BattlefieldId = string.Empty;
     public string LocalLocationId = string.Empty;
     // Столкновение места, из которого начат бой.
     public string EncounterId = string.Empty;
-    public List<CampaignBattleCell> DifficultCells = new List<CampaignBattleCell>();
-    // Клетки, занятые объектами места (кроме стен поля): в бою они так же
-    // непроходимы, как при исследовании.
-    public List<CampaignBattleCell> BlockedCells = new List<CampaignBattleCell>();
-    // ПР-12К (канон v1.54): бой на месте — кадр поля лежит на рисунке места,
-    // его стены задаёт разметка места (BlockedCells), а не отключённые гексы
-    // собственного рисунка поля.
-    public bool IgnoreFieldDisabledCells;
-    // Бриф «Поверхности арены», этап 4: тема дорожной арены (ID пресета
-    // BattleSandbox, пусто — выбрать по месту), откуда она взята (для
-    // диагностики) и подсказка биотопа группы мира.
+    // Бриф «Поверхности арены», этап 4: тема арены (ID пресета BattleSandbox,
+    // пусто — выбрать по месту), откуда она взята (для диагностики) и
+    // подсказка биотопа группы мира.
     public string ArenaTheme = string.Empty;
     public string ArenaThemeSource = string.Empty;
     public string ArenaBiomeHint = string.Empty;
-    // ПР-12К: бой на месте идёт на гексах всей локации — прямоугольная сетка
-    // GridWidth × GridHeight клеток размера GridHexSize (пиксели рисунка
-    // места GridCanvasWidth × GridCanvasHeight). 0 — арена поля 10×7.
-    public int GridWidth;
-    public int GridHeight;
-    public float GridHexSize;
-    public float GridCanvasWidth;
-    public float GridCanvasHeight;
-    // Сдвиг сетки поля (пиксели рисунка места), уже приведённый к периоду сетки.
-    public float GridShiftX;
-    public float GridShiftY;
+    // 01.12.2026: форма подземного поля (hall, passage, throat, niche,
+    // random); у наземных тем не действует.
+    public string ArenaForm = string.Empty;
 
     public bool IsLocal => SourceKind == CampaignBattleSourceKind.Local;
-    public bool UsesLocationGrid => IsLocal && GridWidth > 0 && GridHeight > 0 && GridHexSize > 0;
 }
 
 public enum CampaignBattleOutcome

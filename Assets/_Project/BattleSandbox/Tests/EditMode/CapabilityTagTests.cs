@@ -165,6 +165,28 @@ namespace KingdomSurvival.BattleSandbox.Tests
             Assert.AreEqual(full, nightShooter.PreviewAttack("a", "t").Damage);
         }
 
+        // 01.12.2026: темнота подземного места — −1 Атака любого удара (и в
+        // ближнем бою) и −1 дальность (не меньше 1); «Ночная стрельба» снимает.
+        [Test]
+        public void UndergroundDarkness_MinusOneAttackAndRange_NightShooterIgnores()
+        {
+            SandboxBattle lit = Build(U("a", SandboxTeam.Player, 2, 2, 9, range: 4), U("m", SandboxTeam.Player, 3, 3, 8), U("t", SandboxTeam.Enemy, 5, 2, 1));
+            SandboxBattle dark = Build(battle => battle.IsUndergroundDark = true,
+                U("a", SandboxTeam.Player, 2, 2, 9, range: 4), U("m", SandboxTeam.Player, 3, 3, 8), U("t", SandboxTeam.Enemy, 5, 2, 1));
+            SandboxBattle darkShooter = Build(battle => battle.IsUndergroundDark = true,
+                U("a", SandboxTeam.Player, 2, 2, 9, range: 4, tags: Q + "102"), U("t", SandboxTeam.Enemy, 5, 2, 1));
+            Assert.AreEqual(4, lit.GetUnit("a").AttackRange);
+            Assert.AreEqual(3, dark.GetUnit("a").AttackRange, "−1 дальность в темноте");
+            Assert.AreEqual(1, dark.GetUnit("m").AttackRange, "Ближний бой: дальность не меньше 1");
+            Assert.AreEqual(4, darkShooter.GetUnit("a").AttackRange, "«Ночная стрельба» — без штрафа");
+            Assert.AreEqual(lit.PreviewAttack("a", "t").Damage - 1, dark.PreviewAttack("a", "t").Damage, "−1 Атака дальнего удара");
+            Assert.AreEqual(lit.PreviewAttack("a", "t").Damage, darkShooter.PreviewAttack("a", "t").Damage);
+
+            SandboxBattle litMelee = Build(U("a", SandboxTeam.Player, 2, 2, 9), U("t", SandboxTeam.Enemy, 3, 2, 1));
+            SandboxBattle darkMelee = Build(battle => battle.IsUndergroundDark = true, U("a", SandboxTeam.Player, 2, 2, 9), U("t", SandboxTeam.Enemy, 3, 2, 1));
+            Assert.AreEqual(litMelee.PreviewAttack("a", "t").Damage - 1, darkMelee.PreviewAttack("a", "t").Damage, "−1 Атака и в ближнем бою");
+        }
+
         [Test]
         public void Uncertainty_MinusOneAttack_BeyondHalfRange()
         {

@@ -46,6 +46,19 @@ namespace KingdomSurvival.FreePlay
 
         public static List<ExplorationSchemeDefinition> CreateKinds()
         {
+            List<ExplorationSchemeDefinition> kinds = CreateKindList();
+            // 01.12.2026: поле боя схваток вида (генерируемая арена); лагерь и
+            // двор — обычная арена по местности.
+            foreach (ExplorationSchemeDefinition kind in kinds)
+                kind.ArenaTheme = kind.Id == "place.cave" ? PlaceArena.Cave
+                    : kind.Id == "place.burrow" ? PlaceArena.Lair
+                    : kind.Id == "place.ruins" ? PlaceArena.AnyRuins
+                    : string.Empty;
+            return kinds;
+        }
+
+        private static List<ExplorationSchemeDefinition> CreateKindList()
+        {
             return new List<ExplorationSchemeDefinition>
             {
                 Kind("place.cave", "Пещера", new List<string> { ExplorationPools.Cave }, ExplorationPools.Cave,

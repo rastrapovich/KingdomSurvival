@@ -19,7 +19,15 @@ namespace KingdomSurvival.BattleSandbox
         RuinedHillfort,
         WinterGlade,
         // Авторский вариант: явно заданный обрядовый камень в центре.
-        RitualGlade
+        RitualGlade,
+        // 01.12.2026: подземные и закрытые места (бой в исследуемых местах).
+        // Поле — рамка 10×7, проходимая часть вырезается формой
+        // (SandboxArenaForm), остальное — толща породы. Бой в темноте.
+        Cave,
+        // Нора — вариант пещеры (те же правила, свой облик: земля, корни).
+        Lair,
+        Mine,
+        RuinCellar
     }
 
     public static class SandboxArenaThemes
@@ -37,6 +45,17 @@ namespace KingdomSurvival.BattleSandbox
             SandboxArenaTheme.WinterGlade
         };
 
+        // Подземные и закрытые темы: поле вырезается формой, бой в темноте.
+        public static readonly SandboxArenaTheme[] Underground =
+        {
+            SandboxArenaTheme.Cave,
+            SandboxArenaTheme.Lair,
+            SandboxArenaTheme.Mine,
+            SandboxArenaTheme.RuinCellar
+        };
+
+        public static bool IsUnderground(SandboxArenaTheme theme) => Array.IndexOf(Underground, theme) >= 0;
+
         public static IEnumerable<SandboxArenaTheme> All =>
             Enum.GetValues(typeof(SandboxArenaTheme)).Cast<SandboxArenaTheme>();
 
@@ -53,6 +72,10 @@ namespace KingdomSurvival.BattleSandbox
                 case SandboxArenaTheme.RuinedHillfort: return "ruined_hillfort";
                 case SandboxArenaTheme.WinterGlade: return "winter_glade";
                 case SandboxArenaTheme.RitualGlade: return "ritual_glade";
+                case SandboxArenaTheme.Cave: return "cave";
+                case SandboxArenaTheme.Lair: return "lair";
+                case SandboxArenaTheme.Mine: return "mine";
+                case SandboxArenaTheme.RuinCellar: return "ruin_cellar";
                 default: return theme.ToString();
             }
         }
@@ -70,6 +93,10 @@ namespace KingdomSurvival.BattleSandbox
                 case SandboxArenaTheme.RuinedHillfort: return "Разрушенное городище";
                 case SandboxArenaTheme.WinterGlade: return "Зимняя поляна";
                 case SandboxArenaTheme.RitualGlade: return "Обрядовое место";
+                case SandboxArenaTheme.Cave: return "Пещера";
+                case SandboxArenaTheme.Lair: return "Нора";
+                case SandboxArenaTheme.Mine: return "Шахта";
+                case SandboxArenaTheme.RuinCellar: return "Погреб руин";
                 default: return theme.ToString();
             }
         }
@@ -156,6 +183,7 @@ namespace KingdomSurvival.BattleSandbox
     public sealed class SandboxArenaReport
     {
         public SandboxArenaTheme Theme;
+        public SandboxArenaForm Form;
         public int Seed;
         public string Source = string.Empty;
         public int Attempts;
@@ -176,7 +204,7 @@ namespace KingdomSurvival.BattleSandbox
         public string Summary()
         {
             int total = Math.Max(1, TotalCells);
-            string text = SandboxArenaThemes.Label(Theme) + " (seed " + Seed + ", попыток " + Attempts + ")" +
+            string text = SandboxArenaThemes.Label(Theme) + (Form != SandboxArenaForm.Open ? ", " + SandboxArenaForms.Label(Form).ToLowerInvariant() : string.Empty) + " (seed "+ Seed + ", попыток " + Attempts + ")" +
                           "; источник: " + (string.IsNullOrEmpty(Source) ? "не указан" : Source) +
                           "; свободно " + Percent(FreeCells, total) + ", особая местность " + Percent(SpecialCells, total) +
                           ", преграды " + Percent(ObstacleCells, total) +
@@ -200,6 +228,7 @@ namespace KingdomSurvival.BattleSandbox
     public sealed class SandboxArenaPlan
     {
         public SandboxArenaTheme Theme;
+        public SandboxArenaForm Form;
         public readonly Dictionary<HexCoord, SandboxTerrain> Terrain = new Dictionary<HexCoord, SandboxTerrain>();
         public readonly Dictionary<HexCoord, SandboxGround> Ground = new Dictionary<HexCoord, SandboxGround>();
         public readonly Dictionary<HexCoord, SandboxVegetation> Vegetation = new Dictionary<HexCoord, SandboxVegetation>();
@@ -275,7 +304,7 @@ namespace KingdomSurvival.BattleSandbox
         }
     }
 
-    public static class SandboxArenaGenerator
+    public static partial class SandboxArenaGenerator
     {
         private static readonly HexCoord ArenaCenter = new HexCoord(5, 3);
 
@@ -284,7 +313,8 @@ namespace KingdomSurvival.BattleSandbox
             int seed,
             IReadOnlyCollection<SandboxUnitState> units,
             ICollection<HexCoord> blocked = null,
-            string source = null)
+            string source = null,
+            SandboxArenaForm form = SandboxArenaForm.Open)
         {
             SandboxArenaGenerationSettings settings = SandboxArenaGenerationSettings.For(theme);
             HashSet<HexCoord> disabled = blocked != null ? new HashSet<HexCoord>(blocked) : new HashSet<HexCoord>();
@@ -301,10 +331,12 @@ namespace KingdomSurvival.BattleSandbox
                 for (int attempt = 0; attempt < attempts; attempt++)
                 {
                     Random random = new Random(Mix(seed, (int)theme * 7919 + attempt * 31 + (simple ? 100003 : 0)));
-                    SandboxArenaPlan plan = BasePlan(theme, disabled);
+                    SandboxArenaPlan plan = BasePlan(theme, disabled, form);
                     Builder builder = new Builder(plan, random, players, enemies, settings, simple);
                     Recipe(theme, builder);
-                    ForestGroves(builder);
+                    // Под землёй леса нет.
+                    if (!SandboxArenaThemes.IsUnderground(theme))
+                        ForestGroves(builder);
                     List<string> issues = Validate(plan, players, enemies, settings, theme);
                     if (issues.Count == 0)
                     {
@@ -320,7 +352,7 @@ namespace KingdomSurvival.BattleSandbox
                 }
             }
 
-            SandboxArenaPlan bare = BasePlan(theme, disabled);
+            SandboxArenaPlan bare = BasePlan(theme, disabled, form);
             Finish(bare, seed, source, attempts * 2, players, enemies);
             bare.Report.BareFallback = true;
             bare.Report.FallbackReason = "ни один вариант пресета не прошёл проверку: " + string.Join("; ", lastIssues);
@@ -329,10 +361,11 @@ namespace KingdomSurvival.BattleSandbox
             return bare;
         }
 
-        private static SandboxArenaPlan BasePlan(SandboxArenaTheme theme, HashSet<HexCoord> disabled)
+        private static SandboxArenaPlan BasePlan(SandboxArenaTheme theme, HashSet<HexCoord> disabled, SandboxArenaForm form)
         {
-            SandboxArenaPlan plan = new SandboxArenaPlan { Theme = theme };
+            SandboxArenaPlan plan = new SandboxArenaPlan { Theme = theme, Form = form };
             plan.Report.Theme = theme;
+            plan.Report.Form = form;
             foreach (HexCoord inactive in SandboxArenaShape.InactiveCells())
                 plan.Terrain[inactive] = SandboxTerrain.Impassable;
             foreach (HexCoord cell in disabled)
@@ -371,6 +404,10 @@ namespace KingdomSurvival.BattleSandbox
                 AddOnce(report.Intentional, "единственный проход — мост");
             if (plan.Theme == SandboxArenaTheme.RitualGlade)
                 AddOnce(report.Intentional, "обрядовый камень в центре — авторский объект");
+            if (SandboxArenaForms.IsNarrow(plan.Form))
+                AddOnce(report.Intentional, SandboxArenaForms.Label(plan.Form).ToLowerInvariant() + " — один путь сближения");
+            if (SandboxArenaThemes.IsUnderground(plan.Theme))
+                AddOnce(report.Intentional, "темнота: −1 Атака, −1 дальность");
         }
 
         private static void AddOnce(List<string> list, string text)
@@ -430,7 +467,7 @@ namespace KingdomSurvival.BattleSandbox
             if (Math.Abs(nearPlayer - nearEnemy) > Math.Max(2, (nearPlayer + nearEnemy) / 2))
                 issues.Add("высоты у одной стороны (" + nearPlayer + "/" + nearEnemy + ")");
 
-            if (theme != SandboxArenaTheme.FordBridge && !HasSecondApproach(plan, players, enemies))
+            if (theme != SandboxArenaTheme.FordBridge && !SandboxArenaForms.IsNarrow(plan.Form) && !HasSecondApproach(plan, players, enemies))
                 issues.Add("нет второго подхода");
 
             int obstacles = SandboxArenaShape.Cells().Count(plan.Blocks) - plan.Terrain.Count(pair => pair.Value == SandboxTerrain.Impassable && SandboxArenaShape.Contains(pair.Key));
@@ -534,6 +571,10 @@ namespace KingdomSurvival.BattleSandbox
                 case SandboxArenaTheme.RockySlope: RockySlope(b); break;
                 case SandboxArenaTheme.RuinedHillfort: RuinedHillfort(b); break;
                 case SandboxArenaTheme.WinterGlade: WinterGlade(b); break;
+                case SandboxArenaTheme.Cave: Cave(b, false); break;
+                case SandboxArenaTheme.Lair: Cave(b, true); break;
+                case SandboxArenaTheme.Mine: Mine(b); break;
+                case SandboxArenaTheme.RuinCellar: RuinCellar(b); break;
             }
         }
 
@@ -760,7 +801,7 @@ namespace KingdomSurvival.BattleSandbox
 
         // ---------- Построитель ----------
 
-        private sealed class Builder
+        private sealed partial class Builder
         {
             private readonly SandboxArenaPlan plan;
             public SandboxArenaPlan Plan => plan;

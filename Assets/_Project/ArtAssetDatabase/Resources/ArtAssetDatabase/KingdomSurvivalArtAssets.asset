@@ -375,7 +375,7 @@ MonoBehaviour:
     MainView: 0
     Purpose: 2
     WalkBend: -1
-    ArenaPriority: 1
+    ArenaPriority: 0.3
     ViewSettings:
     - Pivot: {x: 0.43925926, y: 0.08971292}
       FootprintSize: {x: 1.2, y: 0.55}
@@ -514,7 +514,7 @@ MonoBehaviour:
     MainView: 0
     Purpose: 2
     WalkBend: -1
-    ArenaPriority: 1
+    ArenaPriority: 3
     ViewSettings:
     - Pivot: {x: 0.4372314, y: 0.04186603}
       FootprintSize: {x: 1.2, y: 0.55}
@@ -639,7 +639,7 @@ MonoBehaviour:
     SourceUrl: 
     ImportKey: pack69_lowgrassmodule
     SourceFolder: 
-    PixelsPerUnit: 1382
+    PixelsPerUnit: 1266.6666
     BlocksMovement: 0
     OccludesLight: 0
     ShadowLength: 1
@@ -654,7 +654,7 @@ MonoBehaviour:
     MainView: 0
     Purpose: 2
     WalkBend: -1
-    ArenaPriority: 1
+    ArenaPriority: 1.3
     ViewSettings:
     - Pivot: {x: 0.47197834, y: 0.22527911}
       FootprintSize: {x: 1.2, y: 0.55}
@@ -793,7 +793,7 @@ MonoBehaviour:
     MainView: 0
     Purpose: 2
     WalkBend: -1
-    ArenaPriority: 1
+    ArenaPriority: 1.5
     ViewSettings:
     - Pivot: {x: 0.3151988, y: 0.08971292}
       FootprintSize: {x: 1.2, y: 0.55}
@@ -932,7 +932,7 @@ MonoBehaviour:
     MainView: 0
     Purpose: 2
     WalkBend: -1
-    ArenaPriority: 1
+    ArenaPriority: 1.4
     ViewSettings:
     - Pivot: {x: 0.22396815, y: 0.18301435}
       FootprintSize: {x: 1.2, y: 0.55}
@@ -1057,7 +1057,7 @@ MonoBehaviour:
     SourceUrl: 
     ImportKey: pack69_grasscarpet
     SourceFolder: 
-    PixelsPerUnit: 2040
+    PixelsPerUnit: 1628.5714
     BlocksMovement: 0
     OccludesLight: 0
     ShadowLength: 1
@@ -1072,7 +1072,7 @@ MonoBehaviour:
     MainView: 0
     Purpose: 2
     WalkBend: -1
-    ArenaPriority: 1
+    ArenaPriority: 1.1
     ViewSettings:
     - Pivot: {x: 0.6491768, y: 0.3177831}
       FootprintSize: {x: 1.2, y: 0.55}
@@ -1197,7 +1197,7 @@ MonoBehaviour:
     SourceUrl: 
     ImportKey: pack69_grassshoots
     SourceFolder: 
-    PixelsPerUnit: 1562.8572
+    PixelsPerUnit: 1791.4286
     BlocksMovement: 0
     OccludesLight: 0
     ShadowLength: 1
@@ -1212,7 +1212,7 @@ MonoBehaviour:
     MainView: 0
     Purpose: 2
     WalkBend: -1
-    ArenaPriority: 1
+    ArenaPriority: 1.1
     ViewSettings:
     - Pivot: {x: 0.29753056, y: 0.25558212}
       FootprintSize: {x: 1.2, y: 0.55}
@@ -1337,7 +1337,7 @@ MonoBehaviour:
     SourceUrl: 
     ImportKey: pack69_wildrosette
     SourceFolder: 
-    PixelsPerUnit: 3828
+    PixelsPerUnit: 1183.0189
     BlocksMovement: 0
     OccludesLight: 0
     ShadowLength: 1
@@ -1352,7 +1352,7 @@ MonoBehaviour:
     MainView: 0
     Purpose: 2
     WalkBend: -1
-    ArenaPriority: 1
+    ArenaPriority: 1.5
     ViewSettings:
     - Pivot: {x: 0.21700296, y: 0.10326954}
       FootprintSize: {x: 1.2, y: 0.55}
@@ -1491,7 +1491,7 @@ MonoBehaviour:
     MainView: 0
     Purpose: 2
     WalkBend: -1
-    ArenaPriority: 1
+    ArenaPriority: 0.8
     ViewSettings:
     - Pivot: {x: 0.37079346, y: 0.2053429}
       FootprintSize: {x: 1.2, y: 0.55}
@@ -1630,7 +1630,7 @@ MonoBehaviour:
     MainView: 0
     Purpose: 2
     WalkBend: -1
-    ArenaPriority: 1
+    ArenaPriority: 0.7
     ViewSettings:
     - Pivot: {x: 0.28417584, y: 0.08094099}
       FootprintSize: {x: 1.2, y: 0.55}
@@ -1755,7 +1755,7 @@ MonoBehaviour:
     SourceUrl: 
     ImportKey: pack69_thinsparsegrass
     SourceFolder: 
-    PixelsPerUnit: 1317.7778
+    PixelsPerUnit: 716.5714
     BlocksMovement: 0
     OccludesLight: 0
     ShadowLength: 1
@@ -1770,7 +1770,7 @@ MonoBehaviour:
     MainView: 0
     Purpose: 2
     WalkBend: -1
-    ArenaPriority: 1
+    ArenaPriority: 1.5
     ViewSettings:
     - Pivot: {x: 0.35498434, y: 0.28110048}
       FootprintSize: {x: 1.2, y: 0.55}
@@ -1895,7 +1895,7 @@ MonoBehaviour:
     SourceUrl: 
     ImportKey: pack69_sparselowgrass
     SourceFolder: 
-    PixelsPerUnit: 1273.3334
+    PixelsPerUnit: 696.6667
     BlocksMovement: 0
     OccludesLight: 0
     ShadowLength: 1
@@ -1910,7 +1910,7 @@ MonoBehaviour:
     MainView: 0
     Purpose: 2
     WalkBend: -1
-    ArenaPriority: 1
+    ArenaPriority: 1.4
     ViewSettings:
     - Pivot: {x: 0.53917235, y: 0.29385966}
       FootprintSize: {x: 1.2, y: 0.55}
@@ -2188,7 +2188,7 @@ MonoBehaviour:
     MainView: 0
     Purpose: 2
     WalkBend: -1
-    ArenaPriority: 1
+    ArenaPriority: 1.1
     ViewSettings:
     - Pivot: {x: 0.48439354, y: 0.017942583}
       FootprintSize: {x: 1.2, y: 0.55}
@@ -2327,7 +2327,7 @@ MonoBehaviour:
     MainView: 0
     Purpose: 2
     WalkBend: 0.989
-    ArenaPriority: 1
+    ArenaPriority: 0.4
     ViewSettings:
     - Pivot: {x: 0.5345444, y: 0.16786283}
       FootprintSize: {x: 1.2, y: 0.55}
@@ -2451,7 +2451,7 @@ MonoBehaviour:
     SourceUrl: 
     ImportKey: pack69_bilberry
     SourceFolder: 
-    PixelsPerUnit: 2011.4286
+    PixelsPerUnit: 1567.5
     BlocksMovement: 0
     OccludesLight: 0
     ShadowLength: 1
@@ -2466,7 +2466,7 @@ MonoBehaviour:
     MainView: 0
     Purpose: 2
     WalkBend: -1
-    ArenaPriority: 1
+    ArenaPriority: 1.5
     ViewSettings:
     - Pivot: {x: 0.43851116, y: 0.24043062}
       FootprintSize: {x: 1.2, y: 0.55}
@@ -2590,7 +2590,7 @@ MonoBehaviour:
     SourceUrl: 
     ImportKey: pack69_lingonberry
     SourceFolder: 
-    PixelsPerUnit: 2340
+    PixelsPerUnit: 1408.9888
     BlocksMovement: 0
     OccludesLight: 0
     ShadowLength: 1
@@ -2605,7 +2605,7 @@ MonoBehaviour:
     MainView: 0
     Purpose: 2
     WalkBend: -1
-    ArenaPriority: 1
+    ArenaPriority: 1.5
     ViewSettings:
     - Pivot: {x: 0.3929598, y: 0.21730463}
       FootprintSize: {x: 1.2, y: 0.55}
@@ -2729,7 +2729,7 @@ MonoBehaviour:
     SourceUrl: 
     ImportKey: pack69_wildstrawberry
     SourceFolder: 
-    PixelsPerUnit: 2964
+    PixelsPerUnit: 1458.1395
     BlocksMovement: 0
     OccludesLight: 0
     ShadowLength: 1
@@ -2744,7 +2744,7 @@ MonoBehaviour:
     MainView: 0
     Purpose: 2
     WalkBend: -1
-    ArenaPriority: 1
+    ArenaPriority: 1.5
     ViewSettings:
     - Pivot: {x: 0.4585061, y: 0.20773524}
       FootprintSize: {x: 1.2, y: 0.55}
@@ -2883,7 +2883,7 @@ MonoBehaviour:
     MainView: 0
     Purpose: 2
     WalkBend: -1
-    ArenaPriority: 1
+    ArenaPriority: 1.6
     ViewSettings:
     - Pivot: {x: 0.44525945, y: 0.17025518}
       FootprintSize: {x: 1.2, y: 0.55}
@@ -11358,7 +11358,7 @@ MonoBehaviour:
     MainView: 0
     Purpose: 2
     WalkBend: -1
-    ArenaPriority: 1
+    ArenaPriority: 0
     ViewSettings:
     - Pivot: {x: 0.44650665, y: 0.05078125}
       FootprintSize: {x: 1.2, y: 0.55}
@@ -11498,7 +11498,7 @@ MonoBehaviour:
     MainView: 0
     Purpose: 2
     WalkBend: -1
-    ArenaPriority: 1
+    ArenaPriority: 0
     ViewSettings:
     - Pivot: {x: 0.4697876, y: 0.05078125}
       FootprintSize: {x: 1.2, y: 0.55}
@@ -11637,7 +11637,7 @@ MonoBehaviour:
     MainView: 0
     Purpose: 2
     WalkBend: -1
-    ArenaPriority: 1
+    ArenaPriority: 0
     ViewSettings:
     - Pivot: {x: 0.4875859, y: 0.05078125}
       FootprintSize: {x: 1.2, y: 0.55}
@@ -11776,7 +11776,7 @@ MonoBehaviour:
     MainView: 0
     Purpose: 2
     WalkBend: -1
-    ArenaPriority: 1
+    ArenaPriority: 0
     ViewSettings:
     - Pivot: {x: 0.47265854, y: 0.05078125}
       FootprintSize: {x: 1.2, y: 0.55}
@@ -11915,7 +11915,7 @@ MonoBehaviour:
     MainView: 0
     Purpose: 2
     WalkBend: -1
-    ArenaPriority: 1
+    ArenaPriority: 0
     ViewSettings:
     - Pivot: {x: 0.4132339, y: 0.05078125}
       FootprintSize: {x: 1.2, y: 0.55}
@@ -12055,7 +12055,7 @@ MonoBehaviour:
     MainView: 0
     Purpose: 2
     WalkBend: 1.162
-    ArenaPriority: 1
+    ArenaPriority: 0
     ViewSettings:
     - Pivot: {x: 0.50455666, y: 0.051757812}
       FootprintSize: {x: 1.2, y: 0.55}
@@ -12195,7 +12195,7 @@ MonoBehaviour:
     MainView: 0
     Purpose: 2
     WalkBend: 0.87
-    ArenaPriority: 1
+    ArenaPriority: 0
     ViewSettings:
     - Pivot: {x: 0.48063126, y: 0.051757812}
       FootprintSize: {x: 1.2, y: 0.55}
@@ -12320,7 +12320,7 @@ MonoBehaviour:
     SourceUrl: 
     ImportKey: pack69_grass_midseeded_a
     SourceFolder: 
-    PixelsPerUnit: 754.5454
+    PixelsPerUnit: 365.7143
     BlocksMovement: 0
     OccludesLight: 0
     ShadowLength: 1
@@ -12335,7 +12335,7 @@ MonoBehaviour:
     MainView: 0
     Purpose: 2
     WalkBend: -1
-    ArenaPriority: 1
+    ArenaPriority: 0.1
     ViewSettings:
     - Pivot: {x: 0.4706216, y: 0.051757812}
       FootprintSize: {x: 1.2, y: 0.55}
@@ -12475,7 +12475,7 @@ MonoBehaviour:
     MainView: 0
     Purpose: 2
     WalkBend: 1.06
-    ArenaPriority: 1
+    ArenaPriority: 0
     ViewSettings:
     - Pivot: {x: 0.4754964, y: 0.051757812}
       FootprintSize: {x: 1.2, y: 0.55}
@@ -12614,7 +12614,7 @@ MonoBehaviour:
     MainView: 0
     Purpose: 2
     WalkBend: -1
-    ArenaPriority: 1
+    ArenaPriority: 0.2
     ViewSettings:
     - Pivot: {x: 0.47173616, y: 0.050130207}
       FootprintSize: {x: 1.2, y: 0.55}
@@ -12739,7 +12739,7 @@ MonoBehaviour:
     SourceUrl: 
     ImportKey: pack69_grass_tallclump_a
     SourceFolder: 
-    PixelsPerUnit: 653
+    PixelsPerUnit: 426.6667
     BlocksMovement: 0
     OccludesLight: 0
     ShadowLength: 1
@@ -12754,7 +12754,7 @@ MonoBehaviour:
     MainView: 0
     Purpose: 2
     WalkBend: -1
-    ArenaPriority: 1
+    ArenaPriority: 0
     ViewSettings:
     - Pivot: {x: 0.48779643, y: 0.050130207}
       FootprintSize: {x: 1.2, y: 0.55}
@@ -12879,7 +12879,7 @@ MonoBehaviour:
     SourceUrl: 
     ImportKey: pack69_grass_tallseeded_a
     SourceFolder: 
-    PixelsPerUnit: 607.2727
+    PixelsPerUnit: 362.26416
     BlocksMovement: 0
     OccludesLight: 0
     ShadowLength: 1
@@ -12894,7 +12894,7 @@ MonoBehaviour:
     MainView: 0
     Purpose: 2
     WalkBend: -1
-    ArenaPriority: 1
+    ArenaPriority: 0
     ViewSettings:
     - Pivot: {x: 0.47788817, y: 0.050130207}
       FootprintSize: {x: 1.2, y: 0.55}
@@ -13019,7 +13019,7 @@ MonoBehaviour:
     SourceUrl: 
     ImportKey: pack69_grass_talldry_a
     SourceFolder: 
-    PixelsPerUnit: 653
+    PixelsPerUnit: 367.46414
     BlocksMovement: 0
     OccludesLight: 0
     ShadowLength: 1
@@ -13034,7 +13034,7 @@ MonoBehaviour:
     MainView: 0
     Purpose: 2
     WalkBend: -1
-    ArenaPriority: 1
+    ArenaPriority: 0.5
     ViewSettings:
     - Pivot: {x: 0.45875633, y: 0.050130207}
       FootprintSize: {x: 1.2, y: 0.55}
@@ -13159,7 +13159,7 @@ MonoBehaviour:
     SourceUrl: 
     ImportKey: pack69_mapgrass_tuft_a
     SourceFolder: 
-    PixelsPerUnit: 1886.6666
+    PixelsPerUnit: 3413.3333
     BlocksMovement: 0
     OccludesLight: 0
     ShadowLength: 1
@@ -13174,7 +13174,7 @@ MonoBehaviour:
     MainView: 0
     Purpose: 2
     WalkBend: -1
-    ArenaPriority: 1
+    ArenaPriority: 0.1
     ViewSettings:
     - Pivot: {x: 0.47947454, y: 0.23779297}
       FootprintSize: {x: 1.2, y: 0.55}
@@ -13314,7 +13314,7 @@ MonoBehaviour:
     MainView: 0
     Purpose: 2
     WalkBend: -1
-    ArenaPriority: 1
+    ArenaPriority: 0.1
     ViewSettings:
     - Pivot: {x: 0.50620246, y: 0.1532751}
       FootprintSize: {x: 1.2, y: 0.55}
@@ -13439,7 +13439,7 @@ MonoBehaviour:
     SourceUrl: 
     ImportKey: pack69_mapgrass_ink_crooked_d
     SourceFolder: 
-    PixelsPerUnit: 350
+    PixelsPerUnit: 1678.6885
     BlocksMovement: 0
     OccludesLight: 0
     ShadowLength: 1
@@ -13456,8 +13456,8 @@ MonoBehaviour:
     WalkBend: -1
     ArenaPriority: 1
     ViewSettings:
-    - Pivot: {x: 0.4663086, y: 0.46142578}
-      FootprintSize: {x: 1.2, y: 0.55}
+    - Pivot: {x: 0.491, y: 0.461}
+      FootprintSize: {x: 0.159, y: 0.026}
       FootprintOffset: {x: 0, y: 0}
       FootprintMask:
         Origin: {x: 0, y: 0}
@@ -13579,7 +13579,7 @@ MonoBehaviour:
     SourceUrl: 
     ImportKey: pack69_mapgrass_ink_lean_right_b
     SourceFolder: 
-    PixelsPerUnit: 493.3333
+    PixelsPerUnit: 1932.0756
     BlocksMovement: 0
     OccludesLight: 0
     ShadowLength: 1
@@ -13594,10 +13594,10 @@ MonoBehaviour:
     MainView: 0
     Purpose: 2
     WalkBend: -1
-    ArenaPriority: 1
+    ArenaPriority: 1.1
     ViewSettings:
     - Pivot: {x: 0.4922724, y: 0.43798828}
-      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintSize: {x: 0.122, y: 0.042}
       FootprintOffset: {x: 0, y: 0}
       FootprintMask:
         Origin: {x: 0, y: 0}
@@ -13719,7 +13719,7 @@ MonoBehaviour:
     SourceUrl: 
     ImportKey: pack69_mapgrass_ink_low_wide_c
     SourceFolder: 
-    PixelsPerUnit: 429.99997
+    PixelsPerUnit: 2062.7908
     BlocksMovement: 0
     OccludesLight: 0
     ShadowLength: 1
@@ -13737,7 +13737,7 @@ MonoBehaviour:
     ArenaPriority: 1
     ViewSettings:
     - Pivot: {x: 0.5190047, y: 0.4210823}
-      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintSize: {x: 0.077, y: 0.02}
       FootprintOffset: {x: 0, y: 0}
       FootprintMask:
         Origin: {x: 0, y: 0}
@@ -13874,7 +13874,7 @@ MonoBehaviour:
     MainView: 0
     Purpose: 2
     WalkBend: -1
-    ArenaPriority: 1
+    ArenaPriority: 0.1
     ViewSettings:
     - Pivot: {x: 0.5041158, y: 0.16375546}
       FootprintSize: {x: 1.2, y: 0.55}
@@ -14014,7 +14014,7 @@ MonoBehaviour:
     MainView: 0
     Purpose: 2
     WalkBend: -1
-    ArenaPriority: 1
+    ArenaPriority: 0.1
     ViewSettings:
     - Pivot: {x: 0.4507206, y: 0.14279476}
       FootprintSize: {x: 1.2, y: 0.55}
@@ -14079,6 +14079,3842 @@ MonoBehaviour:
       FireShadowState: 0
       Views:
       - Sprite: {fileID: 21300000, guid: 2fe04d4ae434d6b4ab3969df928bcc5d, type: 3}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+  - Id: asset_9e21be7a6186
+    Name: Cave_Column_A
+    Category: 4
+    Tags:
+    - arena-object:cave.trunk
+    Favorite: 0
+    Credit: 
+    SourceUrl: 
+    ImportKey: cave_column_a
+    SourceFolder: C:/Users/User/AppData/Local/Temp/claude/eab1c8b51d36b5dc/02b05ba3-cd6e-4462-b522-4be3e3f697d6/scratchpad/arenas47/classic
+    PixelsPerUnit: 108
+    BlocksMovement: 0
+    OccludesLight: 0
+    ShadowLength: 1
+    LitBySun: 1
+    LitByFire: 1
+    SeeThrough: 0
+    SeeThroughAlpha: 0.3
+    SeeThroughSize: 3
+    FramesPerSecond: 8
+    Playback: 0
+    RandomPhase: 1
+    MainView: 0
+    Purpose: 2
+    WalkBend: -1
+    ArenaPriority: 1
+    ViewSettings:
+    - Pivot: {x: 0.5, y: 0.119140625}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    Parts:
+    - Id: 757c65f3104944c192da3f5e940c98db
+      Name: "\u041E\u0441\u043D\u043E\u0432\u0430"
+      Layer: 2
+      OrderOffset: 0
+      ProjectsShadow: 1
+      FireShadowState: 0
+      Views:
+      - Sprite: {fileID: 21300000, guid: c718b931c3e2a1b48b308f68f7c19533, type: 3}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+  - Id: asset_efe33ce2aa8c
+    Name: Cave_Column_B
+    Category: 4
+    Tags:
+    - arena-object:cave.trunk
+    Favorite: 0
+    Credit: 
+    SourceUrl: 
+    ImportKey: cave_column_b
+    SourceFolder: C:/Users/User/AppData/Local/Temp/claude/eab1c8b51d36b5dc/02b05ba3-cd6e-4462-b522-4be3e3f697d6/scratchpad/arenas47/classic
+    PixelsPerUnit: 108
+    BlocksMovement: 0
+    OccludesLight: 0
+    ShadowLength: 1
+    LitBySun: 1
+    LitByFire: 1
+    SeeThrough: 0
+    SeeThroughAlpha: 0.3
+    SeeThroughSize: 3
+    FramesPerSecond: 8
+    Playback: 0
+    RandomPhase: 1
+    MainView: 0
+    Purpose: 2
+    WalkBend: -1
+    ArenaPriority: 1
+    ViewSettings:
+    - Pivot: {x: 0.5, y: 0.119140625}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    Parts:
+    - Id: df7b15ef2fb945f7975003d1b309c8fa
+      Name: "\u041E\u0441\u043D\u043E\u0432\u0430"
+      Layer: 2
+      OrderOffset: 0
+      ProjectsShadow: 1
+      FireShadowState: 0
+      Views:
+      - Sprite: {fileID: 21300000, guid: ba720a994ef18874e999eb1b17a2cda0, type: 3}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+  - Id: asset_8b0137ce06d1
+    Name: Cave_Stalagmites_A
+    Category: 4
+    Tags:
+    - arena-object:cave.stone_wall
+    Favorite: 0
+    Credit: 
+    SourceUrl: 
+    ImportKey: cave_stalagmites_a
+    SourceFolder: C:/Users/User/AppData/Local/Temp/claude/eab1c8b51d36b5dc/02b05ba3-cd6e-4462-b522-4be3e3f697d6/scratchpad/arenas47/classic
+    PixelsPerUnit: 108
+    BlocksMovement: 0
+    OccludesLight: 0
+    ShadowLength: 1
+    LitBySun: 1
+    LitByFire: 1
+    SeeThrough: 0
+    SeeThroughAlpha: 0.3
+    SeeThroughSize: 3
+    FramesPerSecond: 8
+    Playback: 0
+    RandomPhase: 1
+    MainView: 0
+    Purpose: 2
+    WalkBend: -1
+    ArenaPriority: 1
+    ViewSettings:
+    - Pivot: {x: 0.5, y: 0.119140625}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    Parts:
+    - Id: 46f8234c44474d768092c82b5eeff993
+      Name: "\u041E\u0441\u043D\u043E\u0432\u0430"
+      Layer: 2
+      OrderOffset: 0
+      ProjectsShadow: 1
+      FireShadowState: 0
+      Views:
+      - Sprite: {fileID: 21300000, guid: 5b43f2171919b8c408c0e64dc80a2c6e, type: 3}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+  - Id: asset_3b1b8f8de9f2
+    Name: Cave_Stalagmites_B
+    Category: 4
+    Tags:
+    - arena-object:cave.stone_wall
+    Favorite: 0
+    Credit: 
+    SourceUrl: 
+    ImportKey: cave_stalagmites_b
+    SourceFolder: C:/Users/User/AppData/Local/Temp/claude/eab1c8b51d36b5dc/02b05ba3-cd6e-4462-b522-4be3e3f697d6/scratchpad/arenas47/classic
+    PixelsPerUnit: 108
+    BlocksMovement: 0
+    OccludesLight: 0
+    ShadowLength: 1
+    LitBySun: 1
+    LitByFire: 1
+    SeeThrough: 0
+    SeeThroughAlpha: 0.3
+    SeeThroughSize: 3
+    FramesPerSecond: 8
+    Playback: 0
+    RandomPhase: 1
+    MainView: 0
+    Purpose: 2
+    WalkBend: -1
+    ArenaPriority: 1
+    ViewSettings:
+    - Pivot: {x: 0.5, y: 0.119140625}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    Parts:
+    - Id: 4d39745716044b799a0fc97c1a0faf9e
+      Name: "\u041E\u0441\u043D\u043E\u0432\u0430"
+      Layer: 2
+      OrderOffset: 0
+      ProjectsShadow: 1
+      FireShadowState: 0
+      Views:
+      - Sprite: {fileID: 21300000, guid: 44cff5f554c578845b3cf3eda841935d, type: 3}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+  - Id: asset_dfb5b5184c09
+    Name: Cave_Collapse_A
+    Category: 4
+    Tags:
+    - arena-object:cave.deadfall
+    Favorite: 0
+    Credit: 
+    SourceUrl: 
+    ImportKey: cave_collapse_a
+    SourceFolder: C:/Users/User/AppData/Local/Temp/claude/eab1c8b51d36b5dc/02b05ba3-cd6e-4462-b522-4be3e3f697d6/scratchpad/arenas47/classic
+    PixelsPerUnit: 108
+    BlocksMovement: 0
+    OccludesLight: 0
+    ShadowLength: 1
+    LitBySun: 1
+    LitByFire: 1
+    SeeThrough: 0
+    SeeThroughAlpha: 0.3
+    SeeThroughSize: 3
+    FramesPerSecond: 8
+    Playback: 0
+    RandomPhase: 1
+    MainView: 0
+    Purpose: 2
+    WalkBend: -1
+    ArenaPriority: 1
+    ViewSettings:
+    - Pivot: {x: 0.5, y: 0.119140625}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    Parts:
+    - Id: 2bebb6dc84cd4dd58fb46ffcdb0476ee
+      Name: "\u041E\u0441\u043D\u043E\u0432\u0430"
+      Layer: 2
+      OrderOffset: 0
+      ProjectsShadow: 1
+      FireShadowState: 0
+      Views:
+      - Sprite: {fileID: 21300000, guid: 3833007343430734fb70a11245ea3a97, type: 3}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+  - Id: asset_a52d2b2ab07f
+    Name: Cave_Collapse_B
+    Category: 4
+    Tags:
+    - arena-object:cave.deadfall
+    Favorite: 0
+    Credit: 
+    SourceUrl: 
+    ImportKey: cave_collapse_b
+    SourceFolder: C:/Users/User/AppData/Local/Temp/claude/eab1c8b51d36b5dc/02b05ba3-cd6e-4462-b522-4be3e3f697d6/scratchpad/arenas47/classic
+    PixelsPerUnit: 108
+    BlocksMovement: 0
+    OccludesLight: 0
+    ShadowLength: 1
+    LitBySun: 1
+    LitByFire: 1
+    SeeThrough: 0
+    SeeThroughAlpha: 0.3
+    SeeThroughSize: 3
+    FramesPerSecond: 8
+    Playback: 0
+    RandomPhase: 1
+    MainView: 0
+    Purpose: 2
+    WalkBend: -1
+    ArenaPriority: 1
+    ViewSettings:
+    - Pivot: {x: 0.5, y: 0.119140625}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    Parts:
+    - Id: ce4c417049374e43b2746fbae9d9a28c
+      Name: "\u041E\u0441\u043D\u043E\u0432\u0430"
+      Layer: 2
+      OrderOffset: 0
+      ProjectsShadow: 1
+      FireShadowState: 0
+      Views:
+      - Sprite: {fileID: 21300000, guid: 9386a98d4edb9b947bfb09bf89d994e0, type: 3}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+  - Id: asset_dea04b7760e8
+    Name: Cave_FloorScree_A
+    Category: 4
+    Tags:
+    - arena-object:cave.rubble
+    Favorite: 0
+    Credit: 
+    SourceUrl: 
+    ImportKey: cave_floorscree_a
+    SourceFolder: C:/Users/User/AppData/Local/Temp/claude/eab1c8b51d36b5dc/02b05ba3-cd6e-4462-b522-4be3e3f697d6/scratchpad/arenas47/classic
+    PixelsPerUnit: 108
+    BlocksMovement: 0
+    OccludesLight: 0
+    ShadowLength: 1
+    LitBySun: 1
+    LitByFire: 1
+    SeeThrough: 0
+    SeeThroughAlpha: 0.3
+    SeeThroughSize: 3
+    FramesPerSecond: 8
+    Playback: 0
+    RandomPhase: 1
+    MainView: 0
+    Purpose: 2
+    WalkBend: -1
+    ArenaPriority: 1
+    ViewSettings:
+    - Pivot: {x: 0.5, y: 0.5}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    Parts:
+    - Id: 8287099d02fc443fab8abf4f341242c1
+      Name: "\u041E\u0441\u043D\u043E\u0432\u0430"
+      Layer: 2
+      OrderOffset: 0
+      ProjectsShadow: 1
+      FireShadowState: 0
+      Views:
+      - Sprite: {fileID: 21300000, guid: 0cdcbf28e0236f3439aedc912a7a271b, type: 3}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+  - Id: asset_0647a1feacff
+    Name: Cave_FloorScree_B
+    Category: 4
+    Tags:
+    - arena-object:cave.rubble
+    Favorite: 0
+    Credit: 
+    SourceUrl: 
+    ImportKey: cave_floorscree_b
+    SourceFolder: C:/Users/User/AppData/Local/Temp/claude/eab1c8b51d36b5dc/02b05ba3-cd6e-4462-b522-4be3e3f697d6/scratchpad/arenas47/classic
+    PixelsPerUnit: 108
+    BlocksMovement: 0
+    OccludesLight: 0
+    ShadowLength: 1
+    LitBySun: 1
+    LitByFire: 1
+    SeeThrough: 0
+    SeeThroughAlpha: 0.3
+    SeeThroughSize: 3
+    FramesPerSecond: 8
+    Playback: 0
+    RandomPhase: 1
+    MainView: 0
+    Purpose: 2
+    WalkBend: -1
+    ArenaPriority: 1
+    ViewSettings:
+    - Pivot: {x: 0.5, y: 0.5}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    Parts:
+    - Id: 081593d291da482a8bbcf3b488f30286
+      Name: "\u041E\u0441\u043D\u043E\u0432\u0430"
+      Layer: 2
+      OrderOffset: 0
+      ProjectsShadow: 1
+      FireShadowState: 0
+      Views:
+      - Sprite: {fileID: 21300000, guid: b59d7156f68f93d45a82ba9514808477, type: 3}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+  - Id: asset_136fdb854afd
+    Name: Cave_Pit_A
+    Category: 4
+    Tags:
+    - arena-object:cave.pit
+    Favorite: 0
+    Credit: 
+    SourceUrl: 
+    ImportKey: cave_pit_a
+    SourceFolder: C:/Users/User/AppData/Local/Temp/claude/eab1c8b51d36b5dc/02b05ba3-cd6e-4462-b522-4be3e3f697d6/scratchpad/arenas47/classic
+    PixelsPerUnit: 108
+    BlocksMovement: 0
+    OccludesLight: 0
+    ShadowLength: 1
+    LitBySun: 1
+    LitByFire: 1
+    SeeThrough: 0
+    SeeThroughAlpha: 0.3
+    SeeThroughSize: 3
+    FramesPerSecond: 8
+    Playback: 0
+    RandomPhase: 1
+    MainView: 0
+    Purpose: 2
+    WalkBend: -1
+    ArenaPriority: 1
+    ViewSettings:
+    - Pivot: {x: 0.5, y: 0.5}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    Parts:
+    - Id: 4409f8a33cbf4a61b5d840be2c15e24a
+      Name: "\u041E\u0441\u043D\u043E\u0432\u0430"
+      Layer: 2
+      OrderOffset: 0
+      ProjectsShadow: 1
+      FireShadowState: 0
+      Views:
+      - Sprite: {fileID: 21300000, guid: f8a1f716fa0bd4f429d9028b9ea7c37b, type: 3}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+  - Id: asset_2bfe93251fe1
+    Name: Gen_TorchCrevice_A
+    Category: 5
+    Tags:
+    - arena-object:gen.torch
+    Favorite: 0
+    Credit: 
+    SourceUrl: 
+    ImportKey: gen_torchcrevice_a
+    SourceFolder: C:/Users/User/AppData/Local/Temp/claude/eab1c8b51d36b5dc/02b05ba3-cd6e-4462-b522-4be3e3f697d6/scratchpad/arenas47/classic
+    PixelsPerUnit: 108
+    BlocksMovement: 0
+    OccludesLight: 0
+    ShadowLength: 1
+    LitBySun: 1
+    LitByFire: 1
+    SeeThrough: 0
+    SeeThroughAlpha: 0.3
+    SeeThroughSize: 3
+    FramesPerSecond: 8
+    Playback: 0
+    RandomPhase: 1
+    MainView: 0
+    Purpose: 2
+    WalkBend: -1
+    ArenaPriority: 1
+    ViewSettings:
+    - Pivot: {x: 0.5, y: 0.119140625}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    Parts:
+    - Id: 98a70436531546ea97aea541b3e80802
+      Name: "\u041E\u0441\u043D\u043E\u0432\u0430"
+      Layer: 2
+      OrderOffset: 0
+      ProjectsShadow: 1
+      FireShadowState: 0
+      Views:
+      - Sprite: {fileID: 21300000, guid: d3b6804536d17cf4897175b2324d2585, type: 3}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+  - Id: asset_c91196651095
+    Name: Mine_Prop_A
+    Category: 5
+    Tags:
+    - arena-object:mine.trunk
+    Favorite: 0
+    Credit: 
+    SourceUrl: 
+    ImportKey: mine_prop_a
+    SourceFolder: C:/Users/User/AppData/Local/Temp/claude/eab1c8b51d36b5dc/02b05ba3-cd6e-4462-b522-4be3e3f697d6/scratchpad/arenas47/classic
+    PixelsPerUnit: 108
+    BlocksMovement: 0
+    OccludesLight: 0
+    ShadowLength: 1
+    LitBySun: 1
+    LitByFire: 1
+    SeeThrough: 0
+    SeeThroughAlpha: 0.3
+    SeeThroughSize: 3
+    FramesPerSecond: 8
+    Playback: 0
+    RandomPhase: 1
+    MainView: 0
+    Purpose: 2
+    WalkBend: -1
+    ArenaPriority: 1
+    ViewSettings:
+    - Pivot: {x: 0.5, y: 0.119140625}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    Parts:
+    - Id: 42dc26bedef74a77b62b98235023c3fc
+      Name: "\u041E\u0441\u043D\u043E\u0432\u0430"
+      Layer: 2
+      OrderOffset: 0
+      ProjectsShadow: 1
+      FireShadowState: 0
+      Views:
+      - Sprite: {fileID: 21300000, guid: eb7a5f82f1ac8f3498f775362c065314, type: 3}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+  - Id: asset_b19b8e185295
+    Name: Mine_Prop_B
+    Category: 5
+    Tags:
+    - arena-object:mine.trunk
+    Favorite: 0
+    Credit: 
+    SourceUrl: 
+    ImportKey: mine_prop_b
+    SourceFolder: C:/Users/User/AppData/Local/Temp/claude/eab1c8b51d36b5dc/02b05ba3-cd6e-4462-b522-4be3e3f697d6/scratchpad/arenas47/classic
+    PixelsPerUnit: 108
+    BlocksMovement: 0
+    OccludesLight: 0
+    ShadowLength: 1
+    LitBySun: 1
+    LitByFire: 1
+    SeeThrough: 0
+    SeeThroughAlpha: 0.3
+    SeeThroughSize: 3
+    FramesPerSecond: 8
+    Playback: 0
+    RandomPhase: 1
+    MainView: 0
+    Purpose: 2
+    WalkBend: -1
+    ArenaPriority: 1
+    ViewSettings:
+    - Pivot: {x: 0.5, y: 0.119140625}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    Parts:
+    - Id: e0fbffd9638a4bbfa7586fdebe09c0e7
+      Name: "\u041E\u0441\u043D\u043E\u0432\u0430"
+      Layer: 2
+      OrderOffset: 0
+      ProjectsShadow: 1
+      FireShadowState: 0
+      Views:
+      - Sprite: {fileID: 21300000, guid: c1092e3be0ec7ef41b7ad2cb87203924, type: 3}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+  - Id: asset_8d0b8d726d7c
+    Name: Mine_OreHeap_A
+    Category: 4
+    Tags:
+    - arena-object:mine.stone_wall
+    Favorite: 0
+    Credit: 
+    SourceUrl: 
+    ImportKey: mine_oreheap_a
+    SourceFolder: C:/Users/User/AppData/Local/Temp/claude/eab1c8b51d36b5dc/02b05ba3-cd6e-4462-b522-4be3e3f697d6/scratchpad/arenas47/classic
+    PixelsPerUnit: 108
+    BlocksMovement: 0
+    OccludesLight: 0
+    ShadowLength: 1
+    LitBySun: 1
+    LitByFire: 1
+    SeeThrough: 0
+    SeeThroughAlpha: 0.3
+    SeeThroughSize: 3
+    FramesPerSecond: 8
+    Playback: 0
+    RandomPhase: 1
+    MainView: 0
+    Purpose: 2
+    WalkBend: -1
+    ArenaPriority: 1
+    ViewSettings:
+    - Pivot: {x: 0.5, y: 0.119140625}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    Parts:
+    - Id: c0e20114fe094c96bfe4883ada408dcf
+      Name: "\u041E\u0441\u043D\u043E\u0432\u0430"
+      Layer: 2
+      OrderOffset: 0
+      ProjectsShadow: 1
+      FireShadowState: 0
+      Views:
+      - Sprite: {fileID: 21300000, guid: 0d5d80bb6bb523b4b9f5fe459ec2866f, type: 3}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+  - Id: asset_be4f256625b1
+    Name: Mine_OreHeap_B
+    Category: 4
+    Tags:
+    - arena-object:mine.stone_wall
+    Favorite: 0
+    Credit: 
+    SourceUrl: 
+    ImportKey: mine_oreheap_b
+    SourceFolder: C:/Users/User/AppData/Local/Temp/claude/eab1c8b51d36b5dc/02b05ba3-cd6e-4462-b522-4be3e3f697d6/scratchpad/arenas47/classic
+    PixelsPerUnit: 108
+    BlocksMovement: 0
+    OccludesLight: 0
+    ShadowLength: 1
+    LitBySun: 1
+    LitByFire: 1
+    SeeThrough: 0
+    SeeThroughAlpha: 0.3
+    SeeThroughSize: 3
+    FramesPerSecond: 8
+    Playback: 0
+    RandomPhase: 1
+    MainView: 0
+    Purpose: 2
+    WalkBend: -1
+    ArenaPriority: 1
+    ViewSettings:
+    - Pivot: {x: 0.5, y: 0.119140625}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    Parts:
+    - Id: 71150ed650d94b71a1819945b8e8f3a7
+      Name: "\u041E\u0441\u043D\u043E\u0432\u0430"
+      Layer: 2
+      OrderOffset: 0
+      ProjectsShadow: 1
+      FireShadowState: 0
+      Views:
+      - Sprite: {fileID: 21300000, guid: a2a1fc0955df8084187e6e21827c59d2, type: 3}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+  - Id: asset_ad77c5abb977
+    Name: Mine_CollapsedTimber_A
+    Category: 5
+    Tags:
+    - arena-object:mine.deadfall
+    Favorite: 0
+    Credit: 
+    SourceUrl: 
+    ImportKey: mine_collapsedtimber_a
+    SourceFolder: C:/Users/User/AppData/Local/Temp/claude/eab1c8b51d36b5dc/02b05ba3-cd6e-4462-b522-4be3e3f697d6/scratchpad/arenas47/classic
+    PixelsPerUnit: 108
+    BlocksMovement: 0
+    OccludesLight: 0
+    ShadowLength: 1
+    LitBySun: 1
+    LitByFire: 1
+    SeeThrough: 0
+    SeeThroughAlpha: 0.3
+    SeeThroughSize: 3
+    FramesPerSecond: 8
+    Playback: 0
+    RandomPhase: 1
+    MainView: 0
+    Purpose: 2
+    WalkBend: -1
+    ArenaPriority: 1
+    ViewSettings:
+    - Pivot: {x: 0.5, y: 0.119140625}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    Parts:
+    - Id: 2796765a704041d3843649ce98cf887d
+      Name: "\u041E\u0441\u043D\u043E\u0432\u0430"
+      Layer: 2
+      OrderOffset: 0
+      ProjectsShadow: 1
+      FireShadowState: 0
+      Views:
+      - Sprite: {fileID: 21300000, guid: e645d3e0be6a8234d833811152838808, type: 3}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+  - Id: asset_95cb797dbe92
+    Name: Mine_Windlass_A
+    Category: 5
+    Tags:
+    - arena-object:mine.pit
+    Favorite: 0
+    Credit: 
+    SourceUrl: 
+    ImportKey: mine_windlass_a
+    SourceFolder: C:/Users/User/AppData/Local/Temp/claude/eab1c8b51d36b5dc/02b05ba3-cd6e-4462-b522-4be3e3f697d6/scratchpad/arenas47/classic
+    PixelsPerUnit: 108
+    BlocksMovement: 0
+    OccludesLight: 0
+    ShadowLength: 1
+    LitBySun: 1
+    LitByFire: 1
+    SeeThrough: 0
+    SeeThroughAlpha: 0.3
+    SeeThroughSize: 3
+    FramesPerSecond: 8
+    Playback: 0
+    RandomPhase: 1
+    MainView: 0
+    Purpose: 2
+    WalkBend: -1
+    ArenaPriority: 1
+    ViewSettings:
+    - Pivot: {x: 0.5, y: 0.119140625}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    Parts:
+    - Id: 1a3321b324af4c4ead6d0da1ec1b0a8b
+      Name: "\u041E\u0441\u043D\u043E\u0432\u0430"
+      Layer: 2
+      OrderOffset: 0
+      ProjectsShadow: 1
+      FireShadowState: 0
+      Views:
+      - Sprite: {fileID: 21300000, guid: 84ee04cec2d2dda4d8f8774bb340efdf, type: 3}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+  - Id: asset_8df0de9c20ed
+    Name: Mine_Props_A
+    Category: 5
+    Tags:
+    - arena-object:mine.prop
+    Favorite: 0
+    Credit: 
+    SourceUrl: 
+    ImportKey: mine_props_a
+    SourceFolder: C:/Users/User/AppData/Local/Temp/claude/eab1c8b51d36b5dc/02b05ba3-cd6e-4462-b522-4be3e3f697d6/scratchpad/arenas47/classic
+    PixelsPerUnit: 108
+    BlocksMovement: 0
+    OccludesLight: 0
+    ShadowLength: 1
+    LitBySun: 1
+    LitByFire: 1
+    SeeThrough: 0
+    SeeThroughAlpha: 0.3
+    SeeThroughSize: 3
+    FramesPerSecond: 8
+    Playback: 0
+    RandomPhase: 1
+    MainView: 0
+    Purpose: 2
+    WalkBend: -1
+    ArenaPriority: 1
+    ViewSettings:
+    - Pivot: {x: 0.5, y: 0.119140625}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    Parts:
+    - Id: 02e89882c55443b6b1eb57dce25b8677
+      Name: "\u041E\u0441\u043D\u043E\u0432\u0430"
+      Layer: 2
+      OrderOffset: 0
+      ProjectsShadow: 1
+      FireShadowState: 0
+      Views:
+      - Sprite: {fileID: 21300000, guid: f67c80b19282a4a498b0b4dc66e85417, type: 3}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+  - Id: asset_18ffe70d7f9a
+    Name: Mine_Props_B
+    Category: 5
+    Tags:
+    - arena-object:mine.prop
+    Favorite: 0
+    Credit: 
+    SourceUrl: 
+    ImportKey: mine_props_b
+    SourceFolder: C:/Users/User/AppData/Local/Temp/claude/eab1c8b51d36b5dc/02b05ba3-cd6e-4462-b522-4be3e3f697d6/scratchpad/arenas47/classic
+    PixelsPerUnit: 108
+    BlocksMovement: 0
+    OccludesLight: 0
+    ShadowLength: 1
+    LitBySun: 1
+    LitByFire: 1
+    SeeThrough: 0
+    SeeThroughAlpha: 0.3
+    SeeThroughSize: 3
+    FramesPerSecond: 8
+    Playback: 0
+    RandomPhase: 1
+    MainView: 0
+    Purpose: 2
+    WalkBend: -1
+    ArenaPriority: 1
+    ViewSettings:
+    - Pivot: {x: 0.5, y: 0.119140625}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    Parts:
+    - Id: 76ea41f0b52040f9b05f64538f51d511
+      Name: "\u041E\u0441\u043D\u043E\u0432\u0430"
+      Layer: 2
+      OrderOffset: 0
+      ProjectsShadow: 1
+      FireShadowState: 0
+      Views:
+      - Sprite: {fileID: 21300000, guid: d01837516251e54448e439ccd26b2fbc, type: 3}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+  - Id: asset_5c5dc8fb8d1f
+    Name: Lair_Nest_A
+    Category: 5
+    Tags:
+    - arena-object:lair.floor
+    Favorite: 0
+    Credit: 
+    SourceUrl: 
+    ImportKey: lair_nest_a
+    SourceFolder: C:/Users/User/AppData/Local/Temp/claude/eab1c8b51d36b5dc/02b05ba3-cd6e-4462-b522-4be3e3f697d6/scratchpad/arenas47/classic
+    PixelsPerUnit: 108
+    BlocksMovement: 0
+    OccludesLight: 0
+    ShadowLength: 1
+    LitBySun: 1
+    LitByFire: 1
+    SeeThrough: 0
+    SeeThroughAlpha: 0.3
+    SeeThroughSize: 3
+    FramesPerSecond: 8
+    Playback: 0
+    RandomPhase: 1
+    MainView: 0
+    Purpose: 2
+    WalkBend: -1
+    ArenaPriority: 1
+    ViewSettings:
+    - Pivot: {x: 0.5, y: 0.5}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    Parts:
+    - Id: 34c8028814644f839e0c727779da3a34
+      Name: "\u041E\u0441\u043D\u043E\u0432\u0430"
+      Layer: 2
+      OrderOffset: 0
+      ProjectsShadow: 1
+      FireShadowState: 0
+      Views:
+      - Sprite: {fileID: 21300000, guid: 158d1a82e4908a241b305bdadd9fabd2, type: 3}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+  - Id: asset_d3313963a347
+    Name: Lair_Bones_A
+    Category: 5
+    Tags:
+    - arena-object:lair.floor
+    Favorite: 0
+    Credit: 
+    SourceUrl: 
+    ImportKey: lair_bones_a
+    SourceFolder: C:/Users/User/AppData/Local/Temp/claude/eab1c8b51d36b5dc/02b05ba3-cd6e-4462-b522-4be3e3f697d6/scratchpad/arenas47/classic
+    PixelsPerUnit: 108
+    BlocksMovement: 0
+    OccludesLight: 0
+    ShadowLength: 1
+    LitBySun: 1
+    LitByFire: 1
+    SeeThrough: 0
+    SeeThroughAlpha: 0.3
+    SeeThroughSize: 3
+    FramesPerSecond: 8
+    Playback: 0
+    RandomPhase: 1
+    MainView: 0
+    Purpose: 2
+    WalkBend: -1
+    ArenaPriority: 1
+    ViewSettings:
+    - Pivot: {x: 0.5, y: 0.5}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    Parts:
+    - Id: 68522f3ab0714482b24d9d2baa16c186
+      Name: "\u041E\u0441\u043D\u043E\u0432\u0430"
+      Layer: 2
+      OrderOffset: 0
+      ProjectsShadow: 1
+      FireShadowState: 0
+      Views:
+      - Sprite: {fileID: 21300000, guid: 75e3ea4a2d6abc34fa210bad99051e3f, type: 3}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+  - Id: asset_6c79aaf54dec
+    Name: Lair_Bones_B
+    Category: 5
+    Tags:
+    - arena-object:lair.floor
+    Favorite: 0
+    Credit: 
+    SourceUrl: 
+    ImportKey: lair_bones_b
+    SourceFolder: C:/Users/User/AppData/Local/Temp/claude/eab1c8b51d36b5dc/02b05ba3-cd6e-4462-b522-4be3e3f697d6/scratchpad/arenas47/classic
+    PixelsPerUnit: 108
+    BlocksMovement: 0
+    OccludesLight: 0
+    ShadowLength: 1
+    LitBySun: 1
+    LitByFire: 1
+    SeeThrough: 0
+    SeeThroughAlpha: 0.3
+    SeeThroughSize: 3
+    FramesPerSecond: 8
+    Playback: 0
+    RandomPhase: 1
+    MainView: 0
+    Purpose: 2
+    WalkBend: -1
+    ArenaPriority: 1
+    ViewSettings:
+    - Pivot: {x: 0.5, y: 0.5}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    Parts:
+    - Id: ff7b1b96a4ed420a83a00945ea80dab5
+      Name: "\u041E\u0441\u043D\u043E\u0432\u0430"
+      Layer: 2
+      OrderOffset: 0
+      ProjectsShadow: 1
+      FireShadowState: 0
+      Views:
+      - Sprite: {fileID: 21300000, guid: a6dbd93f455800542a045e97655ed769, type: 3}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+  - Id: asset_1eca935347d2
+    Name: Lair_Hole_A
+    Category: 4
+    Tags:
+    - arena-object:lair.hole
+    Favorite: 0
+    Credit: 
+    SourceUrl: 
+    ImportKey: lair_hole_a
+    SourceFolder: C:/Users/User/AppData/Local/Temp/claude/eab1c8b51d36b5dc/02b05ba3-cd6e-4462-b522-4be3e3f697d6/scratchpad/arenas47/classic
+    PixelsPerUnit: 108
+    BlocksMovement: 0
+    OccludesLight: 0
+    ShadowLength: 1
+    LitBySun: 1
+    LitByFire: 1
+    SeeThrough: 0
+    SeeThroughAlpha: 0.3
+    SeeThroughSize: 3
+    FramesPerSecond: 8
+    Playback: 0
+    RandomPhase: 1
+    MainView: 0
+    Purpose: 2
+    WalkBend: -1
+    ArenaPriority: 1
+    ViewSettings:
+    - Pivot: {x: 0.5, y: 0.119140625}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    Parts:
+    - Id: a0ea50b50a0b4c1295666afb751be811
+      Name: "\u041E\u0441\u043D\u043E\u0432\u0430"
+      Layer: 2
+      OrderOffset: 0
+      ProjectsShadow: 1
+      FireShadowState: 0
+      Views:
+      - Sprite: {fileID: 21300000, guid: 89c0007654b8a12479ffa0d1b7b679cf, type: 3}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+  - Id: asset_c517f5f0210a
+    Name: Ruin_BurntLogs_A
+    Category: 5
+    Tags:
+    - arena-object:ruin.stone_wall
+    Favorite: 0
+    Credit: 
+    SourceUrl: 
+    ImportKey: ruin_burntlogs_a
+    SourceFolder: C:/Users/User/AppData/Local/Temp/claude/eab1c8b51d36b5dc/02b05ba3-cd6e-4462-b522-4be3e3f697d6/scratchpad/arenas47/classic
+    PixelsPerUnit: 108
+    BlocksMovement: 0
+    OccludesLight: 0
+    ShadowLength: 1
+    LitBySun: 1
+    LitByFire: 1
+    SeeThrough: 0
+    SeeThroughAlpha: 0.3
+    SeeThroughSize: 3
+    FramesPerSecond: 8
+    Playback: 0
+    RandomPhase: 1
+    MainView: 0
+    Purpose: 2
+    WalkBend: -1
+    ArenaPriority: 1
+    ViewSettings:
+    - Pivot: {x: 0.5, y: 0.119140625}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    Parts:
+    - Id: ccc6746b75a84238b7722c0f2071bb96
+      Name: "\u041E\u0441\u043D\u043E\u0432\u0430"
+      Layer: 2
+      OrderOffset: 0
+      ProjectsShadow: 1
+      FireShadowState: 0
+      Views:
+      - Sprite: {fileID: 21300000, guid: 56e258e0056b0e94eb3ef8326f3cad4c, type: 3}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+  - Id: asset_5a1279827ac8
+    Name: Ruin_BurntLogs_B
+    Category: 5
+    Tags:
+    - arena-object:ruin.stone_wall
+    Favorite: 0
+    Credit: 
+    SourceUrl: 
+    ImportKey: ruin_burntlogs_b
+    SourceFolder: C:/Users/User/AppData/Local/Temp/claude/eab1c8b51d36b5dc/02b05ba3-cd6e-4462-b522-4be3e3f697d6/scratchpad/arenas47/classic
+    PixelsPerUnit: 108
+    BlocksMovement: 0
+    OccludesLight: 0
+    ShadowLength: 1
+    LitBySun: 1
+    LitByFire: 1
+    SeeThrough: 0
+    SeeThroughAlpha: 0.3
+    SeeThroughSize: 3
+    FramesPerSecond: 8
+    Playback: 0
+    RandomPhase: 1
+    MainView: 0
+    Purpose: 2
+    WalkBend: -1
+    ArenaPriority: 1
+    ViewSettings:
+    - Pivot: {x: 0.5, y: 0.119140625}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    Parts:
+    - Id: 063d5fc99fb64a68923673034f533a91
+      Name: "\u041E\u0441\u043D\u043E\u0432\u0430"
+      Layer: 2
+      OrderOffset: 0
+      ProjectsShadow: 1
+      FireShadowState: 0
+      Views:
+      - Sprite: {fileID: 21300000, guid: 425e7aaaa893b9c40824375674c852bc, type: 3}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+  - Id: asset_409ee0469517
+    Name: Ruin_Stove_A
+    Category: 5
+    Tags:
+    - arena-object:ruin.trunk
+    Favorite: 0
+    Credit: 
+    SourceUrl: 
+    ImportKey: ruin_stove_a
+    SourceFolder: C:/Users/User/AppData/Local/Temp/claude/eab1c8b51d36b5dc/02b05ba3-cd6e-4462-b522-4be3e3f697d6/scratchpad/arenas47/classic
+    PixelsPerUnit: 108
+    BlocksMovement: 0
+    OccludesLight: 0
+    ShadowLength: 1
+    LitBySun: 1
+    LitByFire: 1
+    SeeThrough: 0
+    SeeThroughAlpha: 0.3
+    SeeThroughSize: 3
+    FramesPerSecond: 8
+    Playback: 0
+    RandomPhase: 1
+    MainView: 0
+    Purpose: 2
+    WalkBend: -1
+    ArenaPriority: 1
+    ViewSettings:
+    - Pivot: {x: 0.5, y: 0.119140625}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    Parts:
+    - Id: d1729ab3d4ef4eb297113d8903f41d82
+      Name: "\u041E\u0441\u043D\u043E\u0432\u0430"
+      Layer: 2
+      OrderOffset: 0
+      ProjectsShadow: 1
+      FireShadowState: 0
+      Views:
+      - Sprite: {fileID: 21300000, guid: 440f36a9b2f52cb41a0aeacd3e8b0b11, type: 3}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+  - Id: asset_3267941b1fe4
+    Name: Ruin_CollapsedRoof_A
+    Category: 5
+    Tags:
+    - arena-object:ruin.deadfall
+    Favorite: 0
+    Credit: 
+    SourceUrl: 
+    ImportKey: ruin_collapsedroof_a
+    SourceFolder: C:/Users/User/AppData/Local/Temp/claude/eab1c8b51d36b5dc/02b05ba3-cd6e-4462-b522-4be3e3f697d6/scratchpad/arenas47/classic
+    PixelsPerUnit: 108
+    BlocksMovement: 0
+    OccludesLight: 0
+    ShadowLength: 1
+    LitBySun: 1
+    LitByFire: 1
+    SeeThrough: 0
+    SeeThroughAlpha: 0.3
+    SeeThroughSize: 3
+    FramesPerSecond: 8
+    Playback: 0
+    RandomPhase: 1
+    MainView: 0
+    Purpose: 2
+    WalkBend: -1
+    ArenaPriority: 1
+    ViewSettings:
+    - Pivot: {x: 0.5, y: 0.119140625}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    Parts:
+    - Id: 925ad20b8b584c329d119ed64c5a0ed3
+      Name: "\u041E\u0441\u043D\u043E\u0432\u0430"
+      Layer: 2
+      OrderOffset: 0
+      ProjectsShadow: 1
+      FireShadowState: 0
+      Views:
+      - Sprite: {fileID: 21300000, guid: f1d09921412491a44a9d227d03c14087, type: 3}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+  - Id: asset_5358fac3ec65
+    Name: Ruin_Ash_A
+    Category: 5
+    Tags:
+    - arena-object:ruin.rubble
+    Favorite: 0
+    Credit: 
+    SourceUrl: 
+    ImportKey: ruin_ash_a
+    SourceFolder: C:/Users/User/AppData/Local/Temp/claude/eab1c8b51d36b5dc/02b05ba3-cd6e-4462-b522-4be3e3f697d6/scratchpad/arenas47/classic
+    PixelsPerUnit: 108
+    BlocksMovement: 0
+    OccludesLight: 0
+    ShadowLength: 1
+    LitBySun: 1
+    LitByFire: 1
+    SeeThrough: 0
+    SeeThroughAlpha: 0.3
+    SeeThroughSize: 3
+    FramesPerSecond: 8
+    Playback: 0
+    RandomPhase: 1
+    MainView: 0
+    Purpose: 2
+    WalkBend: -1
+    ArenaPriority: 1
+    ViewSettings:
+    - Pivot: {x: 0.5, y: 0.5}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    Parts:
+    - Id: b03dfd769aaa484485d204a4d98f3ae5
+      Name: "\u041E\u0441\u043D\u043E\u0432\u0430"
+      Layer: 2
+      OrderOffset: 0
+      ProjectsShadow: 1
+      FireShadowState: 0
+      Views:
+      - Sprite: {fileID: 21300000, guid: fbd7d15a74c4f454c8b52dfd2f337568, type: 3}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+      - Sprite: {fileID: 0}
+        NormalMap: {fileID: 0}
+        Offset: {x: 0, y: 0}
+        ShadowSprite: {fileID: 0}
+        Frames: []
+        SheetFrames: []
+        SheetNormals: []
+        SheetKey: 
+  - Id: asset_50657f4ef6b5
+    Name: Ruin_Ash_B
+    Category: 5
+    Tags:
+    - arena-object:ruin.rubble
+    Favorite: 0
+    Credit: 
+    SourceUrl: 
+    ImportKey: ruin_ash_b
+    SourceFolder: C:/Users/User/AppData/Local/Temp/claude/eab1c8b51d36b5dc/02b05ba3-cd6e-4462-b522-4be3e3f697d6/scratchpad/arenas47/classic
+    PixelsPerUnit: 108
+    BlocksMovement: 0
+    OccludesLight: 0
+    ShadowLength: 1
+    LitBySun: 1
+    LitByFire: 1
+    SeeThrough: 0
+    SeeThroughAlpha: 0.3
+    SeeThroughSize: 3
+    FramesPerSecond: 8
+    Playback: 0
+    RandomPhase: 1
+    MainView: 0
+    Purpose: 2
+    WalkBend: -1
+    ArenaPriority: 1
+    ViewSettings:
+    - Pivot: {x: 0.5, y: 0.5}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    - Pivot: {x: 0.5, y: 0.1}
+      FootprintSize: {x: 1.2, y: 0.55}
+      FootprintOffset: {x: 0, y: 0}
+      FootprintMask:
+        Origin: {x: 0, y: 0}
+        Cell: 0.05
+        Columns: 0
+        Rows: 0
+        Bits: 
+    Parts:
+    - Id: f96aac3200954cc6af57b9e48926ab8b
+      Name: "\u041E\u0441\u043D\u043E\u0432\u0430"
+      Layer: 2
+      OrderOffset: 0
+      ProjectsShadow: 1
+      FireShadowState: 0
+      Views:
+      - Sprite: {fileID: 21300000, guid: 2ac8dc1e1060aea41b73620b34471a56, type: 3}
         NormalMap: {fileID: 0}
         Offset: {x: 0, y: 0}
         ShadowSprite: {fileID: 0}

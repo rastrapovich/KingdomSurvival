@@ -199,6 +199,9 @@ public sealed class ExplorationSchemeDefinition
     // поставленное автором как «Вид места».
     public List<string> MapKinds = new List<string>();
     public string MapArtKind = string.Empty;
+    // 01.12.2026: тема поля боя схваток вида по умолчанию (PlaceArena); пусто —
+    // обычная арена по местности (лагерь, стоянка, двор).
+    public string ArenaTheme = string.Empty;
     // Пул названий: конкретное место вида получает случайное название
     // (устойчиво для партии и места); пусто — название вида.
     public List<string> NamePool = new List<string>();
@@ -329,6 +332,10 @@ public sealed class ExplorationSituationDefinition
     public bool HasAmountSpread => Math.Abs(FactorMax - FactorMin) > 0.0001f || Math.Abs(FactorMin - 1f) > 0.0001f;
     // Схватка: столкновение поля боя вида, предупреждение и итоги.
     public string EncounterId = string.Empty;
+    // 01.12.2026: поле боя схватки (генерируемая арена) — тема и форма
+    // (PlaceArena); пусто — как у столкновения, затем по виду места.
+    public string ArenaTheme = string.Empty;
+    public string ArenaForm = string.Empty;
     public string ConfirmText = string.Empty;
     public string VictoryText = string.Empty;
     public string RetreatText = string.Empty;

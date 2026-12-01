@@ -8,7 +8,8 @@
     "KingdomSurvival.MapLabBridge",
     "KingdomSurvival.MapLab",
     "KingdomSurvival.ArtAssetDatabase",
-    "KingdomSurvival.LocationRendering"
+    "KingdomSurvival.LocationRendering",
+    "KingdomSurvival.Core"
   ],
   "includePlatforms": [
     "Editor"

@@ -557,6 +557,9 @@ namespace KingdomSurvival.BattleSandbox
             return terrain.TryGetValue(position, out value) ? value : SandboxTerrain.Normal;
         }
 
+        // Клетка отключена на этом поле (в подземной теме — толща породы).
+        public bool IsDisabledCell(HexCoord position) => disabledCells.Contains(position);
+
         public bool IsInside(HexCoord position)
         {
             bool insideRectangle =

@@ -682,13 +682,16 @@ namespace KingdomSurvival.LocationRendering.Editor
                 Text("Диалог перед боем", selectedEncounter.IntroDialogueId, value => selectedEncounter.IntroDialogueId = value);
                 Toggle("Отход разрешён", selectedEncounter.AllowRetreat, value => selectedEncounter.AllowRetreat = value);
                 Point("Точка отхода", selectedEncounter.RetreatPoint);
-                Toggle("Кадр боя задан", selectedEncounter.HasArenaCenter, value => selectedEncounter.HasArenaCenter = value, true);
-                if (selectedEncounter.HasArenaCenter)
-                    Point("Центр кадра боя", selectedEncounter.ArenaCenter);
-                else
-                    Help("Кадр не задан — в бою он встанет посередине между отрядом и противниками.");
                 Text("Подготовленное начало (спутник)", selectedEncounter.PreparedStartCompanionId, value => selectedEncounter.PreparedStartCompanionId = value);
                 Text("Флаг исчерпания", selectedEncounter.ResolvedFlag, value => selectedEncounter.ResolvedFlag = value);
+                // 01.12.2026: бой места — генерируемая арена; тема и форма поля.
+                List<(string Id, string Label)> themes = PlaceArena.ThemeChoices.ToList();
+                Choice("Поле боя: тема", themes, item => item.Label, themes.FirstOrDefault(item => item.Id == (selectedEncounter.ArenaTheme ?? string.Empty)),
+                    item => selectedEncounter.ArenaTheme = item.Id);
+                List<(string Id, string Label)> forms = PlaceArena.FormChoices.ToList();
+                Choice("Поле боя: форма", forms, item => item.Label, forms.FirstOrDefault(item => item.Id == (selectedEncounter.ArenaForm ?? string.Empty)),
+                    item => selectedEncounter.ArenaForm = item.Id);
+                Help("Форма действует у подземных тем (пещера, нора, шахта, погреб). У строки этапа текстового исследования может быть своя тема и форма.");
                 AddButton(settings, "Удалить столкновение", () => Change(() => { location.Encounters.Remove(selectedEncounter); selectedKind = Kind.None; }, true));
             }
 

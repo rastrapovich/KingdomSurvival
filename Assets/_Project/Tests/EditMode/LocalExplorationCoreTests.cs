@@ -68,24 +68,10 @@ public sealed class LocalExplorationCoreTests
         return state;
     }
 
-    private static Dictionary<string, LocalCellData> CellsFor(GameState state)
-    {
-        Dictionary<string, LocalCellData> cells = new Dictionary<string, LocalCellData>();
-        int q = 1;
-        foreach (string id in PartyPresence.BattleCandidateIds(state))
-            cells[id] = new LocalCellData(q++, 3);
-        return cells;
-    }
-
-    private static readonly Dictionary<string, LocalCellData> EnemyCells = new Dictionary<string, LocalCellData>
-    {
-        ["cave.beast.1"] = new LocalCellData(8, 2),
-        ["cave.beast.2"] = new LocalCellData(8, 4)
-    };
-
+    // 01.12.2026: бой места — генерируемая арена (тема и форма из данных
+    // места, постоянный seed), без клеток рисунка места.
     private static CampaignBattleRequest Request(GameState state, LocalLocationDefinition cave) =>
-        LocalExplorationService.BuildEncounterRequest(state, cave, cave.FindEncounter(EncounterId), CellsFor(state), EnemyCells,
-            new[] { new LocalCellData(2, 0) }, new[] { new LocalCellData(3, 3) });
+        LocalExplorationService.BuildEncounterRequest(state, cave, cave.FindEncounter(EncounterId));
 
     [Test]
     public void Enter_RequiresStandingAtTheEntrance()
@@ -104,7 +90,7 @@ public sealed class LocalExplorationCoreTests
     }
 
     [Test]
-    public void EncounterRequest_TakesOnlyPresentCombatants_WithCellsAndEnemyInstances()
+    public void EncounterRequest_TakesOnlyPresentCombatants_OnAGeneratedArena()
     {
         GameState state = NewStateAtCave(2);
         string wounded = state.ActiveExpedition.FighterIds[1];
@@ -117,18 +103,17 @@ public sealed class LocalExplorationCoreTests
 
         Assert.IsTrue(request.IsLocal);
         Assert.AreEqual(TestLocationId, request.LocalLocationId);
-        Assert.AreEqual("test_cave", request.BattlefieldId);
+        Assert.AreEqual(string.Empty, request.BattlefieldId, "Поле — общая рамка генерируемой арены.");
+        Assert.AreEqual("cave", request.ArenaTheme, "Тема — по месту (пещера).");
+        Assert.AreEqual("random", request.ArenaForm, "Форма по умолчанию — случайная по seed.");
+        Assert.AreEqual(Request(state, cave).Seed, request.Seed, "Поле места постоянно: тот же seed при каждом входе.");
         Assert.AreEqual("test.battle.cave.1", request.BattleId);
         List<string> ids = request.Participants.Select(p => p.PersonId).ToList();
         CollectionAssert.DoesNotContain(ids, wounded, "Тяжелораненый не сражается.");
         CollectionAssert.DoesNotContain(ids, "ostafiy", "Свита в бой не вступает.");
         Assert.AreEqual(2, ids.Count, "Герой и один боеспособный боец.");
-        Assert.IsTrue(request.Participants.All(p => p.HasCell));
         CollectionAssert.AreEquivalent(new[] { "cave.beast.1", "cave.beast.2" }, request.Enemies.Select(e => e.InstanceId));
-        Assert.IsTrue(request.Enemies.All(e => e.HasCell && e.Count == 1));
-        CollectionAssert.Contains(request.BlockedCells.Select(c => c.Q * 100 + c.R).ToList(), 200, "Стены кадра — из разметки места.");
-        CollectionAssert.Contains(request.DifficultCells.Select(c => c.Q * 100 + c.R).ToList(), 303);
-        Assert.IsTrue(request.IgnoreFieldDisabledCells, "Отключённые гексы поля в бою на месте не действуют.");
+        Assert.IsTrue(request.Enemies.All(e => e.Count == 1));
     }
 
     [Test]
@@ -141,7 +126,7 @@ public sealed class LocalExplorationCoreTests
 
         CampaignBattleRequest request = Request(state, cave);
         Assert.AreEqual(1, request.Participants.Count);
-        Assert.IsTrue(request.Participants[0].IsHero && request.Participants[0].HasCell);
+        Assert.IsTrue(request.Participants[0].IsHero);
     }
 
     [Test]

@@ -37,6 +37,9 @@ namespace KingdomSurvival.BattleSandbox
         public const int EvasiveDefense = 2;
         // Темнота: штраф Атаки обычного дальнего удара.
         public const int DarkRangedAttackPenalty = 1;
+        // Темнота подземного места: −1 Атака любого удара и −1 дальность.
+        public const int UndergroundDarkAttackPenalty = 1;
+        public const int UndergroundDarkRangePenalty = 1;
 
         // Вооружён ли боец (не природное оружие): зверь и носитель «Природного оружия» — нет.
         public static bool IsArmed(SandboxUnitState unit) =>
@@ -52,6 +55,10 @@ namespace KingdomSurvival.BattleSandbox
 
         // Ночь или темнота на поле: дальний обычный удар −1 Атака.
         public bool IsDark { get; set; }
+        // 01.12.2026, решение пользователя: темнота подземного места (пещера,
+        // нора, шахта, погреб) — у каждого бойца −1 Атака любого удара и −1
+        // дальность (не меньше 1). «Ночная стрельба» снимает оба штрафа.
+        public bool IsUndergroundDark { get; set; }
         // Доплата урона за фланговый ближний удар (союзник нападающего напротив цели); 0 — выключено.
         public int FlankBonusDamage { get; set; }
         // С какого раунда копится боевая усталость (−1 движение в начале хода); 0 — выключено.
@@ -140,9 +147,21 @@ namespace KingdomSurvival.BattleSandbox
         // Темнота: штраф Атаки обычного дальнего удара (тег «Ночная стрельба» снимает).
         private int DarknessAttackPenalty(SandboxUnitState attacker, bool ranged, bool normalAttack)
         {
-            if (!IsDark || !ranged || !normalAttack || HasPassive(attacker, SandboxPassiveKind.IgnoreDarkness))
+            if (HasPassive(attacker, SandboxPassiveKind.IgnoreDarkness))
+                return 0;
+            if (IsUndergroundDark)
+                return SandboxCapabilityFacts.UndergroundDarkAttackPenalty;
+            if (!IsDark || !ranged || !normalAttack)
                 return 0;
             return SandboxCapabilityFacts.DarkRangedAttackPenalty;
+        }
+
+        // Темнота подземного места: дальность −1 (итог не меньше 1).
+        internal int DarknessRangePenalty(SandboxUnitState unit)
+        {
+            if (!IsUndergroundDark || unit == null || HasPassive(unit, SandboxPassiveKind.IgnoreDarkness))
+                return 0;
+            return SandboxCapabilityFacts.UndergroundDarkRangePenalty;
         }
 
         // Штраф Атаки от состояния не действует (раны, страх ночью).

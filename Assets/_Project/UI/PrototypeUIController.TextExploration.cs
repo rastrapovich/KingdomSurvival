@@ -1302,6 +1302,10 @@ public partial class PrototypeUIController
             return;
         }
         localPendingEncounter = encounter;
+        // Поле схватки задаёт автор этапа (строка таблицы ситуаций).
+        ExplorationSituationDefinition row = ExplorationService.PendingBattleRow(gameState);
+        localPendingArenaTheme = row?.ArenaTheme;
+        localPendingArenaForm = row?.ArenaForm;
         localBattleRequested = true;
     }
 

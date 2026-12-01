@@ -62,7 +62,9 @@ public sealed class LocalBattleHostPlayModeTests
         {
             BattleId = "test.local.battle",
             SourceKind = CampaignBattleSourceKind.Local,
-            BattlefieldId = "old_mine_01",
+            ArenaTheme = "mine",
+            ArenaForm = "hall",
+            Seed = 11,
             LocalLocationId = "local.old_mine",
             EncounterId = "mine.lair",
             AllowRetreat = true
@@ -98,13 +100,14 @@ public sealed class LocalBattleHostPlayModeTests
 
         Assert.AreEqual(MainScene, SceneManager.GetActiveScene().name, "Сцена не меняется.");
         SandboxBattle battle = (SandboxBattle)controller.GetType().GetField("battle", AnyInstance).GetValue(controller);
-        SandboxUnitState ally = battle.GetUnit("player:test.ally");
+        // Генерируемая арена: ID бойца — «player:<тип>:<номер в составе>».
+        SandboxUnitState ally = battle.GetUnit("player:forest_beast:2");
         Assert.IsNotNull(ally, "Союзное существо в бою, хотя его нет в отряде.");
         Assert.AreEqual(SandboxTeam.Player, ally.Team, "Тег зверя не делает существо врагом.");
         Assert.AreEqual("forest_beast", ally.TypeId);
-        Assert.AreEqual(new HexCoord(1, 3), battle.GetUnit("player:hero").Position, "Клетка из места, не край арены.");
-        Assert.AreEqual(4, battle.GetUnit("enemy:mine.beast.1").HitPoints);
-        Assert.IsFalse(battle.IsInside(new HexCoord(5, 2)), "Стена шахты — стена и в бою.");
+        Assert.IsTrue(battle.IsUndergroundDark, "Бой в шахте — в темноте.");
+        Assert.AreEqual(SandboxArenaTheme.Mine, battle.ArenaReport.Theme, "Бой места — генерируемая арена шахты.");
+        Assert.AreEqual(4, battle.Units.Single(unit => unit.Team == SandboxTeam.Enemy).HitPoints, "Раны зверя места сохранены.");
         Assert.IsNotNull(container.Q("battle-sandbox-board"), "Бой показан в контейнере основной сцены.");
 
         controller.GetType().GetMethod("RetreatFromCampaignBattle", AnyInstance).Invoke(controller, null);

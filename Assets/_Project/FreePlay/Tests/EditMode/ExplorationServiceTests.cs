@@ -507,6 +507,46 @@ public sealed class ExplorationServiceTests
         StringAssert.Contains("вариант итога 2: {gold} работает только", errors);
     }
 
+    // Повтор точки в месте: «3–3» — три отдельные точки, у каждой своя выдача;
+    // схватка не повторяется.
+    [Test]
+    public void Row_RepeatsInPlace_EachCopyGrantsItsOwn()
+    {
+        ExplorationSchemeDefinition scheme = FreePlayCampExploration.CreateScheme();
+        scheme.Id = "test.repeat";
+        scheme.SharedPoolIds = new List<string> { "pool.repeat" };
+        scheme.PoolPointsMin = 3;
+        scheme.PoolPointsMax = 3;
+        ExplorationCatalog.RegisterDefault(scheme, new List<ExplorationSituationDefinition>
+        {
+            new ExplorationSituationDefinition
+            {
+                Id = "test.coins", Title = "Монетка", LocationId = "pool.repeat", ActionLabel = "Подобрать", ResultText = "Монетка.",
+                Required = true, PlaceCountMin = 3, PlaceCountMax = 3, Effect = ExplorationEffectKind.Money, Amount = 2
+            }
+        });
+        CollectionAssert.IsEmpty(ExplorationValidator.ValidateSituations(ExplorationCatalog.SituationsInPool("pool.repeat")));
+        GameState state = AtMine(NewFreePlay());
+        ExplorationService.Enter(state, scheme, out _, true);
+        List<ExplorationStageDefinition> slots = Picked(state, scheme);
+        Assert.AreEqual(3, slots.Count, "Три копии точки в месте.");
+        int gold = state.ArmyGold;
+        foreach (ExplorationStageDefinition slot in slots)
+        {
+            OpenPathTo(state, scheme, slot);
+            Explore(state, slot);
+        }
+        Assert.AreEqual(gold + 6, state.ArmyGold, "Каждая копия даёт своё.");
+        Assert.AreEqual(1f, ExplorationService.Progress(state, scheme), 0.001f);
+
+        ExplorationSituationDefinition battle = new ExplorationSituationDefinition { Kind = ExplorationActionKind.Battle, PlaceCountMin = 2, PlaceCountMax = 4 };
+        Assert.AreEqual(1, battle.PlaceMax, "Схватка не повторяется.");
+        StringAssert.Contains("не повторяются", string.Join("\n", ExplorationValidator.ValidateSituations(new List<ExplorationSituationDefinition>
+        {
+            new ExplorationSituationDefinition { Id = "b", Title = "Бой", LocationId = "p", Kind = ExplorationActionKind.Battle, EncounterId = "e", PlaceCountMax = 3 }
+        })));
+    }
+
     // Несколько вещей: у случайной вещи пула каждая штука выбирается отдельно,
     // выдача однократная (повтор не дублирует), {item} — перечень.
     [Test]

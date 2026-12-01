@@ -428,6 +428,8 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
             if (!string.IsNullOrEmpty(row.ParentId))
                 where += " · после «" + (database.situations.Find(item => item != null && item.Id == row.ParentId)?.Title ?? "?") + "»";
             where += row.Required ? " · обязательная" : " · вес " + row.Weight;
+            if (row.PlaceMax > 1)
+                where += " · в месте ×" + (row.PlaceMin == row.PlaceMax ? row.PlaceMin.ToString() : row.PlaceMin + "–" + row.PlaceMax);
             EditorGUILayout.LabelField(where, CardText);
             EditorGUILayout.LabelField("Описание: " + Short(row.Description, 400), CardText);
             EditorGUILayout.LabelField("Действие: " + ExplorationService.ActionLabel(row), CardText);
@@ -984,6 +986,16 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
             Field(property.FindPropertyRelative("Required"), "Обязательная", "Попадает в каждую партию, где подходит по месту и условиям.");
             if (!row.Required)
                 Field(property.FindPropertyRelative("Weight"), "Вес (чаще — больше)");
+            if (row.CanRepeatInPlace)
+            {
+                DrawRangeRow("Сколько раз в месте: от / до", property.FindPropertyRelative("PlaceCountMin"), property.FindPropertyRelative("PlaceCountMax"));
+                if (row.PlaceMax > 1)
+                    EditorGUILayout.HelpBox("Если точка попала в место, она встаёт туда " + (row.PlaceMin == row.PlaceMax ? row.PlaceMin.ToString() : row.PlaceMin + "–" + row.PlaceMax) +
+                        " раз(а): каждая копия — отдельная точка на рисунке со своим итогом и находкой. Копии занимают места из общего числа точек вида.",
+                        MessageType.None);
+            }
+            else
+                EditorGUILayout.LabelField("Сколько раз в месте", "1 — схватка и сцена не повторяются");
             DrawPlaceList(property.FindPropertyRelative("PlaceIds"));
             DrawParentPopup(property.FindPropertyRelative("ParentId"), row);
 

@@ -81,6 +81,10 @@ public static class ExplorationValidator
                 errors.Add(at + "отрицательный вес.");
             if (situation.Minutes < -1)
                 errors.Add(at + "отрицательная цена.");
+            if (situation.PlaceCountMax > 0 && situation.PlaceCountMin > situation.PlaceCountMax)
+                errors.Add(at + "«сколько раз в месте» — «от» больше «до».");
+            if (!situation.CanRepeatInPlace && (situation.PlaceCountMin > 1 || situation.PlaceCountMax > 1))
+                errors.Add(at + "схватка и точка со сценой не повторяются в месте (будет одна).");
             if (string.IsNullOrWhiteSpace(situation.LocationId))
                 errors.Add(at + "не выбран пул.");
             ValidateEffect(errors, at, situation);

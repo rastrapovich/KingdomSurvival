@@ -291,6 +291,11 @@ public static class ExplorationService
             picked.Add(row);
             foreach (ExplorationSituationDefinition follower in candidates.FindAll(item => item.ParentId == row.Id))
                 AddWithFollowers(follower);
+            // Повторы точки в месте (без продолжений — они идут за первой).
+            // Бросок только при разбросе: у точек 1–1 раскладка прежняя.
+            int copies = row.PlaceMin + (row.PlaceMax > row.PlaceMin ? random.Next(row.PlaceMax - row.PlaceMin + 1) : 0);
+            for (int c = 1; c < copies && picked.Count < Math.Max(total, 1) && picked.Count < slots; c++)
+                picked.Add(row);
         }
 
         // Проверка одной точки из редактора: ровно заданные строки.
@@ -337,7 +342,9 @@ public static class ExplorationService
         for (int i = 0; i < picked.Count; i++)
         {
             string slotId = scheme.Stages[i + 1].Id;
-            slotOfRow[picked[i].Id] = slotId;
+            // Продолжения идут за первой копией точки.
+            if (!slotOfRow.ContainsKey(picked[i].Id))
+                slotOfRow[picked[i].Id] = slotId;
             string parentSlot = !string.IsNullOrEmpty(picked[i].ParentId) && slotOfRow.TryGetValue(picked[i].ParentId, out string p) ? p : string.Empty;
             nodes.Add((slotId, parentSlot));
         }
@@ -553,7 +560,7 @@ public static class ExplorationService
             return string.Empty;
         if (IsBattle(row))
             return row.VictoryText;
-        string text = PickVariant(state, EffectKey(state, scheme, row), row)?.Text;
+        string text = PickVariant(state, EffectKey(state, scheme, row, stage), row)?.Text;
         return string.IsNullOrWhiteSpace(text) ? row.ResultText : text;
     }
 
@@ -805,12 +812,12 @@ public static class ExplorationService
             SituationId = row.Id,
             Minutes = record.Completed ? Minutes(scheme, row) : Math.Max(0, row.Minutes)
         };
-        bool success = ResolveCheck(state, scheme, row, outcome);
+        bool success = ResolveCheck(state, scheme, stage, row, outcome);
         string text;
         if (success)
         {
             // Вариант итога выбирается до последствия: у него может быть своё.
-            ExplorationTextVariant variant = PickVariant(state, EffectKey(state, scheme, row), row);
+            ExplorationTextVariant variant = PickVariant(state, EffectKey(state, scheme, row, stage), row);
             ExplorationSituationDefinition effective = row.WithEffectOf(variant);
             ApplyEffect(state, scheme, stage, effective, outcome);
             text = variant?.Text;
@@ -844,10 +851,12 @@ public static class ExplorationService
     public static bool UsesCheck(ExplorationSituationDefinition row) =>
         row != null && row.HasCheck && !IsBattle(row) && string.IsNullOrEmpty(row.DialogueId);
 
-    public static NarrativeCheckSpec CheckSpec(GameState state, ExplorationSchemeDefinition scheme, ExplorationSituationDefinition row) =>
+    // Ключ проверки — по точке: у повторов строки в месте своя попытка.
+    public static NarrativeCheckSpec CheckSpec(GameState state, ExplorationSchemeDefinition scheme, ExplorationSituationDefinition row,
+        ExplorationStageDefinition stage = null) =>
         new NarrativeCheckSpec
         {
-            CheckId = RecordKeyPrefix + PlaceKey(state, scheme) + "." + row.Id + ".check",
+            CheckId = EffectKey(state, scheme, row, stage) + ".check",
             Kind = NarrativeCheckKind.ActiveDecisive,
             Quality = row.CheckQuality,
             CompetencyId = row.CheckCompetencyId ?? string.Empty,
@@ -857,13 +866,14 @@ public static class ExplorationService
     // Проверка героя той же математикой, что в диалогах (одна попытка на
     // точку: повтор, загрузка и выход её не перебрасывают). Нет проверки —
     // успех.
-    private static bool ResolveCheck(GameState state, ExplorationSchemeDefinition scheme, ExplorationSituationDefinition row, ExplorationOutcome outcome)
+    private static bool ResolveCheck(GameState state, ExplorationSchemeDefinition scheme, ExplorationStageDefinition stage,
+        ExplorationSituationDefinition row, ExplorationOutcome outcome)
     {
         if (!UsesCheck(row) || state == null)
             return true;
         if (state.Narrative == null)
             state.Narrative = new NarrativeStateData();
-        NarrativeCheckAttempt attempt = NarrativeCheckResolver.TryResolveActive(CheckSpec(state, scheme, row), Context(state), state.WorldSeed);
+        NarrativeCheckAttempt attempt = NarrativeCheckResolver.TryResolveActive(CheckSpec(state, scheme, row, stage), Context(state), state.WorldSeed);
         NarrativeCheckResult result = attempt?.Result;
         if (result == null)
             return true;
@@ -887,12 +897,23 @@ public static class ExplorationService
     public static string EffectKey(GameState state, ExplorationSchemeDefinition scheme, ExplorationSituationDefinition row) =>
         RecordKeyPrefix + PlaceKey(state, scheme) + "." + row.Id;
 
+    // Ключ конкретной точки: первая копия строки в месте — прежний ключ
+    // (старые сохранения), повторы — со своим местом схемы (своя выдача и бросок).
+    public static string EffectKey(GameState state, ExplorationSchemeDefinition scheme, ExplorationSituationDefinition row, ExplorationStageDefinition stage)
+    {
+        string key = EffectKey(state, scheme, row);
+        if (stage == null)
+            return key;
+        ExplorationStageDefinition first = StageOfRow(state, scheme, row.Id);
+        return first == null || first.Id == stage.Id ? key : key + "@" + stage.Id;
+    }
+
     private static void ApplyEffect(GameState state, ExplorationSchemeDefinition scheme, ExplorationStageDefinition stage,
         ExplorationSituationDefinition row, ExplorationOutcome outcome)
     {
         if (row == null || state == null)
             return;
-        string key = EffectKey(state, scheme, row);
+        string key = EffectKey(state, scheme, row, stage);
         NarrativeEvaluationContext context = Context(state);
         context.SceneId = key;
         switch (row.Effect)

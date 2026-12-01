@@ -259,6 +259,15 @@ public sealed class ExplorationSituationDefinition
     // Попадает в партию, только когда выполнено условие; вес — среди подходящих.
     public NarrativeConditionGroup Conditions = new NarrativeConditionGroup();
     public int Weight = 1;
+    // Сколько раз точка встаёт в одно место, если попала в него: случайно из
+    // [от; до]. Копии — отдельные точки со своим итогом и выдачей. Схватку и
+    // точку со сценой не повторять (их последствия разовые). 0 и меньше — 1.
+    public int PlaceCountMin = 1;
+    public int PlaceCountMax = 1;
+
+    public bool CanRepeatInPlace => Kind != ExplorationActionKind.Battle && string.IsNullOrEmpty(DialogueId);
+    public int PlaceMin => CanRepeatInPlace ? Math.Max(1, PlaceCountMin) : 1;
+    public int PlaceMax => CanRepeatInPlace ? Math.Max(PlaceMin, PlaceCountMax) : 1;
     public ExplorationActionKind Kind = ExplorationActionKind.Situation;
     // Что видит игрок: описание после исследования, его действие и итог.
     public string Description = string.Empty;

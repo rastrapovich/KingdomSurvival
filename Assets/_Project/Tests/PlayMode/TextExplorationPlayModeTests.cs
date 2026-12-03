@@ -114,7 +114,8 @@ public sealed class TextExplorationPlayModeTests
     }
 
     // Бой со схемы: дождаться хоста, затем отойти или победить.
-    private static IEnumerator FinishBattle(MonoBehaviour main, bool victory, string expectedEnemy = null)
+    private static IEnumerator FinishBattle(MonoBehaviour main, bool victory, string expectedUndergroundEnemy = null,
+        SandboxArenaTheme? expectedTheme = null, SandboxArenaForm? expectedForm = null)
     {
         yield return Until(() => Field(main, "textBattle") != null, 20f);
         object controller = Field(main, "textBattle");
@@ -122,12 +123,17 @@ public sealed class TextExplorationPlayModeTests
         SandboxBattle battle = null;
         yield return Until(() => (battle = (SandboxBattle)Field(controller, "battle")) != null && battle.Phase == SandboxBattlePhase.InProgress, 20f);
         Assert.IsNotNull(battle);
-        if (expectedEnemy != null)
+        if (expectedUndergroundEnemy != null)
         {
+            Assert.IsTrue(battle.IsUndergroundDark, CampaignSession.PendingBattle?.SourceId);
             SandboxUnitState[] enemies = battle.Units.Where(unit => unit.Team == SandboxTeam.Enemy).ToArray();
             Assert.IsNotEmpty(enemies);
-            Assert.That(enemies.Select(unit => unit.TypeId), Has.All.EqualTo(expectedEnemy));
+            Assert.That(enemies.Select(unit => unit.TypeId), Has.All.EqualTo(expectedUndergroundEnemy));
         }
+        if (expectedTheme.HasValue)
+            Assert.AreEqual(expectedTheme.Value, battle.ArenaReport.Theme);
+        if (expectedForm.HasValue)
+            Assert.AreEqual(expectedForm.Value, battle.ArenaReport.Form);
         if (!victory)
         {
             Invoke(controller, "RetreatFromCampaignBattle");
@@ -237,7 +243,9 @@ public sealed class TextExplorationPlayModeTests
                 Assert.IsNotNull(ui.Q<Button>("exploration-battle"), encounter.battle);
                 Invoke(main, "OnTextBattleClicked", battle.Id);
             }
-            yield return FinishBattle(main, true, encounter.enemy);
+            bool isTrappedLynx = encounter.root == "underground-047";
+            yield return FinishBattle(main, true, encounter.enemy, isTrappedLynx ? SandboxArenaTheme.Cave : null,
+                isTrappedLynx ? SandboxArenaForm.Niche : null);
             Assert.IsTrue(ExplorationService.IsStageCompleted(state, scheme, battle), encounter.battle);
         }
     }

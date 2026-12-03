@@ -106,6 +106,7 @@ namespace KingdomSurvival.BattleSandbox.Tests
                 (SandboxArenaTheme.Cave, SandboxArenaForm.Hall, 3),
                 (SandboxArenaTheme.Cave, SandboxArenaForm.Passage, 5),
                 (SandboxArenaTheme.Cave, SandboxArenaForm.Throat, 8),
+                (SandboxArenaTheme.Cave, SandboxArenaForm.Niche, 4),
                 (SandboxArenaTheme.Lair, SandboxArenaForm.Niche, 4),
                 (SandboxArenaTheme.Mine, SandboxArenaForm.Hall, 6),
                 (SandboxArenaTheme.RuinCellar, SandboxArenaForm.Throat, 2),

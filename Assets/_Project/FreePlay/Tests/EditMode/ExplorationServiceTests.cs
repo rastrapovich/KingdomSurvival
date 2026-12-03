@@ -104,6 +104,17 @@ public sealed class ExplorationServiceTests
         CollectionAssert.IsEmpty(ExplorationValidator.ValidateSituations(ExplorationCatalog.Situations, id => dialogues.FindDialogue(id) != null));
     }
 
+    [TestCase(FreePlayMineExploration.SchemeId, PlaceArena.Mine)]
+    [TestCase("place.cave", PlaceArena.Cave)]
+    [TestCase("place.burrow", PlaceArena.Lair)]
+    public void AuthoredUndergroundKinds_KeepTheirArenaTheme(string schemeId, string expectedTheme)
+    {
+        ExplorationDatabaseAsset.ApplyToCatalog();
+        ExplorationSchemeDefinition scheme = ExplorationCatalog.FindScheme(schemeId);
+        Assert.IsNotNull(scheme);
+        Assert.AreEqual(expectedTheme, PlaceArena.ResolveTheme(string.Empty, scheme, 0));
+    }
+
     [Test]
     public void AssetDatabase_SchemesAndSituations_AreValid()
     {

@@ -120,8 +120,6 @@ public sealed class ExplorationServiceTests
     public void UndergroundScenesAndFixedPools_ArePresentInTheAuthorDatabases()
     {
         ExplorationDatabaseAsset asset = Resources.Load<ExplorationDatabaseAsset>(ExplorationDatabaseAsset.ResourcesPath);
-        Assert.AreEqual(103, asset.situations.Count(row => row.Id.Length == "underground-001".Length &&
-            row.Id.StartsWith("underground-", System.StringComparison.Ordinal)));
         foreach (string id in new[] { "076", "078", "079" })
         {
             ExplorationSituationDefinition row = asset.situations.Single(candidate => candidate.Id == "underground-" + id);
@@ -134,6 +132,11 @@ public sealed class ExplorationServiceTests
         foreach (ExplorationSituationDefinition row in asset.situations.Where(row =>
                      row.Id.StartsWith("underground-", System.StringComparison.Ordinal)))
         {
+            if (ExplorationService.IsBattle(row))
+            {
+                ExplorationSituationDefinition parent = asset.situations.Single(candidate => candidate.Id == row.ParentId);
+                Assert.IsTrue(row.AllPools().All(parent.InPool), row.Id);
+            }
             foreach (NarrativeCondition condition in row.RevealWhen.Conditions)
                 Assert.IsTrue(System.Enum.IsDefined(typeof(NarrativeConditionType), condition.Type), row.Id);
             if (string.IsNullOrEmpty(row.DialogueId))

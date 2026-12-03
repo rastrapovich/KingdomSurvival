@@ -382,7 +382,7 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
         // Карточка точки: картинка и всё, что о ней известно, одним взглядом.
         private void DrawCardSummary(ExplorationSituationDefinition row)
         {
-            if (GUILayout.Button(new GUIContent("▶ Проверить в игре", "Запустить «Полигон исследования» с одной этой точкой."), GUILayout.Height(26f)))
+            if (GUILayout.Button(new GUIContent("▶ Проверить в игре", "Открыть ветку этой точки на полигоне вместе с необходимыми предшественниками и продолжениями."), GUILayout.Height(26f)))
                 PlayPointTest(row);
             Texture2D picture = database.PictureOf(row.Id);
             ExplorationPictureEntry entry = database.PictureEntry(row.Id);
@@ -794,8 +794,7 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
         private const string TestRowKey = "KingdomSurvival.ExplorationTestRow";
         private const string SandboxScenePath = "Assets/_Project/Scenes/ExplorationSandbox.unity";
 
-        // Проверка одной точки: сохранить базу, открыть сцену полигона и
-        // запустить игру — полигон сразу откроет вид места с этой точкой.
+        // Проверка ветки: сохранить базу и запустить игру в сцене полигона.
         private void PlayPointTest(ExplorationSituationDefinition row)
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode)

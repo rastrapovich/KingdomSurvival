@@ -55,13 +55,13 @@ public partial class PrototypeUIController
     {
         if (!IsExplorationSandbox)
             return false;
-        CampaignSaveStore.DirectoryOverride = Path.Combine(Application.temporaryCachePath, "exploration-sandbox-saves");
+        CampaignSaveStore.DirectoryOverride ??= Path.Combine(Application.temporaryCachePath, "exploration-sandbox-saves");
         if (CampaignSession.HasActive)
             CampaignSession.End();
         gameState = null;
         CloseMainScreen();
         ShowExplorationSandbox();
-        // Кнопка «▶ Проверить в игре» окна «Исследование места»: сразу одна точка.
+        // Кнопка «▶ Проверить в игре» окна «Исследование места»: сразу нужная ветка.
         string testRowId = PlayerPrefs.GetString(ExplorationTestRowKey, string.Empty);
         if (!string.IsNullOrEmpty(testRowId))
         {
@@ -75,8 +75,8 @@ public partial class PrototypeUIController
     public const string ExplorationTestRowKey = "KingdomSurvival.ExplorationTestRow";
     public const string ExplorationTestSchemeId = "test.single_point";
 
-    // Проверка одной точки: вид места с одной этой строкой (рисунок и поле
-    // боя — первого вида с её пулом), чистая тестовая партия, точка выбрана.
+    // Проверка ветки в чистой партии. Зависимая точка открывается по тем же
+    // условиям, что и в игре, начиная с её первой предшествующей точки.
     private void StartExplorationPointTest(string rowId)
     {
         ExplorationSituationDefinition row = ExplorationCatalog.FindSituation(rowId);
@@ -85,6 +85,19 @@ public partial class PrototypeUIController
             ShowExplorationSandbox("Точка для проверки не найдена.");
             return;
         }
+        ExplorationSituationDefinition branchRoot = row;
+        HashSet<string> route = new HashSet<string> { row.Id };
+        while (!string.IsNullOrEmpty(branchRoot.ParentId))
+        {
+            ExplorationSituationDefinition parent = ExplorationCatalog.FindSituation(branchRoot.ParentId);
+            if (parent == null || !route.Add(parent.Id))
+            {
+                ShowExplorationSandbox("У точки для проверки отсутствует предшественник или образовался цикл связей.");
+                return;
+            }
+            branchRoot = parent;
+        }
+
         ExplorationSchemeDefinition source = null;
         foreach (ExplorationSchemeDefinition scheme in ExplorationCatalog.Schemes)
         {
@@ -94,6 +107,26 @@ public partial class PrototypeUIController
                 break;
             }
         }
+        IReadOnlyList<ExplorationSituationDefinition> catalog = ExplorationCatalog.Situations;
+        List<string> branchRows = new List<string>();
+        HashSet<string> requiredItems = new HashSet<string>();
+        void AddBranch(ExplorationSituationDefinition point)
+        {
+            if (branchRows.Contains(point.Id))
+                return;
+            branchRows.Add(point.Id);
+            if (!string.IsNullOrEmpty(point.RequiredItemId))
+                requiredItems.Add(point.RequiredItemId);
+            foreach (ExplorationSituationDefinition follower in catalog)
+            {
+                if (follower == null || follower.ParentId != point.Id)
+                    continue;
+                if (route.Contains(follower.Id) || (follower.Enabled && (source == null || source.SharedPoolIds.Exists(follower.InPool))))
+                    AddBranch(follower);
+            }
+        }
+        AddBranch(branchRoot);
+
         ExplorationSchemeDefinition test = new ExplorationSchemeDefinition
         {
             Id = ExplorationTestSchemeId,
@@ -103,12 +136,12 @@ public partial class PrototypeUIController
             BackgroundResource = source?.BackgroundResource ?? string.Empty,
             ImageAspect = source?.ImageAspect ?? 1.5f,
             EntryTitle = "Вход",
-            EntryDescription = "Проверка одной точки: «" + row.Title + "».",
+            EntryDescription = "Проверка ветки: «" + row.Title + "».",
             DefaultActionMinutes = source?.DefaultActionMinutes ?? 15,
             SharedPoolIds = new List<string> { row.LocationId },
-            PoolPointsMin = 1,
-            PoolPointsMax = 1,
-            ForcedRowIds = new List<string> { row.Id }
+            PoolPointsMin = branchRows.Count,
+            PoolPointsMax = branchRows.Count,
+            ForcedRowIds = branchRows
         };
         ExplorationCatalog.RegisterDefault(test);
         sandboxSelectedSchemeId = test.Id;
@@ -122,6 +155,12 @@ public partial class PrototypeUIController
             ShowExplorationSandbox(message);
             return;
         }
+        string commanderId = gameState.GetSelectedCommander()?.Id;
+        foreach (string itemId in requiredItems)
+        {
+            if (commanderId != null && ItemCatalog.Find(itemId) != null && ItemService.FindReachable(gameState, itemId) == null)
+                ItemService.GrantOnce(gameState, "test.exploration." + itemId, itemId, commanderId);
+        }
         HideExplorationSandbox();
         EnterTextExploration(test, true);
         if (!ExplorationService.IsActive(gameState))
@@ -130,6 +169,8 @@ public partial class PrototypeUIController
             return;
         }
         ExplorationStageDefinition point = ExplorationService.StageOfRow(gameState, test, row.Id);
+        if (!ExplorationService.IsStageVisible(gameState, test, point))
+            point = ExplorationService.StageOfRow(gameState, test, branchRoot.Id);
         if (point != null && ExplorationService.Select(gameState, point.Id))
             RefreshTextExploration();
     }

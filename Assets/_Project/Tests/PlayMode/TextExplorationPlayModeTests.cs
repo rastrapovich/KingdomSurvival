@@ -114,7 +114,7 @@ public sealed class TextExplorationPlayModeTests
     }
 
     // Бой со схемы: дождаться хоста, затем отойти или победить.
-    private static IEnumerator FinishBattle(MonoBehaviour main, bool victory)
+    private static IEnumerator FinishBattle(MonoBehaviour main, bool victory, string expectedEnemy = null)
     {
         yield return Until(() => Field(main, "textBattle") != null, 20f);
         object controller = Field(main, "textBattle");
@@ -122,6 +122,12 @@ public sealed class TextExplorationPlayModeTests
         SandboxBattle battle = null;
         yield return Until(() => (battle = (SandboxBattle)Field(controller, "battle")) != null && battle.Phase == SandboxBattlePhase.InProgress, 20f);
         Assert.IsNotNull(battle);
+        if (expectedEnemy != null)
+        {
+            SandboxUnitState[] enemies = battle.Units.Where(unit => unit.Team == SandboxTeam.Enemy).ToArray();
+            Assert.IsNotEmpty(enemies);
+            Assert.That(enemies.Select(unit => unit.TypeId), Has.All.EqualTo(expectedEnemy));
+        }
         if (!victory)
         {
             Invoke(controller, "RetreatFromCampaignBattle");
@@ -149,6 +155,131 @@ public sealed class TextExplorationPlayModeTests
     }
 
     private static string StageTitle(VisualElement root) => root.Q<Label>("text-exploration-stage-title")?.text;
+
+    [UnityTest]
+    public IEnumerator PointPreview_LaunchesAllAuthoredUndergroundBattlesWithTheirEnemies()
+    {
+        const string pointKey = "KingdomSurvival.ExplorationTestRow";
+        string saveDirectory = CampaignSaveStore.DirectoryOverride;
+        PlayerPrefs.SetString(pointKey, "underground-047");
+        yield return Load("ExplorationSandbox");
+        Assert.IsFalse(PlayerPrefs.HasKey(pointKey));
+        Assert.AreEqual(saveDirectory, CampaignSaveStore.DirectoryOverride);
+        MonoBehaviour main = Main();
+        VisualElement ui = main.GetComponent<UIDocument>().rootVisualElement;
+        var battles = new[]
+        {
+            (preview: "underground-047", root: "underground-047", battle: "underground-047.battle", enemy: "lynx"),
+            (preview: "underground-050", root: "underground-050", battle: "underground-050.battle", enemy: "nitnik"),
+            (preview: "underground-051", root: "underground-051", battle: "underground-051.battle", enemy: "forest_beast"),
+            (preview: "underground-046", root: "underground-046", battle: "mine.lair", enemy: "forest_beast"),
+            (preview: "underground-046.cave", root: "underground-046", battle: "underground-046.cave", enemy: "wolf"),
+            (preview: "underground-053", root: "underground-053", battle: "underground-053.battle", enemy: "podkopen"),
+            (preview: "underground-058", root: "underground-058", battle: "underground-058.battle", enemy: "lynx"),
+            (preview: "underground-060", root: "underground-060", battle: "underground-060.battle", enemy: "tinny_polzun"),
+            (preview: "underground-150", root: "underground-150", battle: "underground-150.battle", enemy: "forest_beast"),
+        };
+        foreach (var encounter in battles)
+        {
+            if (encounter.root != "underground-047")
+            {
+                Invoke(main, "StartExplorationPointTest", encounter.preview);
+                yield return Frames(3);
+            }
+            GameState state = CampaignSession.Current;
+            ExplorationSchemeDefinition scheme = ExplorationService.ActiveScheme(state);
+            Assert.AreEqual("test.single_point", scheme?.Id, encounter.preview);
+            ExplorationStageDefinition root = ExplorationService.StageOfRow(state, scheme, encounter.root);
+            ExplorationStageDefinition battle = ExplorationService.StageOfRow(state, scheme, encounter.battle);
+            Assert.IsNotNull(root, encounter.root);
+            Assert.IsNotNull(battle, encounter.battle);
+            Assert.AreEqual(root.Id, state.LocalExploration.TextSelectedStageId, encounter.preview);
+            Assert.IsFalse(ExplorationService.IsStageVisible(state, scheme, battle), encounter.battle);
+            if (encounter.root == "underground-046")
+            {
+                string otherPlaceBattle = encounter.battle == "mine.lair" ? "underground-046.cave" : "mine.lair";
+                Assert.IsNull(ExplorationService.StageOfRow(state, scheme, otherPlaceBattle));
+            }
+
+            ExplorationSituationDefinition row = ExplorationService.RowAt(state, scheme, root);
+            if (ExplorationService.UsesCheck(row))
+                SetWorldSeedForCheck(state, scheme, row, root, false);
+            if (encounter.root == "underground-058")
+                Assert.IsNotNull(ItemService.FindReachable(state, "item.new_2"), "Вещь для полки выдаётся тестовой партии.");
+            Assert.IsNotNull(ui.Q<Button>("exploration-explore"), encounter.root);
+            Invoke(main, "OnTextExploreClicked", root.Id);
+            yield return Frames(2);
+            Invoke(main, "OnTextAttemptClicked", root.Id);
+            if (encounter.root == "underground-047")
+            {
+                yield return Choose(main, "underground.047.b3");
+                yield return Choose(main);
+            }
+            yield return Frames(3);
+            if (encounter.root == "underground-058")
+                Assert.IsNull(ItemService.FindReachable(state, "item.new_2"), "Верёвка расходуется перед схваткой.");
+
+            if (string.IsNullOrEmpty(row.FailureBattleId))
+            {
+                Assert.IsNull(CampaignSession.PendingBattle, encounter.battle);
+                Assert.IsTrue(ExplorationService.IsStageVisible(state, scheme, battle), encounter.battle);
+                Invoke(main, "OnTextNodeClicked", battle.Id);
+                Invoke(main, "OnTextExploreClicked", battle.Id);
+                yield return Frames(2);
+                Assert.IsNotNull(ui.Q<Button>("exploration-battle"), encounter.battle);
+                Invoke(main, "OnTextBattleClicked", battle.Id);
+            }
+            yield return FinishBattle(main, true, encounter.enemy);
+            Assert.IsTrue(ExplorationService.IsStageCompleted(state, scheme, battle), encounter.battle);
+        }
+    }
+
+    [UnityTest]
+    public IEnumerator PointPreview_KeepsTheSafePathsPastTheLynxAndTheNest()
+    {
+        yield return Load("ExplorationSandbox");
+        MonoBehaviour main = Main();
+        foreach (string rowId in new[] { "underground-047", "underground-051" })
+        {
+            Invoke(main, "StartExplorationPointTest", rowId);
+            yield return Frames(3);
+            GameState state = CampaignSession.Current;
+            ExplorationSchemeDefinition scheme = ExplorationService.ActiveScheme(state);
+            ExplorationStageDefinition root = ExplorationService.StageOfRow(state, scheme, rowId);
+            ExplorationSituationDefinition row = ExplorationService.RowAt(state, scheme, root);
+            if (ExplorationService.UsesCheck(row))
+                SetWorldSeedForCheck(state, scheme, row, root, true);
+            Invoke(main, "OnTextExploreClicked", root.Id);
+            yield return Frames(2);
+            Invoke(main, "OnTextAttemptClicked", root.Id);
+            if (!string.IsNullOrEmpty(row.DialogueId))
+            {
+                yield return Choose(main, "underground.047.b2");
+                yield return Choose(main);
+            }
+            yield return Frames(3);
+            Assert.IsNull(CampaignSession.PendingBattle, rowId);
+            Assert.IsFalse(ExplorationService.IsStageVisible(state, scheme, ExplorationService.StageOfRow(state, scheme, rowId + ".battle")), rowId);
+            Assert.IsTrue(ExplorationService.IsStageVisible(state, scheme, ExplorationService.StageOfRow(state, scheme, rowId + ".safe")), rowId);
+        }
+    }
+
+    private static void SetWorldSeedForCheck(GameState state, ExplorationSchemeDefinition scheme,
+        ExplorationSituationDefinition row, ExplorationStageDefinition stage, bool success)
+    {
+        NarrativeCheckSpec spec = ExplorationService.CheckSpec(state, scheme, row, stage);
+        int bonus = NarrativeCheckResolver.ComputeBreakdown(spec, ExplorationService.Context(state)).Bonus;
+        for (int seed = 0; seed < 1000; seed++)
+        {
+            NarrativeDeterministicRandom.RollTwoDice(seed, spec.CheckId, 1, out int first, out int second);
+            if ((first + second + bonus >= spec.Difficulty) == success)
+            {
+                state.WorldSeed = seed;
+                return;
+            }
+        }
+        Assert.Fail("Не нашли seed для заданного исхода проверки: " + row.Id);
+    }
 
     [UnityTest]
     public IEnumerator WaterCave_HasAnOrdinaryMapMarkerAndAWorkingSecondExit()
@@ -269,6 +400,7 @@ public sealed class TextExplorationPlayModeTests
     [UnityTest]
     public IEnumerator Sandbox_ListsPlaces_CampExplored_ResetIsClean()
     {
+        string saveDirectory = CampaignSaveStore.DirectoryOverride;
         yield return Load("ExplorationSandbox");
         MonoBehaviour main = Main();
         VisualElement root = main.GetComponent<UIDocument>().rootVisualElement;
@@ -276,7 +408,7 @@ public sealed class TextExplorationPlayModeTests
         Assert.AreEqual(DisplayStyle.Flex, root.Q("exploration-sandbox-screen").resolvedStyle.display, "Полигон показывает список мест.");
         Assert.IsNotNull(root.Q("exploration-sandbox-row-local.old_mine"));
         Assert.IsNotNull(root.Q("exploration-sandbox-row-local.abandoned_camp"));
-        StringAssert.Contains("exploration-sandbox", CampaignSaveStore.DirectoryOverride, "Полигон пишет только во временную папку.");
+        Assert.AreEqual(saveDirectory, CampaignSaveStore.DirectoryOverride, "Полигон сохраняет изоляцию тестовых сохранений.");
 
         main.GetType().GetField("sandboxSelectedSchemeId", AnyInstance).SetValue(main, "local.abandoned_camp");
         Invoke(main, "OnSandboxExploreClicked");

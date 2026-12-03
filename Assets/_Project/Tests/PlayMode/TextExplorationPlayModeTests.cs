@@ -102,7 +102,12 @@ public sealed class TextExplorationPlayModeTests
 
     private static IEnumerator Load(string scene)
     {
+#if UNITY_EDITOR
+        UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(
+            "Assets/_Project/Scenes/" + scene + ".unity", new LoadSceneParameters(LoadSceneMode.Single));
+#else
         SceneManager.LoadScene(scene);
+#endif
         for (int i = 0; i < 600 && SceneManager.GetActiveScene().name != scene; i++)
             yield return null;
         yield return Frames(20);
@@ -144,6 +149,50 @@ public sealed class TextExplorationPlayModeTests
     }
 
     private static string StageTitle(VisualElement root) => root.Q<Label>("text-exploration-stage-title")?.text;
+
+    [UnityTest]
+    public IEnumerator WaterCave_HasAnOrdinaryMapMarkerAndAWorkingSecondExit()
+    {
+        yield return Load("Prototype_Main");
+        MonoBehaviour main = Main();
+        Invoke(main, "StartNewGameFromMenu");
+        yield return Frames(10);
+        GameState campaign = CampaignSession.Current;
+        TestPeople.AdmitAll(campaign);
+        LocationData cave = campaign.Locations.Single(location => location.ExplorationKindId == "place.underground.water");
+        Assert.AreEqual("cave", cave.PlaceKind);
+        StringAssert.StartsWith("Пещера", cave.Name);
+        Assert.IsTrue(campaign.TryStartExpedition(cave.Id, new List<string>(), out string reason), reason);
+        campaign.ActiveExpedition.Phase = CommanderState.AtLocation;
+        campaign.ActiveExpedition.CurrentMapXPercent = cave.MapXPercent;
+        campaign.ActiveExpedition.CurrentMapYPercent = cave.MapYPercent;
+
+        Assert.IsTrue((bool)Invoke(main, "TryOpenLocationInteraction", cave.Id));
+        yield return Frames(5);
+        ExplorationSchemeDefinition scheme = ExplorationService.ActiveScheme(campaign);
+        Assert.AreEqual("Затопленные ходы", ExplorationService.PlaceName(campaign, scheme));
+        foreach (string id in new[] { "underground-097", "underground-101", "underground-107" })
+        {
+            ExplorationStageDefinition stage = ExplorationService.StageOfRow(campaign, scheme, id);
+            Assert.IsNotNull(stage, id);
+            Assert.IsTrue(ExplorationService.IsStageVisible(campaign, scheme, stage), id);
+            Invoke(main, "OnTextNodeClicked", stage.Id);
+            Invoke(main, "OnTextExploreClicked", stage.Id);
+            yield return Frames(2);
+            Invoke(main, "OnTextAttemptClicked", stage.Id);
+            yield return Frames(2);
+            Assert.IsTrue(ExplorationService.IsStageCompleted(campaign, scheme, stage), id);
+        }
+
+        VisualElement root = main.GetComponent<UIDocument>().rootVisualElement;
+        Assert.IsNotNull(root.Q<Button>("text-exploration-secondary-exit"));
+        ExplorationStageDefinition exit = ExplorationService.StageOfRow(campaign, scheme, "underground-107");
+        Invoke(main, "OnTextSecondaryExitClicked", exit.Id);
+        yield return Frames(5);
+        Assert.IsFalse(ExplorationService.IsActive(campaign));
+        Assert.IsTrue(campaign.FindLocation(campaign.ActiveExpedition.LocationId).IsWaypoint);
+        Assert.AreNotEqual(cave.MapXPercent, campaign.ActiveExpedition.CurrentMapXPercent);
+    }
 
     [UnityTest]
     public IEnumerator Mine_TextScreen_FullRoute()
@@ -244,9 +293,13 @@ public sealed class TextExplorationPlayModeTests
             Invoke(main, "OnTextNodeClicked", next.Id);
             Invoke(main, "OnTextExploreClicked", next.Id);
             yield return Frames(2);
-            Invoke(main, "OnTextAttemptClicked", next.Id);
-            yield return Frames(3);
-            Assert.AreEqual(ExplorationService.RowAt(campaign, scheme, next).Title, StageTitle(root), "После «Исследовать» точка подписана.");
+            ExplorationSituationDefinition row = ExplorationService.RowAt(campaign, scheme, next);
+            Assert.AreEqual(row.Title, StageTitle(root), "После «Исследовать» точка подписана.");
+            if (string.IsNullOrEmpty(row.DialogueId))
+            {
+                Invoke(main, "OnTextAttemptClicked", next.Id);
+                yield return Frames(3);
+            }
         }
         string explored = Percent(campaign, scheme.Id);
         Assert.AreNotEqual("0%", explored);

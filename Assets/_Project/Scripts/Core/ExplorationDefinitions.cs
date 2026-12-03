@@ -51,13 +51,22 @@ public enum ExplorationEffectKind
     // Случайная вещь из отмеченных в Базе предметов для пула (EffectParam —
     // ID пула; пусто — первый пул вида). В итоге {item} — название вещи;
     // подходящей вещи нет — пустой осмотр.
-    RandomItem = 7
+    RandomItem = 7,
+    PlaceFlag = 8
 }
 
 public enum ExplorationRepeatPolicy
 {
     OncePerLocation = 0,
     OncePerStage = 1
+}
+
+public enum ExplorationParentOutcome
+{
+    Explored,
+    Completed,
+    Succeeded,
+    Failed
 }
 
 // Противник схватки точки: существо из Базы существ, уровень и сколько их
@@ -181,6 +190,7 @@ public sealed class ExplorationSchemeDefinition
     // ID вида (ключ состояния вместе с местом карты).
     public string Id = string.Empty;
     public string DisplayName = string.Empty;
+    public string InteriorName = string.Empty;
     // Режим кампании; пусто — во всех.
     public string ModeId = string.Empty;
     // Места глобальной карты, у входа в которые открывается этот вид.
@@ -211,6 +221,9 @@ public sealed class ExplorationSchemeDefinition
     // 01.12.2026: тема поля боя схваток вида по умолчанию (PlaceArena); пусто —
     // обычная арена по местности (лагерь, стоянка, двор).
     public string ArenaTheme = string.Empty;
+    // Устье отдельного выхода: смещение от входа в ширинах клетки и шагах ряда.
+    public float SecondaryExitColumns;
+    public float SecondaryExitRows;
     // Пул названий: конкретное место вида получает случайное название
     // (устойчиво для партии и места); пусто — название вида.
     public List<string> NamePool = new List<string>();
@@ -266,6 +279,9 @@ public sealed class ExplorationSituationDefinition
     public List<string> PlaceIds = new List<string>();
     // Идёт за точкой с этой строкой (видна после неё); пусто — где выпадет.
     public string ParentId = string.Empty;
+    public ExplorationParentOutcome ParentOutcome;
+    public bool AtEntrance;
+    public bool AfterReturn;
     // Видна, только когда выполнено условие (например, после победы).
     public NarrativeConditionGroup RevealWhen = new NarrativeConditionGroup();
     // Попадает в партию, только когда выполнено условие; вес — среди подходящих.
@@ -294,6 +310,8 @@ public sealed class ExplorationSituationDefinition
     public string CheckCompetencyId = string.Empty;
     public int CheckDifficulty = NarrativeDifficulty.Ordinary;
     public string FailureText = string.Empty;
+    // Провал сразу запускает указанную дочернюю схватку.
+    public string FailureBattleId = string.Empty;
     // Последствие при провале проверки (по галочке OwnEffect; поля — как у
     // точки; деньги могут быть и с минусом). Текст провала — FailureText.
     public ExplorationTextVariant FailureResult = new ExplorationTextVariant();
@@ -310,6 +328,11 @@ public sealed class ExplorationSituationDefinition
     // решает — попробовать (ActionLabel, проверка) или пойти дальше.
     public string SkipLabel = "Пойти дальше";
     public string SkipText = string.Empty;
+    // Снаряжение проверяется при выборе действия; расходуется одна вещь из похода.
+    public string RequiredItemId = string.Empty;
+    public bool SpendRequiredItem;
+    public bool DawnOnly;
+    public bool OpensSecondaryExit;
     // Сцена Базы диалогов вместо текста рассказчика; итог — после неё.
     public string DialogueId = string.Empty;
     // -1 — цена вида.

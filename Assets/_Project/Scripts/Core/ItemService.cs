@@ -384,6 +384,11 @@ public static class ItemService
         return GetPresentItemIds(state).Contains(itemId);
     }
 
+    public static ItemInstanceData FindReachable(GameState state, string itemId)
+    {
+        return state?.Inventory?.Items?.Find(item => item != null && item.ItemId == itemId && IsReachable(state, item));
+    }
+
     public static bool CanUseSlotItem(GameState state, string personId, ItemDefinition definition, out string reason)
     {
         reason = string.Empty;

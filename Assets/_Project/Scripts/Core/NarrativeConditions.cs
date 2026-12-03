@@ -35,7 +35,10 @@ public enum NarrativeConditionType
     // Эта ветка намеренно хранится стабильным EffectExecutionId, без второго
     // дублирующего флага. Добавлено строго в конец enum, чтобы не сдвинуть
     // числовые значения существующих условий в Dialogue Database.
-    EffectApplied
+    EffectApplied,
+    InventoryItemPresent,
+    ArmyGoldAtLeast,
+    ExplorationFlagSet
 }
 
 [Serializable]
@@ -101,6 +104,13 @@ public sealed class NarrativeCondition
                 return context.PartySize <= IntParam;
             case NarrativeConditionType.EffectApplied:
                 return context.State.HasEffectApplied(StringParam);
+            case NarrativeConditionType.InventoryItemPresent:
+                return ItemService.FindReachable(context.GameState, StringParam) != null;
+            case NarrativeConditionType.ArmyGoldAtLeast:
+                return context.GameState != null && context.GameState.ArmyGold >= IntParam;
+            case NarrativeConditionType.ExplorationFlagSet:
+                return ExplorationService.IsActive(context.GameState) &&
+                       context.State.HasFlag(ExplorationService.PlaceKey(context.GameState, ExplorationService.ActiveScheme(context.GameState)) + ":" + StringParam);
             default:
                 throw new ArgumentOutOfRangeException(nameof(Type), Type, null);
         }

@@ -117,6 +117,113 @@ public sealed class ExplorationServiceTests
     }
 
     [Test]
+    public void UndergroundScenesAndFixedPools_ArePresentInTheAuthorDatabases()
+    {
+        ExplorationDatabaseAsset asset = Resources.Load<ExplorationDatabaseAsset>(ExplorationDatabaseAsset.ResourcesPath);
+        Assert.AreEqual(103, asset.situations.Count(row => row.Id.Length == "underground-001".Length &&
+            row.Id.StartsWith("underground-", System.StringComparison.Ordinal)));
+        foreach (string id in new[] { "076", "078", "079" })
+        {
+            ExplorationSituationDefinition row = asset.situations.Single(candidate => candidate.Id == "underground-" + id);
+            Assert.AreEqual(1, row.AllPools().Count);
+            Assert.IsTrue(row.Required);
+            Assert.AreEqual(id == "076" ? "pool.underground.trader" : "pool.underground.water", row.LocationId);
+        }
+
+        List<string> issues = new List<string>();
+        foreach (ExplorationSituationDefinition row in asset.situations.Where(row =>
+                     row.Id.StartsWith("underground-", System.StringComparison.Ordinal)))
+        {
+            foreach (NarrativeCondition condition in row.RevealWhen.Conditions)
+                Assert.IsTrue(System.Enum.IsDefined(typeof(NarrativeConditionType), condition.Type), row.Id);
+            if (string.IsNullOrEmpty(row.DialogueId))
+                continue;
+            dialogues.CollectValidationIssuesForDialogue(row.DialogueId, issues);
+            foreach (DialogueNodeData node in dialogues.FindDialogue(row.DialogueId).Nodes)
+                foreach (DialogueChoiceData choice in node.Choices)
+                    foreach (NarrativeCondition condition in choice.Conditions.Conditions)
+                        Assert.IsTrue(System.Enum.IsDefined(typeof(NarrativeConditionType), condition.Type), row.DialogueId);
+        }
+        CollectionAssert.IsEmpty(issues);
+    }
+
+    [Test]
+    public void RopeIsSpentOnceAndAChangedBranchWaitsForReturn()
+    {
+        ExplorationSchemeDefinition scheme = FreePlayCampExploration.CreateScheme();
+        scheme.Id = "test.rope-return";
+        scheme.SharedPoolIds = new List<string> { "pool.rope-return" };
+        scheme.ForcedRowIds = new List<string> { "test.rope", "test.return" };
+        ExplorationCatalog.RegisterDefault(scheme, new[]
+        {
+            new ExplorationSituationDefinition
+            {
+                Id = "test.rope", Title = "Крюк", LocationId = "pool.rope-return",
+                RequiredItemId = ItemCatalog.RopeWithHooks, SpendRequiredItem = true
+            },
+            new ExplorationSituationDefinition
+            {
+                Id = "test.return", Title = "Дальний уступ", LocationId = "pool.rope-return",
+                ParentId = "test.rope", ParentOutcome = ExplorationParentOutcome.Completed, AfterReturn = true
+            }
+        });
+        GameState state = AtMine(NewFreePlay());
+        Assert.IsTrue(ExplorationService.Enter(state, scheme, out string reason, true), reason);
+        ExplorationStageDefinition rope = StageOf(state, scheme, "test.rope");
+        ExplorationStageDefinition next = StageOf(state, scheme, "test.return");
+        Assert.IsTrue(ExplorationService.Explore(state, rope.Id, out _, out reason), reason);
+        Assert.IsFalse(ExplorationService.Attempt(state, rope.Id, out _, out _));
+        string hero = state.GetSelectedCommander().Id;
+        ItemService.GrantOnce(state, "fixture.rope.1", ItemCatalog.RopeWithHooks, hero);
+        ItemService.GrantOnce(state, "fixture.rope.2", ItemCatalog.RopeWithHooks, hero);
+        Assert.IsTrue(ExplorationService.Attempt(state, rope.Id, out _, out reason), reason);
+        Assert.IsNotNull(ExplorationService.CompletePending(state));
+        Assert.IsNull(ExplorationService.CompletePending(state));
+        Assert.AreEqual(1, ItemService.OwnedBy(state, hero).Count(item => item.ItemId == ItemCatalog.RopeWithHooks));
+        Assert.IsFalse(ExplorationService.IsStageVisible(state, scheme, next));
+
+        state = Reload(state);
+        Assert.IsFalse(ExplorationService.IsStageVisible(state, scheme, next), "Загрузка внутри не считается новым визитом.");
+        ExplorationService.Exit(state);
+        Assert.IsTrue(ExplorationService.Enter(state, scheme, out reason, true), reason);
+        Assert.IsTrue(ExplorationService.IsStageVisible(state, scheme, next));
+        Assert.AreEqual(1, ItemService.OwnedBy(state, hero).Count(item => item.ItemId == ItemCatalog.RopeWithHooks));
+    }
+
+    [Test]
+    public void NestFailureQueuesItsBattleAndOnlyVictoryOpensTheDeepBranch()
+    {
+        ExplorationDatabaseAsset asset = Resources.Load<ExplorationDatabaseAsset>(ExplorationDatabaseAsset.ResourcesPath);
+        ExplorationSchemeDefinition scheme = FreePlayCampExploration.CreateScheme();
+        scheme.Id = "test.nest";
+        scheme.SharedPoolIds = new List<string> { "pool.mine" };
+        scheme.ForcedRowIds = new List<string> { "underground-051", "underground-051.battle", "underground-051.after", "underground-051.safe" };
+        List<ExplorationSituationDefinition> rows = asset.situations.FindAll(row => scheme.ForcedRowIds.Contains(row.Id))
+            .Select(row => JsonUtility.FromJson<ExplorationSituationDefinition>(JsonUtility.ToJson(row))).ToList();
+        ExplorationSituationDefinition testRow = rows.Single(row => row.Id == "underground-051");
+        testRow.CheckCompetencyId = string.Empty;
+        testRow.CheckDifficulty = NarrativeDifficulty.Legendary;
+        ExplorationCatalog.SetOverrides(new[] { scheme }, rows);
+        GameState state = AtMine(NewFreePlay());
+        Assert.IsTrue(ExplorationService.Enter(state, scheme, out string reason, true), reason);
+        ExplorationStageDefinition nest = StageOf(state, scheme, testRow.Id);
+        ExplorationStageDefinition deeper = StageOf(state, scheme, "underground-051.after");
+        ExplorationOutcome outcome = Explore(state, nest);
+        Assert.IsTrue(outcome.CheckFailed);
+        Assert.IsFalse(ExplorationService.IsStageVisible(state, scheme, StageOf(state, scheme, "underground-051.safe")));
+        Assert.IsFalse(ExplorationService.IsStageVisible(state, scheme, deeper));
+        Assert.AreEqual(StageOf(state, scheme, "underground-051.battle").Id, outcome.ForcedBattleStageId);
+        Assert.IsTrue(ExplorationService.BeginBattle(state, outcome.ForcedBattleStageId, out _, out reason), reason);
+        CampaignBattleRequest battle = ExplorationService.BuildBattleRequest(state);
+        Assert.AreEqual("forest_beast", battle.Enemies.Single().UnitTypeId);
+        ExplorationService.ApplyBattleOutcome(state, new CampaignBattleResult { Outcome = CampaignBattleOutcome.Retreat });
+        Assert.IsFalse(ExplorationService.IsStageVisible(state, scheme, deeper));
+        Assert.IsTrue(ExplorationService.BeginBattle(state, outcome.ForcedBattleStageId, out _, out reason), reason);
+        ExplorationService.ApplyBattleOutcome(state, new CampaignBattleResult { Outcome = CampaignBattleOutcome.Victory });
+        Assert.IsTrue(ExplorationService.IsStageVisible(state, scheme, deeper));
+    }
+
+    [Test]
     public void Mine_IsPlaceKind_AssignedToMapPlace_CampOnlyInSandbox()
     {
         GameState state = NewFreePlay();

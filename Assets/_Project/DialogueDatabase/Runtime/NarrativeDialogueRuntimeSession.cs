@@ -221,9 +221,10 @@ namespace KingdomSurvival.DialogueDatabase
 
             if (choice.IsActiveCheck)
             {
+                NarrativeCheckSpec check = choice.Check.ForPlace(context.GameState);
                 NarrativeCheckAttempt attempt = forcedOutcome == NarrativeCheckForcedOutcome.None
-                    ? NarrativeCheckResolver.TryResolveActive(choice.Check, context, worldSeed)
-                    : NarrativeCheckResolver.TryResolveActiveForPreview(choice.Check, context, worldSeed, forcedOutcome);
+                    ? NarrativeCheckResolver.TryResolveActive(check, context, worldSeed)
+                    : NarrativeCheckResolver.TryResolveActiveForPreview(check, context, worldSeed, forcedOutcome);
 
                 if (attempt.Outcome == NarrativeCheckAttemptOutcome.Blocked)
                     throw new InvalidOperationException(attempt.BlockReason ?? "Проверка сейчас недоступна.");
@@ -233,7 +234,7 @@ namespace KingdomSurvival.DialogueDatabase
                 string targetNodeId = success ? choice.SuccessNodeId : choice.FailureNodeId;
                 // Активная проверка использует тот же presentation-компонент,
                 // что и пассивная (§12): и успех, и провал видны игроку.
-                NarrativeCheckPresentationData presentation = NarrativeCheckPresentationBuilder.Build(choice.Check, attempt.Result);
+                NarrativeCheckPresentationData presentation = NarrativeCheckPresentationBuilder.Build(check, attempt.Result);
                 return TransitionTo(targetNodeId, attempt.Result, presentation);
             }
 
@@ -292,8 +293,9 @@ namespace KingdomSurvival.DialogueDatabase
 
                 if (choice.IsActiveCheck)
                 {
+                    NarrativeCheckSpec check = choice.Check.ForPlace(context.GameState);
                     NarrativeCheckAttemptOutcome peek = NarrativeCheckResolver.PeekAvailability(
-                        choice.Check, context.State, out _, out string blockReason);
+                        check, context.State, out _, out string blockReason);
 
                     if (peek == NarrativeCheckAttemptOutcome.Blocked)
                     {
@@ -301,7 +303,7 @@ namespace KingdomSurvival.DialogueDatabase
                         continue;
                     }
 
-                    double probability = NarrativeCheckResolver.GetActiveSuccessProbability(choice.Check, context);
+                    double probability = NarrativeCheckResolver.GetActiveSuccessProbability(check, context);
                     available.Add(new NarrativeDialogueChoiceView
                     {
                         ChoiceId = choiceId,
@@ -309,7 +311,7 @@ namespace KingdomSurvival.DialogueDatabase
                         Kind = choice.Kind,
                         IsAvailable = true,
                         SuccessProbability = probability,
-                        MechanicalSummary = BuildMechanicalSummary(choice.Check, probability, choice.Kind)
+                        MechanicalSummary = BuildMechanicalSummary(check, probability, choice.Kind)
                     });
                     continue;
                 }

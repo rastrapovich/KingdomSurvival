@@ -41,6 +41,7 @@ public sealed class LocalLocationStateData
     public List<ExplorationRecordData> ExplorationRecords = new List<ExplorationRecordData>();
     // Точки и раскладка этой партии уже выбраны (выбор не перебрасывается).
     public bool ExplorationPoolGenerated;
+    public int ExplorationVisits;
 }
 
 // Запись текстового исследования. ActionId пуст — запись этапа (завершён,
@@ -66,6 +67,8 @@ public sealed class ExplorationRecordData
     public string ResultText = string.Empty;
     // Строка проверки героя (что проверяли, кости, итог) для окна рассказчика.
     public string CheckText = string.Empty;
+    public bool CheckFailed;
+    public int CompletedOnVisit;
     // Игрок не стал пробовать («Пойти дальше»).
     public bool Skipped;
     // Сделан первый шаг «Осмотреть».

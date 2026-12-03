@@ -1332,6 +1332,9 @@ namespace KingdomSurvival.DialogueDatabase.Editor
                 case NarrativeConditionType.PartySizeAtLeast: return "Размер отряда не меньше";
                 case NarrativeConditionType.PartySizeAtMost: return "Размер отряда не больше";
                 case NarrativeConditionType.EffectApplied: return "Эффект уже применён";
+                case NarrativeConditionType.InventoryItemPresent: return "Вещь в походном инвентаре";
+                case NarrativeConditionType.ArmyGoldAtLeast: return "Серебра в походе не меньше";
+                case NarrativeConditionType.ExplorationFlagSet: return "Есть отметка этого места";
                 default: return type.ToString();
             }
         }
@@ -1457,7 +1460,16 @@ namespace KingdomSurvival.DialogueDatabase.Editor
                     break;
 
                 case NarrativeConditionType.ItemPresent:
+                case NarrativeConditionType.InventoryItemPresent:
                     DrawLongIdField(stringParam, "Предмет (ID)");
+                    break;
+
+                case NarrativeConditionType.ArmyGoldAtLeast:
+                    EditorGUILayout.PropertyField(intParam, new GUIContent("Минимум серебра"));
+                    break;
+
+                case NarrativeConditionType.ExplorationFlagSet:
+                    DrawLongIdField(stringParam, "Отметка места (ID)");
                     break;
 
                 case NarrativeConditionType.CheckSucceeded:
@@ -1627,6 +1639,9 @@ namespace KingdomSurvival.DialogueDatabase.Editor
                 case NarrativeEffectType.GrantCompetencyPractice: return "Практика компетенции героя";
                 case NarrativeEffectType.TeachCompetency: return "Наставник: поднять потолок компетенции";
                 case NarrativeEffectType.ChangeArmyGold: return "Изменить золото похода";
+                case NarrativeEffectType.GrantInventoryItem: return "Выдать вещь в походный инвентарь";
+                case NarrativeEffectType.SpendInventoryItem: return "Забрать одну вещь из походного инвентаря";
+                case NarrativeEffectType.SetExplorationFlag: return "Отметить событие в этом месте";
                 default: return type.ToString();
             }
         }
@@ -1665,6 +1680,8 @@ namespace KingdomSurvival.DialogueDatabase.Editor
                     return "ID особенности";
                 case NarrativeEffectType.GrantItem:
                 case NarrativeEffectType.RemoveItem:
+                case NarrativeEffectType.GrantInventoryItem:
+                case NarrativeEffectType.SpendInventoryItem:
                     return "ID предмета";
                 case NarrativeEffectType.GrantCompetencyPractice:
                 case NarrativeEffectType.TeachCompetency:
@@ -1725,7 +1742,10 @@ namespace KingdomSurvival.DialogueDatabase.Editor
             EditorGUILayout.EndHorizontal();
 
             if (showProduction)
+            {
                 DrawLongIdField(effect.FindPropertyRelative("EffectExecutionId"), "ID применения (уникальный)");
+                EditorGUILayout.PropertyField(effect.FindPropertyRelative("OncePerExplorationPlace"), new GUIContent("Один раз в каждом месте"));
+            }
             DrawEffectTypePopup(type);
             kind = (NarrativeEffectType)type.enumValueIndex;
             DrawLongIdField(stringParam, EffectStringParamLabel(kind));

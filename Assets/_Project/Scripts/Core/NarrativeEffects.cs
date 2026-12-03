@@ -48,7 +48,10 @@ public enum NarrativeEffectType
 
     // 12Т: изменить деньги похода (ArmyGold) на IntParam — находка в тайнике,
     // награда за поручение. Не ниже нуля.
-    ChangeArmyGold
+    ChangeArmyGold,
+    GrantInventoryItem,
+    SpendInventoryItem,
+    SetExplorationFlag
 }
 
 [Serializable]
@@ -66,6 +69,7 @@ public sealed class NarrativeEffect
 
     // Используется только ChangeRelation (дельта отношения).
     public int IntParam;
+    public bool OncePerExplorationPlace;
 
     public void Apply(NarrativeEvaluationContext context)
     {
@@ -74,7 +78,13 @@ public sealed class NarrativeEffect
         if (string.IsNullOrWhiteSpace(EffectExecutionId))
             throw new InvalidOperationException("Narrative effect must have a stable EffectExecutionId.");
 
-        if (context.State.HasEffectApplied(EffectExecutionId))
+        GameState game = context.GameState;
+        bool exploring = ExplorationService.IsActive(game);
+        string placeKey = exploring && (OncePerExplorationPlace || Type == NarrativeEffectType.SetExplorationFlag)
+            ? ExplorationService.PlaceKey(game, ExplorationService.ActiveScheme(game)) + ":"
+            : string.Empty;
+        string executionKey = OncePerExplorationPlace ? placeKey + EffectExecutionId : EffectExecutionId;
+        if (context.State.HasEffectApplied(executionKey))
             return;
 
         // Бриф исправлений п. 9: сколько фактически выдано — для уведомления
@@ -125,6 +135,20 @@ public sealed class NarrativeEffect
             case NarrativeEffectType.RemoveItem:
                 context.State.RemoveItem(StringParam);
                 break;
+            case NarrativeEffectType.GrantInventoryItem:
+                if (game != null && ItemCatalog.Find(StringParam) != null &&
+                    ItemService.GrantOnce(game, executionKey, StringParam, game.GetSelectedCommander()?.Id) != null)
+                    RewardFeed.Add(game, "Получено: " + ItemCatalog.Find(StringParam).Name + ".", context.SceneId);
+                break;
+            case NarrativeEffectType.SpendInventoryItem:
+                if (!ItemService.Detach(game, ItemService.FindReachable(game, StringParam)))
+                    return;
+                break;
+            case NarrativeEffectType.SetExplorationFlag:
+                if (!exploring)
+                    return;
+                context.State.SetFlag(placeKey + StringParam);
+                break;
             case NarrativeEffectType.RemovedChangeFood:
                 break;
             case NarrativeEffectType.ChangeSupplies:
@@ -168,7 +192,7 @@ public sealed class NarrativeEffect
                 throw new ArgumentOutOfRangeException(nameof(Type), Type, null);
         }
 
-        context.State.MarkEffectApplied(EffectExecutionId);
+        context.State.MarkEffectApplied(executionKey);
         RewardFeed.OnEffectApplied(context, this, actualAmount);
     }
 }

@@ -28,6 +28,7 @@ public sealed class ExplorationOutcome
     // Проверка героя: строка для окна и её исход.
     public string CheckText = string.Empty;
     public bool CheckFailed;
+    public string ForcedBattleStageId = string.Empty;
     public List<string> Reports = new List<string>();
 }
 
@@ -84,6 +85,8 @@ public static class ExplorationService
     {
         if (scheme == null)
             return string.Empty;
+        if (!string.IsNullOrEmpty(scheme.InteriorName))
+            return scheme.InteriorName;
         // Место глобальной карты — то же название, что на карте.
         LocationData location = state?.FindLocation(PlaceIdFor(state, scheme));
         if (location != null && !string.IsNullOrWhiteSpace(location.Name))
@@ -138,7 +141,9 @@ public static class ExplorationService
         data.TextPlaceId = EntrancePlace(state, scheme, sandbox);
         data.TextSelectedStageId = scheme.EntryStageId;
         ClearPending(data);
-        LocalExplorationService.GetOrCreate(state, PlaceKey(state, scheme)).Visited = true;
+        LocalLocationStateData location = LocalExplorationService.GetOrCreate(state, PlaceKey(state, scheme));
+        location.Visited = true;
+        location.ExplorationVisits++;
         EnsurePlace(state, scheme);
         return true;
     }
@@ -160,6 +165,47 @@ public static class ExplorationService
         data.TextPlaceId = string.Empty;
         data.TextSelectedStageId = string.Empty;
         ClearPending(data);
+    }
+
+    public static bool CanUseSecondaryExit(GameState state, string stageId) =>
+        TryGetSecondaryExit(state, stageId, out _, out _);
+
+    private static bool TryGetSecondaryExit(GameState state, string stageId, out float x, out float y)
+    {
+        x = y = 0f;
+        if (!IsActive(state) || !state.HasActiveExpedition || HasPending(state))
+            return false;
+        ExplorationSchemeDefinition scheme = ActiveScheme(state);
+        ExplorationStageDefinition stage = scheme?.FindStage(stageId);
+        if (stage == null || RowAt(state, scheme, stage)?.OpensSecondaryExit != true ||
+            !IsStageCompleted(state, scheme, stage) || (scheme.SecondaryExitColumns == 0f && scheme.SecondaryExitRows == 0f))
+            return false;
+        LocationData entrance = state.FindLocation(PlaceIdFor(state, scheme));
+        if (entrance == null)
+            return false;
+
+        WorldMapHexGrid grid = WorldMapNavigation.Grid;
+        x = grid.PixelToPercentX(grid.PercentToPixelX(entrance.MapXPercent) + scheme.SecondaryExitColumns * grid.HexWidth);
+        y = grid.PixelToPercentY(grid.PercentToPixelY(entrance.MapYPercent) + scheme.SecondaryExitRows * grid.RowStep);
+        return x > 0f && x < 100f && y > 0f && y < 100f && WorldMapNavigation.IsTraversableAtPercent(x, y);
+    }
+
+    public static bool ExitThroughSecondaryPassage(GameState state, string stageId)
+    {
+        if (!TryGetSecondaryExit(state, stageId, out float x, out float y))
+            return false;
+
+        ExpeditionData expedition = state.ActiveExpedition;
+        expedition.CurrentMapXPercent = expedition.TargetMapXPercent = x;
+        expedition.CurrentMapYPercent = expedition.TargetMapYPercent = y;
+        expedition.Route = new List<MapPointData> { new MapPointData(x, y) };
+        expedition.LastTravelPoints.Clear();
+        expedition.RouteIndex = expedition.RemainingRouteCells = expedition.RouteLengthCells = 0;
+        expedition.RouteDelayHoursRemaining = 0.0;
+        expedition.HasInterruptedRoute = false;
+        state.StopShortOfOrderTarget();
+        Exit(state);
+        return true;
     }
 
     // После загрузки или возврата: места больше нет — отряд у входа; сцена,
@@ -345,7 +391,9 @@ public static class ExplorationService
             // Продолжения идут за первой копией точки.
             if (!slotOfRow.ContainsKey(picked[i].Id))
                 slotOfRow[picked[i].Id] = slotId;
-            string parentSlot = !string.IsNullOrEmpty(picked[i].ParentId) && slotOfRow.TryGetValue(picked[i].ParentId, out string p) ? p : string.Empty;
+            string parentSlot = !string.IsNullOrEmpty(picked[i].ParentId) && slotOfRow.TryGetValue(picked[i].ParentId, out string p)
+                ? p
+                : picked[i].AtEntrance ? scheme.EntryStageId : string.Empty;
             nodes.Add((slotId, parentSlot));
         }
         List<ExplorationLayoutPoint> layout = ExplorationLayout.Generate(unchecked((int)SettlementService.StableHash(seed + ":layout")),
@@ -463,7 +511,20 @@ public static class ExplorationService
         if (row != null && !Check(state, row.RevealWhen))
             return false;
         ExplorationStageDefinition parent = ParentOf(state, scheme, stage);
-        return parent != null && IsExplored(state, scheme, parent);
+        if (parent == null || !IsExplored(state, scheme, parent))
+            return false;
+        ExplorationRecordData parentRecord = FindRecord(state, scheme, parent.Id);
+        if (row?.AfterReturn == true && (parentRecord == null || !parentRecord.Completed ||
+            parentRecord.CompletedOnVisit >= LocalExplorationService.GetOrCreate(state, PlaceKey(state, scheme)).ExplorationVisits))
+            return false;
+        if (row == null || row.ParentOutcome == ExplorationParentOutcome.Explored)
+            return true;
+        if (!IsStageCompleted(state, scheme, parent))
+            return false;
+        if (row.ParentOutcome == ExplorationParentOutcome.Completed)
+            return true;
+        bool failed = parentRecord?.CheckFailed ?? false;
+        return row.ParentOutcome == ExplorationParentOutcome.Failed ? failed : !failed;
     }
 
     public static bool IsBattle(ExplorationSituationDefinition row) => row != null && row.Kind == ExplorationActionKind.Battle;
@@ -693,6 +754,20 @@ public static class ExplorationService
         return row != null && !IsBattle(row) && IsExplored(state, scheme, stage) && !IsStageCompleted(state, scheme, stage);
     }
 
+    public static string ActionBlockedReason(GameState state, ExplorationSituationDefinition row)
+    {
+        if (row == null || state == null)
+            return string.Empty;
+        if (!string.IsNullOrEmpty(row.RequiredItemId) && ItemService.FindReachable(state, row.RequiredItemId) == null)
+        {
+            string itemName = ItemCatalog.Current.Find(row.RequiredItemId)?.Name ?? row.RequiredItemId;
+            return "В походе нужно снаряжение: " + itemName + ".";
+        }
+        if (row.DawnOnly && DayNightCycle.GetPhase(ContinuousSimulationSystem.GetClock(state).HourOfDay) != DayPhase.Dawn)
+            return "Вернитесь на рассвете.";
+        return string.Empty;
+    }
+
     // Первый шаг «Осмотреть» ещё не сделан.
     public static bool CanInspect(GameState state, ExplorationSchemeDefinition scheme, ExplorationStageDefinition stage)
     {
@@ -737,6 +812,9 @@ public static class ExplorationService
             return false;
         }
         ExplorationSituationDefinition row = RowAt(state, scheme, stage);
+        reason = ActionBlockedReason(state, row);
+        if (!string.IsNullOrEmpty(reason))
+            return false;
         int minutes = DisplayedMinutes(state, scheme, stage);
         state.LocalExploration.TextSelectedStageId = stage.Id;
         state.LocalExploration.TextPendingStageId = stage.Id;
@@ -799,6 +877,8 @@ public static class ExplorationService
             return null;
 
         ExplorationRecordData record = Record(state, scheme, stage.Id);
+        if (row.SpendRequiredItem && !ItemService.Detach(state, ItemService.FindReachable(state, row.RequiredItemId)))
+            return null;
         bool wasCompleted = record.Completed;
         ExplorationOutcome outcome = new ExplorationOutcome
         {
@@ -852,10 +932,21 @@ public static class ExplorationService
         record.Explored = true;
         record.Count++;
         record.Completed = true;
+        record.CompletedOnVisit = LocalExplorationService.GetOrCreate(state, PlaceKey(state, scheme)).ExplorationVisits;
         record.Skipped = false;
         record.ResultText = outcome.ResultText;
         record.CheckText = outcome.CheckText;
+        record.CheckFailed = outcome.CheckFailed;
         outcome.StageCompletedNow = !wasCompleted;
+        if (outcome.CheckFailed && !string.IsNullOrEmpty(row.FailureBattleId))
+        {
+            ExplorationStageDefinition battle = StageOfRow(state, scheme, row.FailureBattleId);
+            if (battle != null && IsBattle(RowAt(state, scheme, battle)) && IsStageVisible(state, scheme, battle))
+            {
+                Record(state, scheme, battle.Id).Explored = true;
+                outcome.ForcedBattleStageId = battle.Id;
+            }
+        }
         return outcome;
     }
 
@@ -958,6 +1049,9 @@ public static class ExplorationService
                 break;
             case ExplorationEffectKind.Flag:
                 new NarrativeEffect { EffectExecutionId = key, Type = NarrativeEffectType.SetFlag, StringParam = row.EffectParam }.Apply(context);
+                break;
+            case ExplorationEffectKind.PlaceFlag:
+                new NarrativeEffect { EffectExecutionId = key, Type = NarrativeEffectType.SetExplorationFlag, StringParam = row.EffectParam }.Apply(context);
                 break;
             case ExplorationEffectKind.RevealStage:
             {
@@ -1295,6 +1389,7 @@ public static class ExplorationService
         if (victory && !record.Completed)
         {
             record.Completed = true;
+            record.CompletedOnVisit = LocalExplorationService.GetOrCreate(state, PlaceKey(state, scheme)).ExplorationVisits;
             outcome.StageCompletedNow = true;
         }
         data.TextSelectedStageId = stage.Id;

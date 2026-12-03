@@ -186,6 +186,16 @@ public sealed class NarrativeCheckSpec
 
     public int Difficulty = NarrativeDifficulty.Ordinary;
     public List<NarrativeContextModifierRule> ModifierRules = new List<NarrativeContextModifierRule>();
+    public bool OncePerExplorationPlace;
+
+    public NarrativeCheckSpec ForPlace(GameState state)
+    {
+        if (!OncePerExplorationPlace || !ExplorationService.IsActive(state))
+            return this;
+        NarrativeCheckSpec check = (NarrativeCheckSpec)MemberwiseClone();
+        check.CheckId = ExplorationService.PlaceKey(state, ExplorationService.ActiveScheme(state)) + ":" + CheckId;
+        return check;
+    }
 }
 
 public readonly struct NarrativeCheckMathBreakdown

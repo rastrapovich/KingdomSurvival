@@ -215,6 +215,7 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
                 case ExplorationEffectKind.RandomItem: return "случайная вещь пула";
                 case ExplorationEffectKind.Knowledge: return "сведение";
                 case ExplorationEffectKind.Flag: return "отметка истории";
+                case ExplorationEffectKind.PlaceFlag: return "отметка этого места";
                 case ExplorationEffectKind.RevealStage: return "открыть другую точку";
                 case ExplorationEffectKind.Chronicle: return "запись в Хронику";
                 default: return "только находка в тексте";
@@ -224,7 +225,8 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
         private static readonly ExplorationEffectKind[] EffectOrder =
         {
             ExplorationEffectKind.ProgressOnly, ExplorationEffectKind.Money, ExplorationEffectKind.RandomItem,
-            ExplorationEffectKind.Item, ExplorationEffectKind.Knowledge, ExplorationEffectKind.Flag, ExplorationEffectKind.RevealStage, ExplorationEffectKind.Chronicle
+            ExplorationEffectKind.Item, ExplorationEffectKind.Knowledge, ExplorationEffectKind.Flag, ExplorationEffectKind.RevealStage,
+            ExplorationEffectKind.Chronicle, ExplorationEffectKind.PlaceFlag
         };
 
         // Два числа в одной строке: «от» и «до».
@@ -1025,6 +1027,13 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
                 EditorGUILayout.LabelField("Сколько раз в месте", "1 — схватка и сцена не повторяются");
             DrawPlaceList(property.FindPropertyRelative("PlaceIds"));
             DrawParentPopup(property.FindPropertyRelative("ParentId"), row);
+            if (!string.IsNullOrEmpty(row.ParentId))
+            {
+                Field(property.FindPropertyRelative("ParentOutcome"), "Предыдущая точка");
+                Field(property.FindPropertyRelative("AfterReturn"), "При следующем визите");
+            }
+            else
+                Field(property.FindPropertyRelative("AtEntrance"), "От входа");
 
             Section("Чем кончается");
             int kind = EditorGUILayout.Popup("Вид точки", (int)row.Kind, new[] { "Осмотр (рассказчик или сцена)", "Схватка" });
@@ -1051,10 +1060,17 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
                     "Итог" + (row.Effect == ExplorationEffectKind.RandomItem ? " ({item} — название вещи)"
                         : row.Effect == ExplorationEffectKind.Money ? " ({gold} — сумма)" : string.Empty));
                 DrawDialoguePopup(property.FindPropertyRelative("DialogueId"));
+                Field(property.FindPropertyRelative("RequiredItemId"), "Снаряжение для действия (ID вещи)");
+                if (!string.IsNullOrEmpty(row.RequiredItemId))
+                    Field(property.FindPropertyRelative("SpendRequiredItem"), "Расходует одну вещь");
+                Field(property.FindPropertyRelative("DawnOnly"), "Только на рассвете");
+                Field(property.FindPropertyRelative("OpensSecondaryExit"), "Открывает второй выход");
                 DrawEffectFields(property, row, row, "Последствие");
                 DrawVariants(property, row);
             }
             DrawCheckEditor(property, row);
+            if (row.HasCheck)
+                Field(property.FindPropertyRelative("FailureBattleId"), "Схватка при провале (ID дочерней точки)");
             Section("Цена и учёт");
             Field(property.FindPropertyRelative("Minutes"), "Цена, мин (−1 — как у вида места)");
             Field(property.FindPropertyRelative("CountsForProgress"), "Входит в «Исследовано»");
@@ -1360,6 +1376,9 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
                 case ExplorationEffectKind.Flag:
                     Field(property.FindPropertyRelative("EffectParam"), "Отметка истории");
                     break;
+                case ExplorationEffectKind.PlaceFlag:
+                    Field(property.FindPropertyRelative("EffectParam"), "Отметка этого места");
+                    break;
             }
         }
 
@@ -1373,7 +1392,8 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
             NarrativeConditionType.ItemPresent, NarrativeConditionType.CompetencyAtLeast, NarrativeConditionType.QualityAtLeast,
             NarrativeConditionType.TraitPresent, NarrativeConditionType.PartySizeAtLeast, NarrativeConditionType.PartySizeAtMost,
             NarrativeConditionType.CheckSucceeded, NarrativeConditionType.CheckFailed, NarrativeConditionType.CheckNotAttempted,
-            NarrativeConditionType.RelationAtLeast, NarrativeConditionType.RelationAtMost, NarrativeConditionType.EffectApplied
+            NarrativeConditionType.RelationAtLeast, NarrativeConditionType.RelationAtMost, NarrativeConditionType.EffectApplied,
+            NarrativeConditionType.InventoryItemPresent, NarrativeConditionType.ArmyGoldAtLeast, NarrativeConditionType.ExplorationFlagSet
         };
 
         private static string ConditionLabel(NarrativeConditionType type)
@@ -1395,6 +1415,9 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
                 case NarrativeConditionType.RelationAtLeast: return "Отношение не ниже";
                 case NarrativeConditionType.RelationAtMost: return "Отношение не выше";
                 case NarrativeConditionType.EffectApplied: return "Последствие уже было";
+                case NarrativeConditionType.InventoryItemPresent: return "Снаряжение в походе";
+                case NarrativeConditionType.ArmyGoldAtLeast: return "Серебра в походе не меньше";
+                case NarrativeConditionType.ExplorationFlagSet: return "Отметка этого места есть";
                 default: return "Условие";
             }
         }
@@ -1444,11 +1467,13 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
                 NarrativeConditionType chosen = ConditionTypes[next];
                 if (chosen == NarrativeConditionType.QualityAtLeast)
                     EditorGUILayout.PropertyField(condition.FindPropertyRelative("QualityParam"), new GUIContent("Качество"));
-                else if (chosen != NarrativeConditionType.PartySizeAtLeast && chosen != NarrativeConditionType.PartySizeAtMost)
+                else if (chosen != NarrativeConditionType.PartySizeAtLeast && chosen != NarrativeConditionType.PartySizeAtMost &&
+                         chosen != NarrativeConditionType.ArmyGoldAtLeast)
                     EditorGUILayout.PropertyField(condition.FindPropertyRelative("StringParam"), new GUIContent("Что именно"));
                 if (chosen == NarrativeConditionType.QualityAtLeast || chosen == NarrativeConditionType.CompetencyAtLeast ||
                     chosen == NarrativeConditionType.PartySizeAtLeast || chosen == NarrativeConditionType.PartySizeAtMost ||
-                    chosen == NarrativeConditionType.RelationAtLeast || chosen == NarrativeConditionType.RelationAtMost)
+                    chosen == NarrativeConditionType.RelationAtLeast || chosen == NarrativeConditionType.RelationAtMost ||
+                    chosen == NarrativeConditionType.ArmyGoldAtLeast)
                     EditorGUILayout.PropertyField(condition.FindPropertyRelative("IntParam"), new GUIContent("Значение"));
                 if (remove)
                 {
@@ -1722,6 +1747,9 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
 
             // 03.12.2026: поле боя схваток вида — генерируемая арена.
             DrawChoicePopup(property.FindPropertyRelative("ArenaTheme"), "Поле боя схваток", PlaceArena.KindThemeChoices);
+            Field(property.FindPropertyRelative("InteriorName"), "Название после входа");
+            Field(property.FindPropertyRelative("SecondaryExitColumns"), "Выход: смещение по столбцам");
+            Field(property.FindPropertyRelative("SecondaryExitRows"), "Выход: смещение по рядам");
             EditorGUILayout.LabelField("Строка-схватка может задать свою тему. Лагерь, стоянка, двор — обычное поле по местности.", EditorStyles.wordWrappedMiniLabel);
 
             EditorGUILayout.Space(6f);

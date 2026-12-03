@@ -34,3 +34,107 @@ MonoBehaviour:
       Column: 23
       Row: 28
       Size: 1
+    Places:
+    - At:
+        X: 1992.975
+        Y: 845.469
+      LocationId: mine
+      Name:
+      Description:
+      Threat:
+      Hidden: 0
+      ExplorationHours: 1
+      RewardArmySupply: 0
+      RewardArmyGold: 0
+      Visual:
+    - At:
+        X: 1350.9996
+        Y: 684
+      LocationId: ""
+      Name: "\u041f\u0435\u0449\u0435\u0440\u0430 \u0443 \u043e\u0441\u044b\u043f\u0438"
+      Description: ""
+      Threat: "\u043d\u0435\u0438\u0437\u0432\u0435\u0441\u0442\u043d\u0430"
+      Hidden: 0
+      ExplorationHours: 1
+      RewardArmySupply: 0
+      RewardArmyGold: 0
+      Visual: ""
+      ExplorationKindId: "place.underground.water"
+    - At:
+        X: 748.2459
+        Y: 576
+      LocationId: ""
+      Name: "\u041f\u0435\u0449\u0435\u0440\u0430 \u043f\u043e\u0434 \u0433\u0440\u044f\u0434\u043e\u0439"
+      Description: ""
+      Threat: "\u043d\u0435\u0438\u0437\u0432\u0435\u0441\u0442\u043d\u0430"
+      Hidden: 0
+      ExplorationHours: 1
+      RewardArmySupply: 0
+      RewardArmyGold: 0
+      Visual: ""
+      ExplorationKindId: "place.underground.crypt"
+    - At:
+        X: 2348.6609
+        Y: 828
+      LocationId: ""
+      Name: "\u041f\u0435\u0449\u0435\u0440\u0430 \u043d\u0430 \u0441\u043a\u043b\u043e\u043d\u0435"
+      Description: ""
+      Threat: "\u043d\u0435\u0438\u0437\u0432\u0435\u0441\u0442\u043d\u0430"
+      Hidden: 0
+      ExplorationHours: 1
+      RewardArmySupply: 0
+      RewardArmyGold: 0
+      Visual: ""
+      ExplorationKindId: "place.underground.trader"
+    - At:
+        X: 457.2614
+        Y: 648
+      LocationId: ""
+      Name: "\u041f\u0435\u0449\u0435\u0440\u0430 \u043f\u043e\u0434 \u0443\u0441\u0442\u0443\u043f\u043e\u043c"
+      Description: ""
+      Threat: "\u043d\u0435\u0438\u0437\u0432\u0435\u0441\u0442\u043d\u0430"
+      Hidden: 0
+      ExplorationHours: 1
+      RewardArmySupply: 0
+      RewardArmyGold: 0
+      Visual: ""
+      ExplorationKindId: "place.cave"
+    - At:
+        X: 727.4613
+        Y: 1116
+      LocationId: ""
+      Name: "\u041d\u043e\u0440\u0430 \u043f\u043e\u0434 \u043a\u043e\u0440\u043d\u044f\u043c\u0438"
+      Description: ""
+      Threat: "\u043d\u0435\u0438\u0437\u0432\u0435\u0441\u0442\u043d\u0430"
+      Hidden: 0
+      ExplorationHours: 1
+      RewardArmySupply: 0
+      RewardArmyGold: 0
+      Visual: ""
+      ExplorationKindId: "place.burrow"
+    - At:
+        X: 2036.8917
+        Y: 1080
+      LocationId: ""
+      Name: "\u0420\u0430\u0437\u0432\u0430\u043b\u0438\u043d\u044b \u0443 \u043f\u043e\u043b\u044f"
+      Description: ""
+      Threat: "\u043d\u0435\u0438\u0437\u0432\u0435\u0441\u0442\u043d\u0430"
+      Hidden: 0
+      ExplorationHours: 1
+      RewardArmySupply: 0
+      RewardArmyGold: 0
+      Visual: ""
+      ExplorationKindId: "place.ruins"
+    - At:
+        X: 2099.2456
+        Y: 900
+      LocationId: ""
+      Name: "\u0411\u0440\u043e\u0448\u0435\u043d\u043d\u044b\u0439 \u043b\u0430\u0433\u0435\u0440\u044c"
+      Description: ""
+      Threat: "\u043d\u0435\u0438\u0437\u0432\u0435\u0441\u0442\u043d\u0430"
+      Hidden: 0
+      ExplorationHours: 1
+      RewardArmySupply: 0
+      RewardArmyGold: 0
+      Visual: ""
+      ExplorationKindId: "place.bivouac"

@@ -34,7 +34,12 @@ public sealed class LocalBattleHostPlayModeTests
 
     private static IEnumerator LoadMain()
     {
+#if UNITY_EDITOR
+        UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(
+            "Assets/_Project/Scenes/Prototype_Main.unity", new LoadSceneParameters(LoadSceneMode.Single));
+#else
         SceneManager.LoadScene(MainScene);
+#endif
         for (int i = 0; i < 600 && SceneManager.GetActiveScene().name != MainScene; i++)
             yield return null;
         for (int i = 0; i < 20; i++)

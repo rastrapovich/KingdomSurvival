@@ -108,6 +108,13 @@ public static class ExplorationValidator
                 if (situation.Kind == ExplorationActionKind.Battle || !string.IsNullOrEmpty(situation.DialogueId))
                     errors.Add(at + "проверка работает только у точки рассказчика (у сцены и схватки — свои).");
             }
+            if (situation.SpendRequiredItem && (string.IsNullOrEmpty(situation.RequiredItemId) ||
+                situation.Kind == ExplorationActionKind.Battle || !string.IsNullOrEmpty(situation.DialogueId)))
+                errors.Add(at + "снаряжение расходуется действием рассказчика; укажите ID вещи.");
+            if (!string.IsNullOrEmpty(situation.FailureBattleId) &&
+                (!situation.HasCheck || !rows.Exists(row => row.Id == situation.FailureBattleId &&
+                    row.ParentId == situation.Id && row.Kind == ExplorationActionKind.Battle)))
+                errors.Add(at + "провал должен запускать дочернюю схватку.");
             if (situation.Kind == ExplorationActionKind.Battle)
             {
                 List<ExplorationEnemyEntry> enemies = situation.Enemies ?? new List<ExplorationEnemyEntry>();
@@ -142,7 +149,8 @@ public static class ExplorationValidator
             effect.ItemCountMax > 0 && effect.ItemCountMin > effect.ItemCountMax)
             errors.Add(at + "количество вещей «от» больше «до».");
         if ((effect.Effect == ExplorationEffectKind.Item || effect.Effect == ExplorationEffectKind.Knowledge ||
-             effect.Effect == ExplorationEffectKind.Flag || effect.Effect == ExplorationEffectKind.RevealStage) &&
+             effect.Effect == ExplorationEffectKind.Flag || effect.Effect == ExplorationEffectKind.PlaceFlag ||
+             effect.Effect == ExplorationEffectKind.RevealStage) &&
             string.IsNullOrWhiteSpace(effect.EffectParam))
             errors.Add(at + "у последствия не указано, что именно.");
     }

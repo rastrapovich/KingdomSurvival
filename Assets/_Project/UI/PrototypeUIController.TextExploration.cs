@@ -1018,7 +1018,10 @@ public partial class PrototypeUIController
                 string check = ExplorationService.CheckName(row) + ", сложность " + row.CheckDifficulty + ", шанс " + chance + "%";
                 hint = hint != null ? check + " · " + hint : check;
             }
-            AddTextChoice("exploration-attempt", ExplorationService.ActionLabel(row), hint, () => OnTextAttemptClicked(stageId))?.SetEnabled(!pending);
+            string blockedReason = ExplorationService.ActionBlockedReason(gameState, row);
+            AddTextChoice("exploration-attempt", ExplorationService.ActionLabel(row),
+                string.IsNullOrEmpty(blockedReason) ? hint : blockedReason,
+                () => OnTextAttemptClicked(stageId))?.SetEnabled(!pending && string.IsNullOrEmpty(blockedReason));
             if (!(ExplorationService.FindRecord(gameState, textScheme, stageId)?.Skipped ?? false))
                 AddTextChoice("exploration-skip", string.IsNullOrWhiteSpace(row.SkipLabel) ? "Пойти дальше" : row.SkipLabel, null,
                     () => OnTextSkipClicked(stageId))?.SetEnabled(!pending);
@@ -1029,7 +1032,12 @@ public partial class PrototypeUIController
         if (ExplorationService.IsEntry(textScheme, stage))
             AddTextChoice("text-exploration-exit-button", "Выйти", null, OnTextExitClicked, "narrative-dialogue-choice-exit")?.SetEnabled(!pending);
         else
+        {
+            if (ExplorationService.CanUseSecondaryExit(gameState, stageId))
+                AddTextChoice("text-exploration-secondary-exit", "Выйти через другой ход", null,
+                    () => OnTextSecondaryExitClicked(stageId), "narrative-dialogue-choice-exit")?.SetEnabled(!pending);
             AddTextChoice("text-exploration-to-entry", "Ко входу", null, OnTextToEntryClicked, "narrative-dialogue-choice-exit")?.SetEnabled(!pending);
+        }
     }
 
     private void OnTextInspectClicked(string stageId)
@@ -1196,6 +1204,12 @@ public partial class PrototypeUIController
         AdvanceTextMinutes(outcome.Minutes);
         RefreshInterface();
         RefreshTextExploration();
+        if (!string.IsNullOrEmpty(outcome.ForcedBattleStageId) &&
+            ExplorationService.BeginBattle(gameState, outcome.ForcedBattleStageId, out int battleMinutes, out _))
+        {
+            AdvanceTextMinutes(battleMinutes);
+            textBattleLaunchRequested = true;
+        }
         Autosave();
     }
 
@@ -1235,6 +1249,16 @@ public partial class PrototypeUIController
         Autosave();
         if (IsExplorationSandbox)
             ShowExplorationSandbox();
+    }
+
+    private void OnTextSecondaryExitClicked(string stageId)
+    {
+        if (TextCommandsBlocked || !ExplorationService.ExitThroughSecondaryPassage(gameState, stageId))
+            return;
+        CloseTextExplorationScreen();
+        AddReport("Отряд вышел на поверхность по другую сторону склона.");
+        RefreshInterface();
+        Autosave();
     }
 
     // ------------------------------------------------------------------

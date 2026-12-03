@@ -1059,6 +1059,9 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
                     "Итог" + (row.Effect == ExplorationEffectKind.RandomItem ? " ({item} — название вещи)"
                         : row.Effect == ExplorationEffectKind.Money ? " ({gold} — сумма)" : string.Empty));
                 DrawDialoguePopup(property.FindPropertyRelative("DialogueId"));
+                if (!string.IsNullOrEmpty(row.DialogueId))
+                    Field(property.FindPropertyRelative("DialogueBattleId"), "Схватка после сцены (ID дочерней точки)",
+                        "Начинается сразу после сцены, если видна дочерняя точка. Ограничьте её появление последствием нужного ответа.");
                 Field(property.FindPropertyRelative("RequiredItemId"), "Снаряжение для действия (ID вещи)");
                 if (!string.IsNullOrEmpty(row.RequiredItemId))
                     Field(property.FindPropertyRelative("SpendRequiredItem"), "Расходует одну вещь");

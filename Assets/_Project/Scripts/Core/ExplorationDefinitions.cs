@@ -335,6 +335,8 @@ public sealed class ExplorationSituationDefinition
     public bool OpensSecondaryExit;
     // Сцена Базы диалогов вместо текста рассказчика; итог — после неё.
     public string DialogueId = string.Empty;
+    // После сцены запускается дочерняя схватка, если выполнены условия её появления.
+    public string DialogueBattleId = string.Empty;
     // -1 — цена вида.
     public int Minutes = -1;
     public ExplorationEffectKind Effect = ExplorationEffectKind.ProgressOnly;

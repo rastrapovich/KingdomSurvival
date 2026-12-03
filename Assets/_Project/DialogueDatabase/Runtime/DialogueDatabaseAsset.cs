@@ -660,6 +660,11 @@ namespace KingdomSurvival.DialogueDatabase
                         CollectUnlockTargets(choice.SuccessEffects, unlockedCheckIds);
                         CollectUnlockTargets(choice.FailureEffects, unlockedCheckIds);
                     }
+                    else if (choice.IsExit && !choice.IsContinue)
+                    {
+                        CollectEffectIds(choice.SuccessEffects, choicePrefix + " / при завершении", issues, effectIdsInDialogue);
+                        CollectUnlockTargets(choice.SuccessEffects, unlockedCheckIds);
+                    }
                 }
 
                 CollectUnlockTargetsFromNodeBlocks(node, unlockedCheckIds);

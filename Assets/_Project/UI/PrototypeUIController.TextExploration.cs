@@ -1204,12 +1204,8 @@ public partial class PrototypeUIController
         AdvanceTextMinutes(outcome.Minutes);
         RefreshInterface();
         RefreshTextExploration();
-        if (!string.IsNullOrEmpty(outcome.ForcedBattleStageId) &&
-            ExplorationService.BeginBattle(gameState, outcome.ForcedBattleStageId, out int battleMinutes, out _))
-        {
-            AdvanceTextMinutes(battleMinutes);
-            textBattleLaunchRequested = true;
-        }
+        if (!string.IsNullOrEmpty(outcome.ForcedBattleStageId))
+            StartTextBattle(outcome.ForcedBattleStageId);
         Autosave();
     }
 
@@ -1276,6 +1272,11 @@ public partial class PrototypeUIController
     {
         if (TextCommandsBlocked)
             return;
+        StartTextBattle(stageId);
+    }
+
+    private void StartTextBattle(string stageId)
+    {
         textNotice = null;
         if (!ExplorationService.BeginBattle(gameState, stageId, out int minutes, out string reason))
         {

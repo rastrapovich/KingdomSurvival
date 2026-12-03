@@ -858,7 +858,10 @@ public static class ExplorationService
         ExplorationSituationDefinition row = RowAt(state, scheme, scheme?.FindStage(data.TextPendingStageId));
         if (row == null || row.DialogueId != dialogueId)
             return null;
-        return CompletePending(state);
+        ExplorationOutcome outcome = CompletePending(state);
+        if (outcome?.StageCompletedNow == true)
+            PrepareForcedBattle(state, scheme, row.DialogueBattleId, outcome);
+        return outcome;
     }
 
     // Итог начатого осмотра — ровно один раз.
@@ -938,16 +941,23 @@ public static class ExplorationService
         record.CheckText = outcome.CheckText;
         record.CheckFailed = outcome.CheckFailed;
         outcome.StageCompletedNow = !wasCompleted;
-        if (outcome.CheckFailed && !string.IsNullOrEmpty(row.FailureBattleId))
-        {
-            ExplorationStageDefinition battle = StageOfRow(state, scheme, row.FailureBattleId);
-            if (battle != null && IsBattle(RowAt(state, scheme, battle)) && IsStageVisible(state, scheme, battle))
-            {
-                Record(state, scheme, battle.Id).Explored = true;
-                outcome.ForcedBattleStageId = battle.Id;
-            }
-        }
+        if (outcome.CheckFailed)
+            PrepareForcedBattle(state, scheme, row.FailureBattleId, outcome);
         return outcome;
+    }
+
+    private static void PrepareForcedBattle(GameState state, ExplorationSchemeDefinition scheme, string rowId, ExplorationOutcome outcome)
+    {
+        if (string.IsNullOrEmpty(rowId))
+            return;
+        ExplorationStageDefinition battle = StageOfRow(state, scheme, rowId);
+        if (battle == null || ParentOf(state, scheme, battle)?.Id != outcome.StageId ||
+            !IsBattle(RowAt(state, scheme, battle)) || !IsStageVisible(state, scheme, battle) ||
+            IsStageCompleted(state, scheme, battle) || !HasLivingEnemies(state, scheme, battle))
+            return;
+
+        Record(state, scheme, battle.Id).Explored = true;
+        outcome.ForcedBattleStageId = battle.Id;
     }
 
     public static bool UsesCheck(ExplorationSituationDefinition row) =>

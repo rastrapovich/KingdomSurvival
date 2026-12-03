@@ -115,6 +115,11 @@ public static class ExplorationValidator
                 (!situation.HasCheck || !rows.Exists(row => row.Id == situation.FailureBattleId &&
                     row.ParentId == situation.Id && row.Kind == ExplorationActionKind.Battle)))
                 errors.Add(at + "провал должен запускать дочернюю схватку.");
+            if (!string.IsNullOrEmpty(situation.DialogueBattleId) &&
+                (string.IsNullOrEmpty(situation.DialogueId) || situation.Kind == ExplorationActionKind.Battle ||
+                    !rows.Exists(row => row.Id == situation.DialogueBattleId && row.ParentId == situation.Id &&
+                        row.Kind == ExplorationActionKind.Battle)))
+                errors.Add(at + "для запуска боя после сцены укажите диалог и дочернюю схватку.");
             if (situation.Kind == ExplorationActionKind.Battle)
             {
                 List<ExplorationEnemyEntry> enemies = situation.Enemies ?? new List<ExplorationEnemyEntry>();

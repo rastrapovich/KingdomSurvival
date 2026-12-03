@@ -254,6 +254,7 @@ MonoBehaviour:
     Minutes: 20
     CountsForProgress: 1
     DialogueId: "underground_047"
+    DialogueBattleId: "underground-047.battle"
     Required: 0
     AtEntrance: 0
     AuthorNote: ""

@@ -240,6 +240,8 @@ namespace KingdomSurvival.DialogueDatabase
 
             if (choice.IsExit)
             {
+                if (!choice.IsContinue)
+                    NarrativeEffectApplier.ApplyAll(choice.SuccessEffects, context);
                 IsActive = false;
                 return new NarrativeDialogueSelectionResult { DialogueEnded = true };
             }

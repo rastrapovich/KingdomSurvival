@@ -212,14 +212,22 @@ public sealed class TextExplorationPlayModeTests
             Invoke(main, "OnTextAttemptClicked", root.Id);
             if (encounter.root == "underground-047")
             {
-                yield return Choose(main, "underground.047.b3");
-                yield return Choose(main);
+                yield return Frames(2);
+                Button approach = ui.Q("narrative-dialogue-choices").Query<Button>().ToList()
+                    .Single(button => button.text == "Подойти к зверю с оружием");
+                using (NavigationSubmitEvent submit = NavigationSubmitEvent.GetPooled())
+                {
+                    submit.target = approach;
+                    approach.SendEvent(submit);
+                }
+                Assert.IsFalse(DialogueActive(main), "Подход с оружием должен завершить диалог одним нажатием.");
+                Assert.AreEqual(encounter.battle, row.DialogueBattleId);
             }
             yield return Frames(3);
             if (encounter.root == "underground-058")
                 Assert.IsNull(ItemService.FindReachable(state, "item.new_2"), "Верёвка расходуется перед схваткой.");
 
-            if (string.IsNullOrEmpty(row.FailureBattleId))
+            if (string.IsNullOrEmpty(row.FailureBattleId) && string.IsNullOrEmpty(row.DialogueBattleId))
             {
                 Assert.IsNull(CampaignSession.PendingBattle, encounter.battle);
                 Assert.IsTrue(ExplorationService.IsStageVisible(state, scheme, battle), encounter.battle);
@@ -239,8 +247,14 @@ public sealed class TextExplorationPlayModeTests
     {
         yield return Load("ExplorationSandbox");
         MonoBehaviour main = Main();
-        foreach (string rowId in new[] { "underground-047", "underground-051" })
+        foreach (var route in new[]
+                 {
+                     (rowId: "underground-047", choice: "underground.047.b1"),
+                     (rowId: "underground-047", choice: "underground.047.b2"),
+                     (rowId: "underground-051", choice: string.Empty),
+                 })
         {
+            string rowId = route.rowId;
             Invoke(main, "StartExplorationPointTest", rowId);
             yield return Frames(3);
             GameState state = CampaignSession.Current;
@@ -254,7 +268,7 @@ public sealed class TextExplorationPlayModeTests
             Invoke(main, "OnTextAttemptClicked", root.Id);
             if (!string.IsNullOrEmpty(row.DialogueId))
             {
-                yield return Choose(main, "underground.047.b2");
+                yield return Choose(main, route.choice);
                 yield return Choose(main);
             }
             yield return Frames(3);

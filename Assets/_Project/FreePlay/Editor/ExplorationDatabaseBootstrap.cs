@@ -41,7 +41,6 @@ namespace KingdomSurvival.FreePlay.Editor
                 }
             }
             List<ExplorationSituationDefinition> rows = new List<ExplorationSituationDefinition>();
-            rows.AddRange(FreePlayMineExploration.CreateSituations());
             rows.AddRange(FreePlayExplorationPools.Mine());
             rows.AddRange(FreePlayExplorationPools.Cave());
             rows.AddRange(FreePlayCampExploration.CreateSituations());

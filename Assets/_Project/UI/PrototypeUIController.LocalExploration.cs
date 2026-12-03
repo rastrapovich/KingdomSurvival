@@ -472,10 +472,7 @@ public partial class PrototypeUIController
         // арене, как дорожный: тема и форма поля — от строки этапа, от
         // столкновения или по виду места; поле постоянно для места и схватки.
         List<string> candidates = PartyPresence.BattleCandidateIds(gameState);
-        CampaignBattleRequest request = LocalExplorationService.BuildEncounterRequest(gameState, localDefinition, encounter,
-            localPendingArenaTheme, localPendingArenaForm);
-        localPendingArenaTheme = null;
-        localPendingArenaForm = null;
+        CampaignBattleRequest request = LocalExplorationService.BuildEncounterRequest(gameState, localDefinition, encounter);
         // Тема не задана (лагерь, стоянка, двор) — обычная арена по местности.
         if (string.IsNullOrEmpty(request.ArenaTheme))
             SelectRoadArenaTheme(request);
@@ -525,10 +522,6 @@ public partial class PrototypeUIController
         BindLocalBattleCamera();
     }
 
-    // Тема и форма поля схватки текстового этапа (строка таблицы ситуаций).
-    private string localPendingArenaTheme;
-    private string localPendingArenaForm;
-
 
     private void OnLocalBattleFinished(CampaignBattleResult result, int generation)
     {
@@ -552,9 +545,6 @@ public partial class PrototypeUIController
             return;
         }
 
-        // Схватка со схемы текстового исследования — итог на схему.
-        if (ReturnFromTextBattle(result))
-            return;
 
         // Исследование продолжается на том же месте: выжившие там, где
         // закончили бой; при отходе — у безопасной точки; павших нет.

@@ -317,17 +317,13 @@ public static class LocalExplorationService
         return encounter.BattleIdPrefix + attempt;
     }
 
-    // Запрос боя на месте (01.12.2026: генерируемая арена, как у дорожного
-    // боя). Тема и форма поля — строка этапа (rowTheme/rowForm), иначе
-    // столкновение, иначе вид места; seed постоянный для места и схватки.
-    // Пустая тема — обычная арена по местности (выбирает вызывающий). В бой
-    // идут только кандидаты присутствия; противники — живые этого столкновения.
+    // Запрос боя столкновения локальной карты (поселения): генерируемая
+    // арена, тема и форма — у столкновения, пусто — обычная арена по
+    // местности; seed постоянный. В бой идут только кандидаты присутствия.
     public static CampaignBattleRequest BuildEncounterRequest(
         GameState state,
         LocalLocationDefinition definition,
-        LocalEncounterDefinition encounter,
-        string rowTheme = null,
-        string rowForm = null)
+        LocalEncounterDefinition encounter)
     {
         if (state == null || definition == null || encounter == null)
             throw new ArgumentNullException(nameof(encounter));
@@ -341,22 +337,12 @@ public static class LocalExplorationService
         // Поле — общая рамка арены (не рисунок места).
         request.BattlefieldId = string.Empty;
         request.AllowRetreat = encounter.AllowRetreat;
-        request.Seed = PlaceArena.Seed(state, definition, encounter);
-        ExplorationSchemeDefinition scheme = ExplorationService.ActiveScheme(state);
-        if (scheme != null && scheme.LocalLocationId != definition.Id)
-            scheme = null;
-        if (scheme == null)
-            foreach (ExplorationSchemeDefinition candidate in ExplorationCatalog.Schemes)
-                if (candidate != null && candidate.LocalLocationId == definition.Id)
-                {
-                    scheme = candidate;
-                    break;
-                }
-        request.ArenaTheme = PlaceArena.ResolveTheme(rowTheme, encounter, definition, scheme, request.Seed);
-        request.ArenaForm = PlaceArena.ResolveForm(rowForm, encounter);
-        request.ArenaThemeSource = !string.IsNullOrEmpty(rowTheme) ? "строка этапа"
-            : !string.IsNullOrEmpty(encounter.ArenaTheme) ? "столкновение места"
-            : "вид места";
+        request.Seed = (int)(SettlementService.StableHash((state.WorldSeed) + "|" + (state.ActiveExpedition?.LocationId ?? string.Empty) +
+                                                           "|" + definition.Id + "|" + encounter.Id) & 0x7fffffffu);
+        // Тема и форма — у столкновения; пусто — обычная арена по местности.
+        request.ArenaTheme = PlaceArena.ResolveTheme(encounter.ArenaTheme, null, request.Seed);
+        request.ArenaForm = string.IsNullOrEmpty(encounter.ArenaForm) ? "random" : encounter.ArenaForm;
+        request.ArenaThemeSource = "столкновение места";
 
         foreach (LocalActorStateData actor in AliveEnemies(state, definition, encounter.Id))
         {

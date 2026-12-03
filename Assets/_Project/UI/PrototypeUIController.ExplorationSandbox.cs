@@ -99,7 +99,7 @@ public partial class PrototypeUIController
             Id = ExplorationTestSchemeId,
             DisplayName = "Проверка: " + row.Title,
             SandboxOnly = true,
-            LocalLocationId = source?.LocalLocationId ?? string.Empty,
+            ArenaTheme = source?.ArenaTheme ?? string.Empty,
             BackgroundResource = source?.BackgroundResource ?? string.Empty,
             ImageAspect = source?.ImageAspect ?? 1.5f,
             EntryTitle = "Вход",
@@ -213,11 +213,15 @@ public partial class PrototypeUIController
         gameState.ArmySupply = 30;
         if (gameState.Narrative == null)
             gameState.Narrative = new NarrativeStateData();
-        gameState.Narrative.SetFlag(KingdomSurvival.FreePlay.FreePlayMineStory.Flags.Known);
         CampaignContent.Refresh(gameState);
 
-        string hostId = KingdomSurvival.FreePlay.FreePlayMineStory.LocationId;
+        string hostId = KingdomSurvival.FreePlay.FreePlayMineExploration.MapPlaceId;
         LocationData host = gameState.FindLocation(hostId);
+        if (host != null)
+        {
+            host.IsVisibleOnMap = true;
+            host.IsDiscovered = true;
+        }
         List<string> fighters = new List<string>();
         foreach (string id in SandboxFighters)
         {

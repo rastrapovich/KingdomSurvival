@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using KingdomSurvival.BattlefieldDatabase;
+using KingdomSurvival.BattleSandbox;
 using KingdomSurvival.DialogueDatabase;
 using KingdomSurvival.UILayout;
 using UnityEngine;
@@ -189,7 +190,7 @@ public partial class PrototypeUIController
 
         if (textBattleHosting)
         {
-            if (!IsLocalScreenOpen || (!IsLocalBattleRunning && !localBattleRequested && localPendingEncounter == null))
+            if (textBattle == null && textBattleHost == null)
                 AbortTextBattle("Бой не начался.");
             return;
         }
@@ -325,6 +326,7 @@ public partial class PrototypeUIController
     {
         if (IsNarrativeDialogueActive)
             CloseNarrativeDialogue();
+        DisposeTextBattle();
         HideTextPanel();
         textScheme = null;
         textBoundState = null;
@@ -1216,8 +1218,8 @@ public partial class PrototypeUIController
             textDeferredOutcome = outcome;
             return;
         }
-        LocalEncounterDefinition encounter = PendingTextEncounter(out _);
-        if (encounter != null && encounter.IntroDialogueId == dialogueId)
+        ExplorationSituationDefinition battleRow = ExplorationService.PendingBattleRow(gameState);
+        if (battleRow != null && !string.IsNullOrEmpty(battleRow.IntroDialogueId) && battleRow.IntroDialogueId == dialogueId)
             textBattleLaunchRequested = true;
     }
 
@@ -1239,15 +1241,11 @@ public partial class PrototypeUIController
     // Схватка
     // ------------------------------------------------------------------
 
-    private LocalEncounterDefinition PendingTextEncounter(out LocalLocationDefinition location)
-    {
-        location = null;
-        ExplorationSituationDefinition row = ExplorationService.PendingBattleRow(gameState);
-        if (textScheme == null || row == null)
-            return null;
-        location = LocalLocationCatalog.Find(textScheme.LocalLocationId);
-        return location?.FindEncounter(row.EncounterId);
-    }
+    // 03.12.2026: схватка точки — генерируемая арена поверх экрана
+    // исследования; противники, поле и тексты — в строке точки.
+    private BattleSandboxController textBattle;
+    private VisualElement textBattleHost;
+    private int textBattleGeneration;
 
     // Предупреждение уже видно в окне; кнопка — решение начать бой.
     private void OnTextBattleClicked(string stageId)
@@ -1255,18 +1253,18 @@ public partial class PrototypeUIController
         if (TextCommandsBlocked)
             return;
         textNotice = null;
-        if (!ExplorationService.BeginBattle(gameState, stageId, out LocalLocationDefinition _,
-                out LocalEncounterDefinition encounter, out int minutes, out string reason))
+        if (!ExplorationService.BeginBattle(gameState, stageId, out int minutes, out string reason))
         {
             ShowTextNotice(reason);
             return;
         }
         AdvanceTextMinutes(minutes);
         RefreshTextNodes();
-        if (!string.IsNullOrEmpty(encounter.IntroDialogueId))
+        ExplorationSituationDefinition row = ExplorationService.PendingBattleRow(gameState);
+        if (!string.IsNullOrEmpty(row?.IntroDialogueId))
         {
             PrepareTextDialogue();
-            if (TryOpenNarrativeDialogueById(encounter.IntroDialogueId))
+            if (TryOpenNarrativeDialogueById(row.IntroDialogueId))
                 return;
         }
         textBattleLaunchRequested = true;
@@ -1274,67 +1272,88 @@ public partial class PrototypeUIController
 
     private void LaunchTextBattle()
     {
-        LocalEncounterDefinition encounter = PendingTextEncounter(out LocalLocationDefinition location);
-        if (encounter == null || location == null)
+        CampaignBattleRequest request = ExplorationService.BuildBattleRequest(gameState);
+        if (request == null || request.Enemies.Count == 0 || request.Participants.Count == 0)
         {
             ExplorationService.CancelBattle(gameState);
-            ShowTextNotice("Бой не начался.");
+            ShowTextNotice(request == null || request.Enemies.Count == 0 ? "Здесь не с кем сражаться." : "Сражаться некому.");
             return;
         }
-        if (!LocalExplorationService.Enter(gameState, location, null, out string reason, IsExplorationSandbox ? gameState.ActiveExpedition?.LocationId : null))
-        {
-            ExplorationService.CancelBattle(gameState);
-            ShowTextNotice(reason);
-            return;
-        }
-        LocalAreaData area = encounter.TriggerArea;
-        foreach (string personId in PartyPresence.PresentIds(gameState))
-            LocalExplorationService.StorePartyPosition(gameState, personId, area.X + area.Width / 2f, area.Y + area.Height / 2f, 0);
+        // Тема не задана (лагерь, стоянка, двор) — обычная арена по местности.
+        if (string.IsNullOrEmpty(request.ArenaTheme))
+            SelectRoadArenaTheme(request);
+        // ПР-04: предбоевая точка возврата — до показа боя.
+        Autosave();
 
+        VisualElement parent = textScreen?.parent ?? interfaceRoot;
+        textBattleHost = new VisualElement { name = "text-battle-host" };
+        textBattleHost.style.position = Position.Absolute;
+        textBattleHost.style.left = 0f;
+        textBattleHost.style.right = 0f;
+        textBattleHost.style.top = 0f;
+        textBattleHost.style.bottom = 0f;
+        textBattleHost.style.backgroundColor = new Color(0.035f, 0.043f, 0.050f, 1f);
+        parent.Add(textBattleHost);
         HideTextPanel();
         SetTextScreenVisible(false);
         textBattleHosting = true;
         textRingTicker?.Pause();
-        OpenLocalScreen();
-        if (!IsLocalScreenOpen)
+
+        int generation = ++textBattleGeneration;
+        textBattle = BattleSandboxController.HostLocalBattle(textBattleHost, request,
+            result => OnTextBattleFinished(result, generation), out string error);
+        if (textBattle == null)
         {
-            AbortTextBattle("Бой не начался: место недоступно.");
+            AddReport("Бой не начался: " + error);
+            AbortTextBattle("Бой не начался.");
             return;
         }
-        localPendingEncounter = encounter;
-        // Поле схватки задаёт автор этапа (строка таблицы ситуаций).
-        ExplorationSituationDefinition row = ExplorationService.PendingBattleRow(gameState);
-        localPendingArenaTheme = row?.ArenaTheme;
-        localPendingArenaForm = row?.ArenaForm;
-        localBattleRequested = true;
+        CampaignSession.EnterBattle(request);
+    }
+
+    private void RemoveTextBattleHost()
+    {
+        textBattleHost?.RemoveFromHierarchy();
+        textBattleHost = null;
+    }
+
+    // Выход из партии или закрытие экрана посреди боя: бой снимается без итога.
+    private void DisposeTextBattle()
+    {
+        textBattleGeneration++;
+        if (textBattle != null)
+        {
+            textBattle.DisposeHosted();
+            textBattle = null;
+        }
+        RemoveTextBattleHost();
     }
 
     private void AbortTextBattle(string notice)
     {
+        DisposeTextBattle();
         textBattleHosting = false;
         ExplorationService.CancelBattle(gameState);
-        if (LocalExplorationService.IsActive(gameState))
-            LocalExplorationService.Exit(gameState);
-        if (IsLocalScreenOpen)
-            CloseLocalScreen();
         SetTextScreenVisible(true);
         ShowTextNotice(notice);
     }
 
-    // Из OnLocalBattleFinished: итог боя уже применён к месту и партии.
-    private bool ReturnFromTextBattle(CampaignBattleResult result)
+    private void OnTextBattleFinished(CampaignBattleResult result, int generation)
     {
-        if (!textBattleHosting)
-            return false;
+        textBattle = null;
+        RemoveTextBattleHost();
+        // Прежний показ (загрузка, новая партия) — итог не применяется.
+        if (generation != textBattleGeneration || gameState == null || textBoundState != gameState)
+            return;
+        CampaignSession.CompleteBattle(result);
         textBattleHosting = false;
+        if (!ApplyReturnedCampaignBattle())
+            return;
         ExplorationService.ApplyBattleOutcome(gameState, result);
-        LocalExplorationService.Exit(gameState);
-        CloseLocalScreen();
         SetTextScreenVisible(true);
         textNotice = null;
         textRingStageId = null;
         RefreshTextExploration();
         Autosave();
-        return true;
     }
 }

@@ -71,6 +71,11 @@ public sealed class ExplorationRecordData
     // Сделан первый шаг «Осмотреть».
     public bool Inspected;
     public int Count;
+    // 03.12.2026: противники схватки этой точки — заводятся при первом бое
+    // по строке (вид, уровень, число), раны сохраняются после отхода.
+    public List<ExplorationEnemyState> Enemies = new List<ExplorationEnemyState>();
+    public bool EnemiesCreated;
+    public int BattleAttempts;
 }
 
 [Serializable]
@@ -100,4 +105,16 @@ public sealed class LocalExplorationStateData
     // Схватка, начатая со схемы: бой идёт на поле места, итог — на схему.
     public string TextBattleStageId = string.Empty;
     public string TextBattleActionId = string.Empty;
+}
+
+// Противник схватки точки исследования: конкретный экземпляр со своими ранами.
+[Serializable]
+public sealed class ExplorationEnemyState
+{
+    public string InstanceId = string.Empty;
+    public string UnitTypeId = string.Empty;
+    public int Level = 1;
+    // 0 — полное здоровье (ещё не ранен).
+    public int HitPoints;
+    public bool Defeated;
 }

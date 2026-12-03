@@ -435,12 +435,6 @@ public static class ExplorationService
             return false;
         if (HasConditions(row.CompletedWhen) && Check(state, row.CompletedWhen))
             return true;
-        if (!string.IsNullOrEmpty(row.LegacyInteractionId) && !string.IsNullOrEmpty(scheme.LocalLocationId))
-        {
-            LocalLocationStateData legacy = LocalExplorationService.Find(state, scheme.LocalLocationId);
-            if (legacy != null && legacy.DoneInteractionIds.Contains(row.LegacyInteractionId))
-                return true;
-        }
         return false;
     }
 
@@ -485,7 +479,7 @@ public static class ExplorationService
     {
         ExplorationSituationDefinition row = RowAt(state, scheme, stage);
         return IsBattle(row) && IsExplored(state, scheme, stage) && !IsStageCompleted(state, scheme, stage) &&
-               IsEncounterActive(state, scheme, row, out _, out _);
+               HasLivingEnemies(state, scheme, stage);
     }
 
     public static ExplorationStageStatus StageStatus(GameState state, ExplorationSchemeDefinition scheme, ExplorationStageDefinition stage)
@@ -1125,24 +1119,59 @@ public static class ExplorationService
     // Схватка
     // ------------------------------------------------------------------
 
-    public static bool IsEncounterActive(GameState state, ExplorationSchemeDefinition scheme, ExplorationSituationDefinition row,
-        out LocalLocationDefinition location, out LocalEncounterDefinition encounter)
+    // 03.12.2026: схватка задана строкой точки — противники, поле и тексты;
+    // «Базы локаций» и её столкновений исследование больше не использует.
+
+    // Противники точки: при первом обращении заводятся по строке (число —
+    // устойчиво случайное от мира партии, места и точки).
+    public static List<ExplorationEnemyState> EnsureEnemies(GameState state, ExplorationSchemeDefinition scheme, ExplorationStageDefinition stage)
     {
-        location = scheme != null ? LocalLocationCatalog.Find(scheme.LocalLocationId) : null;
-        encounter = location?.FindEncounter(row?.EncounterId);
-        if (location == null || encounter == null)
-            return false;
-        LocalExplorationService.EnsureEnemies(state, location);
-        return LocalExplorationService.IsEncounterActive(state, location, encounter);
+        ExplorationSituationDefinition row = RowAt(state, scheme, stage);
+        if (!IsBattle(row))
+            return new List<ExplorationEnemyState>();
+        ExplorationRecordData record = Record(state, scheme, stage.Id);
+        record.Enemies ??= new List<ExplorationEnemyState>();
+        if (record.EnemiesCreated)
+            return record.Enemies;
+        record.EnemiesCreated = true;
+        string key = PlaceKey(state, scheme) + "|" + stage.Id;
+        int index = 0;
+        foreach (ExplorationEnemyEntry entry in row.Enemies ?? new List<ExplorationEnemyEntry>())
+        {
+            if (entry == null || string.IsNullOrWhiteSpace(entry.UnitTypeId))
+                continue;
+            int min = Math.Max(1, entry.CountMin), max = Math.Max(min, entry.CountMax);
+            int count = min + (int)(SettlementService.StableHash((state?.WorldSeed ?? 0) + ":enemies:" + key + ":" + index) % (uint)(max - min + 1));
+            for (int i = 0; i < count && record.Enemies.Count < MaxBattleEnemies; i++)
+                record.Enemies.Add(new ExplorationEnemyState
+                {
+                    InstanceId = "explore." + stage.Id + "." + record.Enemies.Count,
+                    UnitTypeId = entry.UnitTypeId.Trim(),
+                    Level = Math.Max(1, entry.Level)
+                });
+            index++;
+        }
+        return record.Enemies;
+    }
+
+    // Не больше, чем вмещает бой (SandboxRoster.MaxEnemies).
+    public const int MaxBattleEnemies = 8;
+
+    public static bool HasLivingEnemies(GameState state, ExplorationSchemeDefinition scheme, ExplorationStageDefinition stage)
+    {
+        ExplorationRecordData record = FindRecord(state, scheme, stage?.Id);
+        if (record == null || !record.EnemiesCreated)
+        {
+            ExplorationSituationDefinition row = RowAt(state, scheme, stage);
+            return row?.Enemies != null && row.Enemies.Exists(entry => entry != null && !string.IsNullOrWhiteSpace(entry.UnitTypeId));
+        }
+        return record.Enemies != null && record.Enemies.Exists(enemy => !enemy.Defeated);
     }
 
     // Подтверждённый вход в бой: схватка отмечается до показа боя — закрытие
     // диалога и итог боя не продвигают точку дважды.
-    public static bool BeginBattle(GameState state, string stageId, out LocalLocationDefinition location,
-        out LocalEncounterDefinition encounter, out int minutes, out string reason)
+    public static bool BeginBattle(GameState state, string stageId, out int minutes, out string reason)
     {
-        location = null;
-        encounter = null;
         minutes = 0;
         reason = string.Empty;
         ExplorationSchemeDefinition scheme = ActiveScheme(state);
@@ -1163,12 +1192,55 @@ public static class ExplorationService
             reason = "Здесь больше не с кем сражаться.";
             return false;
         }
-        IsEncounterActive(state, scheme, row, out location, out encounter);
         minutes = Math.Max(0, row.Minutes);
         state.LocalExploration.TextSelectedStageId = stage.Id;
         state.LocalExploration.TextBattleStageId = stage.Id;
         state.LocalExploration.TextBattleActionId = row.Id;
         return true;
+    }
+
+    // Запрос боя схватки: генерируемая арена (тема — строка, затем вид места;
+    // форма — строка, иначе случайно), seed постоянный для места и точки.
+    // В бой идут присутствующие боеспособные; противники — живые точки.
+    public static CampaignBattleRequest BuildBattleRequest(GameState state)
+    {
+        ExplorationSchemeDefinition scheme = ActiveScheme(state);
+        ExplorationStageDefinition stage = scheme?.FindStage(state?.LocalExploration?.TextBattleStageId);
+        ExplorationSituationDefinition row = RowAt(state, scheme, stage);
+        if (!IsBattle(row))
+            return null;
+        ExplorationRecordData record = Record(state, scheme, stage.Id);
+        List<ExplorationEnemyState> enemies = EnsureEnemies(state, scheme, stage);
+        string placeKey = PlaceKey(state, scheme);
+        string battleId;
+        do
+            battleId = "explore." + placeKey + "." + stage.Id + "." + (++record.BattleAttempts);
+        while (CampaignBattleBridge.IsApplied(state, battleId));
+
+        CampaignBattleRequest request = CampaignBattleBridge.CreateRequestFor(
+            state, battleId, PartyPresence.BattleCandidateIds(state), CampaignBattleSourceKind.Local);
+        request.SourceId = row.Id;
+        request.EncounterId = stage.Id;
+        request.AllowRetreat = row.AllowRetreat;
+        int seed = (int)(SettlementService.StableHash((state.WorldSeed) + "|arena|" + placeKey + "|" + stage.Id) & 0x7fffffffu);
+        request.Seed = seed;
+        request.ArenaTheme = PlaceArena.ResolveTheme(row.ArenaTheme, scheme, seed);
+        request.ArenaForm = string.IsNullOrEmpty(row.ArenaForm) ? "random" : row.ArenaForm;
+        request.ArenaThemeSource = !string.IsNullOrEmpty(row.ArenaTheme) ? "строка точки" : "вид места";
+        foreach (ExplorationEnemyState enemy in enemies)
+        {
+            if (enemy.Defeated)
+                continue;
+            request.Enemies.Add(new CampaignBattleEnemy
+            {
+                UnitTypeId = enemy.UnitTypeId,
+                Level = Math.Max(1, enemy.Level),
+                Count = 1,
+                InstanceId = enemy.InstanceId,
+                CurrentHitPoints = enemy.HitPoints
+            });
+        }
+        return request;
     }
 
     public static void CancelBattle(GameState state)
@@ -1185,7 +1257,8 @@ public static class ExplorationService
         return RowAt(state, scheme, scheme?.FindStage(state?.LocalExploration?.TextBattleStageId));
     }
 
-    // Итог схватки на схему (после однократного применения боя к месту).
+    // Итог схватки на схему (после однократного применения боя к кампании):
+    // раны и гибель противников по InstanceId; победа завершает точку.
     public static ExplorationOutcome ApplyBattleOutcome(GameState state, CampaignBattleResult result)
     {
         LocalExplorationStateData data = state?.LocalExploration;
@@ -1198,6 +1271,16 @@ public static class ExplorationService
         if (row == null)
             return null;
 
+        ExplorationRecordData record = Record(state, scheme, stage.Id);
+        foreach (CampaignBattleEnemyRecord enemyRecord in result.Enemies ?? new List<CampaignBattleEnemyRecord>())
+        {
+            ExplorationEnemyState enemy = record.Enemies?.Find(item => item.InstanceId == enemyRecord?.InstanceId);
+            if (enemy == null)
+                continue;
+            enemy.Defeated = enemyRecord.Defeated;
+            enemy.HitPoints = enemyRecord.Defeated ? 0 : Math.Max(1, enemyRecord.HitPoints);
+        }
+
         bool victory = result.Outcome == CampaignBattleOutcome.Victory;
         ExplorationOutcome outcome = new ExplorationOutcome
         {
@@ -1205,7 +1288,6 @@ public static class ExplorationService
             SituationId = row.Id,
             ResultText = victory ? row.VictoryText : row.RetreatText
         };
-        ExplorationRecordData record = Record(state, scheme, stage.Id);
         record.Explored = true;
         record.Count++;
         if (!string.IsNullOrWhiteSpace(outcome.ResultText))

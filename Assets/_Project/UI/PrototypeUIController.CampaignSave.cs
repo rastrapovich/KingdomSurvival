@@ -100,7 +100,7 @@ public partial class PrototypeUIController
 
         // ПР-12К: незавершённый бой на месте не сохраняется — есть сохранение
         // перед боем.
-        if (IsLocalBattleRunning)
+        if (IsLocalBattleRunning || textBattle != null)
         {
             ReportCampaignIo("[Сохранение] Во время боя сохранить нельзя — перед боем партия уже сохранена.");
             return false;
@@ -126,7 +126,7 @@ public partial class PrototypeUIController
 
     private void Autosave()
     {
-        if (gameState == null || isGameOver || !CampaignSession.HasActive || IsLocalBattleRunning)
+        if (gameState == null || isGameOver || !CampaignSession.HasActive || IsLocalBattleRunning || textBattle != null)
             return;
 
         using (AutosaveMarker.Auto())

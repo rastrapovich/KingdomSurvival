@@ -51,7 +51,7 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
             if (!string.IsNullOrEmpty(locationId) && window.database != null)
             {
                 int index = window.database.schemes.FindIndex(scheme => scheme != null &&
-                    (scheme.Id == locationId || scheme.LocalLocationId == locationId || scheme.HasPlace(locationId)));
+                    (scheme.Id == locationId || scheme.HasPlace(locationId)));
                 if (index >= 0)
                 {
                     window.selectedScheme = index;
@@ -1031,15 +1031,19 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
             property.FindPropertyRelative("Kind").enumValueIndex = kind;
             if (kind == (int)ExplorationActionKind.Battle)
             {
+                // 03.12.2026: схватка целиком в строке — противники, поле, тексты.
+                DrawBattleEnemies(property.FindPropertyRelative("Enemies"));
+                DrawChoicePopup(property.FindPropertyRelative("ArenaTheme"), "Поле боя", PlaceArena.ThemeChoices);
+                string theme = property.FindPropertyRelative("ArenaTheme").stringValue;
+                if (string.IsNullOrEmpty(theme) || PlaceArena.IsUnderground(theme) || theme == PlaceArena.AnyRuins)
+                    DrawChoicePopup(property.FindPropertyRelative("ArenaForm"), "Форма подземного поля", PlaceArena.FormChoices);
+                Field(property.FindPropertyRelative("AllowRetreat"), "Отход разрешён");
+                DrawDialoguePopup(property.FindPropertyRelative("IntroDialogueId"), "Сцена перед боем");
                 TextArea(property.FindPropertyRelative("ConfirmText"), "Предупреждение перед боем", 2);
                 TextArea(property.FindPropertyRelative("VictoryText"), "Итог после победы", 2);
                 TextArea(property.FindPropertyRelative("RetreatText"), "Итог после отхода", 2);
-                DrawEncounterPopup(property.FindPropertyRelative("EncounterId"), row);
-                // 01.12.2026: поле боя схватки — генерируемая арена (тема и форма).
-                DrawChoicePopup(property.FindPropertyRelative("ArenaTheme"), "Поле боя: тема", PlaceArena.ThemeChoices);
-                DrawChoicePopup(property.FindPropertyRelative("ArenaForm"), "Поле боя: форма", PlaceArena.FormChoices);
-                EditorGUILayout.HelpBox("По умолчанию — как у столкновения, затем по виду места. Форма действует у подземных тем " +
-                                        "(пещера, нора, шахта, погреб); поле одно и то же при каждом возвращении к этой схватке.", MessageType.None);
+                EditorGUILayout.HelpBox("Поле — генерируемая арена: одно и то же при каждом возвращении к этой точке. Под землёй — темнота " +
+                                        "(−1 Атака, −1 дальность). Число противников выпадает один раз на партию; после отхода их раны остаются.", MessageType.None);
             }
             else
             {
@@ -1067,7 +1071,6 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
                 EditorGUI.indentLevel++;
                 Field(property.FindPropertyRelative("Id"), "ID (на него ссылаются сохранения)");
                 Field(property.FindPropertyRelative("RepeatUntilFlag"), "Повторять, пока нет отметки");
-                Field(property.FindPropertyRelative("LegacyInteractionId"), "Прежняя запись локальной карты");
                 if (row.Effect == ExplorationEffectKind.RandomItem)
                     Field(property.FindPropertyRelative("EffectParam"), "Другой пул вещей (пусто — свой)");
                 TextArea(property.FindPropertyRelative("AuthorNote"), "Заметка автора", 2);
@@ -1127,13 +1130,13 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
             property.stringValue = next == 0 ? string.Empty : same[next - 1].Id;
         }
 
-        private void DrawDialoguePopup(SerializedProperty property)
+        private void DrawDialoguePopup(SerializedProperty property, string label = "Сцена Базы диалогов")
         {
             List<DialogueDefinitionData> all = dialogues != null ? dialogues.Dialogues.Where(item => item != null).ToList() : new List<DialogueDefinitionData>();
-            List<string> names = new List<string> { "— текст рассказчика —" };
+            List<string> names = new List<string> { label == "Сцена Базы диалогов" ? "— текст рассказчика —" : "— нет —" };
             names.AddRange(all.Select(item => string.IsNullOrWhiteSpace(item.Title) ? item.Id : item.Title));
             int index = all.FindIndex(item => item.Id == property.stringValue) + 1;
-            int next = EditorGUILayout.Popup("Сцена Базы диалогов", index, names.ToArray());
+            int next = EditorGUILayout.Popup(label, index, names.ToArray());
             property.stringValue = next == 0 ? string.Empty : all[next - 1].Id;
         }
 
@@ -1171,32 +1174,65 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
             property.stringValue = choices[next].Id;
         }
 
-        private void DrawEncounterPopup(SerializedProperty property, ExplorationSituationDefinition row)
+        // Противники схватки: существо из Базы существ, уровень, сколько (от–до).
+        private UnitDatabase.UnitDatabaseAsset units;
+
+        private void DrawBattleEnemies(SerializedProperty list)
         {
-            LocalLocationDatabaseAsset.ApplyToCatalog();
-            List<(string Id, string Name)> encounters = new List<(string, string)>();
-            foreach (ExplorationSchemeDefinition scheme in database.schemes)
-            {
-                if (scheme == null || !scheme.SharedPoolIds.Exists(row.InPool))
-                    continue;
-                LocalLocationDefinition location = LocalLocationCatalog.Find(scheme.LocalLocationId);
-                if (location == null)
-                    continue;
-                foreach (LocalEncounterDefinition encounter in location.Encounters)
-                {
-                    string name = !string.IsNullOrEmpty(encounter.IntroDialogueId) ? DialogueTitle(encounter.IntroDialogueId) : encounter.Id;
-                    if (!encounters.Exists(item => item.Item1 == encounter.Id))
-                        encounters.Add((encounter.Id, name + " — " + scheme.DisplayName));
-                }
-            }
-            if (encounters.Count == 0)
-            {
-                EditorGUILayout.HelpBox("У видов мест с этим пулом нет поля боя со столкновениями.", MessageType.Warning);
+            if (list == null)
                 return;
+            units ??= Resources.Load<UnitDatabase.UnitDatabaseAsset>(UnitDatabase.UnitDatabaseAsset.ResourcesPath);
+            List<UnitDatabase.UnitDefinitionData> creatures = units != null
+                ? units.Units.Where(unit => unit != null && !string.IsNullOrWhiteSpace(unit.Id)).ToList()
+                : new List<UnitDatabase.UnitDefinitionData>();
+            string[] names = creatures.Select(unit => unit.DisplayLabel + " (" + unit.Id + ")").ToArray();
+            EditorGUILayout.LabelField("Противники", EditorStyles.boldLabel);
+            if (list.arraySize == 0)
+                EditorGUILayout.HelpBox("Противников нет — схватка не начнётся.", MessageType.Warning);
+            int remove = -1;
+            for (int i = 0; i < list.arraySize; i++)
+            {
+                SerializedProperty enemy = list.GetArrayElementAtIndex(i);
+                SerializedProperty type = enemy.FindPropertyRelative("UnitTypeId");
+                SerializedProperty level = enemy.FindPropertyRelative("Level");
+                SerializedProperty min = enemy.FindPropertyRelative("CountMin");
+                SerializedProperty max = enemy.FindPropertyRelative("CountMax");
+                EditorGUILayout.BeginHorizontal();
+                int index = creatures.FindIndex(unit => unit.Id == type.stringValue);
+                if (names.Length > 0)
+                {
+                    int next = EditorGUILayout.Popup(Mathf.Max(0, index), names, GUILayout.MinWidth(180f));
+                    if (index < 0 && string.IsNullOrEmpty(type.stringValue) || next != index)
+                        type.stringValue = creatures[next].Id;
+                }
+                else
+                    type.stringValue = EditorGUILayout.TextField(type.stringValue);
+                EditorGUILayout.LabelField("ур.", GUILayout.Width(22f));
+                level.intValue = Mathf.Max(1, EditorGUILayout.IntField(level.intValue, GUILayout.Width(36f)));
+                EditorGUILayout.LabelField("от", GUILayout.Width(18f));
+                min.intValue = Mathf.Clamp(EditorGUILayout.IntField(min.intValue, GUILayout.Width(30f)), 1, ExplorationService.MaxBattleEnemies);
+                EditorGUILayout.LabelField("до", GUILayout.Width(18f));
+                max.intValue = Mathf.Clamp(EditorGUILayout.IntField(max.intValue, GUILayout.Width(30f)), min.intValue, ExplorationService.MaxBattleEnemies);
+                if (GUILayout.Button("×", GUILayout.Width(22f)))
+                    remove = i;
+                EditorGUILayout.EndHorizontal();
             }
-            int index = Mathf.Max(0, encounters.FindIndex(item => item.Id == property.stringValue));
-            int next = EditorGUILayout.Popup("Столкновение", index, encounters.Select(item => item.Name).ToArray());
-            property.stringValue = encounters[next].Id;
+            if (remove >= 0)
+                list.DeleteArrayElementAtIndex(remove);
+            if (GUILayout.Button("+ Противник", GUILayout.Width(120f)))
+            {
+                list.InsertArrayElementAtIndex(list.arraySize);
+                SerializedProperty added = list.GetArrayElementAtIndex(list.arraySize - 1);
+                added.FindPropertyRelative("UnitTypeId").stringValue = creatures.Count > 0 ? creatures[0].Id : string.Empty;
+                added.FindPropertyRelative("Level").intValue = 1;
+                added.FindPropertyRelative("CountMin").intValue = 1;
+                added.FindPropertyRelative("CountMax").intValue = 1;
+            }
+            int total = 0;
+            for (int i = 0; i < list.arraySize; i++)
+                total += list.GetArrayElementAtIndex(i).FindPropertyRelative("CountMax").intValue;
+            if (total > ExplorationService.MaxBattleEnemies)
+                EditorGUILayout.HelpBox("В бою не больше " + ExplorationService.MaxBattleEnemies + " противников — лишние не встанут.", MessageType.Warning);
         }
 
         // Равноценные варианты (без условия) — разыгрываются с основным итогом.
@@ -1684,13 +1720,16 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
             EditorGUILayout.EndHorizontal();
             DrawPreview(scheme, current);
 
+            // 03.12.2026: поле боя схваток вида — генерируемая арена.
+            DrawChoicePopup(property.FindPropertyRelative("ArenaTheme"), "Поле боя схваток", PlaceArena.KindThemeChoices);
+            EditorGUILayout.LabelField("Строка-схватка может задать свою тему. Лагерь, стоянка, двор — обычное поле по местности.", EditorStyles.wordWrappedMiniLabel);
+
             EditorGUILayout.Space(6f);
             showService = EditorGUILayout.Foldout(showService, "Служебное", true);
             if (showService)
             {
                 EditorGUI.indentLevel++;
                 Field(property.FindPropertyRelative("Id"), "ID вида (ключ сохранений)");
-                Field(property.FindPropertyRelative("LocalLocationId"), "Поле боя схваток");
                 Field(property.FindPropertyRelative("MapKinds"), "Знаки карты, которые открывают этот вид (mine, cave, lair…)");
                 Field(property.FindPropertyRelative("MapArtKind"), "Знак места этого вида на карте");
                 Field(property.FindPropertyRelative("ModeId"), "Режим игры");

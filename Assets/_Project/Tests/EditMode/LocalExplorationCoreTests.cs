@@ -104,7 +104,7 @@ public sealed class LocalExplorationCoreTests
         Assert.IsTrue(request.IsLocal);
         Assert.AreEqual(TestLocationId, request.LocalLocationId);
         Assert.AreEqual(string.Empty, request.BattlefieldId, "Поле — общая рамка генерируемой арены.");
-        Assert.AreEqual("cave", request.ArenaTheme, "Тема — по месту (пещера).");
+        Assert.AreEqual(string.Empty, request.ArenaTheme, "Тема не задана у столкновения — обычная арена по местности.");
         Assert.AreEqual("random", request.ArenaForm, "Форма по умолчанию — случайная по seed.");
         Assert.AreEqual(Request(state, cave).Seed, request.Seed, "Поле места постоянно: тот же seed при каждом входе.");
         Assert.AreEqual("test.battle.cave.1", request.BattleId);

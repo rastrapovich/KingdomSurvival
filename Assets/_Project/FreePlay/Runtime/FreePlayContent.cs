@@ -29,10 +29,8 @@ namespace KingdomSurvival.FreePlay
                 Refresh = RefreshWithReports,
                 HoursAfterDialogue = FreePlayLastWolfStory.HoursAfterDialogue
             });
-            // ПР-12К: исследуемые места (пилот — Старая шахта).
-            LocalLocationCatalog.RegisterDefault(FreePlayMineLocal.Create());
             // Текстовое исследование: виды мест и общие пулы точек.
-            ExplorationCatalog.RegisterDefault(FreePlayMineExploration.CreateScheme(), FreePlayMineExploration.CreateSituations());
+            ExplorationCatalog.RegisterDefault(FreePlayMineExploration.CreateScheme());
             ExplorationCatalog.RegisterDefault(FreePlayCampExploration.CreateScheme(), FreePlayCampExploration.CreateSituations());
             foreach (ExplorationSchemeDefinition kind in FreePlayPlaceKinds.CreateKinds())
                 ExplorationCatalog.RegisterDefault(kind);
@@ -45,18 +43,17 @@ namespace KingdomSurvival.FreePlay
 
         public static LocationEntryView LocationEntry(GameState state, string locationId)
         {
-            return FreePlayLastWolfStory.LocationEntry(state, locationId) ?? FreePlayMineStory.LocationEntry(state, locationId) ??
+            return FreePlayLastWolfStory.LocationEntry(state, locationId) ??
                    FreePlayCacheStory.LocationEntry(state, locationId);
         }
 
         public static CampaignBattleRequest BattleAfterDialogue(GameState state, string dialogueId)
         {
-            return FreePlayMineStory.BattleAfterDialogue(state, dialogueId);
+            return null;
         }
 
         public static void BattleApplied(GameState state, CampaignBattleResult result, List<string> reports)
         {
-            FreePlayMineStory.BattleApplied(state, result, reports);
         }
 
         // Опрос: история походов и истории; донесения — игроку.
@@ -65,8 +62,7 @@ namespace KingdomSurvival.FreePlay
             Refresh(state);
             if (state == null)
                 return new List<string>();
-            List<string> reports = FreePlayMineStory.Refresh(state);
-            reports.AddRange(FreePlayCaveStory.Refresh(state));
+            List<string> reports = new List<string>();
             reports.AddRange(FreePlayLastWolfStory.Refresh(state));
             // 12Т: поручения поселений и тайник у старого русла.
             reports.AddRange(FreePlayCacheStory.Refresh(state));
@@ -158,12 +154,6 @@ namespace KingdomSurvival.FreePlay
             if (state == null)
                 return goals;
 
-            JournalGoalViewData mine = FreePlayMineStory.BuildGoal(state);
-            if (mine != null)
-                goals.Add(mine);
-            JournalGoalViewData cave = FreePlayCaveStory.BuildGoal(state);
-            if (cave != null)
-                goals.Add(cave);
             JournalGoalViewData wolf = FreePlayLastWolfStory.BuildGoal(state);
             if (wolf != null)
                 goals.Add(wolf);

@@ -60,6 +60,17 @@ public enum ExplorationRepeatPolicy
     OncePerStage = 1
 }
 
+// Противник схватки точки: существо из Базы существ, уровень и сколько их
+// (случайно от CountMin до CountMax, один раз на точку в партии).
+[Serializable]
+public sealed class ExplorationEnemyEntry
+{
+    public string UnitTypeId = string.Empty;
+    public int Level = 1;
+    public int CountMin = 1;
+    public int CountMax = 1;
+}
+
 // Текст итога по условию.
 [Serializable]
 public sealed class ExplorationTextVariant
@@ -174,8 +185,6 @@ public sealed class ExplorationSchemeDefinition
     public string ModeId = string.Empty;
     // Места глобальной карты, у входа в которые открывается этот вид.
     public List<string> WorldLocationIds = new List<string>();
-    // Поле боя схваток вида (LocalLocationCatalog); пусто — без схваток.
-    public string LocalLocationId = string.Empty;
     // Пример только для «Полигона исследования».
     public bool SandboxOnly;
     // Рисунок: путь в Resources (растр в Git не хранится). Нет — сплошной фон.
@@ -330,12 +339,15 @@ public sealed class ExplorationSituationDefinition
     public int CountMin => Math.Max(1, ItemCountMin);
     public int CountMax => Math.Max(CountMin, ItemCountMax);
     public bool HasAmountSpread => Math.Abs(FactorMax - FactorMin) > 0.0001f || Math.Abs(FactorMin - 1f) > 0.0001f;
-    // Схватка: столкновение поля боя вида, предупреждение и итоги.
-    public string EncounterId = string.Empty;
-    // 01.12.2026: поле боя схватки (генерируемая арена) — тема и форма
-    // (PlaceArena); пусто — как у столкновения, затем по виду места.
+    // Схватка (03.12.2026): противники, поле боя и тексты — прямо в строке.
+    // Поле — генерируемая арена: тема (PlaceArena; пусто — по виду места) и
+    // форма подземного поля (пусто — случайно, постоянно для точки).
+    public List<ExplorationEnemyEntry> Enemies = new List<ExplorationEnemyEntry>();
     public string ArenaTheme = string.Empty;
     public string ArenaForm = string.Empty;
+    public bool AllowRetreat = true;
+    // Сцена перед боем (диалог); пусто — бой сразу после подтверждения.
+    public string IntroDialogueId = string.Empty;
     public string ConfirmText = string.Empty;
     public string VictoryText = string.Empty;
     public string RetreatText = string.Empty;
@@ -343,8 +355,6 @@ public sealed class ExplorationSituationDefinition
     public string RepeatUntilFlag = string.Empty;
     // Точка уже пройдена по состоянию мира (прежние партии).
     public NarrativeConditionGroup CompletedWhen = new NarrativeConditionGroup();
-    // Прежняя однократная запись локальной карты (DoneInteractionIds).
-    public string LegacyInteractionId = string.Empty;
     public bool CountsForProgress = true;
     // Служебное, игроку не показывается.
     public string Teaser = string.Empty;

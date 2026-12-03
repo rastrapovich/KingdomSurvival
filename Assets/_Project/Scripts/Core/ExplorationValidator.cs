@@ -42,17 +42,6 @@ public static class ExplorationValidator
         if (inUse && usable < scheme.PoolPointsMin)
             errors.Add(where + "в пулах " + usable + " включённых строк — меньше наименьшего числа точек (" + scheme.PoolPointsMin + ").");
 
-        LocalLocationDefinition battle = string.IsNullOrEmpty(scheme.LocalLocationId) ? null : LocalLocationCatalog.Find(scheme.LocalLocationId);
-        if (!string.IsNullOrEmpty(scheme.LocalLocationId) && battle == null)
-            errors.Add(where + "нет поля боя " + scheme.LocalLocationId + ".");
-        foreach (ExplorationSituationDefinition row in rows)
-        {
-            if (!ExplorationService.IsBattle(row) || !row.Enabled)
-                continue;
-            bool forThisPlace = row.PlaceIds == null || row.PlaceIds.Count == 0 || scheme.WorldLocationIds.Exists(row.PlaceIds.Contains);
-            if (forThisPlace && (battle == null || battle.FindEncounter(row.EncounterId) == null))
-                errors.Add(where + "у схватки «" + row.Title + "» нет столкновения на поле боя вида.");
-        }
 
         errors.AddRange(ValidateSituations(rows, dialogueExists));
         return errors;
@@ -119,8 +108,15 @@ public static class ExplorationValidator
                 if (situation.Kind == ExplorationActionKind.Battle || !string.IsNullOrEmpty(situation.DialogueId))
                     errors.Add(at + "проверка работает только у точки рассказчика (у сцены и схватки — свои).");
             }
-            if (situation.Kind == ExplorationActionKind.Battle && string.IsNullOrWhiteSpace(situation.EncounterId))
-                errors.Add(at + "схватка без столкновения.");
+            if (situation.Kind == ExplorationActionKind.Battle)
+            {
+                List<ExplorationEnemyEntry> enemies = situation.Enemies ?? new List<ExplorationEnemyEntry>();
+                if (!enemies.Exists(enemy => enemy != null && !string.IsNullOrWhiteSpace(enemy.UnitTypeId)))
+                    errors.Add(at + "схватка без противников.");
+                foreach (ExplorationEnemyEntry enemy in enemies)
+                    if (enemy != null && (enemy.CountMin < 1 || enemy.CountMax < enemy.CountMin))
+                        errors.Add(at + "у противника «" + enemy.UnitTypeId + "» неверное число (от " + enemy.CountMin + " до " + enemy.CountMax + ").");
+            }
             if (!string.IsNullOrEmpty(situation.ParentId))
             {
                 ExplorationSituationDefinition parent = rows.Find(row => row.Id == situation.ParentId);

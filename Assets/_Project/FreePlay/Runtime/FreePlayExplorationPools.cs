@@ -27,6 +27,28 @@ namespace KingdomSurvival.FreePlay
             };
         }
 
+        // Схватка пула (03.12.2026): противники, поле и тексты — в строке.
+        private static ExplorationSituationDefinition Lair(string pool, string id, string title, string label, string description,
+            string confirm, string victory, string retreat, string theme, bool required, params ExplorationEnemyEntry[] enemies)
+        {
+            return new ExplorationSituationDefinition
+            {
+                Id = id,
+                Title = title,
+                LocationId = pool,
+                Required = required,
+                Kind = ExplorationActionKind.Battle,
+                ActionLabel = label,
+                Description = description,
+                ConfirmText = confirm,
+                VictoryText = victory,
+                RetreatText = retreat,
+                ArenaTheme = theme,
+                Minutes = 0,
+                Enemies = new List<ExplorationEnemyEntry>(enemies)
+            };
+        }
+
         public static List<ExplorationSituationDefinition> Mine()
         {
             const string p = ExplorationPools.Mine;
@@ -96,7 +118,12 @@ namespace KingdomSurvival.FreePlay
                     "Видна дорога до самого леса. На ней никого. Отряд переводит дух."),
                 Row(p, "mine.pool.pick", "Кайло в корнях", "Вытащить кайло",
                     "Из корней сосны торчит рукоять кайла.",
-                    "Кайло вросло в корни так, что не вынуть. Сосна держит его крепче, чем рудокоп.")
+                    "Кайло вросло в корни так, что не вынуть. Сосна держит его крепче, чем рудокоп."),
+                Lair(p, "mine.pool.lair", "Логово в штольне", "Войти в штольню",
+                    "Штольня уходит в глубину. Пахнет зверем, на полу — клочья шерсти.",
+                    "Риск: в штольне звери, и, похоже, не один. Отойти можно: звери останутся в логове, но раны у них не заживут.",
+                    "Штольня очищена от зверей.", "Отряд отошёл к выходу. Звери остались в штольне — туда можно вернуться.",
+                    PlaceArena.Mine, required: true, new ExplorationEnemyEntry { UnitTypeId = "forest_beast", Level = 1, CountMin = 1, CountMax = 2 })
             };
         }
 
@@ -136,7 +163,12 @@ namespace KingdomSurvival.FreePlay
                     "Нетопыри срываются и мечутся над головами. Через миг снова тихо."),
                 Row(p, "cave.pool.puddle", "Тёмная лужа", "Прощупать дно",
                     "Лужа во всю ширину хода, дна не видно.",
-                    "Глубиной по колено. Мокрые ноги — вся добыча.")
+                    "Глубиной по колено. Мокрые ноги — вся добыча."),
+                Lair(p, "cave.pool.den", "Волчье логово", "Пройти к логову",
+                    "В глубине хода — подстилка из травы и шерсти, у входа обглоданные кости.",
+                    "Риск: в логове волки. Отойти можно: волки останутся, раны у них не заживут.",
+                    "Логово пусто: волков больше нет.", "Отряд отошёл. Волки остались в логове.",
+                    PlaceArena.Cave, required: false, new ExplorationEnemyEntry { UnitTypeId = "wolf", Level = 1, CountMin = 2, CountMax = 3 })
             };
         }
 

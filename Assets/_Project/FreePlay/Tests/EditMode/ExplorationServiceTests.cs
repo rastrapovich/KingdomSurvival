@@ -44,9 +44,11 @@ public sealed class ExplorationServiceTests
 
     private static GameState AtMine(GameState state)
     {
-        state.Narrative.SetFlag(FreePlayMineStory.Flags.Known);
-        FreePlayContent.RefreshWithReports(state);
-        Assert.IsTrue(state.TryStartExpedition(FreePlayMineStory.LocationId, new List<string> { "garrick", "torvin" }, out string message, "ostafiy"), message);
+        LocationData mine = state.FindLocation(FreePlayMineExploration.MapPlaceId);
+        Assert.IsNotNull(mine, "Шахта есть на карте.");
+        mine.IsVisibleOnMap = true;
+        mine.IsDiscovered = true;
+        Assert.IsTrue(state.TryStartExpedition(FreePlayMineExploration.MapPlaceId, new List<string> { "garrick", "torvin" }, out string message, "ostafiy"), message);
         state.ActiveExpedition.Phase = CommanderState.AtLocation;
         return state;
     }
@@ -95,7 +97,7 @@ public sealed class ExplorationServiceTests
     }
 
     [Test]
-    public void Schemes_AreValid_WithExistingDialoguesAndEncounter()
+    public void Schemes_AreValid_WithExistingDialogues()
     {
         CollectionAssert.IsEmpty(ExplorationValidator.Validate(Mine, ExplorationCatalog.Situations, id => dialogues.FindDialogue(id) != null));
         CollectionAssert.IsEmpty(ExplorationValidator.Validate(Camp, ExplorationCatalog.Situations, id => dialogues.FindDialogue(id) != null));
@@ -118,9 +120,8 @@ public sealed class ExplorationServiceTests
     public void Mine_IsPlaceKind_AssignedToMapPlace_CampOnlyInSandbox()
     {
         GameState state = NewFreePlay();
-        Assert.AreEqual(FreePlayMineExploration.SchemeId, ExplorationCatalog.ForWorldLocation(state, FreePlayMineStory.LocationId)?.Id);
+        Assert.AreEqual(FreePlayMineExploration.SchemeId, ExplorationCatalog.ForWorldLocation(state, FreePlayMineExploration.MapPlaceId)?.Id);
         Assert.IsTrue(ExplorationCatalog.Schemes.Any(s => s.Id == FreePlayCampExploration.SchemeId && s.SandboxOnly));
-        Assert.IsNull(ExplorationCatalog.ForWorldLocation(state, FreePlayCaveStory.LocationId), "Стучащая пещера — прежний маршрут.");
         Assert.IsTrue(ExplorationCatalog.SituationsInPool(ExplorationPools.Cave).Count >= 8, "Пул пещер наполнен.");
     }
 
@@ -131,9 +132,7 @@ public sealed class ExplorationServiceTests
         Assert.IsTrue(ExplorationService.Enter(state, Mine, out string reason), reason);
         List<ExplorationStageDefinition> picked = Picked(state, Mine);
         Assert.That(picked.Count, Is.InRange(FreePlayMineExploration.PointsMin, FreePlayMineExploration.PointsMax), "16–20 точек.");
-        foreach (string row in new[] { FreePlayMineExploration.DumpsRowId, FreePlayMineExploration.MarkRowId, FreePlayMineExploration.SignsRowId,
-                     FreePlayMineExploration.LairRowId, FreePlayMineExploration.FaceRowId })
-            StageOf(state, Mine, row);
+        StageOf(state, Mine, "mine.pool.lair");
 
         List<ExplorationStageDefinition> visible = ExplorationService.VisibleStages(state, Mine);
         Assert.Less(visible.Count, picked.Count + 1, "Скрыто всё, кроме входа и первых точек.");
@@ -211,104 +210,55 @@ public sealed class ExplorationServiceTests
         Assert.IsFalse(ExplorationService.Explore(state, target.Id, out _, out _), "Повторно не исследуется.");
     }
 
+    // 03.12.2026: схватка — противники, поле и тексты в строке точки;
+    // поле — генерируемая арена вида места, постоянная для точки.
     [Test]
-    public void Mine_Dumps_ThroughExistingScene_OnceAndSurvivesReload()
+    public void Mine_Lair_BattleFromRow_RetreatKeepsWounds_VictoryCompletes()
     {
         GameState state = AtMine(NewFreePlay());
-        ExplorationService.Enter(state, Mine, out _);
-        ExplorationStageDefinition dumps = StageOf(state, Mine, FreePlayMineExploration.DumpsRowId);
-        OpenPathTo(state, Mine, dumps);
-        Assert.IsTrue(ExplorationService.Explore(state, dumps.Id, out ExplorationActionPlan reveal, out string reason), reason);
-        Assert.IsTrue(reveal.RevealOnly, "Сцена начинается только по выбору игрока.");
-        Assert.IsTrue(ExplorationService.Attempt(state, dumps.Id, out ExplorationActionPlan plan, out reason), reason);
-        Assert.AreEqual(FreePlayMineLocal.DumpsDialogueId, plan.DialogueId);
-        Assert.IsNull(ExplorationService.OnDialogueCompleted(state, FreePlayMineLocal.MarkDialogueId), "Чужая сцена итог не даёт.");
-        state.Narrative.SetFlag(FreePlayMineStory.Flags.Entered);
-        state.Narrative.SetFlag(FreePlayMineStory.Flags.IronDumps);
-        ExplorationOutcome outcome = ExplorationService.OnDialogueCompleted(state, FreePlayMineLocal.DumpsDialogueId);
+        Assert.IsTrue(ExplorationService.Enter(state, Mine, out string reason), reason);
+        ExplorationStageDefinition lair = StageOf(state, Mine, "mine.pool.lair");
+        OpenPathTo(state, Mine, lair);
+        Assert.IsTrue(ExplorationService.Explore(state, lair.Id, out ExplorationActionPlan reveal, out reason), reason);
+        Assert.IsTrue(ExplorationService.IsBattleAvailable(state, Mine, lair), "Схватка доступна после исследования.");
+
+        Assert.IsTrue(ExplorationService.BeginBattle(state, lair.Id, out int _, out reason), reason);
+        CampaignBattleRequest request = ExplorationService.BuildBattleRequest(state);
+        Assert.IsNotNull(request);
+        Assert.AreEqual(CampaignBattleSourceKind.Local, request.SourceKind);
+        Assert.AreEqual(PlaceArena.Mine, request.ArenaTheme, "Тема — из строки (шахта).");
+        Assert.AreEqual("random", request.ArenaForm);
+        Assert.That(request.Enemies.Count, Is.InRange(1, 2), "Звери — по строке: от 1 до 2.");
+        Assert.IsTrue(request.Enemies.All(e => e.UnitTypeId == "forest_beast" && e.Count == 1 && !string.IsNullOrEmpty(e.InstanceId)));
+        Assert.IsNotEmpty(request.Participants, "В бой идут присутствующие.");
+        int seed = request.Seed;
+        int count = request.Enemies.Count;
+
+        // Отход: раны зверей остаются, точка не пройдена.
+        CampaignBattleResult retreat = new CampaignBattleResult { BattleId = request.BattleId, Outcome = CampaignBattleOutcome.Retreat, SourceKind = CampaignBattleSourceKind.Local };
+        foreach (CampaignBattleEnemy enemy in request.Enemies)
+            retreat.Enemies.Add(new CampaignBattleEnemyRecord { UnitTypeId = enemy.UnitTypeId, InstanceId = enemy.InstanceId, HitPoints = 3 });
+        ExplorationOutcome outcome = ExplorationService.ApplyBattleOutcome(state, retreat);
         Assert.IsNotNull(outcome);
-        StringAssert.Contains("железа", outcome.ResultText);
-        Assert.AreEqual(ExplorationStageStatus.Completed, ExplorationService.StageStatus(state, Mine, dumps));
-        float progress = ExplorationService.Progress(state, Mine);
-        Assert.Greater(progress, 0f);
+        Assert.IsFalse(ExplorationService.IsStageCompleted(state, Mine, lair));
+        Assert.IsTrue(ExplorationService.IsBattleAvailable(state, Mine, lair), "Туда можно вернуться.");
 
         GameState loaded = Reload(state);
-        loaded.LocalExploration.TextLocationId = Mine.Id;
-        Assert.AreEqual(progress, ExplorationService.Progress(loaded, Mine), 0.001f);
-        StringAssert.Contains("железа", ExplorationService.StageResultText(loaded, Mine, dumps));
-    }
+        Assert.IsTrue(ExplorationService.BeginBattle(loaded, lair.Id, out _, out reason), reason);
+        CampaignBattleRequest again = ExplorationService.BuildBattleRequest(loaded);
+        Assert.AreEqual(seed, again.Seed, "Поле точки — то же.");
+        Assert.AreEqual(count, again.Enemies.Count, "Те же звери.");
+        Assert.IsTrue(again.Enemies.All(e => e.CurrentHitPoints == 3), "Раны сохранились.");
+        Assert.AreNotEqual(request.BattleId, again.BattleId, "Новая попытка — новый бой.");
 
-    [Test]
-    public void Mine_Lair_AfterSigns_RetreatKeepsFaceHidden_VictoryOpensFace()
-    {
-        GameState state = AtMine(NewFreePlay());
-        ExplorationService.Enter(state, Mine, out _);
-        ExplorationStageDefinition signs = StageOf(state, Mine, FreePlayMineExploration.SignsRowId);
-        ExplorationStageDefinition lair = StageOf(state, Mine, FreePlayMineExploration.LairRowId);
-        ExplorationStageDefinition face = StageOf(state, Mine, FreePlayMineExploration.FaceRowId);
-        Assert.AreEqual(signs.Id, ExplorationService.ParentOf(state, Mine, lair).Id, "Логово — после следов.");
-        Assert.AreEqual(lair.Id, ExplorationService.ParentOf(state, Mine, face).Id, "Забой — за логовом.");
-        OpenPathTo(state, Mine, signs);
-        Assert.IsFalse(ExplorationService.IsStageVisible(state, Mine, lair));
-        ExplorationService.FindRecord(state, Mine, signs.Id).Explored = true;
-        Assert.AreEqual(ExplorationStageStatus.Unknown, ExplorationService.StageStatus(state, Mine, lair), "Бой не раскрыт заранее.");
-        Assert.IsFalse(ExplorationService.IsBattleAvailable(state, Mine, lair));
-
-        Assert.IsTrue(ExplorationService.Explore(state, lair.Id, out ExplorationActionPlan plan, out string why), why);
-        Assert.IsTrue(plan.RevealOnly, "«Исследовать» у схватки — только предупреждение.");
-        Assert.IsTrue(ExplorationService.IsBattleAvailable(state, Mine, lair));
-        Assert.IsTrue(ExplorationService.BeginBattle(state, lair.Id, out LocalLocationDefinition location, out LocalEncounterDefinition encounter, out _, out string reason), reason);
-        Assert.AreEqual(FreePlayMineLocal.LairEncounterId, encounter.Id);
-        Assert.IsTrue(ExplorationService.HasPending(state));
-        ExplorationService.ApplyBattleOutcome(state, new CampaignBattleResult { BattleId = "x.1", Outcome = CampaignBattleOutcome.Retreat });
-        Assert.IsFalse(ExplorationService.IsStageVisible(state, Mine, face), "Отход не открывает забой.");
-        Assert.IsTrue(ExplorationService.IsBattleAvailable(state, Mine, lair), "Схватку можно повторить.");
-        StringAssert.Contains("Звери остались", ExplorationService.StageResultText(state, Mine, lair));
-
-        ExplorationService.BeginBattle(state, lair.Id, out _, out _, out _, out _);
-        state.Narrative.SetFlag(FreePlayMineStory.Flags.LairCleared);
-        LocalExplorationService.GetOrCreate(state, location.Id).ResolvedEncounterIds.Add(encounter.Id);
-        ExplorationOutcome victory = ExplorationService.ApplyBattleOutcome(state, new CampaignBattleResult { BattleId = "x.2", Outcome = CampaignBattleOutcome.Victory });
-        Assert.IsTrue(victory.StageCompletedNow);
-        Assert.IsFalse(ExplorationService.IsBattleAvailable(state, Mine, lair), "Второй схватки нет.");
-        Assert.AreEqual(ExplorationStageStatus.Unknown, ExplorationService.StageStatus(state, Mine, face), "Забой появился как «?».");
-    }
-
-    [Test]
-    public void Mine_OldSave_WithIronAndClearedLair_IsCountedWithoutRepeats()
-    {
-        GameState state = AtMine(NewFreePlay());
-        state.Narrative.SetFlag(FreePlayMineStory.Flags.Entered);
-        state.Narrative.SetFlag(FreePlayMineStory.Flags.IronDumps);
-        state.Narrative.SetFlag(FreePlayMineStory.Flags.LairCleared);
-        LocalExplorationService.GetOrCreate(state, FreePlayMineLocal.LocalLocationId).DoneInteractionIds.Add(FreePlayMineLocal.SignsObjectId);
-        GameState loaded = Reload(state);
-        Assert.IsTrue(ExplorationService.Enter(loaded, Mine, out string reason), reason);
-        ExplorationStageDefinition dumps = StageOf(loaded, Mine, FreePlayMineExploration.DumpsRowId);
-        ExplorationStageDefinition lair = StageOf(loaded, Mine, FreePlayMineExploration.LairRowId);
-        ExplorationStageDefinition face = StageOf(loaded, Mine, FreePlayMineExploration.FaceRowId);
-        Assert.AreEqual(ExplorationStageStatus.Completed, ExplorationService.StageStatus(loaded, Mine, dumps));
-        Assert.AreEqual(ExplorationStageStatus.Completed, ExplorationService.StageStatus(loaded, Mine, lair));
-        Assert.IsFalse(ExplorationService.Explore(loaded, dumps.Id, out _, out _), "Железо второй раз не ищут.");
-        Assert.IsFalse(ExplorationService.IsBattleAvailable(loaded, Mine, lair), "Бой не повторяется.");
-        Assert.AreEqual(ExplorationStageStatus.Unknown, ExplorationService.StageStatus(loaded, Mine, face), "Забой можно исследовать.");
-        StringAssert.Contains("железа", ExplorationService.StageResultText(loaded, Mine, dumps));
-    }
-
-    [Test]
-    public void Mine_LoadInsideScene_DropsPending_PointStaysUnknown()
-    {
-        GameState state = AtMine(NewFreePlay());
-        ExplorationService.Enter(state, Mine, out _);
-        ExplorationStageDefinition dumps = StageOf(state, Mine, FreePlayMineExploration.DumpsRowId);
-        OpenPathTo(state, Mine, dumps);
-        ExplorationService.Explore(state, dumps.Id, out _, out _);
-        ExplorationService.Attempt(state, dumps.Id, out _, out _);
-        GameState loaded = Reload(state);
-        ExplorationService.NormalizeAfterLoad(loaded);
-        Assert.IsTrue(ExplorationService.IsActive(loaded));
-        Assert.IsFalse(ExplorationService.HasPending(loaded), "Прерванная сцена не засчитана.");
-        Assert.IsTrue(ExplorationService.CanAttempt(loaded, Mine, dumps), "Точка открыта, действие можно начать снова.");
+        // Победа: звери мертвы, точка пройдена, схватки больше нет.
+        CampaignBattleResult won = new CampaignBattleResult { BattleId = again.BattleId, Outcome = CampaignBattleOutcome.Victory, SourceKind = CampaignBattleSourceKind.Local };
+        foreach (CampaignBattleEnemy enemy in again.Enemies)
+            won.Enemies.Add(new CampaignBattleEnemyRecord { UnitTypeId = enemy.UnitTypeId, InstanceId = enemy.InstanceId, Defeated = true });
+        outcome = ExplorationService.ApplyBattleOutcome(loaded, won);
+        Assert.IsTrue(outcome.StageCompletedNow);
+        Assert.IsTrue(ExplorationService.IsStageCompleted(loaded, Mine, lair));
+        Assert.IsFalse(ExplorationService.IsBattleAvailable(loaded, Mine, lair));
     }
 
     [Test]
@@ -625,7 +575,7 @@ public sealed class ExplorationServiceTests
         Assert.AreEqual(1, battle.PlaceMax, "Схватка не повторяется.");
         StringAssert.Contains("не повторяются", string.Join("\n", ExplorationValidator.ValidateSituations(new List<ExplorationSituationDefinition>
         {
-            new ExplorationSituationDefinition { Id = "b", Title = "Бой", LocationId = "p", Kind = ExplorationActionKind.Battle, EncounterId = "e", PlaceCountMax = 3 }
+            new ExplorationSituationDefinition { Id = "b", Title = "Бой", LocationId = "p", Kind = ExplorationActionKind.Battle, Enemies = new List<ExplorationEnemyEntry> { new ExplorationEnemyEntry { UnitTypeId = "wolf" } }, PlaceCountMax = 3 }
         })));
     }
 
@@ -847,6 +797,6 @@ public sealed class ExplorationServiceTests
         StringAssert.Contains("отрицательный вес", all);
         StringAssert.Contains("нет сцены", all);
         StringAssert.Contains("идёт за неизвестной строкой", all);
-        StringAssert.Contains("схватка без столкновения", all);
+        StringAssert.Contains("схватка без противников", all);
     }
 }

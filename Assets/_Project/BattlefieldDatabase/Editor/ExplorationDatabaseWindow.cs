@@ -8,9 +8,8 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
 {
     // Окно «Исследование места» (правки пользователя 30.11.2026): всё на
     // русском, служебные ID — в свёрнутом разделе «Служебное».
-    //  • «Точки» — перечень строк общих пулов: название, где встречается,
-    //    описание, действие отряда, итог, последствие и проверки; справа —
-    //    правка выбранной точки.
+    //  • «Точки» — карточки событий из общих пулов. Справа — кадр, цепочка
+    //    и правка выбранной точки.
     //  • «Виды мест» — «Старая шахта», «Брошенный лагерь» и другие: рисунок,
     //    места карты, к которым вид назначен, пулы, число точек; образец
     //    случайной схемы.
@@ -29,6 +28,7 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
         private string search = string.Empty;
         private bool showDisabled = true;
         private int selectedRow = -1;
+        private readonly HashSet<string> expandedChains = new HashSet<string>();
         private readonly HashSet<string> expandedBattleSteps = new HashSet<string>();
         private int selectedScheme = -1;
         private int previewSeed = 1;
@@ -290,23 +290,158 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
         private static GUIStyle cardText;
         private static GUIStyle CardText => cardText ??= new GUIStyle(EditorStyles.wordWrappedMiniLabel) { richText = false };
 
+        private sealed class PointChains
+        {
+            public readonly List<List<(int Index, int Depth)>> Groups = new List<List<(int Index, int Depth)>>();
+            public readonly List<(int Index, int Depth)>[] GroupByRow;
+            public readonly int[] Parents;
+            public readonly string[] OpenedBy;
+
+            public PointChains(List<ExplorationSituationDefinition> rows, DialogueDatabaseAsset dialogues)
+            {
+                var byId = new Dictionary<string, int>();
+                Parents = new int[rows.Count];
+                OpenedBy = new string[rows.Count];
+                GroupByRow = new List<(int Index, int Depth)>[rows.Count];
+                for (int i = 0; i < rows.Count; i++)
+                {
+                    if (!string.IsNullOrEmpty(rows[i]?.Id) && !byId.ContainsKey(rows[i].Id))
+                        byId.Add(rows[i].Id, i);
+                    Parents[i] = -1;
+                }
+
+                for (int i = 0; i < rows.Count; i++)
+                {
+                    string parentId = rows[i]?.ParentId;
+                    if (!string.IsNullOrEmpty(parentId) && byId.TryGetValue(parentId, out int parent))
+                        Parents[i] = parent;
+                }
+                LinkRevealedPoints(rows, dialogues);
+
+                var children = new List<int>[rows.Count];
+                for (int i = 0; i < rows.Count; i++)
+                {
+                    if (Parents[i] >= 0)
+                    {
+                        children[Parents[i]] ??= new List<int>();
+                        children[Parents[i]].Add(i);
+                    }
+                }
+
+                for (int i = 0; i < rows.Count; i++)
+                    if (rows[i] != null && Parents[i] < 0)
+                        AddGroup(i, children);
+                // Даже ошибочную кольцевую связь нужно показать, чтобы её можно было исправить.
+                for (int i = 0; i < rows.Count; i++)
+                    if (rows[i] != null && GroupByRow[i] == null)
+                    {
+                        int first = i;
+                        var seen = new HashSet<int>();
+                        while (seen.Add(first))
+                            first = Parents[first];
+                        AddGroup(first, children);
+                    }
+            }
+
+            // Рядом с явными связями показываем точку, которую открывает один
+            // однозначный источник. Сами условия и ParentId в базе не меняются.
+            private void LinkRevealedPoints(List<ExplorationSituationDefinition> rows, DialogueDatabaseAsset dialogues)
+            {
+                var effects = rows.SelectMany((row, i) => OpeningEffects(row, dialogues)
+                    .Where(effect => !string.IsNullOrEmpty(effect.Id) &&
+                        (effect.Kind == ExplorationEffectKind.PlaceFlag || effect.Kind == ExplorationEffectKind.RevealStage))
+                    .Select(effect => (Effect: effect, Source: i)))
+                    .ToLookup(entry => entry.Effect, entry => entry.Source);
+                for (int i = 0; i < rows.Count; i++)
+                {
+                    ExplorationSituationDefinition row = rows[i];
+                    if (row == null || !string.IsNullOrEmpty(row.ParentId))
+                        continue;
+
+                    var direct = effects[(ExplorationEffectKind.RevealStage, row.Id)];
+                    var flags = row.RevealWhen?.Conditions?.Where(condition => condition != null && !condition.Negate &&
+                        condition.Type == NarrativeConditionType.ExplorationFlagSet);
+                    if (row.RevealWhen?.Combinator == NarrativeConditionCombinator.Any && row.RevealWhen.Conditions?.Count > 1)
+                        flags = null;
+                    IEnumerable<int> flagSources = flags?.SelectMany(condition => effects[(ExplorationEffectKind.PlaceFlag, condition.StringParam)])
+                        ?? Enumerable.Empty<int>();
+                    List<string> pools = row.AllPools();
+                    int[] candidates = direct.Concat(flagSources).Distinct().Where(source => source != i &&
+                        pools.Exists(rows[source].InPool) && CanSharePlace(row, rows[source])).Take(2).ToArray();
+                    if (candidates.Length != 1 || !CanFollow(i, candidates[0]))
+                        continue;
+                    Parents[i] = candidates[0];
+                    OpenedBy[i] = direct.Contains(candidates[0]) ? "Открывается по итогу" : "Открывается по отметке";
+                }
+            }
+
+            private static bool CanSharePlace(ExplorationSituationDefinition first, ExplorationSituationDefinition second) =>
+                first.PlaceIds == null || first.PlaceIds.Count == 0 || first.PlaceIds.Exists(second.AllowsPlace);
+
+            private static IEnumerable<(ExplorationEffectKind Kind, string Id)> OpeningEffects(
+                ExplorationSituationDefinition row, DialogueDatabaseAsset dialogues)
+            {
+                if (row == null)
+                    yield break;
+                yield return (row.Effect, row.EffectParam);
+                var variants = (row.ResultVariants ?? Enumerable.Empty<ExplorationTextVariant>())
+                    .Concat(new[] { row.SuccessResult, row.FailureResult });
+                foreach (ExplorationTextVariant variant in variants)
+                    if (variant?.OwnEffect == true)
+                        yield return (variant.Effect, variant.EffectParam);
+
+                DialogueDefinitionData dialogue = string.IsNullOrEmpty(row.DialogueId) ? null : dialogues?.FindDialogue(row.DialogueId);
+                if (dialogue == null)
+                    yield break;
+                foreach (DialogueNodeData node in dialogue.Nodes)
+                {
+                    if (node == null)
+                        continue;
+                    var effects = node.TextBlocks.Where(block => block != null).SelectMany(block => block.OnRevealEffects)
+                        .Concat(node.Choices.Where(choice => choice != null).SelectMany(choice => choice.SuccessEffects.Concat(choice.FailureEffects)));
+                    foreach (NarrativeEffect effect in effects)
+                        if (effect?.Type == NarrativeEffectType.SetExplorationFlag)
+                            yield return (ExplorationEffectKind.PlaceFlag, effect.StringParam);
+                }
+            }
+
+            private void AddGroup(int first, List<int>[] children)
+            {
+                var group = new List<(int Index, int Depth)>();
+                var pending = new Stack<(int Index, int Depth)>();
+                pending.Push((first, 0));
+                while (pending.Count > 0)
+                {
+                    var step = pending.Pop();
+                    if (GroupByRow[step.Index] != null)
+                        continue;
+                    GroupByRow[step.Index] = group;
+                    group.Add(step);
+                    List<int> next = children[step.Index];
+                    if (next != null)
+                        for (int i = next.Count - 1; i >= 0; i--)
+                            pending.Push((next[i], step.Depth + 1));
+                }
+                Groups.Add(group);
+            }
+
+            public bool CanFollow(int row, int candidate)
+            {
+                for (int remaining = Parents.Length; candidate >= 0 && remaining > 0; remaining--)
+                {
+                    if (candidate == row)
+                        return false;
+                    candidate = Parents[candidate];
+                }
+                return candidate < 0;
+            }
+        }
+
         private void DrawPoints()
         {
             List<ExplorationPoolDefinition> pools = Pools();
             SerializedProperty rows = serialized.FindProperty("situations");
-            var rowIndexes = new Dictionary<string, int>();
-            for (int i = 0; i < database.situations.Count; i++)
-            {
-                string id = database.situations[i]?.Id;
-                if (!string.IsNullOrEmpty(id))
-                    rowIndexes[id] = i;
-            }
-            bool IsBattleStep(ExplorationSituationDefinition row) =>
-                row != null && !string.IsNullOrEmpty(row.ParentId) && rowIndexes.TryGetValue(row.ParentId, out int parentIndex) &&
-                ExplorationService.IsBattleStepOf(row, database.situations[parentIndex]);
-
-            if (selectedRow >= 0 && selectedRow < rows.arraySize && IsBattleStep(database.situations[selectedRow]))
-                selectedRow = rowIndexes[database.situations[selectedRow].ParentId];
+            var chains = new PointChains(database.situations, dialogues);
 
             EditorGUILayout.BeginHorizontal();
             List<string> poolIds = new List<string> { string.Empty };
@@ -314,18 +449,27 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
             foreach (ExplorationPoolDefinition pool in pools)
             {
                 poolIds.Add(pool.Id);
-                poolNames.Add(pool.Name + "  (" + database.situations.Count(row => row != null && row.InPool(pool.Id) && !IsBattleStep(row)) + ")");
+                poolNames.Add(pool.Name + "  (" + chains.Groups.Count(group => GroupInPool(group, pool.Id)) + ")");
             }
             int poolIndex = Mathf.Max(0, poolIds.IndexOf(poolFilter));
             poolFilter = poolIds[EditorGUILayout.Popup(poolIndex, poolNames.ToArray(), GUILayout.Width(260f))];
             search = EditorGUILayout.TextField(search, EditorStyles.toolbarSearchField, GUILayout.Width(220f));
             showDisabled = EditorGUILayout.ToggleLeft("Выключенные тоже", showDisabled, GUILayout.Width(140f));
+            if (selectedRow >= 0 && selectedRow < rows.arraySize &&
+                (chains.GroupByRow[selectedRow] == null || !GroupInPool(chains.GroupByRow[selectedRow], poolFilter)))
+                selectedRow = -1;
             GUILayout.FlexibleSpace();
             if (GUILayout.Button("+ Точка", GUILayout.Width(80f)))
+            {
                 AddRow(null);
-            GUI.enabled = selectedRow >= 0 && selectedRow < rows.arraySize;
+                chains = new PointChains(database.situations, dialogues);
+            }
+            GUI.enabled = selectedRow >= 0 && selectedRow < rows.arraySize && database.situations[selectedRow] != null;
             if (GUILayout.Button("Копия", GUILayout.Width(70f)))
+            {
                 AddRow(database.situations[selectedRow]);
+                chains = new PointChains(database.situations, dialogues);
+            }
             if (GUILayout.Button("Удалить", GUILayout.Width(80f)) &&
                 EditorUtility.DisplayDialog("Удалить точку", "Удалить «" + database.situations[selectedRow].Title + "»? Уже выданное партиям останется в их сохранениях.", "Удалить", "Отмена"))
             {
@@ -334,46 +478,45 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
                 EditorUtility.SetDirty(database);
                 serialized.Update();
                 selectedRow = -1;
+                chains = new PointChains(database.situations, dialogues);
             }
             GUI.enabled = true;
             EditorGUILayout.EndHorizontal();
 
             EditorGUILayout.BeginHorizontal();
-            listScroll = EditorGUILayout.BeginScrollView(listScroll, GUILayout.Width(Mathf.Clamp(position.width * 0.3f, 260f, 380f)));
-            for (int i = 0; i < database.situations.Count; i++)
+            float listWidth = Mathf.Clamp(position.width * 0.3f, 260f, 380f);
+            listScroll = EditorGUILayout.BeginScrollView(listScroll, GUILayout.Width(listWidth));
+            foreach (var group in chains.Groups)
             {
-                ExplorationSituationDefinition row = database.situations[i];
-                if (row == null || IsBattleStep(row) || (!showDisabled && !row.Enabled) || (!string.IsNullOrEmpty(poolFilter) && !row.InPool(poolFilter)))
+                if (!GroupInPool(group, poolFilter) || !group.Any(step => MatchesSearch(database.situations[step.Index])))
                     continue;
-                if (!string.IsNullOrWhiteSpace(search) &&
-                    (row.Title + " " + row.Description + " " + row.ResultText + " " + row.ActionLabel).IndexOf(search, System.StringComparison.OrdinalIgnoreCase) < 0)
-                    continue;
-                DrawCard(i, row);
+                DrawPointGroup(chains, group, listWidth);
             }
             EditorGUILayout.EndScrollView();
 
             detailScroll = EditorGUILayout.BeginScrollView(detailScroll);
-            if (selectedRow >= 0 && selectedRow < rows.arraySize)
+            if (selectedRow >= 0 && selectedRow < rows.arraySize && chains.GroupByRow[selectedRow] != null)
             {
-                ExplorationSituationDefinition row = database.situations[selectedRow];
-                DrawRowEditor(rows.GetArrayElementAtIndex(selectedRow), row);
-                foreach (string battleId in ExplorationService.BattleStepIds(row))
+                int current = selectedRow;
+                ExplorationSituationDefinition row = database.situations[current];
+                SerializedProperty property = rows.GetArrayElementAtIndex(current);
+                DrawCardSummary(property, row, chains, current);
+                if (IsAttachedBattle(chains, current))
+                    DrawAttachedBattle(property);
+                else
+                    DrawRowEditor(property, row);
+                foreach (var step in chains.GroupByRow[current])
                 {
-                    if (!rowIndexes.TryGetValue(battleId, out int index) ||
-                        !ExplorationService.IsBattleStepOf(database.situations[index], row))
+                    int index = step.Index;
+                    if (chains.Parents[index] != current || !IsAttachedBattle(chains, index))
                         continue;
-                    string label = battleId == row.FailureBattleId ? "Схватка при провале"
-                        : battleId == row.DialogueBattleId ? "Схватка после сцены" : database.situations[index].Title;
+                    string battleId = database.situations[index].Id;
+                    string label = ChainStepLabel(chains, index) + " · " + database.situations[index].Title;
                     if (EditorGUILayout.Foldout(expandedBattleSteps.Contains(battleId), label, true))
                     {
                         expandedBattleSteps.Add(battleId);
-                        SerializedProperty battle = rows.GetArrayElementAtIndex(index);
                         EditorGUI.indentLevel++;
-                        Field(battle.FindPropertyRelative("Enabled"), "Схватка включена");
-                        DrawBattleSettings(battle);
-                        Field(battle.FindPropertyRelative("Minutes"), "Цена, мин");
-                        DrawConditions(battle.FindPropertyRelative("Conditions"), "Доступность в партии");
-                        DrawConditions(battle.FindPropertyRelative("RevealWhen"), "Какой исход открывает схватку");
+                        DrawAttachedBattle(rows.GetArrayElementAtIndex(index));
                         EditorGUI.indentLevel--;
                     }
                     else
@@ -386,10 +529,62 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
             EditorGUILayout.EndHorizontal();
         }
 
-        // Строка перечня: картинка и название, ничего лишнего.
-        private void DrawCard(int index, ExplorationSituationDefinition row)
+        private bool GroupInPool(List<(int Index, int Depth)> group, string poolId) =>
+            group.Any(step =>
+            {
+                ExplorationSituationDefinition row = database.situations[step.Index];
+                return (showDisabled || row.Enabled) && (string.IsNullOrEmpty(poolId) || row.InPool(poolId));
+            });
+
+        private bool MatchesSearch(ExplorationSituationDefinition row) =>
+            (showDisabled || row.Enabled) && (string.IsNullOrWhiteSpace(search) ||
+                (row.Title + " " + row.Description + " " + row.ResultText + " " + row.ActionLabel)
+                .IndexOf(search, System.StringComparison.OrdinalIgnoreCase) >= 0);
+
+        private void DrawPointGroup(PointChains chains, List<(int Index, int Depth)> group, float listWidth)
         {
-            GUIStyle box = new GUIStyle(index == selectedRow ? EditorStyles.helpBox : "box") { padding = new RectOffset(4, 6, 3, 3), margin = new RectOffset(2, 2, 1, 1) };
+            int first = group[0].Index;
+            ExplorationSituationDefinition root = database.situations[first];
+            if (group.Count == 1)
+            {
+                if (DrawPointCard(root, string.Empty, selectedRow == first))
+                    SelectPoint(chains, first);
+                return;
+            }
+
+            bool expanded = expandedChains.Contains(root.Id);
+            string mark = expanded ? "▼ " : "▶ ";
+            IEnumerable<string> pools = group.SelectMany(step => database.situations[step.Index].AllPools()).Distinct();
+            if (DrawPointCard(root, mark, group.Any(step => step.Index == selectedRow), group.Count, pools))
+            {
+                if (expanded)
+                    expandedChains.Remove(root.Id);
+                else
+                    SelectPoint(chains, first);
+            }
+
+            if (expanded)
+            {
+                EditorGUILayout.BeginVertical(EditorStyles.helpBox);
+                foreach (var step in group)
+                    if (showDisabled || database.situations[step.Index].Enabled)
+                        DrawChainStep(chains, step.Index, step.Depth, listWidth - 28f);
+                EditorGUILayout.EndVertical();
+            }
+        }
+
+        private void SelectPoint(PointChains chains, int index)
+        {
+            selectedRow = index;
+            detailScroll = Vector2.zero;
+            expandedChains.Add(database.situations[chains.GroupByRow[index][0].Index].Id);
+            GUI.FocusControl(null);
+            Repaint();
+        }
+
+        private bool DrawPointCard(ExplorationSituationDefinition row, string mark, bool selected, int count = 1, IEnumerable<string> pools = null)
+        {
+            GUIStyle box = new GUIStyle(selected ? EditorStyles.helpBox : "box") { padding = new RectOffset(4, 6, 3, 3), margin = new RectOffset(2, 2, 1, 1) };
             EditorGUILayout.BeginHorizontal(box, GUILayout.Height(44f));
             Rect thumb = GUILayoutUtility.GetRect(58f, 38f, GUILayout.Width(58f), GUILayout.Height(38f));
             Texture2D picture = database.PictureOf(row.Id);
@@ -402,24 +597,116 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
             GUIStyle title = new GUIStyle(EditorStyles.boldLabel);
             if (!row.Enabled)
                 title.normal.textColor = Color.gray;
-            EditorGUILayout.LabelField(row.Title, title);
-            string kind = row.Kind == ExplorationActionKind.Battle ? "схватка" : !string.IsNullOrEmpty(row.DialogueId) ? "сцена" : "рассказчик";
-            EditorGUILayout.LabelField(string.Join(", ", row.AllPools().Select(PoolName)) + " · " + kind + (row.Required ? " · обязательная" : string.Empty) + (!row.Enabled ? " · выключена" : string.Empty), EditorStyles.miniLabel);
+            EditorGUILayout.LabelField(new GUIContent(mark + row.Title, row.Title), title);
+            string kind = count > 1 ? "точек в цепочке: " + count
+                : row.Kind == ExplorationActionKind.Battle ? "схватка" : !string.IsNullOrEmpty(row.DialogueId) ? "сцена" : "рассказчик";
+            EditorGUILayout.LabelField(string.Join(", ", (pools ?? row.AllPools()).Select(PoolName)) + " · " + kind +
+                (row.Required ? " · обязательная" : string.Empty) + (!row.Enabled ? " · выключена" : string.Empty), EditorStyles.miniLabel);
             EditorGUILayout.EndVertical();
             EditorGUILayout.EndHorizontal();
             Rect rect = GUILayoutUtility.GetLastRect();
             HandlePictureDrop(rect, row.Id);
-            if (Event.current.type == EventType.MouseDown && rect.Contains(Event.current.mousePosition))
-            {
-                selectedRow = index;
-                GUI.FocusControl(null);
-                Event.current.Use();
-                Repaint();
-            }
+            if (Event.current.type != EventType.MouseDown || Event.current.button != 0 || !rect.Contains(Event.current.mousePosition))
+                return false;
+            Event.current.Use();
+            Repaint();
+            return true;
         }
 
-        // Карточка точки: картинка и всё, что о ней известно, одним взглядом.
-        private void DrawCardSummary(ExplorationSituationDefinition row)
+        private bool IsAttachedBattle(PointChains chains, int index) =>
+            chains.Parents[index] >= 0 &&
+            ExplorationService.IsBattleStepOf(database.situations[index], database.situations[chains.Parents[index]]);
+
+        private string ChainStepLabel(PointChains chains, int index)
+        {
+            ExplorationSituationDefinition row = database.situations[index];
+            int previous = chains.Parents[index];
+            if (previous < 0)
+                return string.IsNullOrEmpty(row.ParentId) ? "Начало" : "Предшественник не найден";
+            if (chains.GroupByRow[index][0].Index == index)
+                return "Кольцевая связь";
+            if (chains.OpenedBy[index] != null)
+                return chains.OpenedBy[index];
+
+            ExplorationSituationDefinition parent = database.situations[previous];
+            if (IsAttachedBattle(chains, index))
+                return parent.FailureBattleId == row.Id ? "Схватка при провале" : "Схватка после диалога";
+            string label = row.ParentOutcome switch
+            {
+                ExplorationParentOutcome.Completed when ExplorationService.IsBattle(parent) => "После победы",
+                ExplorationParentOutcome.Completed => "После завершения",
+                ExplorationParentOutcome.Succeeded => "После успеха",
+                ExplorationParentOutcome.Failed => "После провала",
+                _ => "После осмотра",
+            };
+            return row.AfterReturn ? label + " при возврате" : label;
+        }
+
+        private static GUIStyle chainStepStyle;
+        private static GUIStyle currentChainStepStyle;
+
+        private void DrawChainStep(PointChains chains, int index, int depth, float listWidth = 0f)
+        {
+            chainStepStyle ??= new GUIStyle(EditorStyles.miniButton)
+            {
+                alignment = TextAnchor.MiddleLeft,
+                wordWrap = true,
+                fixedHeight = 0f,
+                padding = new RectOffset(6, 6, 4, 4),
+            };
+            currentChainStepStyle ??= new GUIStyle(chainStepStyle) { fontStyle = FontStyle.Bold };
+            ExplorationSituationDefinition row = database.situations[index];
+            string label = ChainStepLabel(chains, index) + " · " + row.Title + (row.Enabled ? string.Empty : " · выключена");
+            string tooltip = label;
+            if (row.RevealWhen?.Conditions?.Count > 0)
+                tooltip += "\nВидна, если " + DescribeConditions(row.RevealWhen);
+            EditorGUILayout.BeginHorizontal();
+            float indent = Mathf.Min(depth, 5) * 11f;
+            GUILayout.Space(indent);
+            var content = new GUIContent(label, tooltip);
+            GUIStyle style = selectedRow == index ? currentChainStepStyle : chainStepStyle;
+            float width = listWidth - indent;
+            bool clicked = listWidth > 0f
+                ? GUILayout.Button(content, style, GUILayout.Width(width), GUILayout.Height(Mathf.Max(24f, style.CalcHeight(content, width))))
+                : GUILayout.Button(content, style, GUILayout.MinHeight(24f), GUILayout.ExpandWidth(true));
+            if (clicked && selectedRow != index)
+                SelectPoint(chains, index);
+            EditorGUILayout.EndHorizontal();
+        }
+
+        private static readonly string[] ParentOutcomes = { "Осмотрена", "Завершена", "Успех", "Провал" };
+
+        private void DrawChain(SerializedProperty property, PointChains chains, int index)
+        {
+            EditorGUILayout.BeginVertical(EditorStyles.helpBox, GUILayout.ExpandWidth(true));
+            EditorGUILayout.LabelField("Цепочка событий", EditorStyles.boldLabel);
+            bool attachedBattle = IsAttachedBattle(chains, index);
+            float labelWidth = EditorGUIUtility.labelWidth;
+            EditorGUIUtility.labelWidth = 151f;
+            using (new EditorGUI.DisabledScope(attachedBattle))
+            {
+                SerializedProperty parent = property.FindPropertyRelative("ParentId");
+                DrawParentPopup(parent, chains, index);
+                if (!string.IsNullOrEmpty(database.situations[index].ParentId))
+                {
+                    SerializedProperty outcome = property.FindPropertyRelative("ParentOutcome");
+                    outcome.enumValueIndex = EditorGUILayout.Popup("Предыдущая точка", outcome.enumValueIndex, ParentOutcomes);
+                    Field(property.FindPropertyRelative("AfterReturn"), "При следующем визите");
+                }
+                else
+                    Field(property.FindPropertyRelative("AtEntrance"), "От входа");
+            }
+            EditorGUIUtility.labelWidth = labelWidth;
+            if (attachedBattle)
+                EditorGUILayout.LabelField("Связь со схваткой задаётся в исходной точке.", CardText);
+            EditorGUILayout.Space(4f);
+            foreach (var step in chains.GroupByRow[index])
+                DrawChainStep(chains, step.Index, step.Depth);
+            EditorGUILayout.EndVertical();
+        }
+
+        // Кадр рассказчика и порядок событий видны рядом.
+        private void DrawCardSummary(SerializedProperty property, ExplorationSituationDefinition row, PointChains chains, int index)
         {
             if (GUILayout.Button(new GUIContent("▶ Проверить в игре", "Открыть ветку этой точки на полигоне вместе с необходимыми предшественниками и продолжениями."), GUILayout.Height(26f)))
                 PlayPointTest(row);
@@ -429,6 +716,8 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
             float height = 340f;
             float width = height * frameSize.x / frameSize.y;
             EditorGUILayout.BeginHorizontal();
+            EditorGUILayout.BeginVertical(GUILayout.Width(width));
+            EditorGUILayout.LabelField("Кадр в окне рассказчика", EditorStyles.boldLabel);
             Rect image = GUILayoutUtility.GetRect(width, height, GUILayout.Width(width), GUILayout.Height(height));
             if (picture != null && entry != null)
                 DrawFramedPicture(image, entry);
@@ -440,8 +729,6 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
             HandlePictureDrop(image, row.Id);
             if (entry != null)
             {
-                EditorGUILayout.BeginVertical(GUILayout.Width(220f));
-                EditorGUILayout.LabelField("Кадр в окне рассказчика", EditorStyles.boldLabel);
                 EditorGUILayout.LabelField("Тяните картинку мышью, колесо — приблизить. Рамка — как в игре.", EditorStyles.wordWrappedMiniLabel);
                 EditorGUI.BeginChangeCheck();
                 float zoom = EditorGUILayout.Slider("Приближение", entry.Zoom, 1f, 4f);
@@ -449,10 +736,8 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
                     ChangeFrame(entry, entry.Focus, zoom);
                 if (GUILayout.Button("По центру"))
                     ChangeFrame(entry, new Vector2(0.5f, 0.5f), 1f);
-                EditorGUILayout.EndVertical();
             }
-            EditorGUILayout.EndHorizontal();
-            Texture2D next = (Texture2D)EditorGUILayout.ObjectField("Картинка места", picture, typeof(Texture2D), false);
+            Texture2D next = (Texture2D)EditorGUILayout.ObjectField("Картинка точки", picture, typeof(Texture2D), false);
             if (next != picture)
             {
                 Undo.RecordObject(database, "Картинка точки");
@@ -460,14 +745,15 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
                 EditorUtility.SetDirty(database);
                 serialized.Update();
             }
+            EditorGUILayout.EndVertical();
+            DrawChain(property, chains, index);
+            EditorGUILayout.EndHorizontal();
 
             EditorGUILayout.BeginVertical("box");
             EditorGUILayout.LabelField(row.Title, new GUIStyle(EditorStyles.boldLabel) { fontSize = 14 });
             string where = "Пулы: " + string.Join(", ", row.AllPools().Select(PoolName));
             if (row.PlaceIds != null && row.PlaceIds.Count > 0)
                 where += " · только у: " + string.Join(", ", row.PlaceIds.Select(PlaceName));
-            if (!string.IsNullOrEmpty(row.ParentId))
-                where += " · после «" + (database.situations.Find(item => item != null && item.Id == row.ParentId)?.Title ?? "?") + "»";
             where += row.Required ? " · обязательная" : " · вес " + row.Weight;
             if (row.PlaceMax > 1)
                 where += " · в месте ×" + (row.PlaceMin == row.PlaceMax ? row.PlaceMin.ToString() : row.PlaceMin + "–" + row.PlaceMax);
@@ -1013,7 +1299,6 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
 
         private void DrawRowEditor(SerializedProperty property, ExplorationSituationDefinition row)
         {
-            DrawCardSummary(row);
             Section("Что видит игрок");
             Field(property.FindPropertyRelative("Title"), "Название точки");
             Field(property.FindPropertyRelative("Enabled"), "Включена");
@@ -1064,14 +1349,6 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
             else
                 EditorGUILayout.LabelField("Сколько раз в месте", "1 — схватка и сцена не повторяются");
             DrawPlaceList(property.FindPropertyRelative("PlaceIds"));
-            DrawParentPopup(property.FindPropertyRelative("ParentId"), row);
-            if (!string.IsNullOrEmpty(row.ParentId))
-            {
-                Field(property.FindPropertyRelative("ParentOutcome"), "Предыдущая точка");
-                Field(property.FindPropertyRelative("AfterReturn"), "При следующем визите");
-            }
-            else
-                Field(property.FindPropertyRelative("AtEntrance"), "От входа");
 
             Section("Чем кончается");
             int kind = EditorGUILayout.Popup("Вид точки", (int)row.Kind, new[] { "Осмотр (рассказчик или сцена)", "Схватка" });
@@ -1170,8 +1447,36 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
                 list.GetArrayElementAtIndex(i).stringValue = chosen[i];
         }
 
-        private void DrawParentPopup(SerializedProperty parent, ExplorationSituationDefinition row) =>
-            DrawRowPopup(parent, "Идёт после точки", row, "— где выпадет —");
+        private void DrawParentPopup(SerializedProperty parent, PointChains chains, int index)
+        {
+            ExplorationSituationDefinition row = database.situations[index];
+            List<string> pools = row.AllPools();
+            string noParent = chains.OpenedBy[index] == null ? "— без предшественника —" : "— по условию —";
+            var choices = new List<(int Index, string Id, string Title)> { (-1, string.Empty, noParent) };
+            for (int i = 0; i < database.situations.Count; i++)
+            {
+                ExplorationSituationDefinition candidate = database.situations[i];
+                if (!string.IsNullOrEmpty(candidate?.Id) && pools.Exists(candidate.InPool) && chains.CanFollow(index, i))
+                    choices.Add((i, candidate.Id, candidate.Title));
+            }
+
+            int current = choices.FindIndex(choice => choice.Id == parent.stringValue);
+            if (current < 0)
+            {
+                int previous = chains.Parents[index];
+                string title = previous >= 0 ? database.situations[previous].Title : "Точка не найдена";
+                current = choices.Count;
+                choices.Add((previous, parent.stringValue, title + " · проверьте связь"));
+            }
+
+            int next = EditorGUILayout.Popup("Идёт после точки", current, choices.Select(choice => choice.Title).ToArray());
+            if (next == current)
+                return;
+            parent.stringValue = choices[next].Id;
+            int root = choices[next].Index < 0 ? index : chains.GroupByRow[choices[next].Index][0].Index;
+            expandedChains.Add(database.situations[root].Id);
+            Repaint();
+        }
 
         private void DrawRowPopup(SerializedProperty property, string label, ExplorationSituationDefinition row, string none = "—")
         {
@@ -1229,6 +1534,15 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
 
         // Противники схватки: существо из Базы существ, уровень, сколько (от–до).
         private UnitDatabase.UnitDatabaseAsset units;
+
+        private void DrawAttachedBattle(SerializedProperty property)
+        {
+            Field(property.FindPropertyRelative("Enabled"), "Схватка включена");
+            DrawBattleSettings(property);
+            Field(property.FindPropertyRelative("Minutes"), "Цена, мин");
+            DrawConditions(property.FindPropertyRelative("Conditions"), "Доступность в партии");
+            DrawConditions(property.FindPropertyRelative("RevealWhen"), "Какой исход открывает схватку");
+        }
 
         private void DrawBattleSettings(SerializedProperty property)
         {

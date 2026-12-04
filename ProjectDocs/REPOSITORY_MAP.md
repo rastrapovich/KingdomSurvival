@@ -1,6 +1,6 @@
 # Kingdom Survival — карта репозитория
 
-Сюжетная основа 04.11.2026 — [актуальный канон v1.74](../KINGDOM_SURVIVAL_GAME_CONCEPT_CANON_RU_v1_74.md) §6, [NARRATIVE.md](NARRATIVE.md) §26.4 и [LORE.md](LORE.md) §17.2. Дом — [архивное направление под вопросом](Archive/HOME_DESIGN_ON_HOLD_2026-11-04.md); его старый лор и прежняя обязательная тема отменены.
+Сюжетная основа 04.11.2026 — [актуальный канон v1.75](../KINGDOM_SURVIVAL_GAME_CONCEPT_CANON_RU_v1_75.md) §6, [NARRATIVE.md](NARRATIVE.md) §26.4 и [LORE.md](LORE.md) §17.2. Дом — [архивное направление под вопросом](Archive/HOME_DESIGN_ON_HOLD_2026-11-04.md); его старый лор и прежняя обязательная тема отменены.
 
 Дополнительные виды карты (sepia/gloom) отменены 22.11.2026; прежний канон — [Archive/MAP_VIEWS_STYLE_CANON.md](Archive/MAP_VIEWS_STYLE_CANON.md).
 
@@ -56,6 +56,7 @@
 |---|---|
 | Проверка игрового опыта: механики, карта, способности, UI, эксперименты | [GAME_DESIGN_REVIEW_GUIDE.md](GAME_DESIGN_REVIEW_GUIDE.md), §1–2 и выбранные GD01–GD12; обязательная сверка Codex и Claude до значимой работы и при проверке результата |
 | Механики, формат и ограничения игры | Текущий корневой канон; [план](PROTOTYPE_DEVELOPMENT_PLAN.md); свежие относящиеся записи [журнала](DEVELOPMENT_STATUS.md) |
+| Игровые эталоны и подбор источников | §31 корневого канона; [общий указатель референсов, операций и книг D&D](GAME_REFERENCE_INDEX.md); [реестр боевых пассивов](GAMEPLAY_REFERENCE_GAMES.md) |
 | Факты мира / сюжет / существа | [LORE.md](LORE.md) / [NARRATIVE.md](NARRATIVE.md) / [BESTIARY.md](BESTIARY.md), [боевые паспорта](BESTIARY_COMBAT_PASSPORTS.md) |
 | Квест, встреча, значимая правка диалога | Правила в конце AGENTS; [правила создания квестов](REACTOR_QUEST_DESIGN_GUIDE.md); [гайд мастерской](QUEST_WORKSHOP_GUIDE.md), локальный `QuestWorkshop/KingdomSurvival_Quest_Guide_RU.md`; подходящие `*_ADAPTATION.md` |
 | Поселения, торговля, корчма, доска | [Спецификация](SETTLEMENTS_TRADE_TAVERN_SPEC.md), [руководство автора](SETTLEMENTS_AUTHOR_GUIDE.md) |

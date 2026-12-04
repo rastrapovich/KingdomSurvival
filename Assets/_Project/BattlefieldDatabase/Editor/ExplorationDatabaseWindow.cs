@@ -679,10 +679,13 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
         private void DrawChain(SerializedProperty property, PointChains chains, int index)
         {
             EditorGUILayout.BeginVertical(EditorStyles.helpBox, GUILayout.ExpandWidth(true));
-            EditorGUILayout.LabelField("Цепочка событий", EditorStyles.boldLabel);
             bool attachedBattle = IsAttachedBattle(chains, index);
             float labelWidth = EditorGUIUtility.labelWidth;
             EditorGUIUtility.labelWidth = 151f;
+            Field(property.FindPropertyRelative("Enabled"), "Используется в игре",
+                "Разрешает появление этой точки в обычной партии. Для проверки выключенной точки используйте полигон.");
+            EditorGUILayout.Space(4f);
+            EditorGUILayout.LabelField("Цепочка событий", EditorStyles.boldLabel);
             using (new EditorGUI.DisabledScope(attachedBattle))
             {
                 SerializedProperty parent = property.FindPropertyRelative("ParentId");
@@ -1289,6 +1292,7 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
                 ? JsonUtility.FromJson<ExplorationSituationDefinition>(JsonUtility.ToJson(source))
                 : new ExplorationSituationDefinition { Title = "Новая точка", ActionLabel = "Осмотреться", LocationId = string.IsNullOrEmpty(poolFilter) ? ExplorationPools.Mine : poolFilter };
             row.Id = "row." + System.Guid.NewGuid().ToString("N").Substring(0, 8);
+            row.Enabled = false;
             if (source != null)
                 row.Title += " (копия)";
             database.situations.Add(row);
@@ -1301,7 +1305,6 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
         {
             Section("Что видит игрок");
             Field(property.FindPropertyRelative("Title"), "Название точки");
-            Field(property.FindPropertyRelative("Enabled"), "Включена");
             TextArea(property.FindPropertyRelative("Description"), "Описание (после «Исследовать»)");
             Field(property.FindPropertyRelative("ActionLabel"), "Что делает отряд (кнопка и строка игрока)");
             EditorGUILayout.LabelField("Осмотр перед действием (необязательно): сначала кнопка осмотра и её текст, потом действие.", EditorStyles.wordWrappedMiniLabel);
@@ -1537,7 +1540,6 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
 
         private void DrawAttachedBattle(SerializedProperty property)
         {
-            Field(property.FindPropertyRelative("Enabled"), "Схватка включена");
             DrawBattleSettings(property);
             Field(property.FindPropertyRelative("Minutes"), "Цена, мин");
             DrawConditions(property.FindPropertyRelative("Conditions"), "Доступность в партии");

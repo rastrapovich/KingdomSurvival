@@ -31,7 +31,22 @@ public sealed class TextExplorationPlayModeTests
     public void TearDown()
     {
         CampaignSession.Reset();
+        ExplorationDatabaseAsset.ApplyToCatalog();
         PlayModeSaveIsolation.End();
+    }
+
+    private static void EnablePointsForTest(System.Func<ExplorationSituationDefinition, bool> matches)
+    {
+        ExplorationDatabaseAsset asset = ExplorationDatabaseAsset.Load();
+        var rows = asset.situations.Select(row =>
+        {
+            if (row == null || !matches(row))
+                return row;
+            ExplorationSituationDefinition enabled = JsonUtility.FromJson<ExplorationSituationDefinition>(JsonUtility.ToJson(row));
+            enabled.Enabled = true;
+            return enabled;
+        });
+        ExplorationCatalog.SetOverrides(asset.schemes, rows);
     }
 
     private static object Invoke(object target, string method, params object[] args)
@@ -186,11 +201,11 @@ public sealed class TextExplorationPlayModeTests
         MonoBehaviour main = Main();
         DialogueDatabaseAsset database = Resources.Load<DialogueDatabaseAsset>(DialogueDatabaseAsset.ResourcesPath);
         ExplorationSituationDefinition[] roots = ExplorationCatalog.Situations
-            .Where(row => row.Enabled && row.Id.StartsWith("combat-", System.StringComparison.Ordinal) && string.IsNullOrEmpty(row.ParentId) &&
+            .Where(row => row.Id.StartsWith("combat-", System.StringComparison.Ordinal) && string.IsNullOrEmpty(row.ParentId) &&
                 (onlyRowId == null || row.Id == onlyRowId))
             .ToArray();
         Assert.IsNotEmpty(roots);
-        int expectedBattles = ExplorationCatalog.Situations.Count(row => row.Enabled && ExplorationService.IsBattle(row) &&
+        int expectedBattles = ExplorationCatalog.Situations.Count(row => ExplorationService.IsBattle(row) &&
             row.Id.StartsWith("combat-", System.StringComparison.Ordinal) &&
             (onlyRowId == null || row.ParentId == onlyRowId));
         int started = 0;
@@ -344,6 +359,7 @@ public sealed class TextExplorationPlayModeTests
             MonoBehaviour main = Main();
             Invoke(main, "StartNewGameFromMenu");
             yield return Frames(10);
+            EnablePointsForTest(row => row.Id == scene.rowId || row.Id.StartsWith(scene.rowId + ".", System.StringComparison.Ordinal));
             GameState state = CampaignSession.Current;
             TestPeople.AdmitAll(state);
             LocationData location = state.Locations.First(candidate =>
@@ -580,6 +596,8 @@ public sealed class TextExplorationPlayModeTests
         MonoBehaviour main = Main();
         Invoke(main, "StartNewGameFromMenu");
         yield return Frames(10);
+        string[] cavePoints = { "underground-097", "underground-101", "underground-107" };
+        EnablePointsForTest(row => cavePoints.Contains(row.Id));
         GameState campaign = CampaignSession.Current;
         TestPeople.AdmitAll(campaign);
         LocationData cave = campaign.FindLocation("gen-cave-1");
@@ -595,7 +613,7 @@ public sealed class TextExplorationPlayModeTests
         yield return Frames(5);
         ExplorationSchemeDefinition scheme = ExplorationService.ActiveScheme(campaign);
         Assert.AreEqual(cave.Name, ExplorationService.PlaceName(campaign, scheme));
-        foreach (string id in new[] { "underground-097", "underground-101", "underground-107" })
+        foreach (string id in cavePoints)
         {
             ExplorationStageDefinition stage = ExplorationService.StageOfRow(campaign, scheme, id);
             Assert.IsNotNull(stage, id);
@@ -703,6 +721,7 @@ public sealed class TextExplorationPlayModeTests
         Assert.IsNotNull(root.Q("exploration-sandbox-row-local.abandoned_camp"));
         Assert.AreEqual(saveDirectory, CampaignSaveStore.DirectoryOverride, "Полигон сохраняет изоляцию тестовых сохранений.");
 
+        EnablePointsForTest(row => row.InPool(ExplorationPools.Camp));
         main.GetType().GetField("sandboxSelectedSchemeId", AnyInstance).SetValue(main, "local.abandoned_camp");
         Invoke(main, "OnSandboxExploreClicked");
         yield return Frames(10);

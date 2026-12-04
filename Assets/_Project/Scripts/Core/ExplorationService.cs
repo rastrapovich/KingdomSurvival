@@ -309,6 +309,26 @@ public static class ExplorationService
     // Точки партии: выбор строк и случайная раскладка
     // ------------------------------------------------------------------
 
+    private static bool IsSituationEnabled(ExplorationSchemeDefinition scheme, ExplorationSituationDefinition row)
+    {
+        // Явная проверка ветки включает выбранные точки только на полигоне.
+        if (scheme.SandboxOnly && scheme.ForcedRowIds?.Contains(row.Id) == true)
+            return true;
+        if (!row.Enabled || string.IsNullOrEmpty(row.ParentId))
+            return row.Enabled;
+
+        var visited = new HashSet<string> { row.Id };
+        while (!string.IsNullOrEmpty(row.ParentId))
+        {
+            row = ExplorationCatalog.FindSituation(row.ParentId);
+            if (row == null)
+                return true;
+            if (!row.Enabled || !visited.Add(row.Id))
+                return false;
+        }
+        return true;
+    }
+
     // Строки пулов вида, подходящие этому месту и состоянию мира.
     public static List<ExplorationSituationDefinition> Candidates(GameState state, ExplorationSchemeDefinition scheme, string placeId)
     {
@@ -317,7 +337,7 @@ public static class ExplorationService
             return result;
         foreach (ExplorationSituationDefinition row in ExplorationCatalog.Situations)
         {
-            if (row == null || !row.Enabled || (!row.Required && row.Weight <= 0) || !scheme.SharedPoolIds.Exists(row.InPool) ||
+            if (row == null || !IsSituationEnabled(scheme, row) || (!row.Required && row.Weight <= 0) || !scheme.SharedPoolIds.Exists(row.InPool) ||
                 !row.AllowsPlace(placeId) || !Check(state, row.Conditions))
                 continue;
             result.Add(row);
@@ -339,12 +359,18 @@ public static class ExplorationService
             RestoreMissingBattleSteps(state, scheme);
             return;
         }
-        location.ExplorationPoolGenerated = true;
-
         string placeId = PlaceIdFor(state, scheme);
         string seed = state.WorldSeed + ":" + PlaceKey(state, scheme);
         Random random = new Random(unchecked((int)SettlementService.StableHash(seed + ":pool")));
         List<ExplorationSituationDefinition> candidates = Candidates(state, scheme, placeId);
+        if (candidates.Count == 0 && (scheme.ForcedRowIds == null || scheme.ForcedRowIds.Count == 0))
+        {
+            // Если сейчас всё выключено, при следующем визите можно разложить включённые точки.
+            Record(state, scheme, scheme.EntryStageId).Explored = true;
+            return;
+        }
+        location.ExplorationPoolGenerated = true;
+
         int slots = scheme.Stages.Count - 1;
         int min = Math.Max(0, Math.Min(scheme.PoolPointsMin, slots));
         int max = Math.Max(min, Math.Min(scheme.PoolPointsMax, slots));
@@ -382,7 +408,7 @@ public static class ExplorationService
             foreach (string id in scheme.ForcedRowIds)
             {
                 ExplorationSituationDefinition forced = ExplorationCatalog.FindSituation(id);
-                if (forced != null)
+                if (forced != null && IsSituationEnabled(scheme, forced))
                     candidates.Add(forced);
             }
             total = candidates.Count;
@@ -491,7 +517,7 @@ public static class ExplorationService
         ExplorationStageDefinition parent, string rowId)
     {
         ExplorationSituationDefinition battle = ExplorationCatalog.FindSituation(rowId);
-        if (!IsBattleStepOf(battle, RowAt(state, scheme, parent)) || !battle.Enabled ||
+        if (!IsBattleStepOf(battle, RowAt(state, scheme, parent)) || !IsSituationEnabled(scheme, battle) ||
             !battle.AllowsPlace(PlaceIdFor(state, scheme)) || !scheme.SharedPoolIds.Exists(battle.InPool) || !Check(state, battle.Conditions))
             return null;
         ExplorationRecordData record = Record(state, scheme, BattleStepId(parent.Id, rowId));
@@ -517,8 +543,16 @@ public static class ExplorationService
     public static bool IsEntry(ExplorationSchemeDefinition scheme, ExplorationStageDefinition stage) =>
         scheme != null && stage != null && stage.Id == scheme.EntryStageId;
 
-    public static bool IsPicked(GameState state, ExplorationSchemeDefinition scheme, ExplorationStageDefinition stage) =>
-        IsEntry(scheme, stage) || (FindRecord(state, scheme, stage?.Id)?.PoolPicked ?? false);
+    public static bool IsPicked(GameState state, ExplorationSchemeDefinition scheme, ExplorationStageDefinition stage)
+    {
+        if (IsEntry(scheme, stage))
+            return true;
+        ExplorationRecordData record = FindRecord(state, scheme, stage?.Id);
+        if (record?.PoolPicked != true)
+            return false;
+        ExplorationSituationDefinition row = ExplorationCatalog.FindSituation(record.SituationId);
+        return row == null || IsSituationEnabled(scheme, row);
+    }
 
     // Строка, которая наполнила точку в этой партии; у входа — null.
     public static ExplorationSituationDefinition RowAt(GameState state, ExplorationSchemeDefinition scheme, ExplorationStageDefinition stage)
@@ -526,7 +560,8 @@ public static class ExplorationService
         if (stage == null || IsEntry(scheme, stage))
             return null;
         ExplorationRecordData record = FindRecord(state, scheme, stage.Id);
-        return record != null && record.PoolPicked ? ExplorationCatalog.FindSituation(record.SituationId) : null;
+        ExplorationSituationDefinition row = record?.PoolPicked == true ? ExplorationCatalog.FindSituation(record.SituationId) : null;
+        return row != null && IsSituationEnabled(scheme, row) ? row : null;
     }
 
     public static ExplorationStageDefinition StageOfRow(GameState state, ExplorationSchemeDefinition scheme, string rowId)

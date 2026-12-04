@@ -147,7 +147,7 @@ public sealed class ExplorationServiceTests
             Assert.IsFalse(asset.schemes.Exists(scheme => scheme.Id == retired), retired);
         foreach (string retired in new[] { "pool.underground.trader", "pool.underground.water", "pool.combat.woods" })
             Assert.IsFalse(asset.pools.Exists(pool => pool.Id == retired), retired);
-        Assert.IsTrue(asset.situations.Where(row => row.Enabled).All(row => row.Weight == 1));
+        Assert.IsTrue(asset.situations.All(row => row.Weight == 1));
         Assert.IsFalse(asset.situations.Single(row => row.Id == "underground-029.detour").Enabled);
 
         List<string> issues = new List<string>();
@@ -354,7 +354,10 @@ public sealed class ExplorationServiceTests
         ExplorationDatabaseAsset asset = ExplorationDatabaseAsset.Load();
         ExplorationSituationDefinition cart = JsonUtility.FromJson<ExplorationSituationDefinition>(
             JsonUtility.ToJson(asset.situations.Single(row => row.Id == "combat-051")));
-        ExplorationSituationDefinition battle = asset.situations.Single(row => row.Id == cart.DialogueBattleId);
+        ExplorationSituationDefinition battle = JsonUtility.FromJson<ExplorationSituationDefinition>(
+            JsonUtility.ToJson(asset.situations.Single(row => row.Id == cart.DialogueBattleId)));
+        cart.Enabled = true;
+        battle.Enabled = true;
         ExplorationSchemeDefinition scheme = FreePlayCampExploration.CreateScheme();
         scheme.Id = "test.full-map";
         scheme.SharedPoolIds = new List<string> { cart.LocationId };
@@ -380,6 +383,44 @@ public sealed class ExplorationServiceTests
         ExplorationStageDefinition battleStage = StageOf(state, scheme, battle.Id);
         Assert.AreEqual(cartStage.Id, ExplorationService.ParentOf(state, scheme, battleStage)?.Id);
         Assert.IsFalse(scheme.Stages.Any(stage => stage.Id == battleStage.Id));
+    }
+
+    [Test]
+    public void DisabledPointKeepsItsProgressAndHidesItsBranchAfterLoad()
+    {
+        var first = new ExplorationSituationDefinition
+        {
+            Id = "test.switch.first", Title = "Начало", LocationId = ExplorationPools.Mine,
+            AtEntrance = true, Required = true, Enabled = false,
+        };
+        var next = new ExplorationSituationDefinition
+        {
+            Id = "test.switch.next", Title = "Продолжение", LocationId = ExplorationPools.Mine,
+            ParentId = first.Id, ParentOutcome = ExplorationParentOutcome.Completed,
+        };
+        ExplorationCatalog.SetOverrides(null, new[] { first, next });
+        GameState state = AtMine(NewFreePlay());
+        Assert.IsTrue(ExplorationService.Enter(state, Mine, out string reason), reason);
+        CollectionAssert.AreEqual(new[] { Mine.EntryStageId }, ExplorationService.VisibleStages(state, Mine).Select(stage => stage.Id));
+        ExplorationService.Exit(state);
+
+        first.Enabled = true;
+        Assert.IsTrue(ExplorationService.Enter(state, Mine, out reason), reason);
+        ExplorationStageDefinition firstStage = StageOf(state, Mine, first.Id);
+        ExplorationStageDefinition nextStage = StageOf(state, Mine, next.Id);
+        Assert.IsTrue(Explore(state, firstStage).StageCompletedNow);
+        Assert.IsTrue(ExplorationService.IsStageVisible(state, Mine, nextStage));
+
+        first.Enabled = false;
+        state = Reload(state);
+        ExplorationService.NormalizeAfterLoad(state);
+        Assert.AreEqual(Mine.EntryStageId, state.LocalExploration.TextSelectedStageId);
+        CollectionAssert.AreEqual(new[] { Mine.EntryStageId }, ExplorationService.VisibleStages(state, Mine).Select(stage => stage.Id));
+        Assert.IsTrue(ExplorationService.FindRecord(state, Mine, firstStage.Id).Completed);
+
+        first.Enabled = true;
+        Assert.IsTrue(ExplorationService.IsStageCompleted(state, Mine, firstStage));
+        Assert.IsTrue(ExplorationService.IsStageVisible(state, Mine, nextStage));
     }
 
     [Test]

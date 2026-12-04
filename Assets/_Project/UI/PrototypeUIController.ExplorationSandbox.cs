@@ -121,7 +121,7 @@ public partial class PrototypeUIController
             {
                 if (follower == null || follower.ParentId != point.Id)
                     continue;
-                if (route.Contains(follower.Id) || (follower.Enabled && (source == null || source.SharedPoolIds.Exists(follower.InPool))))
+                if (route.Contains(follower.Id) || source == null || source.SharedPoolIds.Exists(follower.InPool))
                     AddBranch(follower);
             }
         }

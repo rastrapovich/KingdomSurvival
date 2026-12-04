@@ -36,11 +36,11 @@ public static class ExplorationValidator
             if (situation != null && scheme.SharedPoolIds != null && scheme.SharedPoolIds.Exists(situation.InPool))
                 rows.Add(situation);
         }
-        int usable = rows.FindAll(row => row.Enabled).Count;
-        // Вид, ещё не назначенный ни на одно место, пустым пулом не ошибка: его наполняют.
+        // Автор может отключить любое число уже подготовленных точек, вплоть до всего пула.
+        // Проверка относится к составу базы, а верхнюю границу раскладки задают доступные точки.
         bool inUse = scheme.SandboxOnly || (scheme.WorldLocationIds != null && scheme.WorldLocationIds.Count > 0);
-        if (inUse && usable < scheme.PoolPointsMin)
-            errors.Add(where + "в пулах " + usable + " включённых строк — меньше наименьшего числа точек (" + scheme.PoolPointsMin + ").");
+        if (inUse && rows.Count < scheme.PoolPointsMin)
+            errors.Add(where + "в пулах " + rows.Count + " авторских точек — меньше наименьшего числа точек (" + scheme.PoolPointsMin + ").");
 
 
         errors.AddRange(ValidateSituations(rows, dialogueExists));

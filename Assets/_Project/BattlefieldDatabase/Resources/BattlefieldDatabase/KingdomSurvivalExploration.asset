@@ -170,7 +170,7 @@ MonoBehaviour:
   situations:
   - Id: "underground-008"
     Title: "\u041a\u0440\u044e\u043a \u043d\u0430\u0434 \u044f\u043c\u043e\u0439"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.mine"
     ExtraPoolIds:
     - "pool.cave"
@@ -189,7 +189,7 @@ MonoBehaviour:
     SkipText: "\u0411\u0435\u0437 \u0432\u0435\u0440\u0451\u0432\u043a\u0438 \u0441\u043f\u0443\u0441\u043a \u043e\u0441\u0442\u0430\u0432\u0438\u043b\u0438 \u043d\u0430 \u043f\u043e\u0442\u043e\u043c."
   - Id: "underground-014"
     Title: "\u041a\u0443\u0441\u043e\u043a \u0445\u043e\u0440\u043e\u0448\u0435\u0433\u043e \u0436\u0435\u043b\u0435\u0437\u0430"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.mine"
     ExtraPoolIds: []
     Weight: 1
@@ -205,7 +205,7 @@ MonoBehaviour:
     EffectParam: "item.underground.blade_iron"
   - Id: "underground-021"
     Title: "\u0421\u043b\u0435\u043f\u0430\u044f \u043b\u0435\u0441\u0435\u043d\u043a\u0430"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.mine"
     ExtraPoolIds:
     - "pool.ruins"
@@ -224,7 +224,7 @@ MonoBehaviour:
     SkipText: "\u0411\u0435\u0437 \u0432\u0435\u0440\u0451\u0432\u043a\u0438 \u0432\u0435\u0440\u0445\u043d\u044f\u044f \u043f\u043e\u043b\u043a\u0430 \u043e\u0441\u0442\u0430\u0451\u0442\u0441\u044f \u043d\u0435\u0434\u043e\u0441\u0442\u0443\u043f\u043d\u043e\u0439."
   - Id: "underground-029"
     Title: "\u041f\u0435\u0440\u0435\u0439\u0442\u0438 \u043f\u043e \u043a\u043e\u0440\u043d\u044f\u043c"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.cave"
     ExtraPoolIds:
     - "pool.ruins"
@@ -246,7 +246,7 @@ MonoBehaviour:
     SkipText: "На другой край ведут только корни. Отряд отходит, и проход остаётся закрытым."
   - Id: "underground-046"
     Title: "\u041b\u043e\u0433\u043e\u0432\u043e \u0443 \u0442\u0451\u043f\u043b\u043e\u0433\u043e \u043a\u0430\u043c\u043d\u044f"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.mine"
     ExtraPoolIds:
     - "pool.cave"
@@ -261,7 +261,7 @@ MonoBehaviour:
     AuthorNote: "\u0421\u043e\u0437\u0434\u0430\u0442\u044c \u043f\u043e\u0441\u043b\u0435\u0434\u0443\u044e\u0449\u0443\u044e \u0441\u0445\u0432\u0430\u0442\u043a\u0443 \u0442\u0430\u043a \u0436\u0435"
   - Id: "underground-047"
     Title: "\u0417\u0432\u0435\u0440\u044c \u0441 \u043e\u0441\u0442\u0430\u0442\u043a\u043e\u043c \u043a\u0430\u043f\u043a\u0430\u043d\u0430"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.cave"
     ExtraPoolIds:
     - "pool.mine"
@@ -278,7 +278,7 @@ MonoBehaviour:
     AuthorNote: ""
   - Id: "underground-050"
     Title: "\u041f\u0430\u0443\u0442\u0438\u043d\u0430 \u043d\u0430\u0434 \u0442\u0440\u043e\u043f\u043e\u0439"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.cave"
     ExtraPoolIds:
     - "pool.mine"
@@ -294,7 +294,7 @@ MonoBehaviour:
     AuthorNote: ""
   - Id: "underground-051"
     Title: "\u041f\u0440\u043e\u0445\u043e\u0434 \u043f\u043e \u043a\u0440\u0430\u044e \u0433\u043d\u0435\u0437\u0434\u0430"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.mine"
     ExtraPoolIds:
     - "pool.cave"
@@ -317,7 +317,7 @@ MonoBehaviour:
     SkipText: "\u0412\u044b \u043e\u0442\u043b\u043e\u0436\u0438\u043b\u0438 \u043f\u043e\u043f\u044b\u0442\u043a\u0443 \u043f\u0440\u043e\u043a\u0440\u0430\u0441\u0442\u044c\u0441\u044f. \u0412 \u0441\u0442\u043e\u0440\u043e\u043d\u0435 \u043e\u0442 \u0433\u043d\u0435\u0437\u0434\u0430 \u0432\u0438\u0434\u0435\u043d \u0434\u043b\u0438\u043d\u043d\u044b\u0439 \u043f\u0443\u0442\u044c."
   - Id: "underground-053"
     Title: "\u0422\u0438\u0445\u0430\u044f \u043d\u043e\u0440\u0430 \u0432 \u043d\u0430\u0441\u044b\u043f\u0438"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.burrow"
     ExtraPoolIds: []
     Weight: 1
@@ -331,7 +331,7 @@ MonoBehaviour:
     AuthorNote: ""
   - Id: "underground-054"
     Title: "\u0413\u0440\u044b\u0437\u0443\u043d \u0432\u044b\u043d\u043e\u0441\u0438\u0442 \u0445\u043b\u0435\u0431"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.cave"
     ExtraPoolIds:
     - "pool.mine"
@@ -347,7 +347,7 @@ MonoBehaviour:
     AuthorNote: ""
   - Id: "underground-058"
     Title: "\u041d\u0430\u0431\u043b\u044e\u0434\u0430\u0442\u0435\u043b\u044c \u043d\u0430 \u043f\u043e\u043b\u043a\u0435"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.mine"
     ExtraPoolIds:
     - "pool.cave"
@@ -367,7 +367,7 @@ MonoBehaviour:
     SkipText: "\u0412\u044b \u043e\u0441\u0442\u0430\u0451\u0442\u0435\u0441\u044c \u043f\u043e\u0434 \u043f\u043e\u043b\u043a\u043e\u0439. \u041a\u0430\u043c\u043d\u0438 \u0441\u0432\u0435\u0440\u0445\u0443 \u0431\u043e\u043b\u044c\u0448\u0435 \u043d\u0435 \u043f\u0430\u0434\u0430\u044e\u0442."
   - Id: "underground-060"
     Title: "\u0422\u0435\u043d\u044c \u043d\u0430 \u0432\u043e\u0434\u043e\u043f\u043e\u0435"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.cave"
     ExtraPoolIds: []
     PlaceIds:
@@ -383,7 +383,7 @@ MonoBehaviour:
     AuthorNote: ""
   - Id: "underground-061"
     Title: "\u0428\u0430\u0445\u0442\u0451\u0440 \u043f\u043e\u0434 \u043f\u043e\u043b\u043a\u043e\u0439"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.mine"
     ExtraPoolIds: []
     Weight: 1
@@ -398,7 +398,7 @@ MonoBehaviour:
     AuthorNote: "\u041f\u043b\u0430\u0442\u0430 4 \u0441\u0435\u0440\u0435\u0431\u0440\u0435\u043d\u043d\u0438\u043a\u0430. \u041f\u043e\u0434\u043f\u043e\u0440\u043a\u0430 \u0443\u043f\u0440\u043e\u0449\u0430\u0435\u0442 \u043f\u0440\u043e\u0432\u0435\u0440\u043a\u0443; \u043f\u0440\u0438 \u043f\u0440\u043e\u0432\u0430\u043b\u0435 \u043f\u043e\u043f\u044b\u0442\u043a\u0438 \u0448\u0430\u0445\u0442\u0451\u0440 \u043f\u043e\u0433\u0438\u0431\u0430\u0435\u0442."
   - Id: "underground-062"
     Title: "\u0414\u043e\u0437\u043e\u0440 \u0441\u043e \u0441\u043d\u044f\u0442\u044b\u043c\u0438 \u0437\u043d\u0430\u043a\u0430\u043c\u0438"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.ruins"
     ExtraPoolIds:
     - "pool.mine"
@@ -414,7 +414,7 @@ MonoBehaviour:
     AuthorNote: ""
   - Id: "underground-063"
     Title: "\u041d\u043e\u0447\u043b\u0435\u0436\u043d\u0438\u043a \u0441 \u043a\u043e\u0448\u0435\u043b\u0451\u043c \u0441\u043e\u043b\u0438"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.camp"
     ExtraPoolIds:
     - "pool.bivouac"
@@ -431,7 +431,7 @@ MonoBehaviour:
     AuthorNote: ""
   - Id: "underground-064"
     Title: "\u0414\u0432\u0430 \u0441\u0431\u043e\u0440\u0449\u0438\u043a\u0430 \u0436\u0435\u043b\u0435\u0437\u0430"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.mine"
     ExtraPoolIds: []
     Weight: 1
@@ -446,7 +446,7 @@ MonoBehaviour:
     AuthorNote: ""
   - Id: "underground-065"
     Title: "\u0412\u043e\u0440, \u043a\u043e\u0442\u043e\u0440\u044b\u0439 \u0441\u0442\u043e\u0440\u043e\u0436\u0438\u0442 \u0440\u0430\u043d\u0435\u043d\u043e\u0433\u043e"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.ruins"
     ExtraPoolIds:
     - "pool.cave"
@@ -463,7 +463,7 @@ MonoBehaviour:
     AuthorNote: ""
   - Id: "underground-066"
     Title: "\u041f\u0438\u0441\u044c\u043c\u043e \u0434\u043b\u044f \u0434\u0440\u0443\u0433\u043e\u0433\u043e \u043e\u0442\u0440\u044f\u0434\u0430"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.cave"
     ExtraPoolIds: []
     PlaceIds:
@@ -480,7 +480,7 @@ MonoBehaviour:
     AuthorNote: ""
   - Id: "underground-067"
     Title: "\u0422\u0430\u0439\u043d\u0430\u044f \u043f\u0435\u0440\u0435\u0441\u043c\u0435\u043d\u043a\u0430"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.mine"
     ExtraPoolIds:
     - "pool.ruins"
@@ -496,7 +496,7 @@ MonoBehaviour:
     AuthorNote: ""
   - Id: "underground-069"
     Title: "\u0421\u0442\u0430\u0440\u0448\u0438\u0439 \u0441\u043f\u043e\u0440\u0438\u0442 \u0441 \u0434\u0435\u0442\u044c\u043c\u0438"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.cave"
     ExtraPoolIds:
     - "pool.mine"
@@ -513,7 +513,7 @@ MonoBehaviour:
     AuthorNote: ""
   - Id: "underground-071"
     Title: "\u041f\u043e\u0441\u044b\u043b\u044c\u043d\u044b\u0439 \u043f\u043e \u0442\u0443 \u0441\u0442\u043e\u0440\u043e\u043d\u0443 \u0440\u0435\u0448\u0451\u0442\u043a\u0438"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.cave"
     ExtraPoolIds: []
     PlaceIds:
@@ -532,7 +532,7 @@ MonoBehaviour:
     ParentOutcome: 0
   - Id: "underground-072"
     Title: "\u0420\u043e\u0434\u043d\u0438\u043a \u043f\u043e\u0434 \u043f\u0440\u0438\u0441\u043c\u043e\u0442\u0440\u043e\u043c"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.cave"
     ExtraPoolIds: []
     PlaceIds:
@@ -549,7 +549,7 @@ MonoBehaviour:
     AuthorNote: ""
   - Id: "underground-073"
     Title: "\u0423\u043a\u0440\u044b\u0442\u0438\u0435 \u0434\u0432\u0443\u0445 \u0432\u0440\u0430\u0436\u0434\u0443\u044e\u0449\u0438\u0445"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.ruins"
     ExtraPoolIds:
     - "pool.underground.crypt"
@@ -565,7 +565,7 @@ MonoBehaviour:
     AuthorNote: ""
   - Id: "underground-074"
     Title: "\u0421\u043a\u0443\u043f\u0449\u0438\u043a \u043d\u0435\u0433\u043e\u0434\u043d\u044b\u0445 \u0433\u0432\u043e\u0437\u0434\u0435\u0439"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.mine"
     ExtraPoolIds:
     - "pool.ruins"
@@ -581,7 +581,7 @@ MonoBehaviour:
     AuthorNote: ""
   - Id: "underground-075"
     Title: "\u0421\u0442\u043e\u0440\u043e\u0436, \u043a\u043e\u0442\u043e\u0440\u044b\u0439 \u043f\u0440\u043e\u0441\u0438\u0442 \u0441\u0432\u0438\u0434\u0435\u0442\u0435\u043b\u044f"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.mine"
     ExtraPoolIds:
     - "pool.ruins"
@@ -597,7 +597,7 @@ MonoBehaviour:
     AuthorNote: ""
   - Id: "underground-076"
     Title: "\u0427\u0435\u0440\u0442\u0451\u043d\u043e\u043a \u0441 \u0442\u0440\u0435\u043c\u044f \u0446\u0435\u043d\u0430\u043c\u0438"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.cave"
     ExtraPoolIds: []
     PlaceIds:
@@ -614,7 +614,7 @@ MonoBehaviour:
     AuthorNote: "\u041e\u0434\u0438\u043d \u0438 \u0442\u043e\u0442 \u0436\u0435 \u0447\u0435\u0440\u0442\u0451\u043d\u043e\u043a \u0432\u043e \u0432\u0441\u0435\u0445 \u0441\u0446\u0435\u043d\u0430\u0445 \u044d\u0442\u043e\u0439 \u043f\u0435\u0449\u0435\u0440\u044b."
   - Id: "underground-077"
     Title: "\u042d\u0445\u043e \u0441\u0434\u0430\u0451\u0442 \u0441\u0434\u0430\u0447\u0443"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.cave"
     ExtraPoolIds: []
     PlaceIds:
@@ -634,7 +634,7 @@ MonoBehaviour:
     ParentOutcome: 0
   - Id: "underground-078"
     Title: "\u041a\u0440\u043e\u0442-\u0441\u043c\u043e\u0442\u0440\u0438\u0442\u0435\u043b\u044c"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.cave"
     ExtraPoolIds: []
     PlaceIds:
@@ -653,7 +653,7 @@ MonoBehaviour:
     ParentOutcome: 0
   - Id: "underground-079"
     Title: "\u0422\u043e\u0440\u0433\u043e\u0432\u0435\u0446 \u0434\u0435\u0440\u0436\u0438\u0442 \u0443\u0442\u0440\u043e"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.cave"
     ExtraPoolIds: []
     PlaceIds:
@@ -672,7 +672,7 @@ MonoBehaviour:
     ParentOutcome: 0
   - Id: "underground-080"
     Title: "\u0428\u0430\u0445\u0442\u0430 \u0432\u043e\u0437\u0432\u0440\u0430\u0449\u0430\u0435\u0442 \u0438\u043c\u0435\u043d\u0430"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.underground.crypt"
     ExtraPoolIds: []
     Weight: 1
@@ -690,7 +690,7 @@ MonoBehaviour:
     ParentOutcome: 1
   - Id: "underground-081"
     Title: "\u041a\u043e\u0448\u043a\u0430 \u0443 \u0437\u0430\u043a\u0440\u044b\u0442\u043e\u0439 \u0434\u0432\u0435\u0440\u0438"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.underground.crypt"
     ExtraPoolIds:
     - "pool.ruins"
@@ -705,7 +705,7 @@ MonoBehaviour:
     AuthorNote: ""
   - Id: "underground-082"
     Title: "\u0412\u043e\u0434\u0430 \u0436\u0434\u0451\u0442 \u043f\u043e\u0441\u043b\u0435\u0434\u043d\u044e\u044e \u043b\u043e\u0436\u043a\u0443"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.cave"
     ExtraPoolIds: []
     PlaceIds:
@@ -723,7 +723,7 @@ MonoBehaviour:
     ParentOutcome: 0
   - Id: "underground-083"
     Title: "\u0420\u044b\u043d\u043e\u043a \u043f\u043e\u0434 \u043e\u0434\u043d\u0438\u043c \u0441\u0432\u0435\u0442\u0438\u043b\u044c\u043d\u0438\u043a\u043e\u043c"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.cave"
     ExtraPoolIds: []
     PlaceIds:
@@ -742,7 +742,7 @@ MonoBehaviour:
     ParentOutcome: 0
   - Id: "underground-084"
     Title: "\u0423\u0433\u043e\u043b\u044c\u0449\u0438\u043a \u0431\u0435\u0437 \u0442\u0435\u043d\u0438"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.cave"
     ExtraPoolIds: []
     PlaceIds:
@@ -761,7 +761,7 @@ MonoBehaviour:
     ParentOutcome: 0
   - Id: "underground-085"
     Title: "\u041a\u043e\u043b\u044b\u0431\u0435\u043b\u044c \u043f\u0443\u0441\u0442\u043e\u0433\u043e \u043a\u0430\u043c\u043d\u044f"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.underground.crypt"
     ExtraPoolIds: []
     Weight: 1
@@ -779,7 +779,7 @@ MonoBehaviour:
     ParentOutcome: 0
   - Id: "underground-087"
     Title: "\u041f\u0440\u043e\u0431\u0430 \u0442\u043e\u0432\u0430\u0440\u0430"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.cave"
     ExtraPoolIds: []
     PlaceIds:
@@ -798,7 +798,7 @@ MonoBehaviour:
     ParentOutcome: 0
   - Id: "underground-088"
     Title: "\u0428\u0430\u043f\u043a\u0430 \u043c\u0435\u0440\u0449\u0438\u043a\u0430"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.underground.crypt"
     ExtraPoolIds: []
     Weight: 1
@@ -814,7 +814,7 @@ MonoBehaviour:
     ParentOutcome: 0
   - Id: "underground-089"
     Title: "\u0421\u043e\u043b\u044c \u0434\u043b\u044f \u043d\u0435\u0432\u0438\u0434\u0438\u043c\u043e\u0433\u043e \u0433\u043e\u0441\u0442\u044f"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.underground.crypt"
     ExtraPoolIds: []
     Weight: 1
@@ -830,7 +830,7 @@ MonoBehaviour:
     ParentOutcome: 1
   - Id: "underground-090"
     Title: "\u0428\u0432\u0435\u044f \u0438\u0437 \u0440\u044b\u0436\u0435\u0433\u043e \u043c\u0445\u0430"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.cave"
     ExtraPoolIds: []
     PlaceIds:
@@ -848,7 +848,7 @@ MonoBehaviour:
     ParentOutcome: 0
   - Id: "underground-091"
     Title: "\u0422\u0438\u0445\u0438\u0439 \u043f\u043e\u0440\u043e\u0433"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.underground.crypt"
     ExtraPoolIds: []
     Weight: 1
@@ -862,7 +862,7 @@ MonoBehaviour:
     AuthorNote: ""
   - Id: "underground-095"
     Title: "\u0414\u043e\u0433\u043e\u0432\u043e\u0440 \u043f\u043e\u0434 \u0441\u043a\u043e\u0431\u043e\u0439"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.underground.crypt"
     ExtraPoolIds:
     - "pool.ruins"
@@ -880,7 +880,7 @@ MonoBehaviour:
     EffectParam: ""
   - Id: "underground-096"
     Title: "\u041e\u0441\u0442\u0430\u0432\u043b\u0435\u043d\u043d\u044b\u0439 \u0441\u0432\u0438\u0441\u0442\u043e\u043a"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.mine"
     ExtraPoolIds:
     - "pool.cave"
@@ -897,7 +897,7 @@ MonoBehaviour:
     EffectParam: "knock_signal"
   - Id: "underground-097"
     Title: "\u041a\u043e\u043b\u044c\u0446\u0430 \u0432\u043e\u0434\u044b"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.cave"
     ExtraPoolIds: []
     PlaceIds:
@@ -913,7 +913,7 @@ MonoBehaviour:
     AuthorNote: ""
   - Id: "underground-098"
     Title: "\u041f\u043b\u0430\u0442\u0430 \u0437\u0430 \u043e\u0431\u0440\u0430\u0442\u043d\u044b\u0439 \u043f\u0443\u0442\u044c"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.underground.crypt"
     ExtraPoolIds: []
     Weight: 1
@@ -930,7 +930,7 @@ MonoBehaviour:
     ParentOutcome: 1
   - Id: "underground-100"
     Title: "\u0417\u0430\u043f\u0438\u0441\u043a\u0430 \u0441\u0435\u0431\u0435 \u043d\u0430 \u0437\u0430\u0432\u0442\u0440\u0430"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.underground.crypt"
     ExtraPoolIds: []
     Weight: 1
@@ -948,7 +948,7 @@ MonoBehaviour:
     ParentOutcome: 0
   - Id: "underground-101"
     Title: "\u0412\u0435\u0440\u0451\u0432\u043a\u0430 \u0441 \u043f\u0430\u043c\u044f\u0442\u044c\u044e"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.cave"
     ExtraPoolIds: []
     PlaceIds:
@@ -968,7 +968,7 @@ MonoBehaviour:
     ParentOutcome: 1
   - Id: "underground-102"
     Title: "\u0422\u0435\u043d\u044c \u0442\u043e\u043b\u044c\u043a\u043e \u043d\u0430 \u0440\u0430\u0441\u0441\u0432\u0435\u0442\u0435"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.underground.crypt"
     ExtraPoolIds: []
     Weight: 1
@@ -985,7 +985,7 @@ MonoBehaviour:
     ParentOutcome: 1
   - Id: "underground-103"
     Title: "\u0420\u0438\u0441\u0443\u043d\u043e\u043a \u0437\u0430\u0436\u0436\u0451\u043d\u043d\u044b\u043c \u0443\u0433\u043b\u0451\u043c"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.underground.crypt"
     ExtraPoolIds: []
     Weight: 1
@@ -1003,7 +1003,7 @@ MonoBehaviour:
     ParentOutcome: 1
   - Id: "underground-104"
     Title: "\u041f\u043e\u044e\u0449\u0438\u0439 \u043a\u0440\u0435\u043f\u0451\u0436"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.mine"
     ExtraPoolIds: []
     Weight: 1
@@ -1017,7 +1017,7 @@ MonoBehaviour:
     AuthorNote: ""
   - Id: "underground-105"
     Title: "\u0421\u0447\u0451\u0442\u0447\u0438\u043a \u0447\u0443\u0436\u0438\u0445 \u043d\u043e\u0447\u0435\u0439"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.underground.crypt"
     ExtraPoolIds: []
     Weight: 1
@@ -1034,7 +1034,7 @@ MonoBehaviour:
     ParentOutcome: 1
   - Id: "underground-106"
     Title: "\u0421\u0443\u043c\u043a\u0430 \u043f\u043e\u0434 \u043f\u043e\u0434\u0431\u043e\u0435\u043c"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.mine"
     ExtraPoolIds:
     - "pool.ruins"
@@ -1051,7 +1051,7 @@ MonoBehaviour:
     EffectParam: "item.underground.buckle"
   - Id: "underground-107"
     Title: "\u0412\u0442\u043e\u0440\u043e\u0439 \u0432\u0445\u043e\u0434 \u043f\u043e \u0437\u0432\u0443\u043a\u0443"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.cave"
     ExtraPoolIds: []
     PlaceIds:
@@ -1070,7 +1070,7 @@ MonoBehaviour:
     ParentOutcome: 1
   - Id: "underground-108"
     Title: "\u041f\u043e\u043b\u043e\u0432\u0438\u043d\u0430 \u0442\u0430\u0439\u043d\u0438\u043a\u0430 \u043d\u0430 \u043f\u043e\u0432\u0435\u0440\u0445\u043d\u043e\u0441\u0442\u0438"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.ruins"
     ExtraPoolIds:
     - "pool.cave"
@@ -1087,7 +1087,7 @@ MonoBehaviour:
     EffectParam: ""
   - Id: "underground-110"
     Title: "\u0421\u043b\u0438\u0448\u043a\u043e\u043c \u0430\u043a\u043a\u0443\u0440\u0430\u0442\u043d\u044b\u0435 \u043a\u0430\u043c\u043d\u0438"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.mine"
     ExtraPoolIds:
     - "pool.cave"
@@ -1103,7 +1103,7 @@ MonoBehaviour:
     AuthorNote: ""
   - Id: "underground-111"
     Title: "\u0420\u0430\u0437\u0431\u0438\u0442\u0430\u044f \u043c\u0435\u0440\u043d\u0430\u044f \u0447\u0430\u0448\u0430"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.mine"
     ExtraPoolIds:
     - "pool.ruins"
@@ -1121,7 +1121,7 @@ MonoBehaviour:
     EffectParam: ""
   - Id: "underground-112"
     Title: "\u0417\u0430\u043f\u0435\u0440\u0442\u044b\u0439 \u0441\u043d\u0430\u0440\u0443\u0436\u0438 \u0441\u0445\u0440\u043e\u043d"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.mine"
     ExtraPoolIds:
     - "pool.ruins"
@@ -1137,7 +1137,7 @@ MonoBehaviour:
     AuthorNote: ""
   - Id: "underground-113"
     Title: "\u041f\u043b\u0435\u0447\u0435\u0432\u0430\u044f \u0442\u0440\u043e\u043f\u0430"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.mine"
     ExtraPoolIds:
     - "pool.cave"
@@ -1152,7 +1152,7 @@ MonoBehaviour:
     AuthorNote: ""
   - Id: "underground-114"
     Title: "\u0422\u0430\u0439\u043d\u0438\u043a \u043d\u0430 \u0431\u0443\u0434\u0443\u0449\u0435\u0435"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.mine"
     ExtraPoolIds:
     - "pool.cave"
@@ -1171,7 +1171,7 @@ MonoBehaviour:
     EffectParam: ""
   - Id: "underground-115"
     Title: "\u041a\u0430\u043c\u0435\u043d\u044c, \u043a\u043e\u0442\u043e\u0440\u044b\u0439 \u0443\u0436\u0435 \u0437\u0430\u0431\u0440\u0430\u043b\u0438"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.underground.crypt"
     ExtraPoolIds: []
     Weight: 1
@@ -1189,7 +1189,7 @@ MonoBehaviour:
     ParentOutcome: 0
   - Id: "underground-117"
     Title: "\u041d\u0435\u0442 \u043f\u0430\u0440\u043d\u043e\u0433\u043e \u0437\u043d\u0430\u043a\u0430"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.underground.crypt"
     ExtraPoolIds: []
     Weight: 1
@@ -1207,7 +1207,7 @@ MonoBehaviour:
     ParentOutcome: 0
   - Id: "underground-118"
     Title: "\u0421\u043d\u043e\u0432\u0430 \u043f\u043e \u0441\u0432\u0435\u0442\u0443"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.cave"
     ExtraPoolIds: []
     PlaceIds:
@@ -1227,7 +1227,7 @@ MonoBehaviour:
     AfterReturn: 1
   - Id: "underground-121"
     Title: "\u0421\u0432\u0435\u0447\u0430 \u0432 \u043f\u0443\u0441\u0442\u043e\u0439 \u0447\u0430\u0448\u043a\u0435"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.mine"
     ExtraPoolIds:
     - "pool.cave"
@@ -1246,7 +1246,7 @@ MonoBehaviour:
     EffectParam: "item.underground.candle"
   - Id: "underground-122"
     Title: "\u041c\u0435\u0434\u043d\u0430\u044f \u0438\u0433\u043b\u0430"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.mine"
     ExtraPoolIds:
     - "pool.ruins"
@@ -1265,7 +1265,7 @@ MonoBehaviour:
     EffectParam: "item.underground.needle"
   - Id: "underground-123"
     Title: "\u0425\u043b\u0435\u0431 \u0441 \u0434\u044b\u0440\u043a\u043e\u0439"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.cave"
     ExtraPoolIds:
     - "pool.mine"
@@ -1283,7 +1283,7 @@ MonoBehaviour:
     EffectParam: "item.trail_rusks"
   - Id: "underground-124"
     Title: "\u041f\u044f\u0442\u043a\u0430 \u0441\u0430\u043f\u043e\u0433\u0430"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.mine"
     ExtraPoolIds:
     - "pool.ruins"
@@ -1301,7 +1301,7 @@ MonoBehaviour:
     Amount: 1
   - Id: "underground-125"
     Title: "\u0423\u0446\u0435\u043b\u0435\u0432\u0448\u0438\u0439 \u0444\u0438\u0442\u0438\u043b\u044c"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.mine"
     ExtraPoolIds:
     - "pool.ruins"
@@ -1319,7 +1319,7 @@ MonoBehaviour:
     EffectParam: "item.underground.wick"
   - Id: "underground-127"
     Title: "\u0413\u0432\u043e\u0437\u0434\u044c \u043d\u0430 \u043d\u0438\u0442\u043a\u0435"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.mine"
     ExtraPoolIds:
     - "pool.cave"
@@ -1337,7 +1337,7 @@ MonoBehaviour:
     EffectParam: "item.underground.nail"
   - Id: "underground-128"
     Title: "\u041f\u044b\u043b\u044c \u043f\u043e\u0434 \u043a\u0440\u044b\u0448\u043a\u043e\u0439"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.mine"
     ExtraPoolIds:
     - "pool.ruins"
@@ -1354,7 +1354,7 @@ MonoBehaviour:
     AuthorNote: ""
   - Id: "underground-129"
     Title: "\u0422\u0440\u0438 \u043a\u043e\u0441\u0442\u043e\u0447\u043a\u0438"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.cave"
     ExtraPoolIds:
     - "pool.burrow"
@@ -1370,7 +1370,7 @@ MonoBehaviour:
     AuthorNote: ""
   - Id: "underground-130"
     Title: "\u0416\u0435\u043b\u0435\u0437\u043d\u0430\u044f \u043f\u0443\u0433\u043e\u0432\u0438\u0446\u0430"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.mine"
     ExtraPoolIds:
     - "pool.ruins"
@@ -1393,7 +1393,7 @@ MonoBehaviour:
     FailureText: "\u0428\u043e\u0432 \u043d\u0430\u0449\u0443\u043f\u0430\u043b\u0438, \u043d\u043e \u043f\u043e\u0434 \u043d\u043e\u0433\u0442\u0451\u043c \u043e\u0441\u0442\u0430\u043b\u0430\u0441\u044c \u0442\u043e\u043b\u044c\u043a\u043e \u0440\u044b\u0436\u0430\u044f \u043f\u044b\u043b\u044c."
   - Id: "underground-135"
     Title: "\u0421\u0442\u0430\u0440\u0430\u044f \u0432\u0435\u0440\u0451\u0432\u043a\u0430 \u0438 \u0441\u0432\u0435\u0436\u0430\u044f \u043f\u0435\u0442\u043b\u044f"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.mine"
     ExtraPoolIds:
     - "pool.cave"
@@ -1413,7 +1413,7 @@ MonoBehaviour:
     FailureText: "\u0423\u0437\u0435\u043b \u0437\u0430\u043a\u0443\u0441\u0438\u043b\u043e. \u041e\u043f\u043e\u0440\u0443 \u0438\u0437-\u0437\u0430 \u043d\u0435\u0433\u043e \u043d\u0435 \u0440\u0430\u0437\u0433\u043b\u044f\u0434\u0435\u0442\u044c. \u041a \u043f\u043e\u043b\u043a\u0435 \u043c\u043e\u0436\u043d\u043e \u0438\u0434\u0442\u0438 \u0434\u043b\u0438\u043d\u043d\u044b\u043c \u0445\u043e\u0434\u043e\u043c."
   - Id: "underground-137"
     Title: "\u0421\u0443\u0445\u043e\u0439 \u0436\u0451\u043b\u043e\u0431"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.mine"
     ExtraPoolIds:
     - "pool.ruins"
@@ -1429,7 +1429,7 @@ MonoBehaviour:
     AuthorNote: ""
   - Id: "underground-139"
     Title: "\u0411\u0438\u0440\u043a\u0430 \u043d\u0430 \u0447\u0443\u0436\u043e\u043c \u0441\u0443\u043d\u0434\u0443\u043a\u0435"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.mine"
     ExtraPoolIds:
     - "pool.ruins"
@@ -1447,7 +1447,7 @@ MonoBehaviour:
     EffectParam: ""
   - Id: "underground-140"
     Title: "\u041f\u043e\u0441\u043b\u0435\u0434\u043d\u044f\u044f \u0437\u0430\u0440\u0443\u0431\u043a\u0430"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.mine"
     ExtraPoolIds: []
     Weight: 1
@@ -1463,7 +1463,7 @@ MonoBehaviour:
     EffectParam: ""
   - Id: "underground-141"
     Title: "\u0417\u0430\u043f\u0438\u0441\u043a\u0430 \u043d\u0430 \u0434\u0432\u0435 \u0440\u0443\u043a\u0438"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.mine"
     ExtraPoolIds:
     - "pool.ruins"
@@ -1481,7 +1481,7 @@ MonoBehaviour:
     EffectParam: ""
   - Id: "underground-142"
     Title: "\u0422\u0440\u0438 \u0440\u0430\u0437\u043d\u044b\u0435 \u0440\u0443\u043a\u0430\u0432\u0438\u0446\u044b"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.mine"
     ExtraPoolIds:
     - "pool.cave"
@@ -1500,7 +1500,7 @@ MonoBehaviour:
     EffectParam: ""
   - Id: "underground-143"
     Title: "\u041f\u0435\u0440\u0435\u043f\u0438\u0441\u0430\u043d\u043d\u044b\u0439 \u0434\u043e\u043b\u0433"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.ruins"
     ExtraPoolIds:
     - "pool.underground.crypt"
@@ -1523,7 +1523,7 @@ MonoBehaviour:
     FailureText: "\u0411\u0443\u043a\u0432\u044b \u0443 \u043a\u0440\u0430\u044f \u0441\u0442\u0451\u0440\u0442\u044b. \u0412\u044b \u0437\u0430\u043f\u043e\u043c\u0438\u043d\u0430\u0435\u0442\u0435, \u0433\u0434\u0435 \u043b\u0435\u0436\u0438\u0442 \u0437\u0430\u043f\u0438\u0441\u044c, \u0447\u0442\u043e\u0431\u044b \u0441\u044e\u0434\u0430 \u043c\u043e\u0433 \u043f\u0440\u0438\u0439\u0442\u0438 \u0433\u0440\u0430\u043c\u043e\u0442\u043d\u044b\u0439 \u0447\u0435\u043b\u043e\u0432\u0435\u043a."
   - Id: "underground-144"
     Title: "\u0427\u0435\u0439 \u0441\u0432\u0435\u0442 \u043d\u0430 \u0441\u0442\u0435\u043d\u0435"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.cave"
     ExtraPoolIds:
     - "pool.mine"
@@ -1546,7 +1546,7 @@ MonoBehaviour:
     FailureText: "\u0414\u043e \u0440\u0430\u0437\u0432\u0438\u043b\u043a\u0438 \u0441\u043b\u0435\u0434 \u0447\u0438\u0442\u0430\u0435\u0442\u0441\u044f. \u0417\u0430 \u043d\u0435\u0439 \u043a\u043e\u043f\u043e\u0442\u044c \u043f\u0435\u0440\u0435\u043c\u0435\u0448\u0430\u043b\u0430\u0441\u044c \u0441\u043e \u0441\u0442\u0430\u0440\u043e\u0439 \u0438 \u043d\u0430\u043f\u0440\u0430\u0432\u043b\u0435\u043d\u0438\u0435 \u043f\u0440\u043e\u043f\u0430\u043b\u043e."
   - Id: "underground-146"
     Title: "\u041f\u043e\u043b\u043e\u0432\u0438\u043d\u043a\u0438 \u043f\u0435\u0447\u0430\u0442\u0438"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.ruins"
     ExtraPoolIds:
     - "pool.underground.crypt"
@@ -1563,7 +1563,7 @@ MonoBehaviour:
     AuthorNote: ""
   - Id: "underground-147"
     Title: "\u041c\u044b\u0448\u044c \u043d\u0430 \u0437\u0432\u043e\u043d\u043a\u0435"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.mine"
     ExtraPoolIds:
     - "pool.cave"
@@ -1580,7 +1580,7 @@ MonoBehaviour:
     AuthorNote: ""
   - Id: "underground-148"
     Title: "\u0414\u0432\u0435 \u043b\u0430\u043f\u044b \u0432 \u0437\u043e\u043b\u0435"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.cave"
     ExtraPoolIds:
     - "pool.burrow"
@@ -1595,7 +1595,7 @@ MonoBehaviour:
     AuthorNote: ""
   - Id: "underground-150"
     Title: "\u0413\u043e\u0441\u0442\u044c, \u043a\u043e\u0442\u043e\u0440\u043e\u0433\u043e \u0440\u0430\u0437\u0431\u0443\u0434\u0438\u043b\u0438"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.cave"
     ExtraPoolIds:
     - "pool.mine"
@@ -1618,7 +1618,7 @@ MonoBehaviour:
     SkipText: "\u0421\u043e \u0441\u0442\u043e\u0440\u043e\u043d\u044b \u0432\u0445\u043e\u0434\u0430 \u043f\u043e-\u043f\u0440\u0435\u0436\u043d\u0435\u043c\u0443 \u0442\u0438\u0445\u043e. \u0412\u044b \u043e\u0441\u0442\u0430\u0432\u043b\u044f\u0435\u0442\u0435 \u0437\u0432\u0435\u0440\u044f \u043d\u0430 \u0441\u0432\u043e\u0434\u0435."
   - Id: "underground-151"
     Title: "\u0421\u043b\u0435\u0434 \u0432\u044b\u0432\u043e\u0434\u043a\u0430"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.cave"
     ExtraPoolIds:
     - "pool.burrow"
@@ -1640,7 +1640,7 @@ MonoBehaviour:
     FailureText: "\u041f\u043e \u0441\u043b\u0435\u0434\u0430\u043c \u044f\u0441\u043d\u043e, \u0447\u0442\u043e \u0437\u0434\u0435\u0441\u044c \u0432\u044b\u0432\u043e\u0434\u043e\u043a. \u041a\u0443\u0434\u0430 \u043e\u043d \u0445\u043e\u0434\u0438\u0442 \u043a \u0432\u043e\u0434\u0435, \u0440\u0430\u0437\u043e\u0431\u0440\u0430\u0442\u044c \u043f\u043e\u043a\u0430 \u043d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c."
   - Id: "underground-152"
     Title: "\u0417\u0443\u0431 \u0432 \u043a\u043e\u0440\u0435"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.cave"
     ExtraPoolIds:
     - "pool.mine"
@@ -1658,7 +1658,7 @@ MonoBehaviour:
     EffectParam: "item.underground.tooth"
   - Id: "underground-153"
     Title: "\u0426\u0435\u043d\u0430 \u0437\u0430 \u0441\u0443\u0445\u043e\u0435 \u043c\u0435\u0441\u0442\u043e"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.cave"
     ExtraPoolIds:
     - "pool.camp"
@@ -1675,7 +1675,7 @@ MonoBehaviour:
     AuthorNote: ""
   - Id: "underground-154"
     Title: "\u041e\u0442\u043c\u0435\u0442\u043a\u0430 \u043d\u0430 \u043a\u0440\u0443\u0436\u043a\u0435"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.mine"
     ExtraPoolIds:
     - "pool.cave"
@@ -1693,7 +1693,7 @@ MonoBehaviour:
     AuthorNote: ""
   - Id: "underground-155"
     Title: "\u041a\u043b\u044e\u0447 \u043d\u0430 \u0432\u0440\u0435\u043c\u044f"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.mine"
     ExtraPoolIds:
     - "pool.ruins"
@@ -1709,7 +1709,7 @@ MonoBehaviour:
     AuthorNote: ""
   - Id: "underground-156"
     Title: "\u0412\u0434\u0432\u043e\u0451\u043c \u0443 \u043a\u043e\u0440\u0437\u0438\u043d\u044b"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.mine"
     ExtraPoolIds:
     - "pool.ruins"
@@ -1727,7 +1727,7 @@ MonoBehaviour:
     AuthorNote: ""
   - Id: "underground-157"
     Title: "\u0421\u0442\u043e\u0440\u043e\u0436 \u0441 \u0433\u043b\u0438\u043d\u043e\u0439 \u043d\u0430 \u0449\u0435\u043a\u0430\u0445"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.mine"
     ExtraPoolIds:
     - "pool.ruins"
@@ -1744,7 +1744,7 @@ MonoBehaviour:
     AuthorNote: ""
   - Id: "underground-158"
     Title: "\u041f\u0438\u0441\u0430\u0440\u044c \u0431\u0435\u0437 \u0447\u0435\u0440\u043d\u0438\u043b"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.ruins"
     ExtraPoolIds:
     - "pool.underground.crypt"
@@ -1761,7 +1761,7 @@ MonoBehaviour:
     AuthorNote: ""
   - Id: "underground-159"
     Title: "\u0422\u043e\u0432\u0430\u0440 \u0441 \u0434\u044b\u0440\u043a\u043e\u0439"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.cave"
     ExtraPoolIds: []
     PlaceIds:
@@ -1780,7 +1780,7 @@ MonoBehaviour:
     ParentOutcome: 0
   - Id: "underground-160"
     Title: "\u0427\u0435\u0440\u0442\u0451\u043d\u043e\u043a \u0431\u0435\u0440\u0451\u0442 \u0441\u0434\u0430\u0447\u0435\u0439"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.cave"
     ExtraPoolIds: []
     PlaceIds:
@@ -1799,7 +1799,7 @@ MonoBehaviour:
     ParentOutcome: 0
   - Id: "underground-161"
     Title: "\u041a\u0440\u0443\u0436\u043a\u0430 \u0443 \u043f\u0443\u0441\u0442\u043e\u0433\u043e \u043c\u0435\u0441\u0442\u0430"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.cave"
     ExtraPoolIds:
     - "pool.mine"
@@ -1818,7 +1818,7 @@ MonoBehaviour:
     EffectParam: "item.underground.buckle"
   - Id: "underground-163"
     Title: "\u041d\u043e\u0441\u043a\u0438 \u043f\u043e\u0434 \u043b\u0435\u0441\u0442\u043d\u0438\u0446\u0435\u0439"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.mine"
     ExtraPoolIds:
     - "pool.ruins"
@@ -1836,7 +1836,7 @@ MonoBehaviour:
     EffectParam: "item.underground.thread"
   - Id: "underground-165"
     Title: "\u0421\u0435\u0440\u0435\u0431\u0440\u043e \u0434\u043b\u044f \u0442\u0440\u0435\u0442\u044c\u0435\u0433\u043e"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.cave"
     ExtraPoolIds: []
     PlaceIds:
@@ -1855,7 +1855,7 @@ MonoBehaviour:
     ParentOutcome: 0
   - Id: "underground-168"
     Title: "\u041f\u0435\u0447\u044c \u0434\u043b\u044f \u0442\u0435\u043d\u0438"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.ruins"
     ExtraPoolIds:
     - "pool.underground.crypt"
@@ -1873,7 +1873,7 @@ MonoBehaviour:
     EffectParam: "item.underground.kindling"
   - Id: "underground-170"
     Title: "\u041b\u0435\u043d\u0442\u0430 \u043d\u0430 \u0436\u0435\u043b\u0435\u0437\u0435"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.mine"
     ExtraPoolIds:
     - "pool.underground.crypt"
@@ -1891,7 +1891,7 @@ MonoBehaviour:
     EffectParam: ""
   - Id: "underground-172"
     Title: "\u0421\u0442\u043e\u0440\u043e\u0436\u0435\u0432\u043e\u0439 \u0445\u043b\u0435\u0431"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.underground.crypt"
     ExtraPoolIds:
     - "pool.ruins"
@@ -1913,7 +1913,7 @@ MonoBehaviour:
     FailureText: "\u041a\u0442\u043e \u0438 \u0437\u0430\u0447\u0435\u043c \u043f\u043e\u0432\u0435\u0441\u0438\u043b \u0445\u043b\u0435\u0431, \u043f\u043e \u043e\u0434\u043d\u043e\u043c\u0443 \u043b\u043e\u043c\u0442\u044e \u043d\u0435 \u043f\u043e\u043d\u044f\u0442\u044c. \u0421\u043f\u0440\u0430\u0432\u0430 \u043e\u0441\u0442\u0430\u0451\u0442\u0441\u044f \u043e\u0431\u044b\u0447\u043d\u044b\u0439 \u0445\u043e\u0434."
   - Id: "underground-173"
     Title: "\u042f\u0449\u0438\u043a \u0441 \u043f\u043e\u043b\u043e\u0432\u0438\u043d\u0447\u0430\u0442\u043e\u0439 \u043a\u0440\u044b\u0448\u043a\u043e\u0439"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.mine"
     ExtraPoolIds:
     - "pool.ruins"
@@ -1931,7 +1931,7 @@ MonoBehaviour:
     EffectParam: "item.underground.braces"
   - Id: "underground-174"
     Title: "\u0411\u0435\u0440\u0435\u0441\u0442\u0430 \u0431\u0435\u0437 \u0431\u0435\u0440\u0451\u0437\u044b"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.mine"
     ExtraPoolIds:
     - "pool.cave"
@@ -1949,7 +1949,7 @@ MonoBehaviour:
     EffectParam: "watch_note"
   - Id: "underground-176"
     Title: "\u0411\u0435\u043b\u0430\u044f \u0442\u0435\u0441\u0451\u043c\u043a\u0430 \u043d\u0430 \u043e\u0431\u0440\u0430\u0442\u043d\u043e\u043c \u043f\u0443\u0442\u0438"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.cave"
     ExtraPoolIds: []
     PlaceIds:
@@ -1972,7 +1972,7 @@ MonoBehaviour:
         StringParam: "old_way_changed"
   - Id: "underground-178"
     Title: "\u041f\u0435\u0440\u0435\u043a\u043b\u0438\u0447\u043a\u0430 \u0441\u043a\u0432\u043e\u0437\u044c \u0437\u0430\u0432\u0430\u043b"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.underground.crypt"
     ExtraPoolIds: []
     Weight: 1
@@ -1989,7 +1989,7 @@ MonoBehaviour:
     ParentOutcome: 0
   - Id: "underground-179"
     Title: "\u041a\u0440\u044b\u0448\u043a\u0430 \u0434\u043b\u044f \u0434\u0432\u0443\u0445 \u044f\u0449\u0438\u043a\u043e\u0432"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.mine"
     ExtraPoolIds:
     - "pool.ruins"
@@ -2007,7 +2007,7 @@ MonoBehaviour:
     EffectParam: "item.underground.ring"
   - Id: "underground-008.shelf"
     Title: "\u041f\u043e\u043b\u043a\u0430 \u043d\u0430\u0434 \u043f\u0440\u043e\u0432\u0430\u043b\u043e\u043c"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.mine"
     ExtraPoolIds:
     - "pool.cave"
@@ -2024,7 +2024,7 @@ MonoBehaviour:
     AtEntrance: 0
   - Id: "underground-008.low"
     Title: "\u041d\u0438\u0436\u043d\u0438\u0439 \u0445\u043e\u0434"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.mine"
     ExtraPoolIds:
     - "pool.cave"
@@ -2040,7 +2040,7 @@ MonoBehaviour:
     AtEntrance: 0
   - Id: "underground-021.beam"
     Title: "\u041f\u043e\u043b\u043a\u0430 \u0443 \u0431\u0430\u043b\u043a\u0438"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.mine"
     ExtraPoolIds:
     - "pool.ruins"
@@ -2057,7 +2057,7 @@ MonoBehaviour:
     AtEntrance: 0
   - Id: "underground-021.niche"
     Title: "\u0412\u0435\u0440\u0445\u043d\u044f\u044f \u0432\u044b\u0435\u043c\u043a\u0430"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.mine"
     ExtraPoolIds:
     - "pool.ruins"
@@ -2072,7 +2072,7 @@ MonoBehaviour:
     AtEntrance: 0
   - Id: "underground-029.shelf"
     Title: "\u0421\u0443\u0445\u0430\u044f \u043f\u043e\u043b\u043a\u0430 \u0437\u0430 \u043a\u043e\u0440\u043d\u044f\u043c\u0438"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.cave"
     ExtraPoolIds:
     - "pool.ruins"
@@ -2087,7 +2087,7 @@ MonoBehaviour:
     AtEntrance: 0
   - Id: "underground-029.cairn"
     Title: "\u041a\u0430\u043c\u043d\u0438 \u043d\u0430\u0434 \u043e\u0441\u044b\u043f\u044c\u044e"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.cave"
     ExtraPoolIds:
     - "pool.ruins"
@@ -2118,7 +2118,7 @@ MonoBehaviour:
     AtEntrance: 0
   - Id: "underground-046.cave"
     Title: "\u041b\u0435\u0436\u043a\u0430 \u0432 \u043f\u0435\u0449\u0435\u0440\u0435"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.cave"
     ExtraPoolIds: []
     Weight: 1
@@ -2144,7 +2144,7 @@ MonoBehaviour:
     AtEntrance: 0
   - Id: "underground-046.cave.back"
     Title: "\u041a\u0430\u043c\u0435\u0440\u0430 \u0437\u0430 \u043b\u0435\u0436\u043a\u043e\u0439"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.cave"
     ExtraPoolIds: []
     Weight: 1
@@ -2159,7 +2159,7 @@ MonoBehaviour:
     AtEntrance: 0
   - Id: "underground-046.mine.back"
     Title: "\u0413\u043b\u0443\u0445\u043e\u0439 \u0437\u0430\u0431\u043e\u0439"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.mine"
     ExtraPoolIds: []
     Weight: 1
@@ -2174,7 +2174,7 @@ MonoBehaviour:
     AtEntrance: 0
   - Id: "underground-047.battle"
     Title: "\u0420\u044b\u0441\u044c \u0443 \u0446\u0435\u043f\u0438"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.cave"
     ExtraPoolIds:
     - "pool.mine"
@@ -2206,7 +2206,7 @@ MonoBehaviour:
         StringParam: "lynx_fight"
   - Id: "underground-047.safe"
     Title: "\u0411\u043e\u043a\u043e\u0432\u0430\u044f \u043f\u043e\u043b\u043a\u0430"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.cave"
     ExtraPoolIds:
     - "pool.mine"
@@ -2228,7 +2228,7 @@ MonoBehaviour:
         StringParam: "lynx_bypass"
   - Id: "underground-050.battle"
     Title: "\u0422\u043e\u0442, \u043a\u0442\u043e \u0442\u044f\u043d\u0435\u0442 \u043d\u0438\u0442\u044c"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.cave"
     ExtraPoolIds:
     - "pool.mine"
@@ -2256,7 +2256,7 @@ MonoBehaviour:
     AtEntrance: 0
   - Id: "underground-050.detour"
     Title: "\u041b\u0430\u0437 \u043f\u043e\u0434 \u0432\u043e\u043b\u043e\u043a\u043d\u043e\u043c"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.cave"
     ExtraPoolIds:
     - "pool.mine"
@@ -2272,7 +2272,7 @@ MonoBehaviour:
     AtEntrance: 0
   - Id: "underground-051.battle"
     Title: "\u0420\u0430\u0437\u0431\u0443\u0436\u0435\u043d\u043d\u044b\u0439 \u0431\u0443\u0440\u043e\u0433\u0440\u0438\u0432"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.mine"
     ExtraPoolIds:
     - "pool.cave"
@@ -2299,7 +2299,7 @@ MonoBehaviour:
     AtEntrance: 0
   - Id: "underground-051.safe"
     Title: "\u0422\u0438\u0445\u0438\u0439 \u0445\u043e\u0434 \u0443 \u0433\u043d\u0435\u0437\u0434\u0430"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.mine"
     ExtraPoolIds:
     - "pool.cave"
@@ -2314,7 +2314,7 @@ MonoBehaviour:
     AtEntrance: 0
   - Id: "underground-051.after"
     Title: "\u0417\u0430\u0434\u043d\u0438\u0439 \u043a\u0440\u0430\u0439 \u0433\u043d\u0435\u0437\u0434\u0430"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.mine"
     ExtraPoolIds:
     - "pool.cave"
@@ -2329,7 +2329,7 @@ MonoBehaviour:
     AtEntrance: 0
   - Id: "underground-053.battle"
     Title: "\u0417\u0435\u043c\u043b\u0435\u0440\u043e\u0439 \u0443 \u043d\u0430\u0441\u044b\u043f\u0438"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.burrow"
     ExtraPoolIds: []
     Weight: 1
@@ -2355,7 +2355,7 @@ MonoBehaviour:
     AtEntrance: 0
   - Id: "underground-053.stone"
     Title: "\u041e\u0431\u0445\u043e\u0434 \u043f\u043e \u043f\u043b\u0438\u0442\u0435"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.burrow"
     ExtraPoolIds: []
     Weight: 1
@@ -2369,7 +2369,7 @@ MonoBehaviour:
     AtEntrance: 0
   - Id: "underground-054.nook"
     Title: "\u041c\u0435\u0441\u0442\u043e \u0437\u0430 \u0449\u0435\u043b\u044c\u044e"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.cave"
     ExtraPoolIds:
     - "pool.mine"
@@ -2387,7 +2387,7 @@ MonoBehaviour:
     AtEntrance: 0
   - Id: "underground-058.battle"
     Title: "\u0413\u043b\u0430\u0437\u0430 \u0437\u0430 \u0432\u044b\u0441\u0442\u0443\u043f\u043e\u043c"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.mine"
     ExtraPoolIds:
     - "pool.cave"
@@ -2415,7 +2415,7 @@ MonoBehaviour:
     AtEntrance: 0
   - Id: "underground-058.far"
     Title: "\u0412\u0435\u0440\u0445\u043d\u044f\u044f \u0432\u0435\u0442\u0432\u044c"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.mine"
     ExtraPoolIds:
     - "pool.cave"
@@ -2432,7 +2432,7 @@ MonoBehaviour:
     AtEntrance: 0
   - Id: "underground-060.battle"
     Title: "Тинный ползун на мелководье"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.cave"
     ExtraPoolIds: []
     PlaceIds:
@@ -2460,7 +2460,7 @@ MonoBehaviour:
     AtEntrance: 0
   - Id: "underground-060.wait"
     Title: "\u0421\u0443\u0445\u0430\u044f \u043a\u0440\u043e\u043c\u043a\u0430"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.cave"
     ExtraPoolIds: []
     PlaceIds:
@@ -2476,7 +2476,7 @@ MonoBehaviour:
     AtEntrance: 0
   - Id: "underground-066.recipient"
     Title: "\u0427\u0435\u043b\u043e\u0432\u0435\u043a \u0443 \u0432\u0445\u043e\u0434\u0430"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.cave"
     ExtraPoolIds: []
     PlaceIds:
@@ -2497,7 +2497,7 @@ MonoBehaviour:
         StringParam: "letter_carried"
   - Id: "underground-067.shift"
     Title: "\u0423 \u0432\u044b\u0445\u043e\u0434\u0430 \u043d\u0430 \u0441\u043c\u0435\u043d\u0435"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.mine"
     ExtraPoolIds:
     - "pool.ruins"
@@ -2520,7 +2520,7 @@ MonoBehaviour:
         StringParam: "shift_explained"
   - Id: "underground-069.side"
     Title: "\u0421\u0443\u0445\u0430\u044f \u0441\u0442\u043e\u0440\u043e\u043d\u0430 \u0443 \u0441\u0442\u0435\u043d\u044b"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.cave"
     ExtraPoolIds:
     - "pool.mine"
@@ -2541,7 +2541,7 @@ MonoBehaviour:
         StringParam: "children_path"
   - Id: "underground-071.release"
     Title: "\u0414\u0440\u0443\u0433\u043e\u0439 \u043a\u043e\u043d\u0435\u0446 \u0440\u0435\u0448\u0451\u0442\u043a\u0438"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.cave"
     ExtraPoolIds: []
     PlaceIds:
@@ -2563,7 +2563,7 @@ MonoBehaviour:
         StringParam: "runner_note"
   - Id: "underground-074.brace"
     Title: "\u041f\u043e\u0434\u043f\u043e\u0440\u043a\u0430 \u0441 \u043d\u043e\u0432\u044b\u043c \u043a\u043b\u0438\u043d\u043e\u043c"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.mine"
     ExtraPoolIds:
     - "pool.ruins"
@@ -2583,7 +2583,7 @@ MonoBehaviour:
         StringParam: "brace_hint"
   - Id: "underground-075.knocks"
     Title: "\u0421\u0442\u0443\u043a \u0443 \u0441\u0442\u043e\u0439\u043a\u0438"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.mine"
     ExtraPoolIds:
     - "pool.ruins"
@@ -2604,7 +2604,7 @@ MonoBehaviour:
         StringParam: "knocks_inquiry"
   - Id: "underground-076.song"
     Title: "\u041d\u0430\u0434\u043f\u0438\u0441\u044c \u043d\u0430 \u0434\u043e\u0441\u043a\u0435"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.cave"
     ExtraPoolIds: []
     PlaceIds:
@@ -2620,7 +2620,7 @@ MonoBehaviour:
     Required: 1
   - Id: "underground-076.passage"
     Title: "\u041b\u0435\u0432\u044b\u0439 \u0443\u0441\u0442\u0443\u043f"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.cave"
     ExtraPoolIds: []
     PlaceIds:
@@ -2641,7 +2641,7 @@ MonoBehaviour:
         StringParam: "trader_path"
   - Id: "underground-090.return"
     Title: "\u041b\u043e\u0441\u043a\u0443\u0442 \u0443 \u043c\u0445\u0430"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.cave"
     ExtraPoolIds: []
     PlaceIds:
@@ -2659,7 +2659,7 @@ MonoBehaviour:
     AtEntrance: 0
   - Id: "underground-112.store"
     Title: "\u0421\u0443\u0445\u0438\u0435 \u043f\u0440\u0438\u043f\u0430\u0441\u044b"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.mine"
     ExtraPoolIds:
     - "pool.ruins"
@@ -2681,7 +2681,7 @@ MonoBehaviour:
         StringParam: "cache_side"
   - Id: "underground-155.door"
     Title: "\u0425\u043e\u0434 \u0437\u0430 \u043e\u0442\u043a\u0440\u044b\u0442\u043e\u0439 \u0434\u0432\u0435\u0440\u044c\u044e"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.mine"
     ExtraPoolIds:
     - "pool.ruins"
@@ -2701,7 +2701,7 @@ MonoBehaviour:
         StringParam: "key_route"
   - Id: "underground-150.battle"
     Title: "\u0417\u0432\u0435\u0440\u044c \u043d\u0430 \u0443\u0441\u0442\u0443\u043f\u0435"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.cave"
     ExtraPoolIds:
     - "pool.mine"
@@ -2729,7 +2729,7 @@ MonoBehaviour:
     AtEntrance: 0
   - Id: "underground-150.side"
     Title: "\u041c\u0438\u043c\u043e \u0443\u0441\u0442\u0443\u043f\u0430"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.cave"
     ExtraPoolIds:
     - "pool.mine"
@@ -2745,7 +2745,7 @@ MonoBehaviour:
     AtEntrance: 0
   - Id: "underground-159.door"
     Title: "\u0414\u0432\u0435\u0440\u044c \u0431\u0435\u0437 \u0431\u043e\u0440\u043e\u0434\u043a\u0438"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.cave"
     ExtraPoolIds: []
     PlaceIds:
@@ -2766,7 +2766,7 @@ MonoBehaviour:
         StringParam: "trader_door"
   - Id: "underground-160.exchange"
     Title: "\u0427\u0435\u043b\u043e\u0432\u0435\u043a \u0437\u0430 \u043b\u0430\u043c\u043f\u043e\u0439"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.cave"
     ExtraPoolIds: []
     PlaceIds:
@@ -2787,7 +2787,7 @@ MonoBehaviour:
         StringParam: "trader_word"
   - Id: "underground-174.watch"
     Title: "\u0423 \u043c\u0435\u0441\u0442\u0430 \u0441\u043c\u0435\u043d\u044b"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.mine"
     ExtraPoolIds:
     - "pool.cave"
@@ -2806,7 +2806,7 @@ MonoBehaviour:
     AtEntrance: 0
   - Id: "underground-178.pass"
     Title: "\u0420\u0430\u0437\u0432\u0435\u0434\u0451\u043d\u043d\u044b\u0435 \u043a\u0430\u043c\u043d\u0438"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.underground.crypt"
     ExtraPoolIds: []
     Weight: 1
@@ -2826,7 +2826,7 @@ MonoBehaviour:
         StringParam: "knocks_route"
   - Id: "underground-082.ledge"
     Title: "\u0421\u0442\u0443\u043f\u0435\u043d\u0438 \u043d\u0430\u0434 \u0432\u043e\u0434\u043e\u0439"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.cave"
     ExtraPoolIds: []
     PlaceIds:
@@ -2842,7 +2842,7 @@ MonoBehaviour:
     AtEntrance: 0
   - Id: "underground-051.wait"
     Title: "\u0414\u043b\u0438\u043d\u043d\u044b\u0439 \u0445\u043e\u0434 \u0443 \u0433\u043d\u0435\u0437\u0434\u0430"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.mine"
     ExtraPoolIds:
     - "pool.cave"
@@ -2857,7 +2857,7 @@ MonoBehaviour:
     AtEntrance: 0
   - Id: "underground-135.side"
     Title: "\u041a\u0430\u043c\u0435\u043d\u043d\u044b\u0439 \u043a\u0440\u0430\u0439 \u043f\u043e\u043b\u043a\u0438"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.mine"
     ExtraPoolIds:
     - "pool.cave"
@@ -2872,7 +2872,7 @@ MonoBehaviour:
     AtEntrance: 0
   - Id: "underground-151.side"
     Title: "\u0412\u043d\u0435\u0448\u043d\u0438\u0439 \u043a\u0440\u0430\u0439 \u0442\u0440\u0435\u0449\u0438\u043d\u044b"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.cave"
     ExtraPoolIds:
     - "pool.burrow"
@@ -2887,7 +2887,7 @@ MonoBehaviour:
     AtEntrance: 0
   - Id: "underground-172.side"
     Title: "\u0425\u043e\u0434 \u0441\u043f\u0440\u0430\u0432\u0430 \u043e\u0442 \u043a\u043e\u0441\u044f\u043a\u0430"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.underground.crypt"
     ExtraPoolIds:
     - "pool.ruins"
@@ -2902,7 +2902,7 @@ MonoBehaviour:
     AtEntrance: 0
   - Id: "underground-081.slab"
     Title: "\u041f\u043b\u0438\u0442\u0430 \u0443 \u0441\u043a\u0432\u043e\u0437\u043d\u044f\u043a\u0430"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.underground.crypt"
     ExtraPoolIds:
     - "pool.ruins"
@@ -2917,7 +2917,7 @@ MonoBehaviour:
     AtEntrance: 0
   - Id: "underground-095.gate"
     Title: "\u041f\u0440\u043e\u0445\u043e\u0434 \u0437\u0430 \u0432\u043e\u0440\u043e\u0442\u043e\u043c"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.underground.crypt"
     ExtraPoolIds:
     - "pool.ruins"
@@ -2933,7 +2933,7 @@ MonoBehaviour:
     AtEntrance: 0
   - Id: "underground-096.answer"
     Title: "\u041e\u0442\u0432\u0435\u0442 \u0443 \u0432\u044b\u0445\u043e\u0434\u0430"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.mine"
     ExtraPoolIds:
     - "pool.cave"
@@ -2950,7 +2950,7 @@ MonoBehaviour:
     AtEntrance: 0
   - Id: "underground-108.mark"
     Title: "\u041d\u0438\u0448\u0430 \u043f\u043e\u0434 \u0434\u043e\u0440\u043e\u0436\u043d\u044b\u043c \u043a\u0430\u043c\u043d\u0435\u043c"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.ruins"
     ExtraPoolIds:
     - "pool.cave"
@@ -2967,7 +2967,7 @@ MonoBehaviour:
     AtEntrance: 0
   - Id: "underground-113.bend"
     Title: "\u0425\u043e\u0434 \u0437\u0430 \u0438\u0437\u0433\u0438\u0431\u043e\u043c \u043f\u043e\u043b\u043a\u0438"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.mine"
     ExtraPoolIds:
     - "pool.cave"
@@ -2982,7 +2982,7 @@ MonoBehaviour:
     AtEntrance: 0
   - Id: "underground-137.run"
     Title: "\u041f\u0443\u0442\u044c \u0437\u0430 \u0437\u0430\u0441\u043b\u043e\u043d\u043a\u043e\u0439"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.mine"
     ExtraPoolIds:
     - "pool.ruins"
@@ -2998,7 +2998,7 @@ MonoBehaviour:
     AtEntrance: 0
   - Id: "underground-072.spring"
     Title: "\u0421\u0443\u0445\u0430\u044f \u0441\u0442\u043e\u0440\u043e\u043d\u0430 \u0440\u043e\u0434\u043d\u0438\u043a\u0430"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.cave"
     ExtraPoolIds: []
     PlaceIds:
@@ -3019,7 +3019,7 @@ MonoBehaviour:
         StringParam: "spring_seen"
   - Id: mine.dumps.search
     Title: "\u041E\u0442\u0432\u0430\u043B\u044B"
-    Enabled: 1
+    Enabled: 0
     LocationId: pool.mine
     Required: 1
     PlaceIds:
@@ -3090,7 +3090,7 @@ MonoBehaviour:
     Repeat: 0
   - Id: mine.mark.inspect
     Title: "\u0421\u0442\u0430\u0440\u0430\u044F \u043A\u0440\u0435\u043F\u044C"
-    Enabled: 1
+    Enabled: 0
     LocationId: pool.mine
     Required: 1
     PlaceIds:
@@ -3166,7 +3166,7 @@ MonoBehaviour:
     Repeat: 0
   - Id: mine.signs.listen
     Title: "\u0421\u043B\u0435\u0434\u044B \u0443 \u043F\u0440\u043E\u0445\u043E\u0434\u0430"
-    Enabled: 1
+    Enabled: 0
     LocationId: pool.mine
     Required: 1
     PlaceIds:
@@ -3215,7 +3215,7 @@ MonoBehaviour:
     Repeat: 0
   - Id: mine.lair
     Title: "\u0414\u0430\u043B\u044C\u043D\u044F\u044F \u0448\u0442\u043E\u043B\u044C\u043D\u044F"
-    Enabled: 1
+    Enabled: 0
     LocationId: pool.mine
     Required: 1
     PlaceIds: []
@@ -3279,7 +3279,7 @@ MonoBehaviour:
       CountMax: 2
   - Id: mine.face.inspect
     Title: "\u0421\u0443\u0445\u043E\u0439 \u0437\u0430\u0431\u043E\u0439"
-    Enabled: 1
+    Enabled: 0
     LocationId: pool.mine
     Required: 1
     PlaceIds:
@@ -3343,7 +3343,7 @@ MonoBehaviour:
     Repeat: 0
   - Id: mine.pool.cart
     Title: "\u041E\u043F\u0440\u043E\u043A\u0438\u043D\u0443\u0442\u0430\u044F \u0442\u0430\u0447\u043A\u0430"
-    Enabled: 1
+    Enabled: 0
     LocationId: pool.mine
     Required: 0
     PlaceIds: []
@@ -3388,7 +3388,7 @@ MonoBehaviour:
     Repeat: 0
   - Id: mine.pool.boots
     Title: "\u0417\u0430\u0434\u0443\u0431\u0435\u0432\u0448\u0438\u0435 \u043F\u043E\u0440\u0448\u043D\u0438"
-    Enabled: 1
+    Enabled: 0
     LocationId: pool.mine
     Required: 0
     PlaceIds: []
@@ -3432,7 +3432,7 @@ MonoBehaviour:
     Repeat: 0
   - Id: mine.pool.slab
     Title: "\u0420\u043E\u0432\u043D\u0430\u044F \u043F\u043B\u0438\u0442\u0430"
-    Enabled: 1
+    Enabled: 0
     LocationId: pool.mine
     Required: 0
     PlaceIds: []
@@ -3476,7 +3476,7 @@ MonoBehaviour:
     Repeat: 0
   - Id: mine.pool.burdock
     Title: "\u041B\u043E\u043F\u0443\u0445\u0438 \u0443 \u0442\u0440\u043E\u043F\u044B"
-    Enabled: 1
+    Enabled: 0
     LocationId: pool.mine
     Required: 0
     PlaceIds: []
@@ -3518,7 +3518,7 @@ MonoBehaviour:
     Repeat: 0
   - Id: mine.pool.bats
     Title: "\u0420\u0430\u0441\u0449\u0435\u043B\u0438\u043D\u0430"
-    Enabled: 1
+    Enabled: 0
     LocationId: pool.mine
     Required: 0
     PlaceIds: []
@@ -3562,7 +3562,7 @@ MonoBehaviour:
     Repeat: 0
   - Id: mine.pool.spring
     Title: "\u0421\u0442\u0440\u0443\u0439\u043A\u0430 \u043F\u043E \u0441\u043B\u0430\u043D\u0446\u0443"
-    Enabled: 1
+    Enabled: 0
     LocationId: pool.mine
     Required: 0
     PlaceIds: []
@@ -3605,7 +3605,7 @@ MonoBehaviour:
     Repeat: 0
   - Id: mine.pool.cairn
     Title: "\u0421\u0442\u043E\u043B\u0431\u0438\u043A \u0438\u0437 \u043A\u0430\u043C\u043D\u0435\u0439"
-    Enabled: 1
+    Enabled: 0
     LocationId: pool.mine
     Required: 0
     PlaceIds: []
@@ -3649,7 +3649,7 @@ MonoBehaviour:
     Repeat: 0
   - Id: mine.pool.ashes
     Title: "\u0414\u0430\u0432\u043D\u0435\u0435 \u043A\u043E\u0441\u0442\u0440\u0438\u0449\u0435"
-    Enabled: 1
+    Enabled: 0
     LocationId: pool.mine
     Required: 0
     PlaceIds: []
@@ -3692,7 +3692,7 @@ MonoBehaviour:
     Repeat: 0
   - Id: mine.pool.rope
     Title: "\u0412\u0435\u0440\u0451\u0432\u043A\u0430 \u043D\u0430 \u0441\u043E\u0441\u043D\u0435"
-    Enabled: 1
+    Enabled: 0
     LocationId: pool.mine
     Required: 0
     PlaceIds: []
@@ -3736,7 +3736,7 @@ MonoBehaviour:
     Repeat: 0
   - Id: mine.pool.sack
     Title: "\u0421\u0433\u043D\u0438\u0432\u0448\u0438\u0439 \u043C\u0435\u0448\u043E\u043A"
-    Enabled: 1
+    Enabled: 0
     LocationId: pool.mine
     Required: 0
     PlaceIds: []
@@ -3780,7 +3780,7 @@ MonoBehaviour:
     Repeat: 0
   - Id: mine.pool.ore
     Title: "\u0420\u044B\u0436\u0438\u0435 \u043F\u043E\u0442\u0451\u043A\u0438"
-    Enabled: 1
+    Enabled: 0
     LocationId: pool.mine
     Required: 0
     PlaceIds: []
@@ -3824,7 +3824,7 @@ MonoBehaviour:
     Repeat: 0
   - Id: mine.pool.mound
     Title: "\u0425\u043E\u043B\u043C\u0438\u043A \u043F\u043E\u0434 \u0431\u0435\u0440\u0451\u0437\u043E\u0439"
-    Enabled: 1
+    Enabled: 0
     LocationId: pool.mine
     Required: 0
     PlaceIds: []
@@ -3868,7 +3868,7 @@ MonoBehaviour:
     Repeat: 0
   - Id: mine.pool.viper
     Title: "\u0422\u0451\u043F\u043B\u0430\u044F \u043F\u043B\u0438\u0442\u0430"
-    Enabled: 1
+    Enabled: 0
     LocationId: pool.mine
     Required: 0
     PlaceIds: []
@@ -3910,7 +3910,7 @@ MonoBehaviour:
     Repeat: 0
   - Id: mine.pool.crevice
     Title: "\u0429\u0435\u043B\u044C \u0432 \u0441\u043A\u0430\u043B\u0435"
-    Enabled: 1
+    Enabled: 0
     LocationId: pool.mine
     Required: 0
     PlaceIds: []
@@ -3951,7 +3951,7 @@ MonoBehaviour:
     Repeat: 0
   - Id: mine.pool.tally
     Title: "\u0417\u0430\u0440\u0443\u0431\u043A\u0438 \u043D\u0430 \u0431\u0440\u0435\u0432\u043D\u0435"
-    Enabled: 1
+    Enabled: 0
     LocationId: pool.mine
     Required: 0
     PlaceIds: []
@@ -3995,7 +3995,7 @@ MonoBehaviour:
     Repeat: 0
   - Id: mine.pool.bones
     Title: "\u041A\u043E\u0441\u0442\u0438 \u0443 \u0442\u0440\u043E\u043F\u044B"
-    Enabled: 1
+    Enabled: 0
     LocationId: pool.mine
     Required: 0
     PlaceIds: []
@@ -4038,7 +4038,7 @@ MonoBehaviour:
     Repeat: 0
   - Id: mine.pool.purse
     Title: "\u0417\u0430\u0442\u043E\u043F\u0442\u0430\u043D\u043D\u044B\u0439 \u043A\u043E\u0448\u0435\u043B\u044C"
-    Enabled: 1
+    Enabled: 0
     LocationId: pool.mine
     Required: 0
     PlaceIds: []
@@ -4079,7 +4079,7 @@ MonoBehaviour:
     Repeat: 0
   - Id: mine.pool.awning
     Title: "\u041D\u0430\u0432\u0435\u0441 \u0440\u0443\u0434\u043E\u043A\u043E\u043F\u043E\u0432"
-    Enabled: 1
+    Enabled: 0
     LocationId: pool.mine
     Required: 0
     PlaceIds: []
@@ -4122,7 +4122,7 @@ MonoBehaviour:
     Repeat: 0
   - Id: mine.pool.ledge
     Title: "\u0412\u044B\u0441\u0442\u0443\u043F \u043D\u0430\u0434 \u0441\u043A\u043B\u043E\u043D\u043E\u043C"
-    Enabled: 1
+    Enabled: 0
     LocationId: pool.mine
     Required: 0
     PlaceIds: []
@@ -4165,7 +4165,7 @@ MonoBehaviour:
     Repeat: 0
   - Id: mine.pool.pick
     Title: "\u041A\u0430\u0439\u043B\u043E \u0432 \u043A\u043E\u0440\u043D\u044F\u0445"
-    Enabled: 1
+    Enabled: 0
     LocationId: pool.mine
     Required: 0
     PlaceIds: []
@@ -4209,7 +4209,7 @@ MonoBehaviour:
     Repeat: 0
   - Id: cave.pool.drip
     Title: "\u041A\u0430\u043F\u0435\u043B\u044C"
-    Enabled: 1
+    Enabled: 0
     LocationId: pool.cave
     Required: 0
     PlaceIds: []
@@ -4253,7 +4253,7 @@ MonoBehaviour:
     Repeat: 0
   - Id: cave.pool.soot
     Title: "\u041A\u043E\u043F\u043E\u0442\u044C \u043D\u0430 \u0441\u0432\u043E\u0434\u0435"
-    Enabled: 1
+    Enabled: 0
     LocationId: pool.cave
     Required: 0
     PlaceIds: []
@@ -4294,7 +4294,7 @@ MonoBehaviour:
     Repeat: 0
   - Id: cave.pool.niche
     Title: "\u0421\u0443\u0445\u0430\u044F \u043D\u0438\u0448\u0430"
-    Enabled: 1
+    Enabled: 0
     LocationId: pool.cave
     Required: 0
     PlaceIds: []
@@ -4336,7 +4336,7 @@ MonoBehaviour:
     Repeat: 0
   - Id: cave.pool.bones
     Title: "\u041E\u0431\u0433\u043B\u043E\u0434\u0430\u043D\u043D\u044B\u0435 \u043A\u043E\u0441\u0442\u0438"
-    Enabled: 1
+    Enabled: 0
     LocationId: pool.cave
     Required: 0
     PlaceIds: []
@@ -4378,7 +4378,7 @@ MonoBehaviour:
     Repeat: 0
   - Id: cave.pool.draft
     Title: "\u0421\u043A\u0432\u043E\u0437\u043D\u044F\u043A"
-    Enabled: 1
+    Enabled: 0
     LocationId: pool.cave
     Required: 0
     PlaceIds: []
@@ -4420,7 +4420,7 @@ MonoBehaviour:
     Repeat: 0
   - Id: cave.pool.coin
     Title: "\u0411\u043B\u0435\u0441\u043A \u043F\u043E\u0434 \u043A\u0430\u043C\u043D\u0435\u043C"
-    Enabled: 1
+    Enabled: 0
     LocationId: pool.cave
     Required: 0
     PlaceIds: []
@@ -4462,7 +4462,7 @@ MonoBehaviour:
     Repeat: 0
   - Id: cave.pool.signs
     Title: "\u0426\u0430\u0440\u0430\u043F\u0438\u043D\u044B \u043D\u0430 \u0441\u0442\u0435\u043D\u0435"
-    Enabled: 1
+    Enabled: 0
     LocationId: pool.cave
     Required: 0
     PlaceIds: []
@@ -4505,7 +4505,7 @@ MonoBehaviour:
     Repeat: 0
   - Id: cave.pool.bundle
     Title: "\u0421\u0432\u0451\u0440\u0442\u043E\u043A \u0432 \u0440\u0430\u0441\u0449\u0435\u043B\u0438\u043D\u0435"
-    Enabled: 1
+    Enabled: 0
     LocationId: pool.cave
     Required: 0
     PlaceIds: []
@@ -4548,7 +4548,7 @@ MonoBehaviour:
     Repeat: 0
   - Id: cave.pool.bats
     Title: "\u041D\u0435\u0442\u043E\u043F\u044B\u0440\u0438"
-    Enabled: 1
+    Enabled: 0
     LocationId: pool.cave
     Required: 0
     PlaceIds: []
@@ -4590,7 +4590,7 @@ MonoBehaviour:
     Repeat: 0
   - Id: cave.pool.puddle
     Title: "\u0422\u0451\u043C\u043D\u0430\u044F \u043B\u0443\u0436\u0430"
-    Enabled: 1
+    Enabled: 0
     LocationId: pool.cave
     Required: 0
     PlaceIds: []
@@ -4631,7 +4631,7 @@ MonoBehaviour:
     Repeat: 0
   - Id: camp.fire.empty
     Title: "\u041A\u043E\u0441\u0442\u0440\u0438\u0449\u0435"
-    Enabled: 1
+    Enabled: 0
     LocationId: pool.camp
     Required: 0
     PlaceIds: []
@@ -4673,7 +4673,7 @@ MonoBehaviour:
     Repeat: 0
   - Id: camp.awning.silver
     Title: "\u041D\u0430\u0432\u0435\u0441"
-    Enabled: 1
+    Enabled: 0
     LocationId: pool.camp
     Required: 0
     PlaceIds: []
@@ -4713,7 +4713,7 @@ MonoBehaviour:
     Repeat: 0
   - Id: camp.bales.knots
     Title: "\u0422\u044E\u043A\u0438"
-    Enabled: 1
+    Enabled: 0
     LocationId: pool.camp
     Required: 0
     PlaceIds: []
@@ -4755,7 +4755,7 @@ MonoBehaviour:
     Repeat: 0
   - Id: camp.tether.post
     Title: "\u041F\u0440\u0438\u0432\u044F\u0437\u044C"
-    Enabled: 1
+    Enabled: 0
     LocationId: pool.camp
     Required: 0
     PlaceIds: []
@@ -4797,7 +4797,7 @@ MonoBehaviour:
     Repeat: 0
   - Id: camp.edge.drag
     Title: "\u041A\u0440\u0430\u0439 \u0441\u0442\u043E\u044F\u043D\u043A\u0438"
-    Enabled: 1
+    Enabled: 0
     LocationId: pool.camp
     Required: 0
     PlaceIds: []
@@ -4841,7 +4841,7 @@ MonoBehaviour:
     Repeat: 0
   - Id: camp.trail.inspect
     Title: "\u0411\u043E\u0440\u043E\u0437\u0434\u0430"
-    Enabled: 1
+    Enabled: 0
     LocationId: pool.camp
     Required: 0
     PlaceIds: []
@@ -4882,7 +4882,7 @@ MonoBehaviour:
     Repeat: 0
   - Id: camp.pool.pot
     Title: "\u041A\u043E\u0442\u0435\u043B\u043E\u043A"
-    Enabled: 1
+    Enabled: 0
     LocationId: pool.camp
     Required: 0
     PlaceIds: []
@@ -4925,7 +4925,7 @@ MonoBehaviour:
     Repeat: 0
   - Id: camp.pool.bedding
     Title: "\u041B\u0435\u0436\u0430\u043D\u043A\u0430 \u0438\u0437 \u043B\u0430\u043F\u043D\u0438\u043A\u0430"
-    Enabled: 1
+    Enabled: 0
     LocationId: pool.camp
     Required: 0
     PlaceIds: []
@@ -4967,7 +4967,7 @@ MonoBehaviour:
     Repeat: 0
   - Id: camp.pool.boot
     Title: "\u041E\u0434\u0438\u043D \u0441\u0430\u043F\u043E\u0433"
-    Enabled: 1
+    Enabled: 0
     LocationId: pool.camp
     Required: 0
     PlaceIds: []
@@ -5011,7 +5011,7 @@ MonoBehaviour:
     Repeat: 0
   - Id: camp.pool.cut
     Title: "\u0421\u0440\u0435\u0437\u0430\u043D\u043D\u0430\u044F \u0432\u0435\u0442\u043A\u0430"
-    Enabled: 1
+    Enabled: 0
     LocationId: pool.camp
     Required: 0
     PlaceIds: []
@@ -5054,7 +5054,7 @@ MonoBehaviour:
     Repeat: 0
   - Id: camp.pool.bag
     Title: "\u041F\u0435\u0440\u0435\u043C\u0451\u0442\u043D\u0430\u044F \u0441\u0443\u043C\u0430"
-    Enabled: 1
+    Enabled: 0
     LocationId: pool.camp
     Required: 0
     PlaceIds: []
@@ -5095,7 +5095,7 @@ MonoBehaviour:
     Repeat: 0
   - Id: camp.pool.mark
     Title: "\u0417\u0430\u0440\u0443\u0431\u043A\u0430 \u043D\u0430 \u0441\u0442\u0432\u043E\u043B\u0435"
-    Enabled: 1
+    Enabled: 0
     LocationId: pool.camp
     Required: 0
     PlaceIds: []
@@ -5139,7 +5139,7 @@ MonoBehaviour:
     Repeat: 0
   - Id: camp.pool.coins
     Title: "\u0411\u043B\u0435\u0441\u043A \u0432 \u0442\u0440\u0430\u0432\u0435"
-    Enabled: 1
+    Enabled: 0
     LocationId: pool.camp
     Required: 0
     PlaceIds: []
@@ -5180,7 +5180,7 @@ MonoBehaviour:
     Repeat: 0
   - Id: camp.pool.nothing
     Title: "\u0421\u0432\u0451\u0440\u043D\u0443\u0442\u0430\u044F \u0440\u043E\u0433\u043E\u0436\u0430"
-    Enabled: 1
+    Enabled: 0
     LocationId: pool.camp
     Required: 0
     PlaceIds: []
@@ -5222,7 +5222,7 @@ MonoBehaviour:
     Repeat: 0
   - Id: "combat-001"
     Title: "Двое под пологом"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.bivouac"
     ExtraPoolIds: []
     Weight: 1
@@ -5261,7 +5261,7 @@ MonoBehaviour:
     AuthorNote: "Кострище и два навеса дают укрытие. Победа открывает сундук с остатком обозного груза.\nВзять выкуп — мирный исход\nПотребовать сложить оружие — бой\nНапасть сразу — бой"
   - Id: "combat-001.battle"
     Title: "Двое под пологом — схватка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.bivouac"
     ExtraPoolIds: []
     Weight: 1
@@ -5297,7 +5297,7 @@ MonoBehaviour:
         StringParam: "combat-001.battle"
   - Id: "combat-001.after"
     Title: "Сундук обозника"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.bivouac"
     ExtraPoolIds: []
     Weight: 1
@@ -5314,7 +5314,7 @@ MonoBehaviour:
     Minutes: 0
   - Id: "combat-002"
     Title: "Котёл на троих"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.bivouac"
     ExtraPoolIds: []
     Weight: 1
@@ -5355,7 +5355,7 @@ MonoBehaviour:
     - "combat-002.battle.alt"
   - Id: "combat-002.battle"
     Title: "Котёл на троих — схватка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.bivouac"
     ExtraPoolIds: []
     Weight: 1
@@ -5391,7 +5391,7 @@ MonoBehaviour:
         StringParam: "combat-002.battle"
   - Id: "combat-002.battle.alt"
     Title: "Двое у котла"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.bivouac"
     ExtraPoolIds: []
     Weight: 1
@@ -5423,7 +5423,7 @@ MonoBehaviour:
         StringParam: "combat-002.battle.alt"
   - Id: "combat-003"
     Title: "Брезгливый гость"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.bivouac"
     ExtraPoolIds: []
     Weight: 1
@@ -5455,7 +5455,7 @@ MonoBehaviour:
     AuthorNote: "Для боя подходит открытая вырубка с пнями. После победы вьюки возвращаются целиком.\nВыждать на гряде — мирный исход\nПойти за сумой сейчас — бой"
   - Id: "combat-003.battle"
     Title: "Брезгливый гость — схватка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.bivouac"
     ExtraPoolIds: []
     Weight: 1
@@ -5487,7 +5487,7 @@ MonoBehaviour:
         StringParam: "combat-003.battle"
   - Id: "combat-004"
     Title: "Без третьего караула"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.bivouac"
     ExtraPoolIds: []
     Weight: 1
@@ -5519,7 +5519,7 @@ MonoBehaviour:
     AuthorNote: "Бой у входа на поляну. Победа позволяет вывести дрожащего караульного и забрать его вьюк.\nПозвать с открытой стороны — мирный исход\nПойти прямо к ремню — бой"
   - Id: "combat-004.battle"
     Title: "Без третьего караула — схватка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.bivouac"
     ExtraPoolIds: []
     Weight: 1
@@ -5551,7 +5551,7 @@ MonoBehaviour:
         StringParam: "combat-004.battle"
   - Id: "combat-005"
     Title: "Стрелы за соль"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.bivouac"
     ExtraPoolIds: []
     Weight: 1
@@ -5590,7 +5590,7 @@ MonoBehaviour:
     AuthorNote: "Сбитые в кучу тюки закрывают один подход, каменная гряда — другой. Победа оставляет запас стрел.\nОтдать соль — мирный исход\nПредложить серебро вместо тетивы — мирный исход\nПотребовать освободить стоянку даром — бой"
   - Id: "combat-005.battle"
     Title: "Стрелы за соль — схватка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.bivouac"
     ExtraPoolIds: []
     Weight: 1
@@ -5626,7 +5626,7 @@ MonoBehaviour:
         StringParam: "combat-005.battle"
   - Id: "combat-005.after"
     Title: "Связка у пара"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.bivouac"
     ExtraPoolIds: []
     Weight: 1
@@ -5643,7 +5643,7 @@ MonoBehaviour:
     Minutes: 0
   - Id: "combat-006"
     Title: "Горшки вверх дном"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.bivouac"
     ExtraPoolIds: []
     Weight: 1
@@ -5675,7 +5675,7 @@ MonoBehaviour:
     AuthorNote: "Схватка на тесной стоянке, за телегами свободнее. После боя у гончарки остаётся только часть товара.\nПоднять сосуды по одному у пустого края стоянки — мирный исход\nРазом согнать их от телеги — бой"
   - Id: "combat-006.battle"
     Title: "Горшки вверх дном — схватка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.bivouac"
     ExtraPoolIds: []
     Weight: 1
@@ -5707,7 +5707,7 @@ MonoBehaviour:
         StringParam: "combat-006.battle"
   - Id: "combat-007"
     Title: "Угли с чужого огня"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.bivouac"
     ExtraPoolIds: []
     Weight: 1
@@ -5746,7 +5746,7 @@ MonoBehaviour:
     AuthorNote: "Два открытых пятна разделены валом золы. Победа возвращает доступ к стоянке и дровам.\nСобрать вещи с края и сменить стоянку — мирный исход\nБросить взгляд с насыпной дороги — мирный исход\nРазобрать хворост ради сухих дров — бой"
   - Id: "combat-007.battle"
     Title: "Угли с чужого огня — схватка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.bivouac"
     ExtraPoolIds: []
     Weight: 1
@@ -5778,7 +5778,7 @@ MonoBehaviour:
         StringParam: "combat-007.battle"
   - Id: "combat-009"
     Title: "Пока не остыл хлеб"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.bivouac"
     ExtraPoolIds: []
     Weight: 1
@@ -5817,7 +5817,7 @@ MonoBehaviour:
     AuthorNote: "Схватка среди плетней и печных навесов. Победа оставляет пекарю хлеб, отряду — долю по договору.\nВыкупить каравай у пекаря — мирный исход\nНастоять, чтобы заплатили за муку — бой\nУйти — мирный исход"
   - Id: "combat-009.battle"
     Title: "Пока не остыл хлеб — схватка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.bivouac"
     ExtraPoolIds: []
     Weight: 1
@@ -5853,7 +5853,7 @@ MonoBehaviour:
         StringParam: "combat-009.battle"
   - Id: "combat-010"
     Title: "Под чужой шкурой"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.bivouac"
     ExtraPoolIds: []
     Weight: 1
@@ -5892,7 +5892,7 @@ MonoBehaviour:
     AuthorNote: "Полоса кустов даёт короткий подход к рыси. После победы можно забрать уцелевшие вьюки.\nВыпустить приманку с безопасной стороны — мирный исход\nВернуть охотника к клетке по следам — мирный исход\nПодойти к клетке со стороны шкуры — бой"
   - Id: "combat-010.battle"
     Title: "Под чужой шкурой — схватка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.bivouac"
     ExtraPoolIds: []
     Weight: 1
@@ -5924,7 +5924,7 @@ MonoBehaviour:
         StringParam: "combat-010.battle"
   - Id: "combat-011"
     Title: "Чья зарубка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.combat.road"
     ExtraPoolIds: []
     Weight: 1
@@ -5963,7 +5963,7 @@ MonoBehaviour:
     AuthorNote: "Схватка у ворот и поваленного плетня, два подхода. Победа открывает тракт, касса остаётся спорным добром.\nСогласиться на меньшую плату за проход пешком — мирный исход\nПривести стоящего в очереди возчика свидетелем старой цены — мирный исход\nПоднять перекладину самим — бой"
   - Id: "combat-011.battle"
     Title: "Чья зарубка — схватка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.combat.road"
     ExtraPoolIds: []
     Weight: 1
@@ -5999,7 +5999,7 @@ MonoBehaviour:
         StringParam: "combat-011.battle"
   - Id: "combat-012"
     Title: "Тяжёлое колесо"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.combat.road"
     ExtraPoolIds: []
     Weight: 1
@@ -6038,7 +6038,7 @@ MonoBehaviour:
     AuthorNote: "Кузов разрывает прямую видимость. Победа позволяет вернуть сундук возчику за оговорённую долю.\nПодойти на виду и предложить перевезти сундук своим отрядом — мирный исход\nПодождать, пока первый потянет сундук — бой\nОбогнуть затор — мирный исход"
   - Id: "combat-012.battle"
     Title: "Тяжёлое колесо — схватка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.combat.road"
     ExtraPoolIds: []
     Weight: 1
@@ -6074,7 +6074,7 @@ MonoBehaviour:
         StringParam: "combat-012.battle"
   - Id: "combat-012.after"
     Title: "Сундук на колее"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.combat.road"
     ExtraPoolIds: []
     Weight: 1
@@ -6091,7 +6091,7 @@ MonoBehaviour:
     Minutes: 0
   - Id: "combat-013"
     Title: "Дубина для вида"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.combat.road"
     ExtraPoolIds: []
     Weight: 1
@@ -6130,7 +6130,7 @@ MonoBehaviour:
     AuthorNote: "Канава делит поле, а доска или насыпь задаёт узкий проход. Победа освобождает переход.\nПредложить плату работой и уложить доску — мирный исход\nОбойти канаву по полю — мирный исход\nЗаставить освободить дорогу — бой"
   - Id: "combat-013.battle"
     Title: "Дубина для вида — схватка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.combat.road"
     ExtraPoolIds: []
     Weight: 1
@@ -6162,7 +6162,7 @@ MonoBehaviour:
         StringParam: "combat-013.battle"
   - Id: "combat-014"
     Title: "Овца без колокольца"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.combat.road"
     ExtraPoolIds: []
     Weight: 1
@@ -6201,7 +6201,7 @@ MonoBehaviour:
     AuthorNote: "На поле каменный загон с двумя щелями. Победа сохраняет овцу и приносит еду за помощь.\nСпасти овцу — бой\nПомочь сбить стадо в кучу и отойти — мирный исход\nПодождать у загона — мирный исход"
   - Id: "combat-014.battle"
     Title: "Овца без колокольца — схватка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.combat.road"
     ExtraPoolIds: []
     Weight: 1
@@ -6233,7 +6233,7 @@ MonoBehaviour:
         StringParam: "combat-014.battle"
   - Id: "combat-015"
     Title: "По одной шапке"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.combat.road"
     ExtraPoolIds: []
     Weight: 1
@@ -6272,7 +6272,7 @@ MonoBehaviour:
     AuthorNote: "Гребень с коротким боковым проходом. После победы найден спрятанный дозорными чужой тюк.\nПодойти по сухой ложбине — мирный исход\nВызвать их на разговор с расстояния — мирный исход\nПойти на демонстративный шум — бой"
   - Id: "combat-015.battle"
     Title: "По одной шапке — схватка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.combat.road"
     ExtraPoolIds: []
     Weight: 1
@@ -6308,7 +6308,7 @@ MonoBehaviour:
         StringParam: "combat-015.battle"
   - Id: "combat-016"
     Title: "Свидетель не для этого"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.combat.road"
     ExtraPoolIds: []
     Weight: 1
@@ -6354,7 +6354,7 @@ MonoBehaviour:
     AuthorNote: "Сторожа стоят на дороге, по краям — низкая изгородь и открытое поле. Победа освобождает человека, вопрос с зерном остаётся селу.\nСверить рассказ со следом зерна от телеги — мирный исход\nОтказаться свидетельствовать и уйти — мирный исход\nПотребовать развязать прямо сейчас — бой\nПредложить оставить ключ у возчика до разбирательства — мирный исход"
   - Id: "combat-016.battle"
     Title: "Свидетель не для этого — схватка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.combat.road"
     ExtraPoolIds: []
     Weight: 1
@@ -6390,7 +6390,7 @@ MonoBehaviour:
         StringParam: "combat-016.battle"
   - Id: "combat-017"
     Title: "Лежачая веха"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.combat.road"
     ExtraPoolIds: []
     Weight: 1
@@ -6429,7 +6429,7 @@ MonoBehaviour:
     AuthorNote: "Настил над промоиной и отсыпка по краям. После победы знак можно поднять и отличить старую дорогу от новой.\nПереждать за отсыпкой — мирный исход\nОбойти овраг — мирный исход\nПройти, пока он занят вехой — бой"
   - Id: "combat-017.battle"
     Title: "Лежачая веха — схватка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.combat.road"
     ExtraPoolIds: []
     Weight: 1
@@ -6461,7 +6461,7 @@ MonoBehaviour:
         StringParam: "combat-017.battle"
   - Id: "combat-018"
     Title: "Ямка для медяка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.combat.road"
     ExtraPoolIds: []
     Weight: 1
@@ -6500,7 +6500,7 @@ MonoBehaviour:
     AuthorNote: "Верх насыпи с камнями по краям. Победа возвращает сборы двух последних обозов.\nОставить серебро и пройти — мирный исход\nПредложить свою новость взамен платы — мирный исход\nОтказаться платить на их подъёме — бой"
   - Id: "combat-018.battle"
     Title: "Ямка для медяка — схватка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.combat.road"
     ExtraPoolIds: []
     Weight: 1
@@ -6536,7 +6536,7 @@ MonoBehaviour:
         StringParam: "combat-018.battle"
   - Id: "combat-018.after"
     Title: "Углубления в камне"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.combat.road"
     ExtraPoolIds: []
     Weight: 1
@@ -6553,7 +6553,7 @@ MonoBehaviour:
     Minutes: 0
   - Id: "combat-019"
     Title: "Распоротые мешки"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.combat.road"
     ExtraPoolIds: []
     Weight: 1
@@ -6592,7 +6592,7 @@ MonoBehaviour:
     AuthorNote: "Поле с телегой и кучами мешков, дальний край открыт. После победы можно увести лошадь и спасти часть зерна.\nОтстегнуть упряжь с чистой стороны — мирный исход\nПодойти с грохотом по тракту — бой\nПропустить воз и уйти — мирный исход"
   - Id: "combat-019.battle"
     Title: "Распоротые мешки — схватка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.combat.road"
     ExtraPoolIds: []
     Weight: 1
@@ -6624,7 +6624,7 @@ MonoBehaviour:
         StringParam: "combat-019.battle"
   - Id: "combat-019.after"
     Title: "Зерно под телегой"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.combat.road"
     ExtraPoolIds: []
     Weight: 1
@@ -6641,7 +6641,7 @@ MonoBehaviour:
     Minutes: 0
   - Id: "combat-020"
     Title: "Нарочно медленно"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.combat.road"
     ExtraPoolIds: []
     Weight: 1
@@ -6680,7 +6680,7 @@ MonoBehaviour:
     AuthorNote: "Схватка у столба между оградами. После победы остаётся свидетель, который знает, кому принадлежал груз.\nПредложить пропустить двоих без телеги — мирный исход\nПереговорить с возницей — мирный исход\nЗадержать весь отряд — бой"
   - Id: "combat-020.battle"
     Title: "Нарочно медленно — схватка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.combat.road"
     ExtraPoolIds: []
     Weight: 1
@@ -6716,7 +6716,7 @@ MonoBehaviour:
         StringParam: "combat-020.battle"
   - Id: "combat-021"
     Title: "Запас на пне"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.bivouac"
     ExtraPoolIds: []
     Weight: 1
@@ -6755,7 +6755,7 @@ MonoBehaviour:
     AuthorNote: "Крупный пень и редкие стволы задают два входа. Победа сохраняет весь оставшийся груз.\nОставить сумку — мирный исход\nПодождать на пригорке — мирный исход\nОтнять сумку — бой"
   - Id: "combat-021.battle"
     Title: "Запас на пне — схватка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.bivouac"
     ExtraPoolIds: []
     Weight: 1
@@ -6787,7 +6787,7 @@ MonoBehaviour:
         StringParam: "combat-021.battle"
   - Id: "combat-022"
     Title: "Пень с двумя метками"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.bivouac"
     ExtraPoolIds: []
     Weight: 1
@@ -6826,7 +6826,7 @@ MonoBehaviour:
     AuthorNote: "С открытой просеки больше места, со свежего сруба поле теснее. Победа возвращает топоры и оставляет делянку доступной.\nЗабрать людей и оставить инструмент — мирный исход\nПослать разведчика посмотреть со старой просеки — мирный исход\nПойти за топором в рядах стволов — бой"
   - Id: "combat-022.battle"
     Title: "Пень с двумя метками — схватка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.bivouac"
     ExtraPoolIds: []
     Weight: 1
@@ -6858,7 +6858,7 @@ MonoBehaviour:
         StringParam: "combat-022.battle"
   - Id: "combat-023"
     Title: "Лыко на ветках"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.bivouac"
     ExtraPoolIds: []
     Weight: 1
@@ -6897,7 +6897,7 @@ MonoBehaviour:
     AuthorNote: "Шиповики на разных концах поля. Победа открывает тропу, дети к этому времени уже ушли домой через мох.\nПройти по мху за деревьями — мирный исход\nЗаглянуть с просеки — мирный исход\nПройти по светлой тропе между лентами — бой"
   - Id: "combat-023.battle"
     Title: "Лыко на ветках — схватка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.bivouac"
     ExtraPoolIds: []
     Weight: 1
@@ -6929,7 +6929,7 @@ MonoBehaviour:
         StringParam: "combat-023.battle"
   - Id: "combat-024"
     Title: "Серый лежень"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.bivouac"
     ExtraPoolIds: []
     Weight: 1
@@ -6968,7 +6968,7 @@ MonoBehaviour:
     AuthorNote: "У ствола один широкий проход и тесный боковой. Победа открывает короткий переход и старый охотничий тайник.\nПроползти серединой ложбины — мирный исход\nПовернуть назад и отметить место — мирный исход\nПерейти по стволу — бой"
   - Id: "combat-024.battle"
     Title: "Серый лежень — схватка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.bivouac"
     ExtraPoolIds: []
     Weight: 1
@@ -7000,7 +7000,7 @@ MonoBehaviour:
         StringParam: "combat-024.battle"
   - Id: "combat-025"
     Title: "Второе эхо топора"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.bivouac"
     ExtraPoolIds: []
     Weight: 1
@@ -7039,7 +7039,7 @@ MonoBehaviour:
     AuthorNote: "Бой в низкой чаше с двумя выходами. Победа даёт дровосеку дорогу к делянке, природа эха остаётся открытой.\nОстаться на светлой стороне и подать знак рукой — мирный исход\nОтвести отряд по следу волокуши — мирный исход\nОкликнуть из ложбины — бой"
   - Id: "combat-025.battle"
     Title: "Второе эхо топора — схватка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.bivouac"
     ExtraPoolIds: []
     Weight: 1
@@ -7071,7 +7071,7 @@ MonoBehaviour:
         StringParam: "combat-025.battle"
   - Id: "combat-026"
     Title: "Плетень из живого"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.bivouac"
     ExtraPoolIds: []
     Weight: 1
@@ -7110,7 +7110,7 @@ MonoBehaviour:
     AuthorNote: "Двор разделён плетнем, по краям есть проходы. Победа возвращает леснику доступ к дому.\nПриставить лестницу к задней стене — мирный исход\nЛомать решётку спереди — бой\nУвести упряжь со двора и отойти — мирный исход"
   - Id: "combat-026.battle"
     Title: "Плетень из живого — схватка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.bivouac"
     ExtraPoolIds: []
     Weight: 1
@@ -7146,7 +7146,7 @@ MonoBehaviour:
         StringParam: "combat-026.battle"
   - Id: "combat-027"
     Title: "Доля собаки"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.bivouac"
     ExtraPoolIds: []
     Weight: 1
@@ -7185,7 +7185,7 @@ MonoBehaviour:
     AuthorNote: "Дальний край шалаша держит лучник, сбоку заход прикрывает разведчик. Победа возвращает соседям украденное.\nОставить им часть мяса и забрать опознанный мешок — мирный исход\nПривести хозяина метки со стоянки — мирный исход\nПотребовать весь запас — бой"
   - Id: "combat-027.battle"
     Title: "Доля собаки — схватка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.bivouac"
     ExtraPoolIds: []
     Weight: 1
@@ -7221,7 +7221,7 @@ MonoBehaviour:
         StringParam: "combat-027.battle"
   - Id: "combat-028"
     Title: "Протопталось изнутри"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.bivouac"
     ExtraPoolIds: []
     Weight: 1
@@ -7260,7 +7260,7 @@ MonoBehaviour:
     AuthorNote: "Рыхлый центр, твёрдые края. Победа позволяет вытащить застрявший в земле охотничий колчан.\nВзять в сторону по корням — мирный исход\nПодождать на твёрдой площадке — мирный исход\nСтупить на примятый круг — бой"
   - Id: "combat-028.battle"
     Title: "Протопталось изнутри — схватка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.bivouac"
     ExtraPoolIds: []
     Weight: 1
@@ -7292,7 +7292,7 @@ MonoBehaviour:
         StringParam: "combat-028.battle"
   - Id: "combat-029"
     Title: "Чёрные орехи"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.bivouac"
     ExtraPoolIds: []
     Weight: 1
@@ -7331,7 +7331,7 @@ MonoBehaviour:
     AuthorNote: "Перекошенные корни сужают середину поля. Победа сохраняет урожай и приносит часть собранного.\nПровести сборщиков спуском мимо открытого места — мирный исход\nПереждать на сухой гряде — мирный исход\nОтбить корзины сейчас — бой"
   - Id: "combat-029.battle"
     Title: "Чёрные орехи — схватка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.bivouac"
     ExtraPoolIds: []
     Weight: 1
@@ -7363,7 +7363,7 @@ MonoBehaviour:
         StringParam: "combat-029.battle"
   - Id: "combat-029.after"
     Title: "Корзины за грядой"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.bivouac"
     ExtraPoolIds: []
     Weight: 1
@@ -7380,7 +7380,7 @@ MonoBehaviour:
     Minutes: 0
   - Id: "combat-030"
     Title: "Ясный след"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.bivouac"
     ExtraPoolIds: []
     Weight: 1
@@ -7419,7 +7419,7 @@ MonoBehaviour:
     AuthorNote: "Один бой с общим набором врагов, без отдельной стороны ИИ. С обеих сторон поля трава, между ними открытая полоса.\nУйти по открытому прогалу — мирный исход\nДождаться, пока волки пройдут к краю — мирный исход\nПойти за рысью в траву — бой"
   - Id: "combat-030.battle"
     Title: "Ясный след — схватка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.bivouac"
     ExtraPoolIds: []
     Weight: 1
@@ -7455,7 +7455,7 @@ MonoBehaviour:
         StringParam: "combat-030.battle"
   - Id: "combat-031"
     Title: "Поперёк жерди"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.combat.water"
     ExtraPoolIds: []
     Weight: 1
@@ -7494,7 +7494,7 @@ MonoBehaviour:
     AuthorNote: "На арене две полосы твёрдой земли у воды. После победы гать снова держит вьючный груз.\nПойти кругом по насыпи — мирный исход\nДождаться спада воды — мирный исход\nОткрыть проход силой — бой"
   - Id: "combat-031.battle"
     Title: "Поперёк жерди — схватка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.combat.water"
     ExtraPoolIds: []
     Weight: 1
@@ -7526,7 +7526,7 @@ MonoBehaviour:
         StringParam: "combat-031.battle"
   - Id: "combat-032"
     Title: "Весло без хозяина"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.combat.water"
     ExtraPoolIds: []
     Weight: 1
@@ -7565,7 +7565,7 @@ MonoBehaviour:
     AuthorNote: "Бой у стапелей с длинной кромкой воды. Победа возвращает лодку перевозчику. Старый хозяин проверяет дно одним ударом весла: «Кто б ни брал, латку поставил верно».\nОплатить переправу и оставить одного на берегу до конца рейса — мирный исход\nПозвать настоящего паромщика с противоположного берега — мирный исход\nОтвязать паром без сделки — бой"
   - Id: "combat-032.battle"
     Title: "Весло без хозяина — схватка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.combat.water"
     ExtraPoolIds: []
     Weight: 1
@@ -7601,7 +7601,7 @@ MonoBehaviour:
         StringParam: "combat-032.battle"
   - Id: "combat-033"
     Title: "Нос против течения"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.combat.water"
     ExtraPoolIds: []
     Weight: 1
@@ -7647,7 +7647,7 @@ MonoBehaviour:
     AuthorNote: "Тяжёлый бой на сухой косе с боковыми подходами. Сундук доступен после освобождения лодки.\nВытянуть мальчика с берега, оставить сундук — мирный исход\nОтвернуть лодку верёвкой к сухой косе — риск схватки при провале\nСпуститься к лодке напрямую — бой"
   - Id: "combat-033.battle"
     Title: "Нос против течения — схватка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.combat.water"
     ExtraPoolIds: []
     Weight: 1
@@ -7679,7 +7679,7 @@ MonoBehaviour:
         StringParam: "combat-033.battle"
   - Id: "combat-034"
     Title: "Шнур на осоке"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.combat.water"
     ExtraPoolIds: []
     Weight: 1
@@ -7718,7 +7718,7 @@ MonoBehaviour:
     AuthorNote: "На поле два берега обзора и открытая полоса посредине. После победы отряд забирает лодку с мерной верёвкой.\nВзять за отмеченный конец с берега — мирный исход\nОбойти устье по песчаной косе — мирный исход\nСтянуть лодку встречным ходом — бой"
   - Id: "combat-034.battle"
     Title: "Шнур на осоке — схватка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.combat.water"
     ExtraPoolIds: []
     Weight: 1
@@ -7750,7 +7750,7 @@ MonoBehaviour:
         StringParam: "combat-034.battle"
   - Id: "combat-035"
     Title: "Балка под илом"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.combat.water"
     ExtraPoolIds: []
     Weight: 1
@@ -7789,7 +7789,7 @@ MonoBehaviour:
     AuthorNote: "Сухая отмель напротив вязкого края пруда. Победа освобождает балку, с которой начался спор.\nОтпустить и пометить место — мирный исход\nПодождать, пока существо отойдёт, и забрать ближайшие доски — мирный исход\nТянуть дальше — бой"
   - Id: "combat-035.battle"
     Title: "Балка под илом — схватка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.combat.water"
     ExtraPoolIds: []
     Weight: 1
@@ -7821,7 +7821,7 @@ MonoBehaviour:
         StringParam: "combat-035.battle"
   - Id: "combat-036"
     Title: "Рыба с одной стороны"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.combat.water"
     ExtraPoolIds: []
     Weight: 1
@@ -7867,7 +7867,7 @@ MonoBehaviour:
     AuthorNote: "Дальний край поля открыт, ближний пересечён настилом. Победа оставляет сеть и часть улова.\nСнять рыбаков с дальнего настила — мирный исход\nОсвободить сеть с ближнего края — риск схватки при провале\nРвануть сеть целиком — бой"
   - Id: "combat-036.battle"
     Title: "Рыба с одной стороны — схватка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.combat.water"
     ExtraPoolIds: []
     Weight: 1
@@ -7903,7 +7903,7 @@ MonoBehaviour:
         StringParam: "combat-036.battle"
   - Id: "combat-036.after"
     Title: "Рыба у настила"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.combat.water"
     ExtraPoolIds: []
     Weight: 1
@@ -7920,7 +7920,7 @@ MonoBehaviour:
     Minutes: 0
   - Id: "combat-037"
     Title: "Доски на доверии"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.combat.water"
     ExtraPoolIds: []
     Weight: 1
@@ -7959,7 +7959,7 @@ MonoBehaviour:
     AuthorNote: "Короткий бой на островке, вода по краям. После победы мостки можно закрепить своим отрядом.\nЗаплатить половину заранее, половину на сухом — мирный исход\nЗакрепить свой конец верёвкой и отказаться от услуг — мирный исход\nПопытаться силой забрать обе части клина — бой"
   - Id: "combat-037.battle"
     Title: "Доски на доверии — схватка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.combat.water"
     ExtraPoolIds: []
     Weight: 1
@@ -7995,7 +7995,7 @@ MonoBehaviour:
         StringParam: "combat-037.battle"
   - Id: "combat-038"
     Title: "Под утренней коркой"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.combat.water"
     ExtraPoolIds: []
     Weight: 1
@@ -8027,7 +8027,7 @@ MonoBehaviour:
     AuthorNote: "Поле с сухими островками, ни одного обязательного узкого прохода. Победа позволяет вернуть мешок.\nИдти по камням — мирный исход\nТянуть мешок через тонкое место — бой"
   - Id: "combat-038.battle"
     Title: "Под утренней коркой — схватка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.combat.water"
     ExtraPoolIds: []
     Weight: 1
@@ -8059,7 +8059,7 @@ MonoBehaviour:
         StringParam: "combat-038.battle"
   - Id: "combat-039"
     Title: "Пруд спорщиков"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.combat.water"
     ExtraPoolIds: []
     Weight: 1
@@ -8098,7 +8098,7 @@ MonoBehaviour:
     AuthorNote: "Арена у водоотвода с сухим поперечным подходом. Победа даёт доступ к вороту, объём воды решают люди.\nОтмерить обеим сторонам очереди по одному обороту жерди — мирный исход\nОтвести сторожа и дать спорщикам самим решить — мирный исход\nЗабрать ворот силой — бой"
   - Id: "combat-039.battle"
     Title: "Пруд спорщиков — схватка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.combat.water"
     ExtraPoolIds: []
     Weight: 1
@@ -8134,7 +8134,7 @@ MonoBehaviour:
         StringParam: "combat-039.battle"
   - Id: "combat-040"
     Title: "Пересчёт в камышах"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.combat.water"
     ExtraPoolIds: []
     Weight: 1
@@ -8173,7 +8173,7 @@ MonoBehaviour:
     AuthorNote: "Сильная одиночная схватка. Открытый сухой край позволяет принимать бой в стороне от коновязи.\nЗаглянуть с дальнего бугра — мирный исход\nВывести коней по одному вдоль сухого края — мирный исход\nПереставить кольца сейчас — бой"
   - Id: "combat-040.battle"
     Title: "Пересчёт в камышах — схватка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.combat.water"
     ExtraPoolIds: []
     Weight: 1
@@ -8205,7 +8205,7 @@ MonoBehaviour:
         StringParam: "combat-040.battle"
   - Id: "combat-041"
     Title: "Полка для малых костей"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.ruins"
     ExtraPoolIds: []
     Weight: 1
@@ -8244,7 +8244,7 @@ MonoBehaviour:
     AuthorNote: "Крупный противник в центре, Прахи у боковых проходов. После победы можно вынести останки, не сваливая их в одну кучу.\nПодойти к пролому в стене — мирный исход\nПозвать носильщиков после разведки и ждать на внешней ступени — мирный исход\nПерейти дорожку к дальней кладке — бой"
   - Id: "combat-041.battle"
     Title: "Полка для малых костей — схватка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.ruins"
     ExtraPoolIds: []
     Weight: 1
@@ -8280,7 +8280,7 @@ MonoBehaviour:
         StringParam: "combat-041.battle"
   - Id: "combat-042"
     Title: "Цена дверной петли"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.ruins"
     ExtraPoolIds: []
     Weight: 1
@@ -8319,7 +8319,7 @@ MonoBehaviour:
     AuthorNote: "Пустые дверные проёмы дают несколько заходов. Победа сохраняет доску, люди с железом могли бы стать свидетелями.\nВыкупить петлю и забрать доску — мирный исход\nСпросить, где взяли лом, и обменять его на инструмент — мирный исход\nЗапретить разбирать до прихода хозяев — бой"
   - Id: "combat-042.battle"
     Title: "Цена дверной петли — схватка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.ruins"
     ExtraPoolIds: []
     Weight: 1
@@ -8355,7 +8355,7 @@ MonoBehaviour:
         StringParam: "combat-042.battle"
   - Id: "combat-043"
     Title: "Сбитый угол"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.ruins"
     ExtraPoolIds: []
     Weight: 1
@@ -8394,7 +8394,7 @@ MonoBehaviour:
     AuthorNote: "В бою узкий центр и доступный боковой карман. После победы находят имущество прежних копателей.\nПодняться к стенке снаружи и осмотреть кладку — мирный исход\nЗасыпать первый проход снаружи — мирный исход\nСпуститься по ступеням — бой"
   - Id: "combat-043.battle"
     Title: "Сбитый угол — схватка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.ruins"
     ExtraPoolIds: []
     Weight: 1
@@ -8426,7 +8426,7 @@ MonoBehaviour:
         StringParam: "combat-043.battle"
   - Id: "combat-044"
     Title: "Отмерено пустым ведром"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.ruins"
     ExtraPoolIds: []
     Weight: 1
@@ -8465,7 +8465,7 @@ MonoBehaviour:
     AuthorNote: "Камнеспин держит среднюю часть, Костеплюй достаёт с краю. Победа возвращает жителям колодец.\nВывести водоноса через арку — мирный исход\nВойти двором, держась стены — бой\nПодойти напрямик к ведру — бой"
   - Id: "combat-044.battle"
     Title: "Отмерено пустым ведром — схватка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.ruins"
     ExtraPoolIds: []
     Weight: 1
@@ -8501,7 +8501,7 @@ MonoBehaviour:
         StringParam: "combat-044.battle"
   - Id: "combat-045"
     Title: "Лазы для хороших людей"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.ruins"
     ExtraPoolIds: []
     Weight: 1
@@ -8540,7 +8540,7 @@ MonoBehaviour:
     AuthorNote: "Лаз и дверь определяют возможный подход к бою, внутри есть укрытия из пустых закромов.\nПринять половину возмещения при встрече снаружи — мирный исход\nОбойти лаз и дать им уйти без вьюков — мирный исход\nЛезть под дверь — бой"
   - Id: "combat-045.battle"
     Title: "Лазы для хороших людей — схватка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.ruins"
     ExtraPoolIds: []
     Weight: 1
@@ -8576,7 +8576,7 @@ MonoBehaviour:
         StringParam: "combat-045.battle"
   - Id: "combat-046"
     Title: "Последняя открытая створка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.ruins"
     ExtraPoolIds: []
     Weight: 1
@@ -8608,7 +8608,7 @@ MonoBehaviour:
     AuthorNote: "На арене основной проём и боковой пролом. Победа открывает склад, оставшийся за дверью.\nОсмотреть стену — мирный исход\nПересечь единственный просвет — бой"
   - Id: "combat-046.battle"
     Title: "Последняя открытая створка — схватка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.ruins"
     ExtraPoolIds: []
     Weight: 1
@@ -8640,7 +8640,7 @@ MonoBehaviour:
         StringParam: "combat-046.battle"
   - Id: "combat-047"
     Title: "Закладка из полотна"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.ruins"
     ExtraPoolIds: []
     Weight: 1
@@ -8679,7 +8679,7 @@ MonoBehaviour:
     AuthorNote: "Бой между воротами и стеной, лекарь стоит за сторожем. С мирным исходом инструмент можно вернуть владельцам.\nПодержать перевязь и открыть им дорогу — мирный исход\nПотребовать дождаться владельцев полотна — мирный исход\nВзять полотно и оружие силой — бой"
   - Id: "combat-047.battle"
     Title: "Закладка из полотна — схватка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.ruins"
     ExtraPoolIds: []
     Weight: 1
@@ -8719,7 +8719,7 @@ MonoBehaviour:
         StringParam: "combat-047.battle"
   - Id: "combat-049"
     Title: "Чужое место у горна"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.ruins"
     ExtraPoolIds: []
     Weight: 1
@@ -8765,7 +8765,7 @@ MonoBehaviour:
     AuthorNote: "В бою горн делит поле. После победы кузнец забирает инструменты и рассчитывается ремеслом или серебром.\nВытянуть кузнеца, пожертвовав клещами — мирный исход\nДостать клещи длинной жердью снаружи — риск схватки при провале\nВходить через широкий провал — бой"
   - Id: "combat-049.battle"
     Title: "Чужое место у горна — схватка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.ruins"
     ExtraPoolIds: []
     Weight: 1
@@ -8801,7 +8801,7 @@ MonoBehaviour:
         StringParam: "combat-049.battle"
   - Id: "combat-050"
     Title: "Ровные камни"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.ruins"
     ExtraPoolIds: []
     Weight: 1
@@ -8840,7 +8840,7 @@ MonoBehaviour:
     AuthorNote: "Между двумя стрелками каменная гряда. Победа освобождает верхнюю тропу и сумку прежнего лазутчика.\nСпуститься под вал — мирный исход\nПонаблюдать с торца — мирный исход\nВзойти в полный рост — бой"
   - Id: "combat-050.battle"
     Title: "Ровные камни — схватка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.ruins"
     ExtraPoolIds: []
     Weight: 1
@@ -8872,7 +8872,7 @@ MonoBehaviour:
         StringParam: "combat-050.battle"
   - Id: "combat-051"
     Title: "Вагончик назад"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.mine"
     ExtraPoolIds: []
     Weight: 1
@@ -8911,7 +8911,7 @@ MonoBehaviour:
     AuthorNote: "Состав тот же при разных входах. Победа освобождает ремесленникам колею и тележку.\nПерекрыть откат сверху и выбраться боковой лестницей — мирный исход\nСмотреть из ниши — мирный исход\nПрыгнуть к оси через просадку — бой"
   - Id: "combat-051.battle"
     Title: "Вагончик назад — схватка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.mine"
     ExtraPoolIds: []
     Weight: 1
@@ -8947,7 +8947,7 @@ MonoBehaviour:
         StringParam: "combat-051.battle"
   - Id: "combat-052"
     Title: "Клеймо под ладонью"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.mine"
     ExtraPoolIds: []
     Weight: 1
@@ -8986,7 +8986,7 @@ MonoBehaviour:
     AuthorNote: "Редкие укрытия на отвалах и тесная насыпь сбоку. Победа оставляет руду, право на неё придётся решать после.\nСверить бирку у проходной — мирный исход\nКупить только мелкую, бесхозную руду — мирный исход\nЗабрать спорную кучу силой — бой"
   - Id: "combat-052.battle"
     Title: "Клеймо под ладонью — схватка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.mine"
     ExtraPoolIds: []
     Weight: 1
@@ -9022,7 +9022,7 @@ MonoBehaviour:
         StringParam: "combat-052.battle"
   - Id: "combat-052.after"
     Title: "Руда с биркой"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.mine"
     ExtraPoolIds: []
     Weight: 1
@@ -9039,7 +9039,7 @@ MonoBehaviour:
     Minutes: 0
   - Id: "combat-053"
     Title: "Шорох через стену"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.mine"
     ExtraPoolIds: []
     Weight: 1
@@ -9071,7 +9071,7 @@ MonoBehaviour:
     AuthorNote: "В ближнем бою разделяет узкий глиняный выступ. Победа позволяет взять пояс и закрыть забой.\nПозвать из крепкого хода — мирный исход\nСпуститься за поясом — бой"
   - Id: "combat-053.battle"
     Title: "Шорох через стену — схватка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.mine"
     ExtraPoolIds: []
     Weight: 1
@@ -9103,7 +9103,7 @@ MonoBehaviour:
         StringParam: "combat-053.battle"
   - Id: "combat-054"
     Title: "Просьба о растяжке"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.mine"
     ExtraPoolIds: []
     Weight: 1
@@ -9142,7 +9142,7 @@ MonoBehaviour:
     AuthorNote: "Помост у ворота оставляет два подхода. Победа возвращает мешки в крепь шахты.\nСогласиться за треть — мирный исход\nЗадержать канат и предложить сторожам выйти пустыми — мирный исход\nПоднять тревогу у самого ворота — бой"
   - Id: "combat-054.battle"
     Title: "Просьба о растяжке — схватка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.mine"
     ExtraPoolIds: []
     Weight: 1
@@ -9178,7 +9178,7 @@ MonoBehaviour:
         StringParam: "combat-054.battle"
   - Id: "combat-055"
     Title: "Под гулкой плитой"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.mine"
     ExtraPoolIds: []
     Weight: 1
@@ -9210,7 +9210,7 @@ MonoBehaviour:
     AuthorNote: "Открытые ниши в стенке помогают подобраться к стрелкам. Победа даёт доступ к выработке.\nПроверить меловой знак из укрытия — мирный исход\nПодняться за сапогом — бой"
   - Id: "combat-055.battle"
     Title: "Под гулкой плитой — схватка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.mine"
     ExtraPoolIds: []
     Weight: 1
@@ -9246,7 +9246,7 @@ MonoBehaviour:
         StringParam: "combat-055.battle"
   - Id: "combat-056"
     Title: "Сквозняк из печи"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.mine"
     ExtraPoolIds: []
     Weight: 1
@@ -9285,7 +9285,7 @@ MonoBehaviour:
     AuthorNote: "Печь даёт укрытие от стрелка, между ней и навесом открыт ход. Победа возвращает доступ к углю.\nВывести мастера и закрыть двор снаружи — мирный исход\nРазведать дальний вход — мирный исход\nВстать у заслонки и тянуть её — бой"
   - Id: "combat-056.battle"
     Title: "Сквозняк из печи — схватка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.mine"
     ExtraPoolIds: []
     Weight: 1
@@ -9321,7 +9321,7 @@ MonoBehaviour:
         StringParam: "combat-056.battle"
   - Id: "combat-057"
     Title: "Нижняя доля"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.mine"
     ExtraPoolIds: []
     Weight: 1
@@ -9360,7 +9360,7 @@ MonoBehaviour:
     AuthorNote: "[ЧЕХОВ / ЧХ-01 — несовпадение практических логик] В споре о доле крепь становится общей, когда приходится держать потолок. [ДОВЛАТОВ — самооправдание] Копейщик считает бревно чужим при разделе руды и общим у подпорки."
   - Id: "combat-057.battle"
     Title: "Нижняя доля — схватка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.mine"
     ExtraPoolIds: []
     Weight: 1
@@ -9400,7 +9400,7 @@ MonoBehaviour:
         StringParam: "combat-057.battle"
   - Id: "combat-058"
     Title: "Кто держит мостки"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.mine"
     ExtraPoolIds: []
     Weight: 1
@@ -9439,7 +9439,7 @@ MonoBehaviour:
     AuthorNote: "Дальний противник за досками, Нитник возле опоры. Победа освобождает ход к наружному свету.\nВывести людей по старой лестнице — мирный исход\nОсмотреть широкую нишу снаружи — мирный исход\nДержаться середины настила — бой"
   - Id: "combat-058.battle"
     Title: "Кто держит мостки — схватка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.mine"
     ExtraPoolIds: []
     Weight: 1
@@ -9475,7 +9475,7 @@ MonoBehaviour:
         StringParam: "combat-058.battle"
   - Id: "combat-059"
     Title: "Нечем замерить глубину"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.mine"
     ExtraPoolIds: []
     Weight: 1
@@ -9514,7 +9514,7 @@ MonoBehaviour:
     AuthorNote: "Арена с видимой кромкой, свободный обход не требует прыжка. Победа открывает нижний карман с рудой.\nПомерить с противоположной полки без спуска — мирный исход\nОтметить край и уйти — мирный исход\nСпуститься к блеску — бой"
   - Id: "combat-059.battle"
     Title: "Нечем замерить глубину — схватка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.mine"
     ExtraPoolIds: []
     Weight: 1
@@ -9550,7 +9550,7 @@ MonoBehaviour:
         StringParam: "combat-059.battle"
   - Id: "combat-060"
     Title: "Первое ведро наверх"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.mine"
     ExtraPoolIds: []
     Weight: 1
@@ -9589,7 +9589,7 @@ MonoBehaviour:
     AuthorNote: "Нижняя шахта с сухим уступом, где можно собрать строй. После победы рабочий указывает, куда откатилось имущество.\nВытянуть с верхней площадки на верёвке — мирный исход\nСпуститься навстречу с готовым отрядом — бой"
   - Id: "combat-060.battle"
     Title: "Первое ведро наверх — схватка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.mine"
     ExtraPoolIds: []
     Weight: 1
@@ -9625,7 +9625,7 @@ MonoBehaviour:
         StringParam: "combat-060.battle"
   - Id: "combat-061"
     Title: "Пока дым из избы"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.combat.fields"
     ExtraPoolIds: []
     Weight: 1
@@ -9657,7 +9657,7 @@ MonoBehaviour:
     AuthorNote: "Изгородь закрывает один подход, между амбаром и гумном есть широкий двор. За помощь хозяин даёт овёс.\nПровести жеребёнка через огород, отвлекая стаю шумом за изгородью — мирный исход\nОткрыть дверь гумна, пока хозяин запирает двор — бой"
   - Id: "combat-061.battle"
     Title: "Пока дым из избы — схватка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.combat.fields"
     ExtraPoolIds: []
     Weight: 1
@@ -9689,7 +9689,7 @@ MonoBehaviour:
         StringParam: "combat-061.battle"
   - Id: "combat-062"
     Title: "Корзина ясного права"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.combat.fields"
     ExtraPoolIds: []
     Weight: 1
@@ -9728,7 +9728,7 @@ MonoBehaviour:
     AuthorNote: "Мешки укрывают копейщика, левый край поля пуст. После победы спор о посеве можно решить с хозяевами.\nРазделить зерно на посев и еду при обоих свидетелях — мирный исход\nВызваться сторожить до прихода сеявшего — мирный исход\nЗабрать корзину под свою охрану против их воли — бой"
   - Id: "combat-062.battle"
     Title: "Корзина ясного права — схватка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.combat.fields"
     ExtraPoolIds: []
     Weight: 1
@@ -9764,7 +9764,7 @@ MonoBehaviour:
         StringParam: "combat-062.battle"
   - Id: "combat-063"
     Title: "Край снопов"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.combat.fields"
     ExtraPoolIds: []
     Weight: 1
@@ -9796,7 +9796,7 @@ MonoBehaviour:
     AuthorNote: "Снопы разделяют поле на широкую и узкую полосы. Победа сохраняет оставшийся урожай.\nПодать вознице знак отъехать — мирный исход\nЗайти между ним и повозкой — бой"
   - Id: "combat-063.battle"
     Title: "Край снопов — схватка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.combat.fields"
     ExtraPoolIds: []
     Weight: 1
@@ -9828,7 +9828,7 @@ MonoBehaviour:
         StringParam: "combat-063.battle"
   - Id: "combat-064"
     Title: "Зуб на молочной доске"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.combat.fields"
     ExtraPoolIds: []
     Weight: 1
@@ -9867,7 +9867,7 @@ MonoBehaviour:
     AuthorNote: "Поле за молочной скамьёй, есть сухой наружный подход. Победа позволяет снова пользоваться двором.\nВывести девочку через окно и оставить крынку — мирный исход\nПоднять скамью с наружной стороны и посмотреть под настил — мирный исход\nПоднять крынку рядом со скамьёй — бой"
   - Id: "combat-064.battle"
     Title: "Зуб на молочной доске — схватка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.combat.fields"
     ExtraPoolIds: []
     Weight: 1
@@ -9903,7 +9903,7 @@ MonoBehaviour:
         StringParam: "combat-064.battle"
   - Id: "combat-065"
     Title: "По двое к коробу"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.combat.fields"
     ExtraPoolIds: []
     Weight: 1
@@ -9942,7 +9942,7 @@ MonoBehaviour:
     AuthorNote: "Возможны укрытия и открытая полоса, пчёлы остаются частью текста. Победа спасает уцелевшие ульи.\nЗабрать людей и перегородить дальний ряд с внешней стороны — мирный исход\nТянуть колоды через край вдвоём — мирный исход\nЗагнать зверя через середину пасеки — бой"
   - Id: "combat-065.battle"
     Title: "По двое к коробу — схватка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.combat.fields"
     ExtraPoolIds: []
     Weight: 1
@@ -9974,7 +9974,7 @@ MonoBehaviour:
         StringParam: "combat-065.battle"
   - Id: "combat-066"
     Title: "Горшок для всех долгов"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.combat.fields"
     ExtraPoolIds: []
     Weight: 1
@@ -10013,7 +10013,7 @@ MonoBehaviour:
     AuthorNote: "Середина выгона открыта, колоды у столба дают редкое укрытие. Победа позволяет вернуть мерки и горшок.\nПринести старшего двора как свидетеля — мирный исход\nВнести серебро за часть соседей — мирный исход\nВырвать горшок из-под столба — бой"
   - Id: "combat-066.battle"
     Title: "Горшок для всех долгов — схватка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.combat.fields"
     ExtraPoolIds: []
     Weight: 1
@@ -10049,7 +10049,7 @@ MonoBehaviour:
         StringParam: "combat-066.battle"
   - Id: "combat-067"
     Title: "Обратная сторона скирды"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.combat.fields"
     ExtraPoolIds: []
     Weight: 1
@@ -10081,7 +10081,7 @@ MonoBehaviour:
     AuthorNote: "Скирда между стрелками разрывает обзор. Победа открывает подступы к покосу.\nВстать сбоку с открытым обзором — мирный исход\nПойти за вилами через скирду — бой"
   - Id: "combat-067.battle"
     Title: "Обратная сторона скирды — схватка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.combat.fields"
     ExtraPoolIds: []
     Weight: 1
@@ -10117,7 +10117,7 @@ MonoBehaviour:
         StringParam: "combat-067.battle"
   - Id: "combat-068"
     Title: "Чужой кнут"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.combat.fields"
     ExtraPoolIds: []
     Weight: 1
@@ -10156,7 +10156,7 @@ MonoBehaviour:
     AuthorNote: "На поле пустой соседний загон с двумя проходами. После победы хозяин снова собирает стадо.\nПопросить загонщика назвать коров по приметам — мирный исход\nВернуть кнут и перекрыть ворота, не обнажая оружия — мирный исход\nПойти между скотом, чтобы отобрать вьюк — бой"
   - Id: "combat-068.battle"
     Title: "Чужой кнут — схватка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.combat.fields"
     ExtraPoolIds: []
     Weight: 1
@@ -10192,7 +10192,7 @@ MonoBehaviour:
         StringParam: "combat-068.battle"
   - Id: "combat-069"
     Title: "Ночью мололи сухое"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.combat.fields"
     ExtraPoolIds: []
     Weight: 1
@@ -10231,7 +10231,7 @@ MonoBehaviour:
     AuthorNote: "Тесный спуск к широкой рабочей камере; мелкое существо не обязано держаться рядом с крупным. Победа освобождает мельницу.\nЗакрыть верхний настил и перенести мешки по внешней стене — мирный исход\nПосмотреть через наружную щель — мирный исход\nСойти к нижней ступени — бой"
   - Id: "combat-069.battle"
     Title: "Ночью мололи сухое — схватка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.combat.fields"
     ExtraPoolIds: []
     Weight: 1
@@ -10267,7 +10267,7 @@ MonoBehaviour:
         StringParam: "combat-069.battle"
   - Id: "combat-070"
     Title: "Лучше вдоль борозды"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.combat.fields"
     ExtraPoolIds: []
     Weight: 1
@@ -10299,7 +10299,7 @@ MonoBehaviour:
     AuthorNote: "Старт между двумя доступными краями поля. После победы можно собрать целые мешки и освободить пашню.\nОставить мешок и уйти по межевой канаве — мирный исход\nПойти за средним мешком — бой"
   - Id: "combat-070.battle"
     Title: "Лучше вдоль борозды — схватка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.combat.fields"
     ExtraPoolIds: []
     Weight: 1
@@ -10335,7 +10335,7 @@ MonoBehaviour:
         StringParam: "combat-070.battle"
   - Id: "combat-070.after"
     Title: "Целый мешок"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.combat.fields"
     ExtraPoolIds: []
     Weight: 1
@@ -10352,7 +10352,7 @@ MonoBehaviour:
     Minutes: 0
   - Id: "combat-071"
     Title: "Нора на двух дворах"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.burrow"
     ExtraPoolIds: []
     Weight: 1
@@ -10384,7 +10384,7 @@ MonoBehaviour:
     AuthorNote: "На арене сухие края, центральная осыпь сдерживает подход. Победа позволяет заново поставить изгороди.\nОбойти холм и осмотреть оба провала — мирный исход\nСпуститься за доской — бой"
   - Id: "combat-071.battle"
     Title: "Нора на двух дворах — схватка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.burrow"
     ExtraPoolIds: []
     Weight: 1
@@ -10416,7 +10416,7 @@ MonoBehaviour:
         StringParam: "combat-071.battle"
   - Id: "combat-072"
     Title: "Пятна на простыне"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.cave"
     ExtraPoolIds: []
     Weight: 1
@@ -10448,7 +10448,7 @@ MonoBehaviour:
     AuthorNote: "Тесная арена с широкой входной площадкой. После победы нижняя ниша пригодна для ночлега. Верхний лаз остаётся нетронутым.\nСмотреть с порога и сворачивать лагерь — мирный исход\nСвернуть тряпицу руками — бой"
   - Id: "combat-072.battle"
     Title: "Пятна на простыне — схватка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.cave"
     ExtraPoolIds: []
     Weight: 1
@@ -10480,7 +10480,7 @@ MonoBehaviour:
         StringParam: "combat-072.battle"
   - Id: "combat-073"
     Title: "Гнездо над пустотой"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.cave"
     ExtraPoolIds: []
     Weight: 1
@@ -10519,7 +10519,7 @@ MonoBehaviour:
     AuthorNote: "Арена с обходом вдоль стен. Победа возвращает доступ к лестнице, появление новых врагов в бою для замысла не требуется.\nОтметить лестницу и вывести людей — мирный исход\nПроверить другой край через сухой обход — мирный исход\nПерейти под лестницей — бой"
   - Id: "combat-073.battle"
     Title: "Гнездо над пустотой — схватка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.cave"
     ExtraPoolIds: []
     Weight: 1
@@ -10555,7 +10555,7 @@ MonoBehaviour:
         StringParam: "combat-073.battle"
   - Id: "combat-074"
     Title: "Половина факела"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.cave"
     ExtraPoolIds: []
     Weight: 1
@@ -10594,7 +10594,7 @@ MonoBehaviour:
     AuthorNote: "У входа длинная линия обзора, с уступа есть боковой подход. Победа освобождает площадку.\nРазвести стоянки по разные стороны уступа и вернуть часть платы — мирный исход\nОставить обещанное место другому отряду за полную плату — мирный исход\nЗабрать всю сухую площадку — бой"
   - Id: "combat-074.battle"
     Title: "Половина факела — схватка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.cave"
     ExtraPoolIds: []
     Weight: 1
@@ -10634,7 +10634,7 @@ MonoBehaviour:
         StringParam: "combat-074.battle"
   - Id: "combat-075"
     Title: "Подвешенный обед"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.bivouac"
     ExtraPoolIds: []
     Weight: 1
@@ -10680,7 +10680,7 @@ MonoBehaviour:
     AuthorNote: "Сухая полоса тянется вдоль стены, поперечный проход узок. Победа сохраняет добычу и ремень.\nОпустить мешок вниз и вытянуть охотника сверху — мирный исход\nПослать помощь по боковой отмели — риск схватки при провале\nСпуститься за всем сразу — бой"
   - Id: "combat-075.battle"
     Title: "Подвешенный обед — схватка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.bivouac"
     ExtraPoolIds: []
     Weight: 1
@@ -10712,7 +10712,7 @@ MonoBehaviour:
         StringParam: "combat-075.battle"
   - Id: "combat-076"
     Title: "Отдельная тарелка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.cave"
     ExtraPoolIds: []
     Weight: 1
@@ -10751,7 +10751,7 @@ MonoBehaviour:
     AuthorNote: "Залом стены даёт укрытие, средняя полоса просматривается обоими врагами. Победа возвращает обе связки.\nПоднести лампу сбоку — мирный исход\nВзять у входа первый свёрток и уйти — мирный исход\nДостать вторую связку с середины ниши — бой"
   - Id: "combat-076.battle"
     Title: "Отдельная тарелка — схватка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.cave"
     ExtraPoolIds: []
     Weight: 1
@@ -10783,7 +10783,7 @@ MonoBehaviour:
         StringParam: "combat-076.battle"
   - Id: "combat-077"
     Title: "Глухой поперечник"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.burrow"
     ExtraPoolIds: []
     Weight: 1
@@ -10815,7 +10815,7 @@ MonoBehaviour:
     AuthorNote: "У стыка двух камер боковой карман. После победы открывается прямой выход под откосом.\nПродвинуться у матовой стены к щели — мирный исход\nДвинуться по самой широкой части норы — бой"
   - Id: "combat-077.battle"
     Title: "Глухой поперечник — схватка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.burrow"
     ExtraPoolIds: []
     Weight: 1
@@ -10847,7 +10847,7 @@ MonoBehaviour:
         StringParam: "combat-077.battle"
   - Id: "combat-078"
     Title: "Мелкая сдача"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.cave"
     ExtraPoolIds: []
     Weight: 1
@@ -10886,7 +10886,7 @@ MonoBehaviour:
     AuthorNote: "Короткий изгиб закрывает прямую видимость. Отданные ключи можно вернуть опознавшему их владельцу.\nВзять выкуп и уйти — мирный исход\nПопросить ключи за свободный выход — мирный исход\nВзять ключи без спроса — бой"
   - Id: "combat-078.battle"
     Title: "Мелкая сдача — схватка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.cave"
     ExtraPoolIds: []
     Weight: 1
@@ -10922,7 +10922,7 @@ MonoBehaviour:
         StringParam: "combat-078.battle"
   - Id: "combat-079"
     Title: "Камень против ветра"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.cave"
     ExtraPoolIds: []
     Weight: 1
@@ -10961,7 +10961,7 @@ MonoBehaviour:
     AuthorNote: "Прямой широкий вход и укрытия по краям. После победы путь становится пригодным для вьюков.\nОстановиться у наружной щели — мирный исход\nОставить груз и выйти по узкому сухому откосу — мирный исход\nСдвинуть валун ради главного прохода — бой"
   - Id: "combat-079.battle"
     Title: "Камень против ветра — схватка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.cave"
     ExtraPoolIds: []
     Weight: 1
@@ -10993,7 +10993,7 @@ MonoBehaviour:
         StringParam: "combat-079.battle"
   - Id: "combat-080"
     Title: "Боком через кости"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.bivouac"
     ExtraPoolIds: []
     Weight: 1
@@ -11039,7 +11039,7 @@ MonoBehaviour:
     AuthorNote: "Арена плотная, между бойцами и двумя существами есть две ступени рельефа. Победа даёт вьюк и короткий переход. Проводник сперва развязывает мешок, а потом только благодарит. Внутри сарафан, на котором не осталось ни одной целой завязки.\nСпустить проводнику верёвку сверху — мирный исход\nСтянуть вьюк на свою сторону по мосткам — риск схватки при провале\nЗайти со стороны насыпи — бой"
   - Id: "combat-080.battle"
     Title: "Боком через кости — схватка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.bivouac"
     ExtraPoolIds: []
     Weight: 1
@@ -11075,7 +11075,7 @@ MonoBehaviour:
         StringParam: "combat-080.battle"
   - Id: "combat-081"
     Title: "Ковш при входе"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.combat.outpost"
     ExtraPoolIds: []
     Weight: 1
@@ -11114,7 +11114,7 @@ MonoBehaviour:
     AuthorNote: "Открытый двор перед навесом, запасная калитка слева. Победа освобождает три вьюка и укрытие.\nПропустить их без вьюков — мирный исход\nВыбрать один вьюк и вывести их из леса — мирный исход\nПойти во двор за всем, пока ворота закрываются — бой"
   - Id: "combat-081.battle"
     Title: "Ковш при входе — схватка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.combat.outpost"
     ExtraPoolIds: []
     Weight: 1
@@ -11154,7 +11154,7 @@ MonoBehaviour:
         StringParam: "combat-081.battle"
   - Id: "combat-081.after"
     Title: "Вьюки у частокола"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.combat.outpost"
     ExtraPoolIds: []
     Weight: 1
@@ -11171,7 +11171,7 @@ MonoBehaviour:
     Minutes: 0
   - Id: "combat-082"
     Title: "Лучники с земли"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.combat.outpost"
     ExtraPoolIds: []
     Weight: 1
@@ -11210,7 +11210,7 @@ MonoBehaviour:
     AuthorNote: "Площадка вышки служит ориентиром. Стрелки начинают за наземными укрытиями.\nПроверить приземистый сарай сбоку — мирный исход\nВызвать их с открытой дороги — мирный исход\nВлезть сразу на прямую лестницу — бой"
   - Id: "combat-082.battle"
     Title: "Лучники с земли — схватка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.combat.outpost"
     ExtraPoolIds: []
     Weight: 1
@@ -11246,7 +11246,7 @@ MonoBehaviour:
         StringParam: "combat-082.battle"
   - Id: "combat-083"
     Title: "Место под старшим"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.combat.outpost"
     ExtraPoolIds: []
     Weight: 1
@@ -11285,7 +11285,7 @@ MonoBehaviour:
     AuthorNote: "На поле казарменный навес и широкий двор. Победа даёт доступ к запасу, а вопрос о пропавшем остаётся открытым.\nДоговориться о проходе в присутствии обоих — мирный исход\nПомочь искать начальника по примете пряжки — мирный исход\nПотребовать гарнизонный запас без приказа — бой"
   - Id: "combat-083.battle"
     Title: "Место под старшим — схватка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.combat.outpost"
     ExtraPoolIds: []
     Weight: 1
@@ -11321,7 +11321,7 @@ MonoBehaviour:
         StringParam: "combat-083.battle"
   - Id: "combat-084"
     Title: "Убыток на двоих"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.combat.outpost"
     ExtraPoolIds: []
     Weight: 1
@@ -11360,7 +11360,7 @@ MonoBehaviour:
     AuthorNote: "Стол разделяет подходы, задний проход остаётся открыт. После победы серебро остаётся спорным.\nПосчитать оплату за сделанную работу при свидетеле — мирный исход\nПропустить лекаря через заднюю дверь — мирный исход\nВзять чужой кошель под свою защиту — бой"
   - Id: "combat-084.battle"
     Title: "Убыток на двоих — схватка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.combat.outpost"
     ExtraPoolIds: []
     Weight: 1
@@ -11400,7 +11400,7 @@ MonoBehaviour:
         StringParam: "combat-084.battle"
   - Id: "combat-085"
     Title: "Над крышей сигнальщик"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.combat.outpost"
     ExtraPoolIds: []
     Weight: 1
@@ -11439,7 +11439,7 @@ MonoBehaviour:
     AuthorNote: "Две позиции стрелков по разным краям. Точку входа можно выбрать из результатов разведки.\nЗайти по открытой тропе с платой за проход на виду — мирный исход\nВыйти на гребень через низкий край — мирный исход\nБроситься вслед за сторожем в ворота — бой"
   - Id: "combat-085.battle"
     Title: "Над крышей сигнальщик — схватка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.combat.outpost"
     ExtraPoolIds: []
     Weight: 1
@@ -11475,7 +11475,7 @@ MonoBehaviour:
         StringParam: "combat-085.battle"
   - Id: "combat-086"
     Title: "Заговор при сквозняке"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.combat.outpost"
     ExtraPoolIds: []
     Weight: 1
@@ -11514,7 +11514,7 @@ MonoBehaviour:
     AuthorNote: "Арена под складом с опорами и внешним входом. Победа освобождает пленника и отмыкает склад.\nПредложить сторожам уйти с пустыми руками — мирный исход\nВывести пленника через нижнюю щель с его подсказкой — мирный исход\nРазжать решётку спереди — бой"
   - Id: "combat-086.battle"
     Title: "Заговор при сквозняке — схватка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.combat.outpost"
     ExtraPoolIds: []
     Weight: 1
@@ -11554,7 +11554,7 @@ MonoBehaviour:
         StringParam: "combat-086.battle"
   - Id: "combat-087"
     Title: "Случайный караул"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.combat.outpost"
     ExtraPoolIds: []
     Weight: 1
@@ -11593,7 +11593,7 @@ MonoBehaviour:
     AuthorNote: "Длинный двор с входами с обеих сторон. После победы кладь можно забрать, имени заказчика у ворот никто не знает.\nНазвать владельца и привести подтверждение на тюке — мирный исход\nПерекрыть оба выхода оружием — бой\nПроводить воз до владельца — мирный исход"
   - Id: "combat-087.battle"
     Title: "Случайный караул — схватка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.combat.outpost"
     ExtraPoolIds: []
     Weight: 1
@@ -11629,7 +11629,7 @@ MonoBehaviour:
         StringParam: "combat-087.battle"
   - Id: "combat-088"
     Title: "Лишний клин под колесом"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.combat.outpost"
     ExtraPoolIds: []
     Weight: 1
@@ -11668,7 +11668,7 @@ MonoBehaviour:
     AuthorNote: "Столкновение вне колеи между разобранным навесом и воротами. Победа сохраняет обозам груз.\nВывести мальчика, потом показать, кто тронул клинья — мирный исход\nПодложить свой клин и пустить оба обоза порознь — мирный исход\nУдерживать подстрекателя силой — бой"
   - Id: "combat-088.battle"
     Title: "Лишний клин под колесом — схватка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.combat.outpost"
     ExtraPoolIds: []
     Weight: 1
@@ -11704,7 +11704,7 @@ MonoBehaviour:
         StringParam: "combat-088.battle"
   - Id: "combat-089"
     Title: "Тяжёлый старый замок"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.combat.outpost"
     ExtraPoolIds: []
     Weight: 1
@@ -11743,7 +11743,7 @@ MonoBehaviour:
     AuthorNote: "Гвардеец держит тесный проход, лучники стоят по краям двора. Победа открывает внутреннее укрытие.\nОбыскать наружный покинутый склад — мирный исход\nОстаться на дороге и вызвать сторожей — мирный исход\nВойти через заднюю дверь — бой"
   - Id: "combat-089.battle"
     Title: "Тяжёлый старый замок — схватка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.combat.outpost"
     ExtraPoolIds: []
     Weight: 1
@@ -11779,7 +11779,7 @@ MonoBehaviour:
         StringParam: "combat-089.battle"
   - Id: "combat-090"
     Title: "Смена без огня"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.combat.outpost"
     ExtraPoolIds: []
     Weight: 1
@@ -11818,7 +11818,7 @@ MonoBehaviour:
     AuthorNote: "У ворот длинная прямая, склад разбивает обзор. Мирный исход позволяет услышать о близком следе вылазки.\nПредложить тёплую воду из соседней стоянки — мирный исход\nСогласиться свидетельствовать после осмотра места костра — мирный исход\nРазвести огонь под запретом и не отступить — бой"
   - Id: "combat-090.battle"
     Title: "Смена без огня — схватка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.combat.outpost"
     ExtraPoolIds: []
     Weight: 1
@@ -11858,7 +11858,7 @@ MonoBehaviour:
         StringParam: "combat-090.battle"
   - Id: "combat-091"
     Title: "Межа на одну ногу"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.combat.fields"
     ExtraPoolIds: []
     Weight: 1
@@ -11897,7 +11897,7 @@ MonoBehaviour:
     AuthorNote: "Чёрные сколы и размер следа заранее показывают силу противника. Арена с двумя боковыми выходами.\nСверить отпечатки при обоих хозяевах и убрать людей с линии — мирный исход\nВернуться с подходящим отрядом — мирный исход\nПерейти у выбитой перекладины — бой"
   - Id: "combat-091.battle"
     Title: "Межа на одну ногу — схватка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.combat.fields"
     ExtraPoolIds: []
     Weight: 1
@@ -11929,7 +11929,7 @@ MonoBehaviour:
         StringParam: "combat-091.battle"
   - Id: "combat-092"
     Title: "Куда положить шаг"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.yard"
     ExtraPoolIds: []
     Weight: 1
@@ -11977,7 +11977,7 @@ MonoBehaviour:
     - "combat-092.battle.alt"
   - Id: "combat-092.battle"
     Title: "Куда положить шаг — схватка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.yard"
     ExtraPoolIds: []
     Weight: 1
@@ -12013,7 +12013,7 @@ MonoBehaviour:
         StringParam: "combat-092.battle"
   - Id: "combat-092.battle.alt"
     Title: "Один Прах на улице"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.yard"
     ExtraPoolIds: []
     Weight: 1
@@ -12045,7 +12045,7 @@ MonoBehaviour:
         StringParam: "combat-092.battle.alt"
   - Id: "combat-092.remaining"
     Title: "Те, кто остались в избе"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.yard"
     ExtraPoolIds: []
     Weight: 1
@@ -12076,7 +12076,7 @@ MonoBehaviour:
     AuthorNote: "На арене две группы изб и широкая средняя улица. После боя на пороге безопасна только внешняя улица. После полной схватки доступны обе избы."
   - Id: "combat-093"
     Title: "Четвёртая миска"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.combat.water"
     ExtraPoolIds: []
     Weight: 1
@@ -12115,7 +12115,7 @@ MonoBehaviour:
     AuthorNote: "Сухая площадка с досками по периметру. Победа позволяет собрать то, что осталось на стоянке.\nОставить еду на месте и проверить дальний берег — мирный исход\nУбрать путников со стоянки и разложить еду снаружи — мирный исход\nОборвать мосток из-под пустой миски — бой"
   - Id: "combat-093.battle"
     Title: "Четвёртая миска — схватка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.combat.water"
     ExtraPoolIds: []
     Weight: 1
@@ -12147,7 +12147,7 @@ MonoBehaviour:
         StringParam: "combat-093.battle"
   - Id: "combat-093.after"
     Title: "Еда у мостка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.combat.water"
     ExtraPoolIds: []
     Weight: 1
@@ -12164,7 +12164,7 @@ MonoBehaviour:
     Minutes: 0
   - Id: "combat-094"
     Title: "Держит плетень"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.combat.fields"
     ExtraPoolIds: []
     Weight: 1
@@ -12203,7 +12203,7 @@ MonoBehaviour:
     AuthorNote: "Одно укрытие даёт изгородь, второе сухая гряда. Победа освобождает выпас.\nУвести скот вдоль канавы и оставить плетень — мирный исход\nОсмотреть сухую вырубку — мирный исход\nСнять плетень в середине — бой"
   - Id: "combat-094.battle"
     Title: "Держит плетень — схватка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.combat.fields"
     ExtraPoolIds: []
     Weight: 1
@@ -12239,7 +12239,7 @@ MonoBehaviour:
         StringParam: "combat-094.battle"
   - Id: "combat-095"
     Title: "Соль возле пустой формы"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.ruins"
     ExtraPoolIds: []
     Weight: 1
@@ -12278,7 +12278,7 @@ MonoBehaviour:
     AuthorNote: "На поле жаровня и два низких укрытия. Победа оставляет доступными все формы.\nПередать хозяйке холодную форму снаружи — мирный исход\nСмыть соль у порога и выйти — мирный исход\nОттащить крайнюю форму через жаровню — бой"
   - Id: "combat-095.battle"
     Title: "Соль возле пустой формы — схватка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.ruins"
     ExtraPoolIds: []
     Weight: 1
@@ -12310,7 +12310,7 @@ MonoBehaviour:
         StringParam: "combat-095.battle"
   - Id: "combat-096"
     Title: "Примерка подкова к подкове"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.combat.fields"
     ExtraPoolIds: []
     Weight: 1
@@ -12342,7 +12342,7 @@ MonoBehaviour:
     AuthorNote: "Тяжёлый бой, сухой дальний край имеет укрытия. Победа открывает переход к старому выпасу.\nНаблюдать с дальнего склона — мирный исход\nСпускаться к туше — бой"
   - Id: "combat-096.battle"
     Title: "Примерка подкова к подкове — схватка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.combat.fields"
     ExtraPoolIds: []
     Weight: 1
@@ -12378,7 +12378,7 @@ MonoBehaviour:
         StringParam: "combat-096.battle"
   - Id: "combat-097"
     Title: "Высокие сухие метки"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.combat.water"
     ExtraPoolIds: []
     Weight: 1
@@ -12424,7 +12424,7 @@ MonoBehaviour:
     AuthorNote: "Два крупных противника у разных выходов. Победа возвращает лодки и открывает переправу.\nСнять лодочников с двух сухих краёв — мирный исход\nПодойти к перевёрнутому настилу и освободить одну лодку — риск схватки при провале\nЗайти по старой протоке — бой"
   - Id: "combat-097.battle"
     Title: "Высокие сухие метки — схватка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.combat.water"
     ExtraPoolIds: []
     Weight: 1
@@ -12460,7 +12460,7 @@ MonoBehaviour:
         StringParam: "combat-097.battle"
   - Id: "combat-099"
     Title: "Вот дойдёт до стены"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.bivouac"
     ExtraPoolIds: []
     Weight: 1
@@ -12499,7 +12499,7 @@ MonoBehaviour:
     AuthorNote: "Деревянная стенка и открытая полоса создают выбор подхода. Победа открывает амбар.\nСнять мешки с настила с внешней стороны — мирный исход\nБросить вьюки и выйти по полю — мирный исход\nПойти между амбаром и подпоркой — бой"
   - Id: "combat-099.battle"
     Title: "Вот дойдёт до стены — схватка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.bivouac"
     ExtraPoolIds: []
     Weight: 1
@@ -12535,7 +12535,7 @@ MonoBehaviour:
         StringParam: "combat-099.battle"
   - Id: "combat-100"
     Title: "Когда не за кого держаться"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.cave"
     ExtraPoolIds: []
     Weight: 1
@@ -12581,7 +12581,7 @@ MonoBehaviour:
     AuthorNote: "На арене широкий сухой уступ и один обход. После победы можно вынести оставленное имущество. Дополнительные механики гнезда для боя не обязательны.\nЗакрепить свою верёвку на открытом краю и поднять обоих по очереди — мирный исход\nОтвлечь от края шумом на наружной площадке — риск схватки при провале\nЗайти под уступ и защищать подъём — бой"
   - Id: "combat-100.battle"
     Title: "Когда не за кого держаться — схватка"
-    Enabled: 1
+    Enabled: 0
     LocationId: "pool.cave"
     ExtraPoolIds: []
     Weight: 1

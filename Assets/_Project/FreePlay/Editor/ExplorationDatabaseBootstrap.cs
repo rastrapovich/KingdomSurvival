@@ -80,6 +80,7 @@ namespace KingdomSurvival.FreePlay.Editor
             {
                 if (editedPools.Contains(row.LocationId) || asset.situations.Exists(item => item != null && item.Id == row.Id))
                     continue;
+                row.Enabled = false;
                 asset.situations.Add(row);
                 added.Add(row.Id);
             }

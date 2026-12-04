@@ -50,10 +50,25 @@ namespace KingdomSurvival.FreePlay
             // 01.12.2026: поле боя схваток вида (генерируемая арена); лагерь и
             // двор — обычная арена по местности.
             foreach (ExplorationSchemeDefinition kind in kinds)
+            {
                 kind.ArenaTheme = kind.Id == "place.cave" ? PlaceArena.Cave
                     : kind.Id == "place.burrow" ? PlaceArena.Lair
                     : kind.Id == "place.ruins" ? PlaceArena.AnyRuins
                     : string.Empty;
+                if (kind.Id == "place.cave")
+                {
+                    kind.PoolExtraSlots = 18;
+                    kind.SecondaryExitColumns = 7;
+                    kind.BackgroundResource = "BattlefieldDatabase/ExplorationLocations/cave";
+                }
+                else if (kind.Id == "place.bivouac")
+                    kind.PoolExtraSlots = 10;
+                else if (kind.Id == "place.yard")
+                {
+                    kind.BackgroundResource = "BattlefieldDatabase/ExplorationLocations/yard";
+                    kind.PicturePoolIds.Clear();
+                }
+            }
             return kinds;
         }
 

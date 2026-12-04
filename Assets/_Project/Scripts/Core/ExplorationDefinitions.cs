@@ -235,7 +235,8 @@ public sealed class ExplorationSchemeDefinition
     [NonSerialized] private List<ExplorationStageDefinition> stages;
     [NonSerialized] private int stagesFor = -1;
 
-    public int SlotCount => Math.Max(0, PoolPointsMax) + 8;
+    public int PoolExtraSlots = 8;
+    public int SlotCount => Math.Max(0, PoolPointsMax) + Math.Max(8, PoolExtraSlots);
 
     // Вход и места под строки (столько, сколько может понадобиться партии).
     public List<ExplorationStageDefinition> Stages
@@ -438,6 +439,20 @@ public sealed class ExplorationSituationDefinition
 // правленые записи базы с теми же ID.
 public static class ExplorationCatalog
 {
+    public static string CurrentSchemeId(string id)
+    {
+        switch (id)
+        {
+            case "place.underground.water":
+            case "place.underground.trader":
+                return "place.cave";
+            case "place.combat.woods":
+                return "place.bivouac";
+            default:
+                return id;
+        }
+    }
+
     private static readonly List<ExplorationSchemeDefinition> DefaultSchemes = new List<ExplorationSchemeDefinition>();
     private static readonly List<ExplorationSituationDefinition> DefaultSituations = new List<ExplorationSituationDefinition>();
     private static List<ExplorationSchemeDefinition> schemeOverrides;
@@ -572,7 +587,7 @@ public static class ExplorationCatalog
         LocationData location = state?.FindLocation(worldLocationId);
         if (location == null)
             return null;
-        ExplorationSchemeDefinition kind = FindScheme(location.ExplorationKindId);
+        ExplorationSchemeDefinition kind = FindScheme(CurrentSchemeId(location.ExplorationKindId));
         if (kind != null && !kind.SandboxOnly && InMode(state, kind))
             return kind;
         return ForMapKind(state, location.PlaceKind);

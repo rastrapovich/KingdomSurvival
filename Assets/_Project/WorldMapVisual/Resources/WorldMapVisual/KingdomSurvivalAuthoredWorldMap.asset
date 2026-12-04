@@ -59,7 +59,7 @@ MonoBehaviour:
       RewardArmySupply: 0
       RewardArmyGold: 0
       Visual: ""
-      ExplorationKindId: "place.underground.water"
+      ExplorationKindId: "place.cave"
     - At:
         X: 748.2459
         Y: 576
@@ -85,7 +85,7 @@ MonoBehaviour:
       RewardArmySupply: 0
       RewardArmyGold: 0
       Visual: ""
-      ExplorationKindId: "place.underground.trader"
+      ExplorationKindId: "place.cave"
     - At:
         X: 457.2614
         Y: 648
@@ -163,7 +163,7 @@ MonoBehaviour:
       RewardArmySupply: 0
       RewardArmyGold: 0
       Visual: ""
-      ExplorationKindId: "place.combat.woods"
+      ExplorationKindId: "place.bivouac"
     - At:
         X: 1371.7842
         Y: 1080

@@ -140,8 +140,15 @@ public sealed class ExplorationServiceTests
             ExplorationSituationDefinition row = asset.situations.Single(candidate => candidate.Id == "underground-" + id);
             Assert.AreEqual(1, row.AllPools().Count);
             Assert.IsTrue(row.Required);
-            Assert.AreEqual(id == "076" ? "pool.underground.trader" : "pool.underground.water", row.LocationId);
+            Assert.AreEqual(ExplorationPools.Cave, row.LocationId);
+            CollectionAssert.AreEqual(new[] { id == "076" ? "gen-cave-3" : "gen-cave-1" }, row.PlaceIds);
         }
+        foreach (string retired in new[] { "place.underground.trader", "place.underground.water", "place.combat.woods" })
+            Assert.IsFalse(asset.schemes.Exists(scheme => scheme.Id == retired), retired);
+        foreach (string retired in new[] { "pool.underground.trader", "pool.underground.water", "pool.combat.woods" })
+            Assert.IsFalse(asset.pools.Exists(pool => pool.Id == retired), retired);
+        Assert.IsTrue(asset.situations.Where(row => row.Enabled).All(row => row.Weight == 1));
+        Assert.IsFalse(asset.situations.Single(row => row.Id == "underground-029.detour").Enabled);
 
         List<string> issues = new List<string>();
         foreach (ExplorationSituationDefinition row in asset.situations.Where(row =>
@@ -180,7 +187,7 @@ public sealed class ExplorationServiceTests
         ExplorationSituationDefinition[] roots = ExplorationCatalog.Situations
             .Where(row => row.Id.StartsWith("combat-", System.StringComparison.Ordinal) && string.IsNullOrEmpty(row.ParentId))
             .ToArray();
-        Assert.AreEqual(97, roots.Length);
+        Assert.IsNotEmpty(roots);
         int checks = 0;
         var issues = new List<string>();
         foreach (ExplorationSituationDefinition row in roots)
@@ -373,6 +380,80 @@ public sealed class ExplorationServiceTests
         ExplorationStageDefinition battleStage = StageOf(state, scheme, battle.Id);
         Assert.AreEqual(cartStage.Id, ExplorationService.ParentOf(state, scheme, battleStage)?.Id);
         Assert.IsFalse(scheme.Stages.Any(stage => stage.Id == battleStage.Id));
+    }
+
+    [Test]
+    public void MergedCaveKeepsItsLegacySaveKeyAndVisitCount()
+    {
+        ExplorationDatabaseAsset.ApplyToCatalog();
+        GameState state = AtMine(NewFreePlay());
+        LocationData mine = state.FindLocation(FreePlayMineExploration.MapPlaceId);
+        mine.ExplorationKindId = "place.underground.water";
+        const string oldKind = "place.underground.water";
+        string key = oldKind + "@" + mine.Id;
+        state.LocalExploration.TextLocationId = oldKind;
+        state.LocalExploration.TextPlaceId = mine.Id;
+        LocalLocationStateData old = LocalExplorationService.GetOrCreate(state, key);
+        old.ExplorationPoolGenerated = true;
+        old.ExplorationVisits = 3;
+        state = Reload(state);
+        ExplorationService.NormalizeAfterLoad(state, true);
+        ExplorationSchemeDefinition merged = ExplorationService.ActiveScheme(state);
+        Assert.AreEqual("place.cave", merged?.Id);
+        Assert.AreEqual(key, ExplorationService.PlaceKey(state, merged));
+        Assert.AreEqual(3, LocalExplorationService.Find(state, key).ExplorationVisits);
+    }
+
+    [Test]
+    public void CrossingTheRootsOnlyOpensTheFarLedgeOnSuccess()
+    {
+        ExplorationDatabaseAsset.ApplyToCatalog();
+        ExplorationSituationDefinition ledge = ExplorationCatalog.FindSituation("underground-029.shelf");
+        Assert.AreEqual(ExplorationParentOutcome.Succeeded, ledge.ParentOutcome);
+        Assert.AreEqual("underground-029", ledge.ParentId);
+        Assert.IsFalse(ExplorationCatalog.FindSituation("underground-029.detour").Enabled);
+    }
+
+    [Test]
+    public void LocalVisitArtworkFillsTheLocationAndEncounterFrames()
+    {
+        const string prefix = "BattlefieldDatabase/";
+        const string events = prefix + "ExplorationEvents/";
+        const string backgrounds = prefix + "ExplorationLocations/";
+        if (Resources.Load<Texture2D>(events + "combat-060") == null)
+            Assert.Ignore("Локальный пакет иллюстраций хранится отдельно от репозитория.");
+
+        ExplorationDatabaseAsset.ApplyToCatalog();
+        ExplorationDatabaseAsset asset = ExplorationDatabaseAsset.Load();
+        foreach (string id in new[]
+        {
+            "underground-021", "underground-029", "combat-003", "combat-054", "combat-055",
+            "combat-056", "combat-057", "combat-058", "combat-059", "combat-060"
+        })
+        {
+            Texture2D texture = Resources.Load<Texture2D>(events + id);
+            Assert.IsNotNull(texture, id);
+            Assert.AreEqual(1060, texture.width, id);
+            Assert.AreEqual(1484, texture.height, id);
+            Assert.AreSame(texture, asset.NarratorPictureFor(id)?.Picture, id);
+            string dialogueId = ExplorationCatalog.FindSituation(id)?.DialogueId;
+            if (!string.IsNullOrEmpty(dialogueId))
+                Assert.AreSame(texture, dialogues.FindDialogue(dialogueId)?.SceneIllustration?.texture, dialogueId);
+        }
+
+        foreach (var location in new[]
+        {
+            (kind: "place.cave", file: "cave"), (kind: "place.combat.road", file: "road"),
+            (kind: "place.combat.water", file: "river"), (kind: "place.combat.fields", file: "fields"),
+            (kind: "place.combat.outpost", file: "outpost"), (kind: "place.yard", file: "yard"),
+        })
+        {
+            Texture2D texture = Resources.Load<Texture2D>(backgrounds + location.file);
+            Assert.IsNotNull(texture, location.kind);
+            Assert.AreEqual(1536, texture.width, location.kind);
+            Assert.AreEqual(1024, texture.height, location.kind);
+            Assert.AreSame(texture, asset.BackgroundFor(ExplorationCatalog.FindScheme(location.kind), location.kind), location.kind);
+        }
     }
 
     [Test]

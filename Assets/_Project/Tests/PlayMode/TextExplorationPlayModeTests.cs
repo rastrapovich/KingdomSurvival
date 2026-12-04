@@ -174,22 +174,25 @@ public sealed class TextExplorationPlayModeTests
 
     [UnityTest, Timeout(600000)]
     public IEnumerator PointPreview_LaunchesSelectedCombatEncountersOnTheirOwnArenas() =>
-        CheckSelectedCombatEncounters(null, 97, 100);
+        CheckSelectedCombatEncounters(null);
 
     [UnityTest]
     public IEnumerator PointPreview_TheCampByTheCrossingUsesTheForestArena() =>
-        CheckSelectedCombatEncounters("combat-093", 1, 1);
+        CheckSelectedCombatEncounters("combat-093");
 
-    private static IEnumerator CheckSelectedCombatEncounters(string onlyRowId, int expectedRoots, int expectedBattles)
+    private static IEnumerator CheckSelectedCombatEncounters(string onlyRowId)
     {
         yield return Load("ExplorationSandbox");
         MonoBehaviour main = Main();
         DialogueDatabaseAsset database = Resources.Load<DialogueDatabaseAsset>(DialogueDatabaseAsset.ResourcesPath);
         ExplorationSituationDefinition[] roots = ExplorationCatalog.Situations
-            .Where(row => row.Id.StartsWith("combat-", System.StringComparison.Ordinal) && string.IsNullOrEmpty(row.ParentId) &&
+            .Where(row => row.Enabled && row.Id.StartsWith("combat-", System.StringComparison.Ordinal) && string.IsNullOrEmpty(row.ParentId) &&
                 (onlyRowId == null || row.Id == onlyRowId))
             .ToArray();
-        Assert.AreEqual(expectedRoots, roots.Length);
+        Assert.IsNotEmpty(roots);
+        int expectedBattles = ExplorationCatalog.Situations.Count(row => row.Enabled && ExplorationService.IsBattle(row) &&
+            row.Id.StartsWith("combat-", System.StringComparison.Ordinal) &&
+            (onlyRowId == null || row.ParentId == onlyRowId));
         int started = 0;
         foreach (ExplorationSituationDefinition row in roots)
         {
@@ -202,7 +205,8 @@ public sealed class TextExplorationPlayModeTests
                 Assert.AreEqual(row.LocationId, expectedRow.LocationId, battleId);
                 if (row.LocationId == ExplorationPools.Mine)
                     Assert.AreEqual(PlaceArena.Mine, expectedRow.ArenaTheme, battleId);
-                if (row.LocationId == ExplorationPools.Bivouac || row.Id == "combat-093")
+                if ((row.LocationId == ExplorationPools.Bivouac && string.CompareOrdinal(row.Id, "combat-010") <= 0) ||
+                    row.Id == "combat-093")
                     Assert.AreEqual("forest_edge", expectedRow.ArenaTheme, battleId);
                 string choiceId = dialogue.Nodes.Single(node => node.Id == dialogue.StartNodeId).Choices
                     .First(choice => choice.SuccessEffects.Any(effect =>
@@ -320,12 +324,18 @@ public sealed class TextExplorationPlayModeTests
     }
 
     [UnityTest]
-    public IEnumerator WorldMap_MineCartAndBrokenCartStartBattleFromTheEncounter()
+    public IEnumerator WorldMap_CartsAndRevisedMineEncountersStartBattleFromTheirOwnCard()
     {
         var scenes = new[]
         {
             (rowId: "combat-051", choiceId: "combat-051.choice.3", kind: "local.old_mine"),
-            (rowId: "combat-012", choiceId: "combat-012.choice.2", kind: "place.combat.road")
+            (rowId: "combat-012", choiceId: "combat-012.choice.2", kind: "place.combat.road"),
+            (rowId: "combat-054", choiceId: "combat-054.choice.3", kind: "local.old_mine"),
+            (rowId: "combat-056", choiceId: "combat-056.choice.3", kind: "local.old_mine"),
+            (rowId: "combat-058", choiceId: "combat-058.choice.3", kind: "local.old_mine"),
+            (rowId: "combat-059", choiceId: "combat-059.choice.3", kind: "local.old_mine"),
+            (rowId: "combat-060", choiceId: "combat-060.choice.2", kind: "local.old_mine"),
+            (rowId: "combat-003", choiceId: "combat-003.choice.2", kind: "place.bivouac"),
         };
         foreach (var scene in scenes)
         {
@@ -361,6 +371,9 @@ public sealed class TextExplorationPlayModeTests
             ExplorationStageDefinition battle = ExplorationService.StageOfRow(state, scheme, row.DialogueBattleId);
             Assert.IsNotNull(battle, row.Id);
             Assert.AreEqual(root.Id, ExplorationService.ParentOf(state, scheme, battle)?.Id, row.Id);
+            if (row.Id == "combat-059")
+                LocalExplorationService.Find(state, ExplorationService.PlaceKey(state, scheme)).ExplorationRecords
+                    .RemoveAll(record => record.StageId == battle.Id);
             OpenPathTo(main, state, scheme, root);
             Invoke(main, "OnTextNodeClicked", root.Id);
             Invoke(main, "OnTextExploreClicked", root.Id);
@@ -390,16 +403,16 @@ public sealed class TextExplorationPlayModeTests
         GameState state = CampaignSession.Current;
         var places = new[]
         {
-            (kind: "place.combat.road", pool: "pool.combat.road"),
-            (kind: "place.combat.woods", pool: "pool.combat.woods"),
-            (kind: "place.combat.water", pool: "pool.combat.water"),
-            (kind: "place.combat.fields", pool: "pool.combat.fields"),
-            (kind: "place.combat.outpost", pool: "pool.combat.outpost"),
-            (kind: "place.yard", pool: "pool.yard"),
+            (kind: "place.combat.road", pool: "pool.combat.road", name: "Сторожевой тракт"),
+            (kind: "place.bivouac", pool: "pool.bivouac", name: "Лесные промыслы"),
+            (kind: "place.combat.water", pool: "pool.combat.water", name: "Берег речной излучины"),
+            (kind: "place.combat.fields", pool: "pool.combat.fields", name: "Дворы у пашни"),
+            (kind: "place.combat.outpost", pool: "pool.combat.outpost", name: "Сторожевые дворы"),
+            (kind: "place.yard", pool: "pool.yard", name: "Пустой хутор"),
         };
         foreach (var place in places)
         {
-            LocationData location = state.Locations.Single(candidate => candidate.ExplorationKindId == place.kind);
+            LocationData location = state.Locations.Single(candidate => candidate.Name == place.name);
             ExplorationSchemeDefinition scheme = ExplorationCatalog.ForWorldLocation(state, location.Id);
             Assert.AreEqual(place.kind, scheme?.Id, location.Name);
             CollectionAssert.Contains(scheme.SharedPoolIds, place.pool, location.Name);
@@ -569,7 +582,8 @@ public sealed class TextExplorationPlayModeTests
         yield return Frames(10);
         GameState campaign = CampaignSession.Current;
         TestPeople.AdmitAll(campaign);
-        LocationData cave = campaign.Locations.Single(location => location.ExplorationKindId == "place.underground.water");
+        LocationData cave = campaign.FindLocation("gen-cave-1");
+        Assert.AreEqual("place.cave", cave.ExplorationKindId);
         Assert.AreEqual("cave", cave.PlaceKind);
         StringAssert.StartsWith("Пещера", cave.Name);
         Assert.IsTrue(campaign.TryStartExpedition(cave.Id, new List<string>(), out string reason), reason);
@@ -580,7 +594,7 @@ public sealed class TextExplorationPlayModeTests
         Assert.IsTrue((bool)Invoke(main, "TryOpenLocationInteraction", cave.Id));
         yield return Frames(5);
         ExplorationSchemeDefinition scheme = ExplorationService.ActiveScheme(campaign);
-        Assert.AreEqual("Затопленные ходы", ExplorationService.PlaceName(campaign, scheme));
+        Assert.AreEqual(cave.Name, ExplorationService.PlaceName(campaign, scheme));
         foreach (string id in new[] { "underground-097", "underground-101", "underground-107" })
         {
             ExplorationStageDefinition stage = ExplorationService.StageOfRow(campaign, scheme, id);

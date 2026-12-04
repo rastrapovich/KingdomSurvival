@@ -67,13 +67,14 @@ public static class ExplorationService
     public static bool IsInsidePlace(GameState state) => IsActive(state) || LocalExplorationService.IsActive(state);
 
     public static ExplorationSchemeDefinition ActiveScheme(GameState state) =>
-        IsActive(state) ? ExplorationCatalog.FindScheme(state.LocalExploration.TextLocationId) : null;
+        IsActive(state) ? ExplorationCatalog.FindScheme(ExplorationCatalog.CurrentSchemeId(state.LocalExploration.TextLocationId)) : null;
 
     // Место карты, у которого открыт вид: активная сессия, иначе первое назначенное.
     public static string PlaceIdFor(GameState state, ExplorationSchemeDefinition scheme)
     {
         LocalExplorationStateData data = state?.LocalExploration;
-        if (data != null && scheme != null && data.TextLocationId == scheme.Id && !string.IsNullOrEmpty(data.TextPlaceId))
+        if (data != null && scheme != null && ExplorationCatalog.CurrentSchemeId(data.TextLocationId) == scheme.Id &&
+            !string.IsNullOrEmpty(data.TextPlaceId))
             return data.TextPlaceId;
         if (scheme == null || scheme.SandboxOnly || scheme.WorldLocationIds == null || scheme.WorldLocationIds.Count == 0)
             return SandboxPlaceId;
@@ -94,8 +95,22 @@ public static class ExplorationService
         return ExplorationCatalog.NameFromPool(scheme, (state?.WorldSeed ?? 0) + ":" + PlaceKey(state, scheme) + ":name");
     }
 
-    public static string PlaceKey(GameState state, ExplorationSchemeDefinition scheme) =>
-        scheme == null ? string.Empty : scheme.Id + "@" + PlaceIdFor(state, scheme);
+    public static string PlaceKey(GameState state, ExplorationSchemeDefinition scheme)
+    {
+        if (scheme == null)
+            return string.Empty;
+        string placeId = PlaceIdFor(state, scheme);
+        string oldKind = state?.FindLocation(placeId)?.ExplorationKindId;
+        // У старой партии применённые последствия, местные флаги и раскладка
+        // уже привязаны к прежнему ключу. Общий вид пользуется этой записью.
+        if (!string.IsNullOrEmpty(oldKind) && oldKind != scheme.Id && ExplorationCatalog.CurrentSchemeId(oldKind) == scheme.Id)
+        {
+            string oldKey = oldKind + "@" + placeId;
+            if (LocalExplorationService.Find(state, oldKey) != null)
+                return oldKey;
+        }
+        return scheme.Id + "@" + placeId;
+    }
 
     private static string EntrancePlace(GameState state, ExplorationSchemeDefinition scheme, bool sandbox)
     {
@@ -230,6 +245,7 @@ public static class ExplorationService
         }
         if (string.IsNullOrEmpty(data.TextPlaceId))
             data.TextPlaceId = EntrancePlace(state, scheme, true);
+        data.TextLocationId = scheme.Id;
         EnsurePlace(state, scheme);
         if (!string.IsNullOrEmpty(data.TextBattleStageId) && LocalExplorationService.IsActive(state))
             LocalExplorationService.Exit(state);
@@ -444,7 +460,6 @@ public static class ExplorationService
     // слоты. Добавляем её к исходной точке, сохраняя прежнюю схему и записи.
     private static void RestoreMissingBattleSteps(GameState state, ExplorationSchemeDefinition scheme)
     {
-        string placeId = PlaceIdFor(state, scheme);
         foreach (ExplorationStageDefinition stage in scheme.Stages)
         {
             ExplorationSituationDefinition row = RowAt(state, scheme, stage);
@@ -462,21 +477,28 @@ public static class ExplorationService
                 continue;
             foreach (string rowId in BattleStepIds(row))
             {
-                if (StageOfRow(state, scheme, rowId) != null)
+                if (StageOfRow(state, scheme, rowId) != null ||
+                    EnsureBattleStep(state, scheme, stage, rowId) is not ExplorationStageDefinition battle)
                     continue;
-                ExplorationSituationDefinition battle = ExplorationCatalog.FindSituation(rowId);
-                if (!IsBattleStepOf(battle, row) || !battle.Enabled || !battle.AllowsPlace(placeId) ||
-                    !scheme.SharedPoolIds.Exists(battle.InPool) || !Check(state, battle.Conditions))
-                    continue;
-                ExplorationRecordData record = Record(state, scheme, BattleStepId(stage.Id, rowId));
-                record.PoolPicked = true;
-                record.SituationId = rowId;
-                record.ParentId = stage.Id;
                 if (owner.Completed && (rowId != row.FailureBattleId || owner.CheckFailed) &&
-                    IsStageVisible(state, scheme, scheme.FindStage(record.StageId)))
-                    record.Explored = true;
+                    IsStageVisible(state, scheme, battle))
+                    Record(state, scheme, battle.Id).Explored = true;
             }
         }
+    }
+
+    private static ExplorationStageDefinition EnsureBattleStep(GameState state, ExplorationSchemeDefinition scheme,
+        ExplorationStageDefinition parent, string rowId)
+    {
+        ExplorationSituationDefinition battle = ExplorationCatalog.FindSituation(rowId);
+        if (!IsBattleStepOf(battle, RowAt(state, scheme, parent)) || !battle.Enabled ||
+            !battle.AllowsPlace(PlaceIdFor(state, scheme)) || !scheme.SharedPoolIds.Exists(battle.InPool) || !Check(state, battle.Conditions))
+            return null;
+        ExplorationRecordData record = Record(state, scheme, BattleStepId(parent.Id, rowId));
+        record.PoolPicked = true;
+        record.SituationId = rowId;
+        record.ParentId = parent.Id;
+        return scheme.FindStage(record.StageId);
     }
 
     private static void Shuffle<T>(Random random, List<T> list)
@@ -1104,7 +1126,8 @@ public static class ExplorationService
     {
         if (string.IsNullOrEmpty(rowId))
             return;
-        ExplorationStageDefinition battle = StageOfRow(state, scheme, rowId);
+        ExplorationStageDefinition battle = StageOfRow(state, scheme, rowId) ??
+            EnsureBattleStep(state, scheme, scheme.FindStage(outcome.StageId), rowId);
         if (battle == null || ParentOf(state, scheme, battle)?.Id != outcome.StageId ||
             !IsBattle(RowAt(state, scheme, battle)) || !IsStageVisible(state, scheme, battle) ||
             IsStageCompleted(state, scheme, battle) || !HasLivingEnemies(state, scheme, battle))

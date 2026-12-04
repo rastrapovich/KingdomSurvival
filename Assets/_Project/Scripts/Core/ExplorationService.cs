@@ -860,7 +860,18 @@ public static class ExplorationService
             return null;
         ExplorationOutcome outcome = CompletePending(state);
         if (outcome?.StageCompletedNow == true)
+        {
             PrepareForcedBattle(state, scheme, row.DialogueBattleId, outcome);
+            if (row.AlternateDialogueBattleIds != null)
+            {
+                foreach (string battleId in row.AlternateDialogueBattleIds)
+                {
+                    if (!string.IsNullOrEmpty(outcome.ForcedBattleStageId))
+                        break;
+                    PrepareForcedBattle(state, scheme, battleId, outcome);
+                }
+            }
+        }
         return outcome;
     }
 

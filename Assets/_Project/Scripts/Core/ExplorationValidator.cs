@@ -115,11 +115,10 @@ public static class ExplorationValidator
                 (!situation.HasCheck || !rows.Exists(row => row.Id == situation.FailureBattleId &&
                     row.ParentId == situation.Id && row.Kind == ExplorationActionKind.Battle)))
                 errors.Add(at + "провал должен запускать дочернюю схватку.");
-            if (!string.IsNullOrEmpty(situation.DialogueBattleId) &&
-                (string.IsNullOrEmpty(situation.DialogueId) || situation.Kind == ExplorationActionKind.Battle ||
-                    !rows.Exists(row => row.Id == situation.DialogueBattleId && row.ParentId == situation.Id &&
-                        row.Kind == ExplorationActionKind.Battle)))
-                errors.Add(at + "для запуска боя после сцены укажите диалог и дочернюю схватку.");
+            ValidateDialogueBattle(errors, at, situation, situation.DialogueBattleId, rows);
+            if (situation.AlternateDialogueBattleIds != null)
+                foreach (string battleId in situation.AlternateDialogueBattleIds)
+                    ValidateDialogueBattle(errors, at, situation, battleId, rows);
             if (situation.Kind == ExplorationActionKind.Battle)
             {
                 List<ExplorationEnemyEntry> enemies = situation.Enemies ?? new List<ExplorationEnemyEntry>();
@@ -141,6 +140,15 @@ public static class ExplorationValidator
                 errors.Add(at + "{item} в итоге работает только с последствием «случайная вещь пула».");
         }
         return errors;
+    }
+
+    private static void ValidateDialogueBattle(List<string> errors, string at, ExplorationSituationDefinition situation,
+        string battleId, List<ExplorationSituationDefinition> rows)
+    {
+        if (!string.IsNullOrEmpty(battleId) &&
+            (string.IsNullOrEmpty(situation.DialogueId) || situation.Kind == ExplorationActionKind.Battle ||
+                !rows.Exists(row => row.Id == battleId && row.ParentId == situation.Id && row.Kind == ExplorationActionKind.Battle)))
+            errors.Add(at + "для запуска боя после сцены укажите диалог и дочернюю схватку «" + battleId + "».");
     }
 
     // Последствие точки или варианта: нужные поля заполнены, «от» не больше «до».

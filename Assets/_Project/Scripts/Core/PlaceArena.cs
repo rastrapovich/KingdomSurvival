@@ -30,6 +30,12 @@ public static class PlaceArena
         (RuinCellar, "Погреб руин"),
         (RuinedHillfort, "Руины открытые (городище)"),
         (AnyRuins, "Руины: открытые или погреб"),
+        ("forest_edge", "Лесная опушка"),
+        ("dry_glade", "Сухая поляна"),
+        ("bog_glade", "Болотная поляна"),
+        ("ford", "Берег и брод"),
+        ("ford_bridge", "Берег с мостом"),
+        ("rocky_slope", "Каменистый склон"),
         (Open, "Обычное поле по местности")
     };
 
@@ -42,7 +48,13 @@ public static class PlaceArena
         (Mine, "Шахта"),
         (RuinCellar, "Погреб руин"),
         (RuinedHillfort, "Руины открытые (городище)"),
-        (AnyRuins, "Руины: открытые или погреб")
+        (AnyRuins, "Руины: открытые или погреб"),
+        ("forest_edge", "Лесная опушка"),
+        ("dry_glade", "Сухая поляна"),
+        ("bog_glade", "Болотная поляна"),
+        ("ford", "Берег и брод"),
+        ("ford_bridge", "Берег с мостом"),
+        ("rocky_slope", "Каменистый склон")
     };
 
     public static readonly (string Id, string Label)[] FormChoices =

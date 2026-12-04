@@ -138,3 +138,81 @@ MonoBehaviour:
       RewardArmyGold: 0
       Visual: ""
       ExplorationKindId: "place.bivouac"
+    - At:
+        X: 1787.4764
+        Y: 1080
+      LocationId: ""
+      Name: "Сторожевой тракт"
+      Description: "По колее тянутся вьючные следы. У края дороги стоят навесы, столбы и остатки старых застав."
+      Threat: "неизвестна"
+      Hidden: 0
+      ExplorationHours: 1
+      RewardArmySupply: 0
+      RewardArmyGold: 0
+      Visual: ""
+      ExplorationKindId: "place.combat.road"
+    - At:
+        X: 623.5383
+        Y: 936
+      LocationId: ""
+      Name: "Лесные промыслы"
+      Description: "За первыми стволами расходятся охотничьи тропы. Между вырубками ещё стоят промысловые шалаши."
+      Threat: "неизвестна"
+      Hidden: 0
+      ExplorationHours: 1
+      RewardArmySupply: 0
+      RewardArmyGold: 0
+      Visual: ""
+      ExplorationKindId: "place.combat.woods"
+    - At:
+        X: 1371.7842
+        Y: 1080
+      LocationId: ""
+      Name: "Берег речной излучины"
+      Description: "Русло огибает заливной луг. На твёрдых местах видны сходы к воде, рыбацкие настилы и переправы."
+      Threat: "неизвестна"
+      Hidden: 0
+      ExplorationHours: 1
+      RewardArmySupply: 0
+      RewardArmyGold: 0
+      Visual: ""
+      ExplorationKindId: "place.combat.water"
+    - At:
+        X: 1558.8457
+        Y: 1332
+      LocationId: ""
+      Name: "Дворы у пашни"
+      Description: "За последней изгородью начинаются гумна, выгоны и рабочие дворы. Отсюда видны межевые тропы."
+      Threat: "неизвестна"
+      Hidden: 0
+      ExplorationHours: 1
+      RewardArmySupply: 0
+      RewardArmyGold: 0
+      Visual: ""
+      ExplorationKindId: "place.combat.fields"
+    - At:
+        X: 2140.8148
+        Y: 1116
+      LocationId: ""
+      Name: "Сторожевые дворы"
+      Description: "Вдоль старого рубежа остались вышки, склады и обнесённые частоколом дворы."
+      Threat: "неизвестна"
+      Hidden: 0
+      ExplorationHours: 1
+      RewardArmySupply: 0
+      RewardArmyGold: 0
+      Visual: ""
+      ExplorationKindId: "place.combat.outpost"
+    - At:
+        X: 1122.3689
+        Y: 1224
+      LocationId: ""
+      Name: "Пустой хутор"
+      Description: "Брошенные избы стоят по обе стороны пустой улицы."
+      Threat: "неизвестна"
+      Hidden: 0
+      ExplorationHours: 1
+      RewardArmySupply: 0
+      RewardArmyGold: 0
+      Visual: ""
+      ExplorationKindId: "place.yard"

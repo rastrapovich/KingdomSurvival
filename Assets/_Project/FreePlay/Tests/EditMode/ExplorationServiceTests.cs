@@ -3,6 +3,7 @@ using System.Linq;
 using KingdomSurvival.BattlefieldDatabase;
 using KingdomSurvival.DialogueDatabase;
 using KingdomSurvival.FreePlay;
+using KingdomSurvival.ItemDatabase;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -14,6 +15,7 @@ using UnityEngine;
 public sealed class ExplorationServiceTests
 {
     private DialogueDatabaseAsset dialogues;
+    private ItemCatalogData previousItems;
 
     [SetUp]
     public void SetUp()
@@ -22,6 +24,7 @@ public sealed class ExplorationServiceTests
         ExplorationCatalog.SetOverrides(null, null);
         ExplorationPools.SetOverrides(null);
         LocalLocationCatalog.SetOverrides(null);
+        previousItems = ItemCatalog.Current;
         dialogues = Resources.Load<DialogueDatabaseAsset>(DialogueDatabaseAsset.ResourcesPath);
     }
 
@@ -30,6 +33,7 @@ public sealed class ExplorationServiceTests
     {
         LocalLocationDatabaseAsset.ApplyToCatalog();
         ExplorationDatabaseAsset.ApplyToCatalog();
+        ItemCatalog.Current = previousItems;
     }
 
     private static GameState NewFreePlay(int seed = 20261130)
@@ -159,6 +163,88 @@ public sealed class ExplorationServiceTests
                         Assert.IsTrue(System.Enum.IsDefined(typeof(NarrativeConditionType), condition.Type), row.DialogueId);
         }
         CollectionAssert.IsEmpty(issues);
+    }
+
+    [Test]
+    public void SelectedCombatDialogues_RespectPeacefulChoicesAndBothCheckOutcomes()
+    {
+        ExplorationDatabaseAsset.ApplyToCatalog();
+        ItemCatalog.Current = Resources.Load<ItemDatabaseAsset>(ItemDatabaseAsset.ResourcesPath).ToCatalog();
+        GameState state = AtMine(NewFreePlay());
+        var scheme = new ExplorationSchemeDefinition
+        {
+            Id = "test.combat-choices",
+            SandboxOnly = true
+        };
+        ExplorationCatalog.RegisterDefault(scheme);
+        ExplorationSituationDefinition[] roots = ExplorationCatalog.Situations
+            .Where(row => row.Id.StartsWith("combat-", System.StringComparison.Ordinal) && string.IsNullOrEmpty(row.ParentId))
+            .ToArray();
+        Assert.AreEqual(97, roots.Length);
+        int checks = 0;
+        var issues = new List<string>();
+        foreach (ExplorationSituationDefinition row in roots)
+        {
+            dialogues.CollectValidationIssuesForDialogue(row.DialogueId, issues);
+            scheme.SharedPoolIds = new List<string> { row.LocationId };
+            scheme.ForcedRowIds = new List<string> { row.Id, row.DialogueBattleId };
+            scheme.ForcedRowIds.AddRange(row.AlternateDialogueBattleIds);
+            foreach (string battleId in scheme.ForcedRowIds.Skip(1))
+                Assert.IsTrue(ExplorationCatalog.FindSituation(battleId).InPool(row.LocationId), battleId);
+
+            DialogueDefinitionData dialogue = dialogues.FindDialogue(row.DialogueId);
+            foreach (DialogueChoiceData choice in dialogue.Nodes.Single(node => node.Id == dialogue.StartNodeId).Choices)
+            {
+                if (choice.IsExit)
+                    continue;
+                CheckCombatDialogueOutcome(state, scheme, row, choice.ChoiceId,
+                    choice.IsActiveCheck ? NarrativeCheckForcedOutcome.ForceSuccess : NarrativeCheckForcedOutcome.None, false);
+                if (!choice.IsActiveCheck)
+                    continue;
+                CheckCombatDialogueOutcome(state, scheme, row, choice.ChoiceId, NarrativeCheckForcedOutcome.ForceFailure, true);
+                checks++;
+            }
+        }
+        Assert.AreEqual(7, checks);
+        CollectionAssert.IsEmpty(issues);
+    }
+
+    private void CheckCombatDialogueOutcome(GameState state, ExplorationSchemeDefinition scheme,
+        ExplorationSituationDefinition row, string choiceId, NarrativeCheckForcedOutcome forcedOutcome, bool expectBattle)
+    {
+        state.LocalExploration = new LocalExplorationStateData();
+        state.Narrative = new NarrativeStateData();
+        state.ArmyGold = 30;
+        state.ArmySupply = 30;
+        foreach (string itemId in new[] { "item.new_2", "item.underground.salt" })
+            if (ItemService.FindReachable(state, itemId) == null)
+                ItemService.GrantOnce(state, choiceId + forcedOutcome + itemId, itemId, state.SelectedCommanderId);
+
+        Assert.IsTrue(ExplorationService.Enter(state, scheme, out string reason, true), reason);
+        ExplorationStageDefinition root = StageOf(state, scheme, row.Id);
+        Assert.IsTrue(ExplorationService.Explore(state, root.Id, out _, out reason), reason);
+        Assert.IsTrue(ExplorationService.Attempt(state, root.Id, out ExplorationActionPlan plan, out reason), reason);
+        var session = new NarrativeDialogueRuntimeSession();
+        Assert.IsTrue(session.Start(dialogues, plan.DialogueId, ExplorationService.Context(state).Hero, state.Narrative,
+            out NarrativeDialogueView view, out reason, worldSeedValue: state.WorldSeed, gameState: state), reason);
+        Assert.IsTrue(view.AvailableChoices.Any(choice => choice.ChoiceId == choiceId), choiceId);
+        NarrativeDialogueSelectionResult result = forcedOutcome == NarrativeCheckForcedOutcome.None
+            ? session.SelectChoice(choiceId)
+            : session.SelectChoicePreview(choiceId, forcedOutcome);
+        Assert.IsTrue(result.DialogueEnded || result.View != null, choiceId);
+        if (!result.DialogueEnded)
+            Assert.IsTrue(session.SelectChoice(result.View.AvailableChoices.Single().ChoiceId).DialogueEnded, choiceId);
+
+        ExplorationOutcome outcome = ExplorationService.OnDialogueCompleted(state, row.DialogueId);
+        Assert.IsNotNull(outcome, choiceId);
+        if (!expectBattle)
+        {
+            Assert.IsEmpty(outcome.ForcedBattleStageId, choiceId);
+            return;
+        }
+        Assert.AreEqual(StageOf(state, scheme, row.DialogueBattleId).Id, outcome.ForcedBattleStageId, choiceId);
+        Assert.IsTrue(ExplorationService.BeginBattle(state, outcome.ForcedBattleStageId, out _, out reason), reason);
+        Assert.AreEqual(row.DialogueBattleId, ExplorationService.BuildBattleRequest(state).SourceId, choiceId);
     }
 
     [Test]

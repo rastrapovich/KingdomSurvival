@@ -355,8 +355,8 @@ namespace KingdomSurvival.BattleSandbox
             return true;
         }
 
-        // ПР-10: враги из запроса (шаблоны UnitDatabase × количество); без
-        // списка — стандартная засада. Не больше SandboxRoster.MaxEnemies существ.
+        // Противники из запроса — бойцы и существа базы. Старые запросы без
+        // известного состава используют прежнюю стандартную засаду.
         private List<SandboxUnitDefinition> BuildCampaignEnemies()
         {
             List<SandboxUnitDefinition> enemies = new List<SandboxUnitDefinition>();
@@ -367,10 +367,13 @@ namespace KingdomSurvival.BattleSandbox
             {
                 foreach (CampaignBattleEnemy enemy in campaignBattle.Enemies)
                 {
-                    if (enemy == null || string.IsNullOrWhiteSpace(enemy.UnitTypeId) ||
-                        !unitContent.CreaturesById.TryGetValue(enemy.UnitTypeId, out SandboxUnitDefinition definition))
+                    string typeId = enemy?.UnitTypeId;
+                    SandboxUnitDefinition definition = null;
+                    if (!string.IsNullOrWhiteSpace(typeId) && !unitContent.CreaturesById.TryGetValue(typeId, out definition))
+                        definition = unitContent.PlayerRoster.FirstOrDefault(fighter => fighter.Id == typeId);
+                    if (definition == null)
                     {
-                        Debug.LogWarning("Бой кампании: нет существа '" + (enemy != null ? enemy.UnitTypeId : "?") + "'.");
+                        Debug.LogWarning("Бой кампании: в базе нет противника '" + (typeId ?? "?") + "'.");
                         continue;
                     }
                     int level = Mathf.Clamp(enemy.Level, 1, ProgressionProfile.LevelCount);

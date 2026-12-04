@@ -337,6 +337,7 @@ public sealed class ExplorationSituationDefinition
     public string DialogueId = string.Empty;
     // После сцены запускается дочерняя схватка, если выполнены условия её появления.
     public string DialogueBattleId = string.Empty;
+    public List<string> AlternateDialogueBattleIds = new List<string>();
     // -1 — цена вида.
     public int Minutes = -1;
     public ExplorationEffectKind Effect = ExplorationEffectKind.ProgressOnly;

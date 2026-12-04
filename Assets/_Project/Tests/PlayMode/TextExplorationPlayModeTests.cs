@@ -4,6 +4,7 @@ using System.Linq;
 using System.Reflection;
 using KingdomSurvival.BattleSandbox;
 using KingdomSurvival.BattlefieldDatabase;
+using KingdomSurvival.DialogueDatabase;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -115,14 +116,23 @@ public sealed class TextExplorationPlayModeTests
 
     // Бой со схемы: дождаться хоста, затем отойти или победить.
     private static IEnumerator FinishBattle(MonoBehaviour main, bool victory, string expectedUndergroundEnemy = null,
-        SandboxArenaTheme? expectedTheme = null, SandboxArenaForm? expectedForm = null)
+        SandboxArenaTheme? expectedTheme = null, SandboxArenaForm? expectedForm = null,
+        ExplorationSituationDefinition expectedRow = null)
     {
         yield return Until(() => Field(main, "textBattle") != null, 20f);
         object controller = Field(main, "textBattle");
         Assert.IsNotNull(controller, "Бой схватки начался на генерируемой арене.");
         SandboxBattle battle = null;
         yield return Until(() => (battle = (SandboxBattle)Field(controller, "battle")) != null && battle.Phase == SandboxBattlePhase.InProgress, 20f);
-        Assert.IsNotNull(battle);
+        Assert.IsNotNull(battle, expectedRow?.Id);
+        Assert.AreEqual(SandboxBattlePhase.InProgress, battle.Phase, expectedRow?.Id);
+        if (expectedRow != null)
+        {
+            Assert.AreEqual(SandboxArenaThemes.IsUnderground(expectedTheme.Value), battle.IsUndergroundDark, expectedRow.Id);
+            CollectionAssert.AreEquivalent(
+                expectedRow.Enemies.SelectMany(enemy => Enumerable.Repeat(enemy.UnitTypeId, enemy.CountMin)),
+                battle.Units.Where(unit => unit.Team == SandboxTeam.Enemy).Select(unit => unit.TypeId), expectedRow.Id);
+        }
         if (expectedUndergroundEnemy != null)
         {
             Assert.IsTrue(battle.IsUndergroundDark, CampaignSession.PendingBattle?.SourceId);
@@ -161,6 +171,120 @@ public sealed class TextExplorationPlayModeTests
     }
 
     private static string StageTitle(VisualElement root) => root.Q<Label>("text-exploration-stage-title")?.text;
+
+    [UnityTest, Timeout(600000)]
+    public IEnumerator PointPreview_LaunchesSelectedCombatEncountersOnTheirOwnArenas() =>
+        CheckSelectedCombatEncounters(null, 97, 100);
+
+    [UnityTest]
+    public IEnumerator PointPreview_TheCampByTheCrossingUsesTheForestArena() =>
+        CheckSelectedCombatEncounters("combat-093", 1, 1);
+
+    private static IEnumerator CheckSelectedCombatEncounters(string onlyRowId, int expectedRoots, int expectedBattles)
+    {
+        yield return Load("ExplorationSandbox");
+        MonoBehaviour main = Main();
+        DialogueDatabaseAsset database = Resources.Load<DialogueDatabaseAsset>(DialogueDatabaseAsset.ResourcesPath);
+        ExplorationSituationDefinition[] roots = ExplorationCatalog.Situations
+            .Where(row => row.Id.StartsWith("combat-", System.StringComparison.Ordinal) && string.IsNullOrEmpty(row.ParentId) &&
+                (onlyRowId == null || row.Id == onlyRowId))
+            .ToArray();
+        Assert.AreEqual(expectedRoots, roots.Length);
+        int started = 0;
+        foreach (ExplorationSituationDefinition row in roots)
+        {
+            IEnumerable<string> ids = new[] { row.DialogueBattleId }.Concat(row.AlternateDialogueBattleIds);
+            DialogueDefinitionData dialogue = database.FindDialogue(row.DialogueId);
+            foreach (string battleId in ids)
+            {
+                ExplorationSituationDefinition expectedRow = ExplorationCatalog.FindSituation(battleId);
+                Assert.IsNotNull(expectedRow, battleId);
+                Assert.AreEqual(row.LocationId, expectedRow.LocationId, battleId);
+                if (row.LocationId == ExplorationPools.Mine)
+                    Assert.AreEqual(PlaceArena.Mine, expectedRow.ArenaTheme, battleId);
+                if (row.LocationId == ExplorationPools.Bivouac || row.Id == "combat-093")
+                    Assert.AreEqual("forest_edge", expectedRow.ArenaTheme, battleId);
+                string choiceId = dialogue.Nodes.Single(node => node.Id == dialogue.StartNodeId).Choices
+                    .First(choice => choice.SuccessEffects.Any(effect =>
+                        effect.Type == NarrativeEffectType.SetExplorationFlag && effect.StringParam == battleId)).ChoiceId;
+
+                Invoke(main, "StartExplorationPointTest", row.Id);
+                yield return null;
+                GameState state = CampaignSession.Current;
+                ExplorationSchemeDefinition scheme = ExplorationService.ActiveScheme(state);
+                Assert.AreEqual("test.single_point", scheme?.Id, row.Id);
+                ExplorationStageDefinition root = ExplorationService.StageOfRow(state, scheme, row.Id);
+                ExplorationStageDefinition battleStage = ExplorationService.StageOfRow(state, scheme, battleId);
+                Assert.IsNotNull(root, row.Id);
+                Assert.IsNotNull(battleStage, battleId);
+                Assert.IsFalse(ExplorationService.IsStageVisible(state, scheme, battleStage), battleId);
+                Invoke(main, "OnTextExploreClicked", root.Id);
+                yield return null;
+                Invoke(main, "OnTextAttemptClicked", root.Id);
+                Assert.IsTrue(DialogueActive(main), row.Id);
+                yield return Choose(main, choiceId);
+                Assert.IsFalse(DialogueActive(main), choiceId);
+                yield return FinishSelectedCombatBattle(main, expectedRow);
+                Assert.IsTrue(ExplorationService.IsStageCompleted(state, scheme, battleStage), battleId);
+                started++;
+
+                if (battleId == "combat-092.battle.alt")
+                {
+                    ExplorationSituationDefinition remaining = ExplorationCatalog.FindSituation("combat-092.remaining");
+                    ExplorationStageDefinition next = ExplorationService.StageOfRow(state, scheme, remaining.Id);
+                    Assert.IsTrue(ExplorationService.IsStageVisible(state, scheme, next), remaining.Id);
+                    Invoke(main, "OnTextNodeClicked", next.Id);
+                    Invoke(main, "OnTextExploreClicked", next.Id);
+                    yield return null;
+                    Invoke(main, "OnTextBattleClicked", next.Id);
+                    yield return FinishSelectedCombatBattle(main, remaining);
+                    Assert.IsTrue(ExplorationService.IsStageCompleted(state, scheme, next), remaining.Id);
+                    started++;
+                }
+            }
+        }
+        Assert.AreEqual(expectedBattles, started);
+    }
+
+    private static IEnumerator FinishSelectedCombatBattle(MonoBehaviour main, ExplorationSituationDefinition row)
+    {
+        Assert.IsTrue(SandboxArenaThemes.TryParse(row.ArenaTheme, out SandboxArenaTheme theme), row.Id);
+        SandboxArenaForm? form = null;
+        if (!string.IsNullOrEmpty(row.ArenaForm))
+        {
+            Assert.IsTrue(SandboxArenaForms.TryParse(row.ArenaForm, out SandboxArenaForm parsed), row.Id);
+            form = parsed;
+        }
+        yield return FinishBattle(main, true, expectedTheme: theme, expectedForm: form, expectedRow: row);
+    }
+
+    [UnityTest]
+    public IEnumerator WorldMap_TheNewCombatPlacesAreReachableAndOpenTheirPools()
+    {
+        yield return Load("Prototype_Main");
+        MonoBehaviour main = Main();
+        Invoke(main, "StartNewGameFromMenu");
+        yield return Frames(10);
+        GameState state = CampaignSession.Current;
+        var places = new[]
+        {
+            (kind: "place.combat.road", pool: "pool.combat.road"),
+            (kind: "place.combat.woods", pool: "pool.combat.woods"),
+            (kind: "place.combat.water", pool: "pool.combat.water"),
+            (kind: "place.combat.fields", pool: "pool.combat.fields"),
+            (kind: "place.combat.outpost", pool: "pool.combat.outpost"),
+            (kind: "place.yard", pool: "pool.yard"),
+        };
+        foreach (var place in places)
+        {
+            LocationData location = state.Locations.Single(candidate => candidate.ExplorationKindId == place.kind);
+            ExplorationSchemeDefinition scheme = ExplorationCatalog.ForWorldLocation(state, location.Id);
+            Assert.AreEqual(place.kind, scheme?.Id, location.Name);
+            CollectionAssert.Contains(scheme.SharedPoolIds, place.pool, location.Name);
+            Assert.That(WorldMapNavigation.FindHeroPath(WorldMapNavigation.CapitalXPercent, WorldMapNavigation.CapitalYPercent,
+                location.MapXPercent, location.MapYPercent).Count, Is.GreaterThanOrEqualTo(2), location.Name);
+        }
+    }
 
     [UnityTest]
     public IEnumerator PointPreview_LaunchesAllAuthoredUndergroundBattlesWithTheirEnemies()
@@ -270,7 +394,12 @@ public sealed class TextExplorationPlayModeTests
             ExplorationStageDefinition root = ExplorationService.StageOfRow(state, scheme, rowId);
             ExplorationSituationDefinition row = ExplorationService.RowAt(state, scheme, root);
             if (ExplorationService.UsesCheck(row))
+            {
+                CommanderData hero = state.GetSelectedCommander();
+                hero.HeroProfile.SetQuality(row.CheckQuality, HeroProfileData.MaxQualityValue);
+                CharacterProgressionService.SetCompetencyRank(state, hero.Id, row.CheckCompetencyId, CharacterProgression.MaxCompetencyRank);
                 SetWorldSeedForCheck(state, scheme, row, root, true);
+            }
             Invoke(main, "OnTextExploreClicked", root.Id);
             yield return Frames(2);
             Invoke(main, "OnTextAttemptClicked", root.Id);

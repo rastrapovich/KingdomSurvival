@@ -21479,7 +21479,7 @@ MonoBehaviour:
       text: "Верёвка заедает под кормой. Пока вы перехватываете её, из-под досок к отряду поворачивается весь речной узел."
       choices:
       - choiceId: "combat-033.choice.2.fight"
-        text: "Принять бой"
+        text: "Продолжить"
         kind: 0
         nextNodeId: ""
         endsDialogue: 1
@@ -21712,7 +21712,7 @@ MonoBehaviour:
       text: "Узел срывается с колышка. Сеть дёргает назад, и с ближних мостков к вам лезут ползун и две шешки."
       choices:
       - choiceId: "combat-036.choice.2.fight"
-        text: "Принять бой"
+        text: "Продолжить"
         kind: 0
         nextNodeId: ""
         endsDialogue: 1
@@ -22595,7 +22595,7 @@ MonoBehaviour:
       text: "Клещи стукают о каменный пол. Вепрь поворачивает голову, две фигуры из золы выходят из-под навеса."
       choices:
       - choiceId: "combat-049.choice.2.fight"
-        text: "Принять бой"
+        text: "Продолжить"
         kind: 0
         nextNodeId: ""
         endsDialogue: 1
@@ -24379,7 +24379,7 @@ MonoBehaviour:
       text: "Сырой корень обламывается под ногой помощника. Охотник успевает ухватиться за ремень, но многоноги уже перебираются к вашим ногам."
       choices:
       - choiceId: "combat-075.choice.2.fight"
-        text: "Принять бой"
+        text: "Продолжить"
         kind: 0
         nextNodeId: ""
         endsDialogue: 1
@@ -24749,7 +24749,7 @@ MonoBehaviour:
       text: "Мостки продавливают кости. Многоног лезет снизу, а Костяной садовник разворачивается на насыпи между вами и проходом."
       choices:
       - choiceId: "combat-080.choice.2.fight"
-        text: "Принять бой"
+        text: "Продолжить"
         kind: 0
         nextNodeId: ""
         endsDialogue: 1
@@ -26035,7 +26035,7 @@ MonoBehaviour:
       text: "Борт ударяет в перевёрнутый настил. Лодочник отскакивает на берег, следом из воды поднимаются обе твари."
       choices:
       - choiceId: "combat-097.choice.2.fight"
-        text: "Принять бой"
+        text: "Продолжить"
         kind: 0
         nextNodeId: ""
         endsDialogue: 1
@@ -26210,7 +26210,7 @@ MonoBehaviour:
       text: "Шум доходит до уступа раньше, чем носильщик успевает подняться. Матка выходит на сухую площадку, Нитник следует за ней."
       choices:
       - choiceId: "combat-100.choice.2.fight"
-        text: "Принять бой"
+        text: "Продолжить"
         kind: 0
         nextNodeId: ""
         endsDialogue: 1

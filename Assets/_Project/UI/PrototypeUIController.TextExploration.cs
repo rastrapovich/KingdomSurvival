@@ -875,6 +875,7 @@ public partial class PrototypeUIController
         ExplorationStageDefinition stage = textScheme.FindStage(gameState.LocalExploration.TextSelectedStageId) ?? textScheme.EntryStage;
         ExplorationSituationDefinition row = ExplorationService.RowAt(gameState, textScheme, stage);
         ExplorationStageStatus status = ExplorationService.StageStatus(gameState, textScheme, stage);
+        ExplorationStageDefinition followUpBattle = ExplorationService.ReadyBattleAfterAction(gameState, textScheme, stage);
         bool unknown = status == ExplorationStageStatus.Unknown;
         ApplyExplorationNarrator(stage, row, unknown);
 
@@ -927,8 +928,10 @@ public partial class PrototypeUIController
                 AddPanelText(content, "text-exploration-check", record?.CheckText, "narrative-dialogue-history-check-result");
                 AddPanelText(content, "text-exploration-result", ExplorationService.StageResultText(gameState, textScheme, stage), "text-exploration-result");
             }
-            if (ExplorationService.IsBattleAvailable(gameState, textScheme, stage))
-                AddPanelText(content, "text-exploration-risk", row.ConfirmText, "text-exploration-risk");
+            string warning = followUpBattle != null
+                ? ExplorationService.RowAt(gameState, textScheme, followUpBattle).ConfirmText
+                : ExplorationService.IsBattleAvailable(gameState, textScheme, stage) ? row.ConfirmText : null;
+            AddPanelText(content, "text-exploration-risk", warning, "text-exploration-risk");
         }
         if (ExplorationService.IsEntry(textScheme, stage) && ExplorationService.IsFullyExplored(gameState, textScheme))
             AddPanelText(content, "text-exploration-result", "Место исследовано полностью.", "text-exploration-result");
@@ -939,7 +942,7 @@ public partial class PrototypeUIController
         entry.Add(content);
         narrativeHistoryContainer.Add(entry);
 
-        RenderTextActions(stage, row, status);
+        RenderTextActions(stage, row, status, followUpBattle);
         ApplyNarrativeLayoutPresentation();
         narrativeDialogueOverlay.style.display = DisplayStyle.Flex;
         narrativeDialogueOverlay.BringToFront();
@@ -988,7 +991,8 @@ public partial class PrototypeUIController
     }
 
     // Только то, что можно сделать сейчас; сделанное в кнопки не попадает.
-    private void RenderTextActions(ExplorationStageDefinition stage, ExplorationSituationDefinition row, ExplorationStageStatus status)
+    private void RenderTextActions(ExplorationStageDefinition stage, ExplorationSituationDefinition row, ExplorationStageStatus status,
+        ExplorationStageDefinition followUpBattle)
     {
         narrativeChoicesContainer.Clear();
         bool pending = ExplorationService.HasPending(gameState);
@@ -996,6 +1000,10 @@ public partial class PrototypeUIController
         int minutes = ExplorationService.DisplayedMinutes(gameState, textScheme, stage);
         if (status == ExplorationStageStatus.Unknown)
             AddTextChoice("exploration-explore", "Исследовать", CostText(minutes), () => OnTextExploreClicked(stageId))?.SetEnabled(!pending);
+        else if (followUpBattle != null)
+            AddTextChoice("exploration-battle", "К бою",
+                CostText(ExplorationService.DisplayedMinutes(gameState, textScheme, followUpBattle)),
+                () => OnTextBattleClicked(followUpBattle.Id), "exploration-choice--danger")?.SetEnabled(!pending);
         else if (ExplorationService.IsBattleAvailable(gameState, textScheme, stage))
             AddTextChoice("exploration-battle", ExplorationService.ActionLabel(row), CostText(minutes), () => OnTextBattleClicked(stageId),
                 "exploration-choice--danger")?.SetEnabled(!pending);
@@ -1202,10 +1210,10 @@ public partial class PrototypeUIController
             AddReport(report);
         textNotice = outcome.Reports.Count > 0 ? string.Join(" ", outcome.Reports) : null;
         AdvanceTextMinutes(outcome.Minutes);
+        if (!string.IsNullOrEmpty(outcome.ReadyBattleStageId))
+            ExplorationService.Select(gameState, outcome.StageId);
         RefreshInterface();
         RefreshTextExploration();
-        if (!string.IsNullOrEmpty(outcome.ForcedBattleStageId))
-            StartTextBattle(outcome.ForcedBattleStageId);
         Autosave();
     }
 
@@ -1219,7 +1227,7 @@ public partial class PrototypeUIController
         RefreshContinuousClockOnly();
     }
 
-    // Из OnStoryDialogueCompleted: итог сцены осмотра или начало схватки.
+    // Из OnStoryDialogueCompleted: итог осмотра или финал вступления к уже выбранной схватке.
     private void OnTextExplorationDialogueCompleted(string dialogueId)
     {
         ExplorationOutcome outcome = ExplorationService.OnDialogueCompleted(gameState, dialogueId);
@@ -1272,11 +1280,6 @@ public partial class PrototypeUIController
     {
         if (TextCommandsBlocked)
             return;
-        StartTextBattle(stageId);
-    }
-
-    private void StartTextBattle(string stageId)
-    {
         textNotice = null;
         if (!ExplorationService.BeginBattle(gameState, stageId, out int minutes, out string reason))
         {

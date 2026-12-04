@@ -239,11 +239,16 @@ public sealed class ExplorationServiceTests
         Assert.IsNotNull(outcome, choiceId);
         if (!expectBattle)
         {
-            Assert.IsEmpty(outcome.ForcedBattleStageId, choiceId);
+            Assert.IsEmpty(outcome.ReadyBattleStageId, choiceId);
+            Assert.IsNull(ExplorationService.ReadyBattleAfterAction(state, scheme, root), choiceId);
             return;
         }
-        Assert.AreEqual(StageOf(state, scheme, row.DialogueBattleId).Id, outcome.ForcedBattleStageId, choiceId);
-        Assert.IsTrue(ExplorationService.BeginBattle(state, outcome.ForcedBattleStageId, out _, out reason), reason);
+        Assert.AreEqual(StageOf(state, scheme, row.DialogueBattleId).Id, outcome.ReadyBattleStageId, choiceId);
+        Assert.AreEqual(outcome.ReadyBattleStageId, ExplorationService.ReadyBattleAfterAction(state, scheme, root)?.Id, choiceId);
+        Assert.IsNotEmpty(outcome.ResultText, choiceId);
+        Assert.AreNotEqual(row.ResultText, outcome.ResultText, choiceId);
+        Assert.IsNull(ExplorationService.BuildBattleRequest(state), choiceId);
+        Assert.IsTrue(ExplorationService.BeginBattle(state, outcome.ReadyBattleStageId, out _, out reason), reason);
         Assert.AreEqual(row.DialogueBattleId, ExplorationService.BuildBattleRequest(state).SourceId, choiceId);
     }
 
@@ -312,15 +317,21 @@ public sealed class ExplorationServiceTests
         Assert.IsTrue(outcome.CheckFailed);
         Assert.IsFalse(ExplorationService.IsStageVisible(state, scheme, StageOf(state, scheme, "underground-051.safe")));
         Assert.IsFalse(ExplorationService.IsStageVisible(state, scheme, deeper));
-        Assert.AreEqual(StageOf(state, scheme, "underground-051.battle").Id, outcome.ForcedBattleStageId);
-        Assert.IsTrue(ExplorationService.BeginBattle(state, outcome.ForcedBattleStageId, out _, out reason), reason);
+        Assert.AreEqual(StageOf(state, scheme, "underground-051.battle").Id, outcome.ReadyBattleStageId);
+        state = Reload(state);
+        ExplorationStageDefinition ready = ExplorationService.ReadyBattleAfterAction(state, scheme, nest);
+        Assert.AreEqual(outcome.ReadyBattleStageId, ready?.Id);
+        Assert.AreEqual(outcome.ResultText, ExplorationService.StageResultText(state, scheme, nest));
+        Assert.IsNull(ExplorationService.BuildBattleRequest(state));
+        Assert.IsTrue(ExplorationService.BeginBattle(state, ready.Id, out _, out reason), reason);
         CampaignBattleRequest battle = ExplorationService.BuildBattleRequest(state);
         Assert.AreEqual("forest_beast", battle.Enemies.Single().UnitTypeId);
         ExplorationService.ApplyBattleOutcome(state, new CampaignBattleResult { Outcome = CampaignBattleOutcome.Retreat });
         Assert.IsFalse(ExplorationService.IsStageVisible(state, scheme, deeper));
-        Assert.IsTrue(ExplorationService.BeginBattle(state, outcome.ForcedBattleStageId, out _, out reason), reason);
+        Assert.IsTrue(ExplorationService.BeginBattle(state, ready.Id, out _, out reason), reason);
         ExplorationService.ApplyBattleOutcome(state, new CampaignBattleResult { Outcome = CampaignBattleOutcome.Victory });
         Assert.IsTrue(ExplorationService.IsStageVisible(state, scheme, deeper));
+        Assert.IsNull(ExplorationService.ReadyBattleAfterAction(state, scheme, nest));
     }
 
     [Test]

@@ -28,7 +28,7 @@ public sealed class ExplorationOutcome
     // Проверка героя: строка для окна и её исход.
     public string CheckText = string.Empty;
     public bool CheckFailed;
-    public string ForcedBattleStageId = string.Empty;
+    public string ReadyBattleStageId = string.Empty;
     public List<string> Reports = new List<string>();
 }
 
@@ -543,6 +543,40 @@ public static class ExplorationService
                HasLivingEnemies(state, scheme, stage);
     }
 
+    // Итог действия уже открыл схватку. Кнопку можно восстановить по записи
+    // места, в том числе после возврата к точке или загрузки партии.
+    public static ExplorationStageDefinition ReadyBattleAfterAction(GameState state, ExplorationSchemeDefinition scheme,
+        ExplorationStageDefinition stage)
+    {
+        ExplorationSituationDefinition row = RowAt(state, scheme, stage);
+        ExplorationRecordData record = FindRecord(state, scheme, stage?.Id);
+        if (row == null || record?.Completed != true)
+            return null;
+
+        if (record.CheckFailed)
+            return Ready(row.FailureBattleId);
+        if (string.IsNullOrEmpty(row.DialogueId))
+            return null;
+
+        ExplorationStageDefinition battle = Ready(row.DialogueBattleId);
+        if (battle != null || row.AlternateDialogueBattleIds == null)
+            return battle;
+        foreach (string battleId in row.AlternateDialogueBattleIds)
+        {
+            battle = Ready(battleId);
+            if (battle != null)
+                return battle;
+        }
+        return null;
+
+        ExplorationStageDefinition Ready(string rowId)
+        {
+            ExplorationStageDefinition candidate = StageOfRow(state, scheme, rowId);
+            return candidate != null && ParentOf(state, scheme, candidate)?.Id == stage.Id &&
+                IsBattleAvailable(state, scheme, candidate) ? candidate : null;
+        }
+    }
+
     public static ExplorationStageStatus StageStatus(GameState state, ExplorationSchemeDefinition scheme, ExplorationStageDefinition stage)
     {
         if (!IsStageVisible(state, scheme, stage))
@@ -861,14 +895,14 @@ public static class ExplorationService
         ExplorationOutcome outcome = CompletePending(state);
         if (outcome?.StageCompletedNow == true)
         {
-            PrepareForcedBattle(state, scheme, row.DialogueBattleId, outcome);
+            PrepareFollowUpBattle(state, scheme, row.DialogueBattleId, outcome);
             if (row.AlternateDialogueBattleIds != null)
             {
                 foreach (string battleId in row.AlternateDialogueBattleIds)
                 {
-                    if (!string.IsNullOrEmpty(outcome.ForcedBattleStageId))
+                    if (!string.IsNullOrEmpty(outcome.ReadyBattleStageId))
                         break;
-                    PrepareForcedBattle(state, scheme, battleId, outcome);
+                    PrepareFollowUpBattle(state, scheme, battleId, outcome);
                 }
             }
         }
@@ -953,11 +987,11 @@ public static class ExplorationService
         record.CheckFailed = outcome.CheckFailed;
         outcome.StageCompletedNow = !wasCompleted;
         if (outcome.CheckFailed)
-            PrepareForcedBattle(state, scheme, row.FailureBattleId, outcome);
+            PrepareFollowUpBattle(state, scheme, row.FailureBattleId, outcome);
         return outcome;
     }
 
-    private static void PrepareForcedBattle(GameState state, ExplorationSchemeDefinition scheme, string rowId, ExplorationOutcome outcome)
+    private static void PrepareFollowUpBattle(GameState state, ExplorationSchemeDefinition scheme, string rowId, ExplorationOutcome outcome)
     {
         if (string.IsNullOrEmpty(rowId))
             return;
@@ -968,7 +1002,7 @@ public static class ExplorationService
             return;
 
         Record(state, scheme, battle.Id).Explored = true;
-        outcome.ForcedBattleStageId = battle.Id;
+        outcome.ReadyBattleStageId = battle.Id;
     }
 
     public static bool UsesCheck(ExplorationSituationDefinition row) =>

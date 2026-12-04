@@ -5590,7 +5590,7 @@ MonoBehaviour:
         Conditions:
         - Type: 17
           StringParam: "combat-005.choice.3"
-      Text: "Начинается бой."
+      Text: "Стрелок с натянутой тетивой спрыгивает с гряды. Двое у костра перестают торговаться и расходятся по сторонам."
       Weight: 1
     DialogueId: "combat_005"
     DialogueBattleId: "combat-005.battle"
@@ -5675,7 +5675,7 @@ MonoBehaviour:
         Conditions:
         - Type: 17
           StringParam: "combat-006.choice.2"
-      Text: "Начинается бой, часть горшков побьётся."
+      Text: "У колеса с грохотом раскалывается горшок. Из-под остальных выскакивают три шешки и разом бросаются к отряду."
       Weight: 1
     DialogueId: "combat_006"
     DialogueBattleId: "combat-006.battle"
@@ -5892,7 +5892,7 @@ MonoBehaviour:
         Conditions:
         - Type: 17
           StringParam: "combat-010.choice.3"
-      Text: "Начинается бой."
+      Text: "Клетка с приманкой дребезжит. За растяжкой со шкурой проступает рысь. Она припадает к земле и поворачивается к отряду."
       Weight: 1
     DialogueId: "combat_010"
     DialogueBattleId: "combat-010.battle"
@@ -6187,7 +6187,7 @@ MonoBehaviour:
         Conditions:
         - Type: 17
           StringParam: "combat-014.choice.1"
-      Text: "Схватка со стаей на пастбище."
+      Text: "Овца рвётся из низины. Ближайший волк бросает добычу, и вся стая поворачивает вслед за ним к отряду."
       Weight: 1
     - When:
         Combinator: 0
@@ -6272,7 +6272,7 @@ MonoBehaviour:
         Conditions:
         - Type: 17
           StringParam: "combat-015.choice.3"
-      Text: "Бой на открытом подъёме."
+      Text: "На шум отвечают сверху. Противники выходят на открытый подъём и перекрывают отряду дорогу."
       Weight: 1
     DialogueId: "combat_015"
     DialogueBattleId: "combat-015.battle"
@@ -6755,7 +6755,7 @@ MonoBehaviour:
         Conditions:
         - Type: 17
           StringParam: "combat-021.choice.3"
-      Text: "Бой у пня."
+      Text: "Едва сумка соскальзывает с пня, бурогрив поднимает морду. Запах солонины тянется за вами, и зверь бросается следом."
       Weight: 1
     DialogueId: "combat_021"
     DialogueBattleId: "combat-021.battle"
@@ -6968,7 +6968,7 @@ MonoBehaviour:
         Conditions:
         - Type: 17
           StringParam: "combat-024.choice.3"
-      Text: "Прямой бой с сильным зверем."
+      Text: "Зверь отрывается от земли, втягивает воздух и разворачивается поперёк сосновой тропы."
       Weight: 1
     DialogueId: "combat_024"
     DialogueBattleId: "combat-024.battle"
@@ -7331,7 +7331,7 @@ MonoBehaviour:
         Conditions:
         - Type: 17
           StringParam: "combat-029.choice.3"
-      Text: "Бой на склоне."
+      Text: "Под корзиной хрустит ореховая скорлупа. Кабаны перестают рыть склон и бросаются к отряду наперерез."
       Weight: 1
     DialogueId: "combat_029"
     DialogueBattleId: "combat-029.battle"
@@ -7640,7 +7640,14 @@ MonoBehaviour:
         Conditions:
         - Type: 17
           StringParam: "combat-033.choice.3"
-      Text: "Сразу схватка с крупным противником."
+      Text: "Вы ступаете на нижнюю доску. Под лодкой вода вздувается, и Речной узел выбирается на сухую косу."
+      Weight: 1
+    - When:
+        Combinator: 0
+        Conditions:
+        - Type: 17
+          StringParam: "combat-033.battle"
+      Text: "Верёвка заедает под кормой. Пока вы перехватываете её, из-под досок к отряду поворачивается весь речной узел."
       Weight: 1
     DialogueId: "combat_033"
     DialogueBattleId: "combat-033.battle"
@@ -7854,6 +7861,13 @@ MonoBehaviour:
         - Type: 17
           StringParam: "combat-036.choice.3"
       Text: "Оба вида выходят на схватку."
+      Weight: 1
+    - When:
+        Combinator: 0
+        Conditions:
+        - Type: 17
+          StringParam: "combat-036.battle"
+      Text: "Узел срывается с колышка. Сеть дёргает назад, и с ближних мостков к вам лезут ползун и две шешки."
       Weight: 1
     DialogueId: "combat_036"
     DialogueBattleId: "combat-036.battle"
@@ -8230,7 +8244,7 @@ MonoBehaviour:
         Conditions:
         - Type: 17
           StringParam: "combat-041.choice.3"
-      Text: "Начинается схватка."
+      Text: "По дорожке катится костяшка. Костяной садовник выпрямляется у кладки, а Прах поднимается из сухой пыли у прохода."
       Weight: 1
     DialogueId: "combat_041"
     DialogueBattleId: "combat-041.battle"
@@ -8744,7 +8758,14 @@ MonoBehaviour:
         Conditions:
         - Type: 17
           StringParam: "combat-049.choice.3"
-      Text: "Бой с большей свободой строя."
+      Text: "У горна шевелится зола. Вепрь отворачивается от наковальни, и две серые фигуры выходят за ним во двор."
+      Weight: 1
+    - When:
+        Combinator: 0
+        Conditions:
+        - Type: 17
+          StringParam: "combat-049.battle"
+      Text: "Клещи стукают о каменный пол. Вепрь поворачивает голову, две фигуры из золы выходят из-под навеса."
       Weight: 1
     DialogueId: "combat_049"
     DialogueBattleId: "combat-049.battle"
@@ -8965,7 +8986,7 @@ MonoBehaviour:
         Conditions:
         - Type: 17
           StringParam: "combat-052.choice.3"
-      Text: "Трое вступают в бой."
+      Text: "Старший отталкивает кучу руды с дороги. Остальные старатели оставляют свои места и становятся рядом с ним."
       Weight: 1
     DialogueId: "combat_052"
     DialogueBattleId: "combat-052.battle"
@@ -9418,7 +9439,7 @@ MonoBehaviour:
         Conditions:
         - Type: 17
           StringParam: "combat-058.choice.3"
-      Text: "Начинается бой на стыке проходов."
+      Text: "Из вентиляционного хода тянет пылью. На стыке проходов противники слышат отряд и выходят из темноты."
       Weight: 1
     DialogueId: "combat_058"
     DialogueBattleId: "combat-058.battle"
@@ -9561,7 +9582,7 @@ MonoBehaviour:
         Conditions:
         - Type: 17
           StringParam: "combat-060.choice.2"
-      Text: "Бой до подъёма рабочего."
+      Text: "Рабочий замирает на верёвке у стенки колодца. Внизу противники двигаются к месту, где стоит отряд."
       Weight: 1
     DialogueId: "combat_060"
     DialogueBattleId: "combat-060.battle"
@@ -9914,7 +9935,7 @@ MonoBehaviour:
         Conditions:
         - Type: 17
           StringParam: "combat-065.choice.3"
-      Text: "Бой среди колод."
+      Text: "Медведь вырывает лапу из расколотой колоды. Отряд отрезал ему привычный выход, и зверь разворачивается навстречу."
       Weight: 1
     DialogueId: "combat_065"
     DialogueBattleId: "combat-065.battle"
@@ -10203,7 +10224,7 @@ MonoBehaviour:
         Conditions:
         - Type: 17
           StringParam: "combat-069.choice.3"
-      Text: "Схватка с двумя существами."
+      Text: "Под ступенью звенит камень. Из-за жернова выступает Звонник, а из-под нижнего настила поднимается Прах."
       Weight: 1
     DialogueId: "combat_069"
     DialogueBattleId: "combat-069.battle"
@@ -10645,7 +10666,14 @@ MonoBehaviour:
         Conditions:
         - Type: 17
           StringParam: "combat-075.choice.3"
-      Text: "Бой на дне оврага."
+      Text: "Отряд спускается по сырому откосу. Под охотником шевелится земля, многоноги ползут наперерез."
+      Weight: 1
+    - When:
+        Combinator: 0
+        Conditions:
+        - Type: 17
+          StringParam: "combat-075.battle"
+      Text: "Сырой корень обламывается под ногой помощника. Охотник успевает ухватиться за ремень, но многоноги уже перебираются к вашим ногам."
       Weight: 1
     DialogueId: "combat_075"
     DialogueBattleId: "combat-075.battle"
@@ -10926,7 +10954,7 @@ MonoBehaviour:
         Conditions:
         - Type: 17
           StringParam: "combat-079.choice.3"
-      Text: "Начинается тяжёлая схватка."
+      Text: "Валун отходит от стены, и по полу тянет сквозняком. Из прохода выходит Белорев. Белый волос на камне ещё шевелится."
       Weight: 1
     DialogueId: "combat_079"
     DialogueBattleId: "combat-079.battle"
@@ -10998,6 +11026,13 @@ MonoBehaviour:
         - Type: 17
           StringParam: "combat-080.choice.3"
       Text: "Начинают бой без риска зацепить проводника."
+      Weight: 1
+    - When:
+        Combinator: 0
+        Conditions:
+        - Type: 17
+          StringParam: "combat-080.battle"
+      Text: "Мостки продавливают кости. Многоног лезет снизу, а Костяной садовник разворачивается на насыпи между вами и проходом."
       Weight: 1
     DialogueId: "combat_080"
     DialogueBattleId: "combat-080.battle"
@@ -11776,7 +11811,7 @@ MonoBehaviour:
         Conditions:
         - Type: 17
           StringParam: "combat-090.choice.3"
-      Text: "Начинается бой с караулом."
+      Text: "Пламя поднимается над хворостом. Копейщик встаёт между огнём и воротами, лучник снимает лук с плеча."
       Weight: 1
     DialogueId: "combat_090"
     DialogueBattleId: "combat-090.battle"
@@ -12375,7 +12410,14 @@ MonoBehaviour:
         Conditions:
         - Type: 17
           StringParam: "combat-097.choice.3"
-      Text: "Начинается тяжёлый бой на сухом гребне."
+      Text: "У перевёрнутого настила вскипает вода. Из русла поднимаются обе твари и идут за вами на сухой гребень."
+      Weight: 1
+    - When:
+        Combinator: 0
+        Conditions:
+        - Type: 17
+          StringParam: "combat-097.battle"
+      Text: "Борт ударяет в перевёрнутый настил. Лодочник отскакивает на берег, следом из воды поднимаются обе твари."
       Weight: 1
     DialogueId: "combat_097"
     DialogueBattleId: "combat-097.battle"
@@ -12525,7 +12567,14 @@ MonoBehaviour:
         Conditions:
         - Type: 17
           StringParam: "combat-100.choice.3"
-      Text: "Сразу тяжёлая схватка."
+      Text: "Под уступом верёвка натягивается. Гнездовая матка выходит к отряду, следом по камню сползает Нитник."
+      Weight: 1
+    - When:
+        Combinator: 0
+        Conditions:
+        - Type: 17
+          StringParam: "combat-100.battle"
+      Text: "Шум доходит до уступа раньше, чем носильщик успевает подняться. Матка выходит на сухую площадку, Нитник следует за ней."
       Weight: 1
     DialogueId: "combat_100"
     DialogueBattleId: "combat-100.battle"

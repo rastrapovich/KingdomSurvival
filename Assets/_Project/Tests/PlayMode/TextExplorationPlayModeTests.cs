@@ -224,6 +224,7 @@ public sealed class TextExplorationPlayModeTests
                 Assert.IsTrue(DialogueActive(main), row.Id);
                 yield return Choose(main, choiceId);
                 Assert.IsFalse(DialogueActive(main), choiceId);
+                yield return ConfirmCombatAfterResult(main, state, scheme, root, battleStage);
                 yield return FinishSelectedCombatBattle(main, expectedRow);
                 Assert.IsTrue(ExplorationService.IsStageCompleted(state, scheme, battleStage), battleId);
                 started++;
@@ -256,6 +257,64 @@ public sealed class TextExplorationPlayModeTests
             form = parsed;
         }
         yield return FinishBattle(main, true, expectedTheme: theme, expectedForm: form, expectedRow: row);
+    }
+
+    private static IEnumerator ConfirmCombatAfterResult(MonoBehaviour main, GameState state,
+        ExplorationSchemeDefinition scheme, ExplorationStageDefinition root, ExplorationStageDefinition battle)
+    {
+        yield return Frames(3);
+        string rowId = ExplorationService.RowAt(state, scheme, root).Id;
+        Assert.AreEqual(root.Id, state.LocalExploration.TextSelectedStageId, rowId);
+        Assert.AreEqual(battle.Id, ExplorationService.ReadyBattleAfterAction(state, scheme, root)?.Id, rowId);
+        Assert.IsNull(CampaignSession.PendingBattle, rowId);
+        Assert.IsNull(Field(main, "textBattle"), rowId);
+        Assert.IsEmpty(state.LocalExploration.TextBattleStageId, rowId);
+        VisualElement ui = main.GetComponent<UIDocument>().rootVisualElement;
+        Label result = ui.Q<Label>("text-exploration-result");
+        Assert.IsNotNull(result, rowId);
+        Assert.IsNotEmpty(result.text, rowId);
+        Assert.AreEqual(ExplorationService.StageResultText(state, scheme, root), result.text, rowId);
+        Button confirm = ui.Q<Button>("exploration-battle");
+        Assert.IsNotNull(confirm, rowId);
+        Assert.IsTrue(confirm.enabledInHierarchy, rowId);
+        StringAssert.StartsWith("К бою", confirm.text, rowId);
+        using (NavigationSubmitEvent submit = NavigationSubmitEvent.GetPooled())
+        {
+            submit.target = confirm;
+            confirm.SendEvent(submit);
+        }
+    }
+
+    [UnityTest]
+    public IEnumerator PointPreview_FailedDialogueCheckKeepsItsOutcomeBeforeBattle()
+    {
+        yield return Load("ExplorationSandbox");
+        MonoBehaviour main = Main();
+        const string rowId = "combat-033";
+        const string choiceId = "combat-033.choice.2";
+        Invoke(main, "StartExplorationPointTest", rowId);
+        yield return null;
+        GameState state = CampaignSession.Current;
+        ExplorationSchemeDefinition scheme = ExplorationService.ActiveScheme(state);
+        ExplorationStageDefinition root = ExplorationService.StageOfRow(state, scheme, rowId);
+        ExplorationSituationDefinition row = ExplorationCatalog.FindSituation(rowId);
+        ExplorationStageDefinition battle = ExplorationService.StageOfRow(state, scheme, row.DialogueBattleId);
+        DialogueDatabaseAsset database = Resources.Load<DialogueDatabaseAsset>(DialogueDatabaseAsset.ResourcesPath);
+        DialogueDefinitionData dialogue = database.FindDialogue(row.DialogueId);
+        DialogueChoiceData choice = dialogue.Nodes.Single(node => node.Id == dialogue.StartNodeId).Choices.Single(c => c.ChoiceId == choiceId);
+        SetWorldSeedForCheck(state, choice.Check, false);
+
+        Invoke(main, "OnTextExploreClicked", root.Id);
+        yield return null;
+        Invoke(main, "OnTextAttemptClicked", root.Id);
+        yield return Choose(main, choiceId);
+        Assert.IsTrue(DialogueActive(main), choiceId);
+        yield return Choose(main);
+        Assert.IsFalse(DialogueActive(main), choiceId);
+        Assert.AreEqual(dialogue.Nodes.Single(node => node.Id == choice.FailureNodeId).Text,
+            ExplorationService.StageResultText(state, scheme, root));
+        yield return ConfirmCombatAfterResult(main, state, scheme, root, battle);
+        yield return FinishSelectedCombatBattle(main, ExplorationCatalog.FindSituation(row.DialogueBattleId));
     }
 
     [UnityTest]
@@ -357,7 +416,9 @@ public sealed class TextExplorationPlayModeTests
             if (encounter.root == "underground-058")
                 Assert.IsNull(ItemService.FindReachable(state, "item.new_2"), "Верёвка расходуется перед схваткой.");
 
-            if (string.IsNullOrEmpty(row.FailureBattleId) && string.IsNullOrEmpty(row.DialogueBattleId))
+            if (!string.IsNullOrEmpty(row.FailureBattleId) || !string.IsNullOrEmpty(row.DialogueBattleId))
+                yield return ConfirmCombatAfterResult(main, state, scheme, root, battle);
+            else
             {
                 Assert.IsNull(CampaignSession.PendingBattle, encounter.battle);
                 Assert.IsTrue(ExplorationService.IsStageVisible(state, scheme, battle), encounter.battle);
@@ -418,7 +479,11 @@ public sealed class TextExplorationPlayModeTests
     private static void SetWorldSeedForCheck(GameState state, ExplorationSchemeDefinition scheme,
         ExplorationSituationDefinition row, ExplorationStageDefinition stage, bool success)
     {
-        NarrativeCheckSpec spec = ExplorationService.CheckSpec(state, scheme, row, stage);
+        SetWorldSeedForCheck(state, ExplorationService.CheckSpec(state, scheme, row, stage), success);
+    }
+
+    private static void SetWorldSeedForCheck(GameState state, NarrativeCheckSpec spec, bool success)
+    {
         int bonus = NarrativeCheckResolver.ComputeBreakdown(spec, ExplorationService.Context(state)).Bonus;
         for (int seed = 0; seed < 1000; seed++)
         {
@@ -429,7 +494,7 @@ public sealed class TextExplorationPlayModeTests
                 return;
             }
         }
-        Assert.Fail("Не нашли seed для заданного исхода проверки: " + row.Id);
+        Assert.Fail("Не нашли seed для заданного исхода проверки: " + spec.CheckId);
     }
 
     [UnityTest]

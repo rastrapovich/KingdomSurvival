@@ -1062,7 +1062,7 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
                 if (!string.IsNullOrEmpty(row.DialogueId))
                 {
                     Field(property.FindPropertyRelative("DialogueBattleId"), "Схватка после сцены (ID дочерней точки)",
-                        "Начинается сразу после сцены, если видна дочерняя точка. Ограничьте её появление последствием нужного ответа.");
+                        "После сцены игрок читает итог и получает кнопку «К бою», если видна дочерняя точка. Ограничьте её появление последствием нужного ответа.");
                     EditorGUILayout.PropertyField(property.FindPropertyRelative("AlternateDialogueBattleIds"),
                         new GUIContent("Другие схватки после сцены"), true);
                 }
@@ -1076,7 +1076,8 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
             }
             DrawCheckEditor(property, row);
             if (row.HasCheck)
-                Field(property.FindPropertyRelative("FailureBattleId"), "Схватка при провале (ID дочерней точки)");
+                Field(property.FindPropertyRelative("FailureBattleId"), "Схватка при провале (ID дочерней точки)",
+                    "После провала игрок видит текст результата и кнопку «К бою».");
             Section("Цена и учёт");
             Field(property.FindPropertyRelative("Minutes"), "Цена, мин (−1 — как у вида места)");
             Field(property.FindPropertyRelative("CountsForProgress"), "Входит в «Исследовано»");

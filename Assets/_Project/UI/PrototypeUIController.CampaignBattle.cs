@@ -144,9 +144,8 @@ public partial class PrototypeUIController
                 ProcessContinuousSimulationBatch(batch);
             RefreshContinuousClockOnly();
         }
-        // ПР-12К: в исследуемом месте бой после сцены начинается на месте —
-        // отдельная арена здесь не грузится.
-        // Текстовое исследование: итог сцены действия или начало схватки.
+        // ПР-12К: текстовое исследование обрабатывает итог или вступление
+        // к выбранному бою внутри экрана места.
         if (IsTextExplorationOpen && !textBattleHosting)
         {
             OnTextExplorationDialogueCompleted(dialogueId);

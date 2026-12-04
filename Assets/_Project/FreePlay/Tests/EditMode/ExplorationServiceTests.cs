@@ -318,7 +318,12 @@ public sealed class ExplorationServiceTests
         Assert.IsFalse(ExplorationService.IsStageVisible(state, scheme, StageOf(state, scheme, "underground-051.safe")));
         Assert.IsFalse(ExplorationService.IsStageVisible(state, scheme, deeper));
         Assert.AreEqual(StageOf(state, scheme, "underground-051.battle").Id, outcome.ReadyBattleStageId);
+        Assert.IsFalse(scheme.Stages.Any(stage => stage.Id == outcome.ReadyBattleStageId));
+        // Партия из прежней версии: для дочерней схватки не хватило слота.
+        LocalExplorationService.Find(state, ExplorationService.PlaceKey(state, scheme)).ExplorationRecords
+            .RemoveAll(record => record.StageId == outcome.ReadyBattleStageId);
         state = Reload(state);
+        ExplorationService.NormalizeAfterLoad(state, true);
         ExplorationStageDefinition ready = ExplorationService.ReadyBattleAfterAction(state, scheme, nest);
         Assert.AreEqual(outcome.ReadyBattleStageId, ready?.Id);
         Assert.AreEqual(outcome.ResultText, ExplorationService.StageResultText(state, scheme, nest));
@@ -332,6 +337,42 @@ public sealed class ExplorationServiceTests
         ExplorationService.ApplyBattleOutcome(state, new CampaignBattleResult { Outcome = CampaignBattleOutcome.Victory });
         Assert.IsTrue(ExplorationService.IsStageVisible(state, scheme, deeper));
         Assert.IsNull(ExplorationService.ReadyBattleAfterAction(state, scheme, nest));
+        Assert.AreEqual(nest.Id, state.LocalExploration.TextSelectedStageId);
+        Assert.IsNotEmpty(ExplorationService.BattleStepResult(state, scheme, nest));
+    }
+
+    [Test]
+    public void CartStillHasItsBattleWhenTheEncounterUsesTheLastMapSlot()
+    {
+        ExplorationDatabaseAsset asset = ExplorationDatabaseAsset.Load();
+        ExplorationSituationDefinition cart = JsonUtility.FromJson<ExplorationSituationDefinition>(
+            JsonUtility.ToJson(asset.situations.Single(row => row.Id == "combat-051")));
+        ExplorationSituationDefinition battle = asset.situations.Single(row => row.Id == cart.DialogueBattleId);
+        ExplorationSchemeDefinition scheme = FreePlayCampExploration.CreateScheme();
+        scheme.Id = "test.full-map";
+        scheme.SharedPoolIds = new List<string> { cart.LocationId };
+        scheme.PoolPointsMin = scheme.PoolPointsMax = 1;
+        var rows = new List<ExplorationSituationDefinition>();
+        string parentId = string.Empty;
+        for (int i = 1; i < scheme.SlotCount; i++)
+        {
+            string id = "test.full-map." + i;
+            rows.Add(new ExplorationSituationDefinition { Id = id, Title = id, LocationId = cart.LocationId,
+                Required = i == 1, ParentId = parentId });
+            parentId = id;
+        }
+        cart.ParentId = parentId;
+        rows.Add(cart);
+        rows.Add(battle);
+        ExplorationCatalog.SetOverrides(new[] { scheme }, rows);
+        GameState state = AtMine(NewFreePlay());
+        Assert.IsTrue(ExplorationService.Enter(state, scheme, out string reason, true), reason);
+
+        ExplorationStageDefinition cartStage = StageOf(state, scheme, cart.Id);
+        Assert.AreEqual(scheme.Stages.Last().Id, cartStage.Id);
+        ExplorationStageDefinition battleStage = StageOf(state, scheme, battle.Id);
+        Assert.AreEqual(cartStage.Id, ExplorationService.ParentOf(state, scheme, battleStage)?.Id);
+        Assert.IsFalse(scheme.Stages.Any(stage => stage.Id == battleStage.Id));
     }
 
     [Test]

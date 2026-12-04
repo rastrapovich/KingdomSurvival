@@ -274,6 +274,8 @@ public sealed class TextExplorationPlayModeTests
         Assert.IsNotNull(result, rowId);
         Assert.IsNotEmpty(result.text, rowId);
         Assert.AreEqual(ExplorationService.StageResultText(state, scheme, root), result.text, rowId);
+        Assert.IsNotNull(ui.Q<Button>("exploration-node-" + root.Id), rowId);
+        Assert.IsNull(ui.Q<Button>("exploration-node-" + battle.Id), rowId);
         Button confirm = ui.Q<Button>("exploration-battle");
         Assert.IsNotNull(confirm, rowId);
         Assert.IsTrue(confirm.enabledInHierarchy, rowId);
@@ -315,6 +317,67 @@ public sealed class TextExplorationPlayModeTests
             ExplorationService.StageResultText(state, scheme, root));
         yield return ConfirmCombatAfterResult(main, state, scheme, root, battle);
         yield return FinishSelectedCombatBattle(main, ExplorationCatalog.FindSituation(row.DialogueBattleId));
+    }
+
+    [UnityTest]
+    public IEnumerator WorldMap_MineCartAndBrokenCartStartBattleFromTheEncounter()
+    {
+        var scenes = new[]
+        {
+            (rowId: "combat-051", choiceId: "combat-051.choice.3", kind: "local.old_mine"),
+            (rowId: "combat-012", choiceId: "combat-012.choice.2", kind: "place.combat.road")
+        };
+        foreach (var scene in scenes)
+        {
+            CampaignSession.Reset();
+            yield return Load("Prototype_Main");
+            MonoBehaviour main = Main();
+            Invoke(main, "StartNewGameFromMenu");
+            yield return Frames(10);
+            GameState state = CampaignSession.Current;
+            TestPeople.AdmitAll(state);
+            LocationData location = state.Locations.First(candidate =>
+                ExplorationCatalog.ForWorldLocation(state, candidate.Id)?.Id == scene.kind);
+            location.IsVisibleOnMap = true;
+            location.IsDiscovered = true;
+            Assert.IsTrue(state.TryStartExpedition(location.Id, new List<string>(), out string reason), reason);
+            state.ActiveExpedition.Phase = CommanderState.AtLocation;
+            state.ActiveExpedition.CurrentMapXPercent = location.MapXPercent;
+            state.ActiveExpedition.CurrentMapYPercent = location.MapYPercent;
+            ExplorationSchemeDefinition scheme = ExplorationCatalog.ForWorldLocation(state, location.Id);
+            ExplorationStageDefinition root = null;
+            for (int seed = 0; seed < 100 && root == null; seed++)
+            {
+                state.WorldSeed = seed;
+                state.LocalExploration.Locations.Clear();
+                Assert.IsTrue(ExplorationService.Enter(state, scheme, out reason), reason);
+                root = ExplorationService.StageOfRow(state, scheme, scene.rowId);
+                ExplorationService.Exit(state);
+            }
+            Assert.IsNotNull(root, scene.rowId);
+            Assert.IsTrue((bool)Invoke(main, "TryOpenLocationInteraction", location.Id));
+            yield return Frames(3);
+            ExplorationSituationDefinition row = ExplorationCatalog.FindSituation(scene.rowId);
+            ExplorationStageDefinition battle = ExplorationService.StageOfRow(state, scheme, row.DialogueBattleId);
+            Assert.IsNotNull(battle, row.Id);
+            Assert.AreEqual(root.Id, ExplorationService.ParentOf(state, scheme, battle)?.Id, row.Id);
+            OpenPathTo(main, state, scheme, root);
+            Invoke(main, "OnTextNodeClicked", root.Id);
+            Invoke(main, "OnTextExploreClicked", root.Id);
+            yield return null;
+            Invoke(main, "OnTextAttemptClicked", root.Id);
+            yield return Choose(main, scene.choiceId);
+            yield return ConfirmCombatAfterResult(main, state, scheme, root, battle);
+            var expected = ExplorationCatalog.FindSituation(row.DialogueBattleId);
+            yield return FinishSelectedCombatBattle(main, expected);
+
+            var ui = main.GetComponent<UIDocument>().rootVisualElement;
+            Assert.AreEqual(root.Id, state.LocalExploration.TextSelectedStageId);
+            Assert.AreEqual(row.Title, StageTitle(ui));
+            Assert.AreEqual(expected.VictoryText, ui.Q<Label>("text-exploration-battle-result")?.text);
+            Assert.IsNull(ui.Q<Button>("exploration-node-" + battle.Id));
+            Assert.IsNull(ui.Q<Button>("exploration-battle"));
+        }
     }
 
     [UnityTest]

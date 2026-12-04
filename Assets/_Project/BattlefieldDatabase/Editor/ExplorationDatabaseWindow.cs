@@ -29,6 +29,7 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
         private string search = string.Empty;
         private bool showDisabled = true;
         private int selectedRow = -1;
+        private readonly HashSet<string> expandedBattleSteps = new HashSet<string>();
         private int selectedScheme = -1;
         private int previewSeed = 1;
         private bool showService;
@@ -293,6 +294,19 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
         {
             List<ExplorationPoolDefinition> pools = Pools();
             SerializedProperty rows = serialized.FindProperty("situations");
+            var rowIndexes = new Dictionary<string, int>();
+            for (int i = 0; i < database.situations.Count; i++)
+            {
+                string id = database.situations[i]?.Id;
+                if (!string.IsNullOrEmpty(id))
+                    rowIndexes[id] = i;
+            }
+            bool IsBattleStep(ExplorationSituationDefinition row) =>
+                row != null && !string.IsNullOrEmpty(row.ParentId) && rowIndexes.TryGetValue(row.ParentId, out int parentIndex) &&
+                ExplorationService.IsBattleStepOf(row, database.situations[parentIndex]);
+
+            if (selectedRow >= 0 && selectedRow < rows.arraySize && IsBattleStep(database.situations[selectedRow]))
+                selectedRow = rowIndexes[database.situations[selectedRow].ParentId];
 
             EditorGUILayout.BeginHorizontal();
             List<string> poolIds = new List<string> { string.Empty };
@@ -300,7 +314,7 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
             foreach (ExplorationPoolDefinition pool in pools)
             {
                 poolIds.Add(pool.Id);
-                poolNames.Add(pool.Name + "  (" + database.situations.Count(row => row != null && row.InPool(pool.Id)) + ")");
+                poolNames.Add(pool.Name + "  (" + database.situations.Count(row => row != null && row.InPool(pool.Id) && !IsBattleStep(row)) + ")");
             }
             int poolIndex = Mathf.Max(0, poolIds.IndexOf(poolFilter));
             poolFilter = poolIds[EditorGUILayout.Popup(poolIndex, poolNames.ToArray(), GUILayout.Width(260f))];
@@ -329,7 +343,7 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
             for (int i = 0; i < database.situations.Count; i++)
             {
                 ExplorationSituationDefinition row = database.situations[i];
-                if (row == null || (!showDisabled && !row.Enabled) || (!string.IsNullOrEmpty(poolFilter) && !row.InPool(poolFilter)))
+                if (row == null || IsBattleStep(row) || (!showDisabled && !row.Enabled) || (!string.IsNullOrEmpty(poolFilter) && !row.InPool(poolFilter)))
                     continue;
                 if (!string.IsNullOrWhiteSpace(search) &&
                     (row.Title + " " + row.Description + " " + row.ResultText + " " + row.ActionLabel).IndexOf(search, System.StringComparison.OrdinalIgnoreCase) < 0)
@@ -340,7 +354,32 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
 
             detailScroll = EditorGUILayout.BeginScrollView(detailScroll);
             if (selectedRow >= 0 && selectedRow < rows.arraySize)
-                DrawRowEditor(rows.GetArrayElementAtIndex(selectedRow), database.situations[selectedRow]);
+            {
+                ExplorationSituationDefinition row = database.situations[selectedRow];
+                DrawRowEditor(rows.GetArrayElementAtIndex(selectedRow), row);
+                foreach (string battleId in ExplorationService.BattleStepIds(row))
+                {
+                    if (!rowIndexes.TryGetValue(battleId, out int index) ||
+                        !ExplorationService.IsBattleStepOf(database.situations[index], row))
+                        continue;
+                    string label = battleId == row.FailureBattleId ? "Схватка при провале"
+                        : battleId == row.DialogueBattleId ? "Схватка после сцены" : database.situations[index].Title;
+                    if (EditorGUILayout.Foldout(expandedBattleSteps.Contains(battleId), label, true))
+                    {
+                        expandedBattleSteps.Add(battleId);
+                        SerializedProperty battle = rows.GetArrayElementAtIndex(index);
+                        EditorGUI.indentLevel++;
+                        Field(battle.FindPropertyRelative("Enabled"), "Схватка включена");
+                        DrawBattleSettings(battle);
+                        Field(battle.FindPropertyRelative("Minutes"), "Цена, мин");
+                        DrawConditions(battle.FindPropertyRelative("Conditions"), "Доступность в партии");
+                        DrawConditions(battle.FindPropertyRelative("RevealWhen"), "Какой исход открывает схватку");
+                        EditorGUI.indentLevel--;
+                    }
+                    else
+                        expandedBattleSteps.Remove(battleId);
+                }
+            }
             else
                 EditorGUILayout.HelpBox("Выберите точку слева, чтобы изменить её.", MessageType.None);
             EditorGUILayout.EndScrollView();
@@ -1040,16 +1079,7 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
             if (kind == (int)ExplorationActionKind.Battle)
             {
                 // 03.12.2026: схватка целиком в строке — противники, поле, тексты.
-                DrawBattleEnemies(property.FindPropertyRelative("Enemies"));
-                DrawChoicePopup(property.FindPropertyRelative("ArenaTheme"), "Поле боя", PlaceArena.ThemeChoices);
-                string theme = property.FindPropertyRelative("ArenaTheme").stringValue;
-                if (string.IsNullOrEmpty(theme) || PlaceArena.IsUnderground(theme) || theme == PlaceArena.AnyRuins)
-                    DrawChoicePopup(property.FindPropertyRelative("ArenaForm"), "Форма подземного поля", PlaceArena.FormChoices);
-                Field(property.FindPropertyRelative("AllowRetreat"), "Отход разрешён");
-                DrawDialoguePopup(property.FindPropertyRelative("IntroDialogueId"), "Сцена перед боем");
-                TextArea(property.FindPropertyRelative("ConfirmText"), "Предупреждение перед боем", 2);
-                TextArea(property.FindPropertyRelative("VictoryText"), "Итог после победы", 2);
-                TextArea(property.FindPropertyRelative("RetreatText"), "Итог после отхода", 2);
+                DrawBattleSettings(property);
                 EditorGUILayout.HelpBox("Поле — генерируемая арена: одно и то же при каждом возвращении к этой точке. Под землёй — темнота " +
                                         "(−1 Атака, −1 дальность). Число противников выпадает один раз на партию; после отхода их раны остаются.", MessageType.None);
             }
@@ -1061,8 +1091,8 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
                 DrawDialoguePopup(property.FindPropertyRelative("DialogueId"));
                 if (!string.IsNullOrEmpty(row.DialogueId))
                 {
-                    Field(property.FindPropertyRelative("DialogueBattleId"), "Схватка после сцены (ID дочерней точки)",
-                        "После сцены игрок читает итог и получает кнопку «К бою», если видна дочерняя точка. Ограничьте её появление последствием нужного ответа.");
+                    Field(property.FindPropertyRelative("DialogueBattleId"), "Схватка после сцены (ID)",
+                        "После сцены игрок читает итог и получает кнопку «К бою» в этой же ситуации. Ограничьте её появление последствием нужного ответа.");
                     EditorGUILayout.PropertyField(property.FindPropertyRelative("AlternateDialogueBattleIds"),
                         new GUIContent("Другие схватки после сцены"), true);
                 }
@@ -1076,7 +1106,7 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
             }
             DrawCheckEditor(property, row);
             if (row.HasCheck)
-                Field(property.FindPropertyRelative("FailureBattleId"), "Схватка при провале (ID дочерней точки)",
+                Field(property.FindPropertyRelative("FailureBattleId"), "Схватка при провале (ID)",
                     "После провала игрок видит текст результата и кнопку «К бою».");
             Section("Цена и учёт");
             Field(property.FindPropertyRelative("Minutes"), "Цена, мин (−1 — как у вида места)");
@@ -1199,6 +1229,20 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
 
         // Противники схватки: существо из Базы существ, уровень, сколько (от–до).
         private UnitDatabase.UnitDatabaseAsset units;
+
+        private void DrawBattleSettings(SerializedProperty property)
+        {
+            DrawBattleEnemies(property.FindPropertyRelative("Enemies"));
+            DrawChoicePopup(property.FindPropertyRelative("ArenaTheme"), "Поле боя", PlaceArena.ThemeChoices);
+            string theme = property.FindPropertyRelative("ArenaTheme").stringValue;
+            if (string.IsNullOrEmpty(theme) || PlaceArena.IsUnderground(theme) || theme == PlaceArena.AnyRuins)
+                DrawChoicePopup(property.FindPropertyRelative("ArenaForm"), "Форма подземного поля", PlaceArena.FormChoices);
+            Field(property.FindPropertyRelative("AllowRetreat"), "Отход разрешён");
+            DrawDialoguePopup(property.FindPropertyRelative("IntroDialogueId"), "Сцена перед боем");
+            TextArea(property.FindPropertyRelative("ConfirmText"), "Предупреждение перед боем", 2);
+            TextArea(property.FindPropertyRelative("VictoryText"), "Итог после победы", 2);
+            TextArea(property.FindPropertyRelative("RetreatText"), "Итог после отхода", 2);
+        }
 
         private void DrawBattleEnemies(SerializedProperty list)
         {

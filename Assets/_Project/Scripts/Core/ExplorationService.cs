@@ -234,15 +234,17 @@ public static class ExplorationService
         if (!string.IsNullOrEmpty(data.TextBattleStageId) && LocalExplorationService.IsActive(state))
             LocalExplorationService.Exit(state);
         ClearPending(data);
-        ExplorationStageDefinition selected = scheme.FindStage(data.TextSelectedStageId);
+        ExplorationStageDefinition selected = MapStage(state, scheme, scheme.FindStage(data.TextSelectedStageId));
         if (selected == null || !IsStageVisible(state, scheme, selected))
             data.TextSelectedStageId = scheme.EntryStageId;
+        else
+            data.TextSelectedStageId = selected.Id;
     }
 
     public static bool Select(GameState state, string stageId)
     {
         ExplorationSchemeDefinition scheme = ActiveScheme(state);
-        ExplorationStageDefinition stage = scheme?.FindStage(stageId);
+        ExplorationStageDefinition stage = MapStage(state, scheme, scheme?.FindStage(stageId));
         if (stage == null || !IsStageVisible(state, scheme, stage) || HasPending(state))
             return false;
         state.LocalExploration.TextSelectedStageId = stage.Id;
@@ -317,7 +319,10 @@ public static class ExplorationService
             return;
         LocalLocationStateData location = LocalExplorationService.GetOrCreate(state, PlaceKey(state, scheme));
         if (location.ExplorationPoolGenerated)
+        {
+            RestoreMissingBattleSteps(state, scheme);
             return;
+        }
         location.ExplorationPoolGenerated = true;
 
         string placeId = PlaceIdFor(state, scheme);
@@ -330,17 +335,27 @@ public static class ExplorationService
         int total = min + random.Next(max - min + 1);
 
         List<ExplorationSituationDefinition> picked = new List<ExplorationSituationDefinition>();
+        HashSet<ExplorationSituationDefinition> battleSteps = new HashSet<ExplorationSituationDefinition>();
+        int pointCount = 0;
         void AddWithFollowers(ExplorationSituationDefinition row)
         {
-            if (picked.Contains(row) || picked.Count >= slots)
+            bool battleStep = !string.IsNullOrEmpty(row.ParentId) &&
+                IsBattleStepOf(row, candidates.Find(parent => parent.Id == row.ParentId));
+            if (picked.Contains(row) || (!battleStep && pointCount >= slots))
                 return;
             picked.Add(row);
+            if (battleStep)
+                battleSteps.Add(row);
+            else
+                pointCount++;
             foreach (ExplorationSituationDefinition follower in candidates.FindAll(item => item.ParentId == row.Id))
                 AddWithFollowers(follower);
+            if (battleStep)
+                return;
             // Повторы точки в месте (без продолжений — они идут за первой).
             // Бросок только при разбросе: у точек 1–1 раскладка прежняя.
             int copies = row.PlaceMin + (row.PlaceMax > row.PlaceMin ? random.Next(row.PlaceMax - row.PlaceMin + 1) : 0);
-            for (int c = 1; c < copies && picked.Count < Math.Max(total, 1) && picked.Count < slots; c++)
+            for (int c = 1; c < copies && pointCount < Math.Max(total, 1) && pointCount < slots; c++, pointCount++)
                 picked.Add(row);
         }
 
@@ -356,13 +371,14 @@ public static class ExplorationService
             }
             total = candidates.Count;
         }
-        List<ExplorationSituationDefinition> roots = candidates.FindAll(row => string.IsNullOrEmpty(row.ParentId) || !candidates.Exists(item => item.Id == row.ParentId));
+        List<ExplorationSituationDefinition> roots = candidates.FindAll(row => string.IsNullOrEmpty(row.ParentId) ||
+            (!candidates.Exists(item => item.Id == row.ParentId) && !IsBattleStepOf(row, ExplorationCatalog.FindSituation(row.ParentId))));
         List<ExplorationSituationDefinition> required = roots.FindAll(row => row.Required);
         Shuffle(random, required);
         foreach (ExplorationSituationDefinition row in required)
             AddWithFollowers(row);
         List<ExplorationSituationDefinition> optional = roots.FindAll(row => !row.Required);
-        while (picked.Count < total && optional.Count > 0)
+        while (pointCount < total && optional.Count > 0)
         {
             int weights = 0;
             foreach (ExplorationSituationDefinition row in optional)
@@ -384,17 +400,28 @@ public static class ExplorationService
         }
 
         Dictionary<string, string> slotOfRow = new Dictionary<string, string>();
+        Dictionary<string, string> mapParentOfBattle = new Dictionary<string, string>();
         List<(string Id, string ParentId)> nodes = new List<(string, string)>();
-        for (int i = 0; i < picked.Count; i++)
+        int nextSlot = 1;
+        foreach (ExplorationSituationDefinition row in picked)
         {
-            string slotId = scheme.Stages[i + 1].Id;
-            // Продолжения идут за первой копией точки.
-            if (!slotOfRow.ContainsKey(picked[i].Id))
-                slotOfRow[picked[i].Id] = slotId;
-            string parentSlot = !string.IsNullOrEmpty(picked[i].ParentId) && slotOfRow.TryGetValue(picked[i].ParentId, out string p)
+            string parentSlot = !string.IsNullOrEmpty(row.ParentId) && slotOfRow.TryGetValue(row.ParentId, out string p)
                 ? p
-                : picked[i].AtEntrance ? scheme.EntryStageId : string.Empty;
-            nodes.Add((slotId, parentSlot));
+                : row.AtEntrance ? scheme.EntryStageId : string.Empty;
+            bool battleStep = battleSteps.Contains(row);
+            string slotId = battleStep ? BattleStepId(parentSlot, row.Id) : scheme.Stages[nextSlot++].Id;
+            // Продолжения идут за первой копией точки.
+            if (!slotOfRow.ContainsKey(row.Id))
+                slotOfRow[row.Id] = slotId;
+            ExplorationRecordData record = Record(state, scheme, slotId);
+            record.PoolPicked = true;
+            record.SituationId = row.Id;
+            record.ParentId = parentSlot;
+            string mapParent = mapParentOfBattle.TryGetValue(parentSlot, out string mapSlot) ? mapSlot : parentSlot;
+            if (battleStep)
+                mapParentOfBattle[slotId] = mapParent;
+            else
+                nodes.Add((slotId, mapParent));
         }
         List<ExplorationLayoutPoint> layout = ExplorationLayout.Generate(unchecked((int)SettlementService.StableHash(seed + ":layout")),
             scheme.ImageAspect, scheme.EntryStageId, nodes);
@@ -404,15 +431,52 @@ public static class ExplorationService
             record.Placed = true;
             record.X = point.X;
             record.Y = point.Y;
-            record.ParentId = point.ParentId ?? string.Empty;
-        }
-        for (int i = 0; i < picked.Count; i++)
-        {
-            ExplorationRecordData record = Record(state, scheme, scheme.Stages[i + 1].Id);
-            record.PoolPicked = true;
-            record.SituationId = picked[i].Id;
+            if (string.IsNullOrEmpty(record.ParentId))
+                record.ParentId = point.ParentId ?? string.Empty;
         }
         Record(state, scheme, scheme.EntryStageId).Explored = true;
+    }
+
+    private static string BattleStepId(string parentStageId, string rowId) =>
+        ExplorationSchemeDefinition.BattleStepPrefix + parentStageId + "/" + rowId;
+
+    // У некоторых уже разложенных мест схватка не поместилась в оставшиеся
+    // слоты. Добавляем её к исходной точке, сохраняя прежнюю схему и записи.
+    private static void RestoreMissingBattleSteps(GameState state, ExplorationSchemeDefinition scheme)
+    {
+        string placeId = PlaceIdFor(state, scheme);
+        foreach (ExplorationStageDefinition stage in scheme.Stages)
+        {
+            ExplorationSituationDefinition row = RowAt(state, scheme, stage);
+            if (row == null)
+                continue;
+            ExplorationRecordData owner = FindRecord(state, scheme, stage.Id);
+            ExplorationStageDefinition oldParent = scheme.FindStage(owner.ParentId);
+            ExplorationStageDefinition mapParent = MapStage(state, scheme, oldParent);
+            // Случайная связь старой схемы могла вести через точку боя.
+            // Авторские продолжения по-прежнему проверяют результат боя.
+            if (oldParent != null && mapParent.Id != oldParent.Id &&
+                row.ParentId != RowAt(state, scheme, oldParent)?.Id)
+                owner.ParentId = mapParent.Id;
+            if (IsBattle(row))
+                continue;
+            foreach (string rowId in BattleStepIds(row))
+            {
+                if (StageOfRow(state, scheme, rowId) != null)
+                    continue;
+                ExplorationSituationDefinition battle = ExplorationCatalog.FindSituation(rowId);
+                if (!IsBattleStepOf(battle, row) || !battle.Enabled || !battle.AllowsPlace(placeId) ||
+                    !scheme.SharedPoolIds.Exists(battle.InPool) || !Check(state, battle.Conditions))
+                    continue;
+                ExplorationRecordData record = Record(state, scheme, BattleStepId(stage.Id, rowId));
+                record.PoolPicked = true;
+                record.SituationId = rowId;
+                record.ParentId = stage.Id;
+                if (owner.Completed && (rowId != row.FailureBattleId || owner.CheckFailed) &&
+                    IsStageVisible(state, scheme, scheme.FindStage(record.StageId)))
+                    record.Explored = true;
+            }
+        }
     }
 
     private static void Shuffle<T>(Random random, List<T> list)
@@ -447,10 +511,15 @@ public static class ExplorationService
     {
         if (scheme == null || string.IsNullOrEmpty(rowId))
             return null;
-        foreach (ExplorationStageDefinition stage in scheme.Stages)
+        LocalLocationStateData place = LocalExplorationService.Find(state, PlaceKey(state, scheme));
+        if (place?.ExplorationRecords == null)
+            return null;
+        foreach (ExplorationRecordData record in place.ExplorationRecords)
         {
-            ExplorationRecordData record = FindRecord(state, scheme, stage.Id);
-            if (record != null && record.PoolPicked && record.SituationId == rowId)
+            if (record == null || !record.PoolPicked || !string.IsNullOrEmpty(record.ActionId) || record.SituationId != rowId)
+                continue;
+            ExplorationStageDefinition stage = scheme.FindStage(record.StageId);
+            if (stage != null)
                 return stage;
         }
         return null;
@@ -529,6 +598,46 @@ public static class ExplorationService
 
     public static bool IsBattle(ExplorationSituationDefinition row) => row != null && row.Kind == ExplorationActionKind.Battle;
 
+    public static IEnumerable<string> BattleStepIds(ExplorationSituationDefinition row)
+    {
+        if (!string.IsNullOrEmpty(row.FailureBattleId))
+            yield return row.FailureBattleId;
+        if (!string.IsNullOrEmpty(row.DialogueBattleId) && row.DialogueBattleId != row.FailureBattleId)
+            yield return row.DialogueBattleId;
+        if (row.AlternateDialogueBattleIds != null)
+            foreach (string battleId in row.AlternateDialogueBattleIds)
+                if (!string.IsNullOrEmpty(battleId) && battleId != row.DialogueBattleId && battleId != row.FailureBattleId)
+                    yield return battleId;
+    }
+
+    public static bool IsBattleStepOf(ExplorationSituationDefinition battle, ExplorationSituationDefinition parent) =>
+        IsBattle(battle) && parent != null && battle.ParentId == parent.Id && !string.IsNullOrEmpty(battle.Id) &&
+        (parent.FailureBattleId == battle.Id || parent.DialogueBattleId == battle.Id ||
+            (parent.AlternateDialogueBattleIds?.Contains(battle.Id) ?? false));
+
+    public static ExplorationStageDefinition MapStage(GameState state, ExplorationSchemeDefinition scheme, ExplorationStageDefinition stage)
+    {
+        if (stage == null)
+            return null;
+        ExplorationStageDefinition parent = ParentOf(state, scheme, stage);
+        return IsBattleStepOf(RowAt(state, scheme, stage), RowAt(state, scheme, parent)) ? parent : stage;
+    }
+
+    public static string BattleStepResult(GameState state, ExplorationSchemeDefinition scheme, ExplorationStageDefinition stage)
+    {
+        ExplorationSituationDefinition row = RowAt(state, scheme, stage);
+        if (row == null || IsBattle(row))
+            return string.Empty;
+        foreach (string id in BattleStepIds(row))
+        {
+            ExplorationStageDefinition battle = StageOfRow(state, scheme, id);
+            ExplorationRecordData record = FindRecord(state, scheme, battle?.Id);
+            if (record?.ParentId == stage.Id && record.Count > 0 && !string.IsNullOrWhiteSpace(record.ResultText))
+                return record.ResultText;
+        }
+        return string.Empty;
+    }
+
     public static bool CanRepeat(GameState state, ExplorationSchemeDefinition scheme, ExplorationStageDefinition stage)
     {
         ExplorationSituationDefinition row = RowAt(state, scheme, stage);
@@ -597,7 +706,7 @@ public static class ExplorationService
             return result;
         foreach (ExplorationStageDefinition stage in scheme.Stages)
         {
-            if (IsStageVisible(state, scheme, stage))
+            if (MapStage(state, scheme, stage).Id == stage.Id && IsStageVisible(state, scheme, stage))
                 result.Add(stage);
         }
         return result;
@@ -1342,7 +1451,7 @@ public static class ExplorationService
             return false;
         }
         minutes = Math.Max(0, row.Minutes);
-        state.LocalExploration.TextSelectedStageId = stage.Id;
+        state.LocalExploration.TextSelectedStageId = MapStage(state, scheme, stage).Id;
         state.LocalExploration.TextBattleStageId = stage.Id;
         state.LocalExploration.TextBattleActionId = row.Id;
         return true;
@@ -1447,7 +1556,7 @@ public static class ExplorationService
             record.CompletedOnVisit = LocalExplorationService.GetOrCreate(state, PlaceKey(state, scheme)).ExplorationVisits;
             outcome.StageCompletedNow = true;
         }
-        data.TextSelectedStageId = stage.Id;
+        data.TextSelectedStageId = MapStage(state, scheme, stage).Id;
         return outcome;
     }
 }

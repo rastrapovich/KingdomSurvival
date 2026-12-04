@@ -257,7 +257,16 @@ public sealed class ExplorationSchemeDefinition
 
     public string EntryStageId => EntryId;
     public ExplorationStageDefinition EntryStage => Stages[0];
-    public ExplorationStageDefinition FindStage(string id) => string.IsNullOrEmpty(id) ? null : Stages.Find(stage => stage.Id == id);
+    internal const string BattleStepPrefix = "battle-step.";
+
+    public ExplorationStageDefinition FindStage(string id)
+    {
+        if (string.IsNullOrEmpty(id))
+            return null;
+        if (id.StartsWith(BattleStepPrefix, StringComparison.Ordinal))
+            return new ExplorationStageDefinition { Id = id };
+        return Stages.Find(stage => stage.Id == id);
+    }
     public bool HasPlace(string worldLocationId) => WorldLocationIds != null && WorldLocationIds.Contains(worldLocationId);
 }
 
@@ -310,7 +319,7 @@ public sealed class ExplorationSituationDefinition
     public string CheckCompetencyId = string.Empty;
     public int CheckDifficulty = NarrativeDifficulty.Ordinary;
     public string FailureText = string.Empty;
-    // Провал сразу запускает указанную дочернюю схватку.
+    // Провал открывает указанную схватку в этой же ситуации.
     public string FailureBattleId = string.Empty;
     // Последствие при провале проверки (по галочке OwnEffect; поля — как у
     // точки; деньги могут быть и с минусом). Текст провала — FailureText.
@@ -335,7 +344,7 @@ public sealed class ExplorationSituationDefinition
     public bool OpensSecondaryExit;
     // Сцена Базы диалогов вместо текста рассказчика; итог — после неё.
     public string DialogueId = string.Empty;
-    // После сцены запускается дочерняя схватка, если выполнены условия её появления.
+    // После сцены схватка открывается в этой же ситуации, если выполнены её условия.
     public string DialogueBattleId = string.Empty;
     public List<string> AlternateDialogueBattleIds = new List<string>();
     // -1 — цена вида.

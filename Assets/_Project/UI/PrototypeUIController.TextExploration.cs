@@ -493,7 +493,8 @@ public partial class PrototypeUIController
         System.Text.StringBuilder signature = new System.Text.StringBuilder();
         foreach (ExplorationStageDefinition stage in ExplorationService.VisibleStages(gameState, textScheme))
         {
-            ExplorationStageDefinition from = ExplorationService.ParentOf(gameState, textScheme, stage);
+            ExplorationStageDefinition from = ExplorationService.MapStage(gameState, textScheme,
+                ExplorationService.ParentOf(gameState, textScheme, stage));
             if (from == null || !ExplorationService.IsStageVisible(gameState, textScheme, from))
                 continue;
             ExplorationStageStatus status = ExplorationService.StageStatus(gameState, textScheme, stage);
@@ -631,7 +632,7 @@ public partial class PrototypeUIController
         foreach (ExplorationStageDefinition stage in textScheme.Stages)
         {
             ExplorationStageStatus status = ExplorationService.StageStatus(gameState, textScheme, stage);
-            if (status == ExplorationStageStatus.Hidden)
+            if (status == ExplorationStageStatus.Hidden || ExplorationService.MapStage(gameState, textScheme, stage).Id != stage.Id)
             {
                 // Скрытая точка отсутствует в дереве, фокусе и подсказках.
                 if (textNodeButtons.TryGetValue(stage.Id, out Button hidden))
@@ -646,7 +647,8 @@ public partial class PrototypeUIController
                 continue;
             bool entry = ExplorationService.IsEntry(textScheme, stage);
             bool isSelected = stage.Id == selected;
-            bool battle = ExplorationService.IsBattleAvailable(gameState, textScheme, stage);
+            bool battle = ExplorationService.IsBattleAvailable(gameState, textScheme, stage) ||
+                ExplorationService.ReadyBattleAfterAction(gameState, textScheme, stage) != null;
             Vector2 point = StagePoint(stage);
             Vector2 px = NodePx(point);
             button.style.left = px.x;
@@ -655,7 +657,7 @@ public partial class PrototypeUIController
             button.EnableInClassList("exploration-node--entry", entry);
             button.EnableInClassList("exploration-node--unknown", status == ExplorationStageStatus.Unknown);
             button.EnableInClassList("exploration-node--available", status == ExplorationStageStatus.Available);
-            button.EnableInClassList("exploration-node--done", status == ExplorationStageStatus.Completed);
+            button.EnableInClassList("exploration-node--done", status == ExplorationStageStatus.Completed && !battle);
             button.EnableInClassList("exploration-node--locked", status == ExplorationStageStatus.Locked);
             button.EnableInClassList("exploration-node--enemy", battle);
             button.EnableInClassList("exploration-node--selected", isSelected);
@@ -932,6 +934,8 @@ public partial class PrototypeUIController
                 ? ExplorationService.RowAt(gameState, textScheme, followUpBattle).ConfirmText
                 : ExplorationService.IsBattleAvailable(gameState, textScheme, stage) ? row.ConfirmText : null;
             AddPanelText(content, "text-exploration-risk", warning, "text-exploration-risk");
+            AddPanelText(content, "text-exploration-battle-result", ExplorationService.BattleStepResult(gameState, textScheme, stage),
+                "text-exploration-result");
         }
         if (ExplorationService.IsEntry(textScheme, stage) && ExplorationService.IsFullyExplored(gameState, textScheme))
             AddPanelText(content, "text-exploration-result", "Место исследовано полностью.", "text-exploration-result");

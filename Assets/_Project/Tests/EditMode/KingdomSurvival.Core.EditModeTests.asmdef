@@ -9,7 +9,8 @@
     "KingdomSurvival.WorldMapVisual",
     "KingdomSurvival.WorldMapVisual.Editor",
     "KingdomSurvival.DevelopmentTracker.Editor",
-    "KingdomSurvival.ItemDatabase.Editor"
+    "KingdomSurvival.ItemDatabase.Editor",
+    "KingdomSurvival.SettlementDatabase"
   ],
   "includePlatforms": ["Editor"],
   "excludePlatforms": [],

@@ -57,8 +57,7 @@ namespace KingdomSurvival.WorldMapVisual.Editor
         private void ForgetArtCaches()
         {
             anyArt = null;
-            artById = null;
-            artSet05 = null;
+            villageProps = null;
             decorPalette = null;
             artPreviews = null;
         }

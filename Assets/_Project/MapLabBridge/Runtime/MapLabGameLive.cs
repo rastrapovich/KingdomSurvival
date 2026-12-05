@@ -455,6 +455,9 @@ namespace KingdomSurvival.MapLabBridge
             }
             Consider(w.Plan.Features);
             Consider(w.Plan.Landmarks);
+            // 12Х: пропс деревни — деталь места своей деревни (стоянка старта — не место).
+            if (kind == GeneratedMapSite.VillageKind && w.Plan.Villages != null)
+                Consider(w.Plan.Villages.FindAll(v => v != null && !v.IsStart));
             return best;
         }
 

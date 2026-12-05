@@ -105,7 +105,6 @@ namespace KingdomSurvival.MapLabBridge.Tests
                         int houses = data.Objects.Count(o => o.Kind == MapLabObjectKind.House);
                         Debug.Log($"Окно генератора {size}/{seed}: поселений {settlements}, домов {houses}, объектов {data.Objects.Count}");
                         Assert.Greater(settlements, 0, $"{size}/{seed}: в плане есть деревни");
-                        Assert.GreaterOrEqual(houses, settlements * 2, $"{size}/{seed}: у деревень есть дома");
                         // Мосты никогда не стоят друг на друге.
                         for (int i = 0; i < data.Bridges.Count; i++)
                             for (int j = i + 1; j < data.Bridges.Count; j++)
@@ -114,10 +113,14 @@ namespace KingdomSurvival.MapLabBridge.Tests
                                 float reach = (Vector2.Distance(data.Bridges[i].EndA, data.Bridges[i].EndB) + Vector2.Distance(data.Bridges[j].EndA, data.Bridges[j].EndB)) * 0.5f;
                                 Assert.Greater(Vector2.Distance(ci, cj), reach, $"{size}/{seed}: мосты {i} и {j} накладываются");
                             }
+                        // 12Х (канон v1.76): деревня — один рисунок-пропс (деталь места), без дворов и изб.
                         foreach (MapLabComposition.Settlement st in s.RegionPlan.Settlements)
                         {
-                            int near = data.Objects.Count(o => o.Kind == MapLabObjectKind.House && Vector2.Distance(new Vector2(o.Position.x, o.Position.z), st.Center) < st.Radius * 2f);
-                            Assert.GreaterOrEqual(near, 1, $"{size}/{seed}: у деревни {st.Id} нет ни одного дома");
+                            Assert.IsTrue(st.PropOnly, $"{size}/{seed}: деревня {st.Id} — пропсом");
+                            Assert.IsTrue(s.RegionPlan.Features.Any(f => f.Kind == GeneratedMapSite.VillageKind && Vector2.Distance(f.Position, st.Center) < 0.01f),
+                                $"{size}/{seed}: у деревни {st.Id} есть рисунок-пропс");
+                            int near = data.Objects.Count(o => o.Kind == MapLabObjectKind.House && Vector2.Distance(new Vector2(o.Position.x, o.Position.z), st.Center) < st.Radius);
+                            Assert.AreEqual(0, near, $"{size}/{seed}: у деревни {st.Id} не строятся избы");
                         }
                     }
             }

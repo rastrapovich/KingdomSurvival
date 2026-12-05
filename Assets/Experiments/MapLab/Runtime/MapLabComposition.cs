@@ -66,6 +66,9 @@ namespace KingdomSurvival.MapLab
             // (мир x, z), без случайных дворов, улиц и оград.
             public bool ManualLayout;
             public readonly List<ManualBuilding> Buildings = new List<ManualBuilding>();
+            // 12Х (канон v1.76): поселение показано одним рисунком-пропсом (деталь
+            // места) — дворы, избы и здания услуг не строятся; дороги и поля — как прежде.
+            public bool PropOnly;
         }
 
         public struct ManualBuilding

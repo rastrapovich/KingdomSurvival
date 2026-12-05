@@ -18,8 +18,24 @@ public sealed class AuthoredWorldMapVillageTests
         Assert.GreaterOrEqual(village.Buildings.FindAll(b => b.Kind == AuthoredBuilding.House).Count, 7);
     }
 
+    // 12Х (канон v1.76): деревня — один рисунок-пропс. Выбор автора доходит
+    // до карты партии и переживает сохранение.
     [Test]
-    public void ManualVillage_ReachesCampaignMap_AndMovesWithVillage()
+    public void VillageProp_ReachesCampaignMap()
+    {
+        AuthoredWorldMapData data = AuthoredWorldMapData.CreateDefault(40, 30);
+        data.Villages[0].Prop = "Village_Trade_B";
+        AuthoredWorldMapData copy = UnityEngine.JsonUtility.FromJson<AuthoredWorldMapData>(UnityEngine.JsonUtility.ToJson(data));
+        Assert.AreEqual("Village_Trade_B", copy.Villages[0].Prop, "Выбор переживает сохранение карты.");
+        GeneratedWorldMap map = AuthoredWorldMapBuilder.Build(data, 1);
+        Assert.AreEqual("Village_Trade_B", map.Villages[1].Visual);
+        Assert.AreEqual(string.Empty, map.Villages[2].Visual, "Без выбора — пусто (рисунок по профилю).");
+    }
+
+    // [АРХИВ 05.12.2026] Старая ручная планировка: здания в данных автора
+    // сохраняются и двигаются с деревней, но в карту партии не попадают.
+    [Test]
+    public void ManualVillage_StaysInAuthorData_ButNotInCampaignMap()
     {
         AuthoredWorldMapData data = AuthoredWorldMapData.CreateDefault(40, 30);
         AuthoredVillage village = data.Villages[0];
@@ -31,12 +47,8 @@ public sealed class AuthoredWorldMapVillageTests
 
         GeneratedWorldMap map = AuthoredWorldMapBuilder.Build(data, 1);
         GeneratedMapSite site = map.Villages[1];
-        Assert.IsTrue(site.ManualLayout);
-        Assert.AreEqual(2, site.Buildings.Count);
-        Assert.AreEqual("tavern", site.Buildings[0].Role);
-        Assert.AreEqual(string.Empty, site.Buildings[1].Role, "У амбара услуги нет.");
-        GeneratedWorldMap loaded = UnityEngine.JsonUtility.FromJson<GeneratedWorldMap>(UnityEngine.JsonUtility.ToJson(map));
-        Assert.AreEqual(2, loaded.Villages[1].Buildings.Count, "Здания переживают сохранение.");
+        Assert.IsFalse(site.ManualLayout, "12Х: деревня в карте партии — без планировки.");
+        Assert.AreEqual(0, site.Buildings.Count);
 
         int fromColumn = village.Column, fromRow = village.Row;
         village.Column += 2;

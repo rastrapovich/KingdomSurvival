@@ -89,6 +89,8 @@ namespace KingdomSurvival.MapLab
         // одной деревней не меняются), следующие — свой поток по номеру.
         private static void PlaceVillage05At(MapLabData data, MapLabSettings settings, MapLabComposition.Settlement st, int index)
         {
+            if (st.PropOnly)
+                return;
             if (st.ManualLayout)
             {
                 PlaceManualVillage(data, settings, st, index);

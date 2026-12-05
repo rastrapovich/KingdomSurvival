@@ -500,7 +500,7 @@ namespace KingdomSurvival.MapLab
                 // рельефу (русло, броды, мели, озеро) — деталь пропускается.
                 if (c.DryOnlyFeatures.Count > 0 && c.DryOnlyFeatures.Contains(visual) && NearWater(data, p))
                     continue;
-                List<(string Id, int Count)> parts = FeatureParts(visual);
+                List<(string Id, int Count)> parts = FeatureParts(ChooseFeatureAlternative(visual, set, fallback, extra));
                 float room = FeatureRoom(c, p);
                 used.Clear();
                 bool any = false;
@@ -562,6 +562,29 @@ namespace KingdomSurvival.MapLab
         }
 
         public static int LastFeatureParts;
+
+        // «A|B|C» — запасные рисунки: берётся первая альтернатива, у которой есть
+        // рисунок первой части (12Х: пропс деревни, пока нет — временная замена).
+        public static string ChooseFeatureAlternative(string visual, MapLabArtSet set, MapLabArtSet fallback, IList<MapLabArtSet> extra)
+        {
+            if (string.IsNullOrEmpty(visual) || visual.IndexOf('|') < 0)
+                return visual;
+            string[] options = visual.Split('|');
+            foreach (string option in options)
+            {
+                List<(string Id, int Count)> parts = FeatureParts(option);
+                if (parts.Count == 0)
+                    continue;
+                string id = parts[0].Id;
+                if (FindFeatureArt(id, set, fallback) != null)
+                    return option;
+                if (extra != null)
+                    foreach (MapLabArtSet more in extra)
+                        if (more != null && FindFeatureArt(id, more, null) != null)
+                            return option;
+            }
+            return options[options.Length - 1];
+        }
 
         // Точка или пятно вокруг неё (рисунок пучка) у воды: уровень воды выше
         // земли с запасом на кромку берега.

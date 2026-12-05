@@ -231,7 +231,11 @@ public sealed class AuthoredVillage
     // планировка (GeneratedMapSite.Family*).
     public string ProfileId = string.Empty;
     public string Family = GeneratedMapSite.FamilyAlongRoad;
-    // Ручная планировка: здания ставит автор (иначе дворы раскладывает MapLab).
+    // 12Х (канон v1.76): рисунок-пропс деревни на карте — ID рисунка набора
+    // MapLab POI (пусто — по виду профиля и варианту, MapLabRegionPlan.VillageVisual).
+    public string Prop = string.Empty;
+    // [АРХИВ 05.12.2026] Ручная планировка: поля оставлены для чтения старых
+    // карт; в сборку не попадают — деревня рисуется одним пропсом.
     public bool ManualLayout;
     public List<AuthoredBuilding> Buildings = new List<AuthoredBuilding>();
 }
@@ -582,9 +586,9 @@ public static class AuthoredWorldMapBuilder
                     Size = Math.Max(1, Math.Min(3, village.Size)),
                     Variant = unchecked(index * 7919 + seed),
                     Family = string.IsNullOrEmpty(village.Family) ? GeneratedMapSite.FamilyAlongRoad : village.Family,
-                    SettlementProfileId = village.ProfileId ?? string.Empty
+                    SettlementProfileId = village.ProfileId ?? string.Empty,
+                    Visual = village.Prop ?? string.Empty
                 };
-                AuthoredWorldMapVillage.AddTo(data, village, villageSite);
                 map.Villages.Add(villageSite);
             }
         }

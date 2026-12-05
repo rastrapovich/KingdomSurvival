@@ -86,6 +86,32 @@ namespace KingdomSurvival.MapLabBridge
             }
         }
 
+        // 12Х: рисунок деревни по виду профиля Базы поселений (иначе по размеру) и
+        // устойчивому варианту; «|» — запасные: заказанные пропсы
+        // (SETTLEMENT_PROPS_ART_BRIEF_RU.md), а пока их нет — три избы Stage05.
+        public const string VillagePlaceholderVisual = "Map05_House_Thatch_A_FrontRight+Map05_House_Shingle_A_FrontRight+Map05_Barn_A_FrontLeft";
+
+        public static string VillageVisual(GeneratedMapSite site)
+        {
+            if (site == null)
+                return VillagePlaceholderVisual;
+            if (!string.IsNullOrWhiteSpace(site.Visual))
+                return site.Visual.Trim() + "|" + VillagePlaceholderVisual;
+            string type;
+            SettlementProfileDefinition profile = string.IsNullOrEmpty(site.SettlementProfileId) ? null : SettlementCatalog.Current?.FindProfile(site.SettlementProfileId);
+            if (profile != null)
+                type = profile.Kind == SettlementKind.Town ? "Fort" : profile.Kind == SettlementKind.TradingPost ? "Trade" : "Road";
+            else
+                type = site.Size >= 3 ? "Fort" : site.Size == 2 ? "Trade" : "Road";
+            string[] letters = { "A", "B", "C" };
+            int first = (site.Variant % 3 + 3) % 3;
+            List<string> options = new List<string>();
+            for (int i = 0; i < letters.Length; i++)
+                options.Add("Village_" + type + "_" + letters[(first + i) % 3]);
+            options.Add(VillagePlaceholderVisual);
+            return string.Join("|", options);
+        }
+
         public static MapLabComposition Apply(GeneratedWorldMap plan, MapLabSettings settings, bool includeActors = true)
         {
             settings.General.MapSize = PlayWidth(plan);
@@ -302,21 +328,14 @@ namespace KingdomSurvival.MapLabBridge
                         // Тот же ID, что у места игры (GeneratedMapPlaces): стартовая деревня — не место.
                         Id = site.IsStart ? "start" : GeneratedMapPlaces.IdPrefix + GeneratedMapPlaces.VillageKind + "-" + v,
                         Family = site.Family ?? string.Empty,
-                        ManualLayout = site.ManualLayout,
+                        // 12Х (канон v1.76): деревня — один рисунок-пропс; дворов,
+                        // изб и зданий услуг на карте нет, ручная планировка отменена.
+                        PropOnly = true,
                     };
-                    // Редактор карты: здания ручной деревни.
-                    if (site.ManualLayout && site.Buildings != null)
-                        foreach (GeneratedVillageBuilding b in site.Buildings)
-                            settlement.Buildings.Add(new MapLabComposition.ManualBuilding
-                            {
-                                Position = m.ToWorld(b.XPercent, b.YPercent),
-                                Kind = b.Kind,
-                                Role = b.Role,
-                                Variant = b.Variant,
-                                View = b.View,
-                                Art = b.Art,
-                            });
                     c.Settlements.Add(settlement);
+                    Vector2 villageAt = m.ToWorld(site.XPercent, site.YPercent);
+                    c.Reserved.Add(new MapLabComposition.Zone { Center = villageAt, Radius = hexWorld * 1.6f, Strength = 1f });
+                    c.Features.Add((villageAt, VillageVisual(site), GeneratedMapSite.VillageKind));
                     c.Flats.Add(new MapLabComposition.Zone { Center = m.ToWorld(site.XPercent, site.YPercent), Radius = radius * 1.4f, Strength = 0.7f });
                 }
             }

@@ -333,6 +333,7 @@ public sealed class MapLabLiveMapPlayModeTests
         }
     }
 
+    [Ignore("12Х (канон v1.76): здания деревни на карте отменены — деревня одним пропсом, вход как в место.")]
     [UnityTest]
     public IEnumerator RealTravel_ClickEachServiceBuilding_OpensItsWindow()
     {
@@ -436,6 +437,7 @@ public sealed class MapLabLiveMapPlayModeTests
         Assert.IsEmpty(failures, string.Join("; ", failures));
     }
 
+    [Ignore("12Х (канон v1.76): здания деревни на карте отменены — деревня одним пропсом, вход как в место.")]
     [UnityTest]
     public IEnumerator LiveMap_HeroFigure_WalkToBuilding_OpensService()
     {

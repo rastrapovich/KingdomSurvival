@@ -502,8 +502,9 @@ public partial class PrototypeUIController
     {
         string id = location.Id;
 
-        // 12У-G: поселение со зданиями на живой карте — подпись, не кнопка.
-        if (location.IsSettlement && SettlementMapMode(id))
+        // 12Х: поселение, нарисованное на живой карте пропсом, — подпись, не
+        // кнопка (вход — кликом по рисунку деревни или по подписи).
+        if (location.IsSettlement && SettlementPropOnMap(location))
         {
             CreateWorldMapVillageName(location);
             return;

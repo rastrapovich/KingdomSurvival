@@ -226,7 +226,110 @@ namespace KingdomSurvival.SettlementDatabase.Editor
             EditorGUILayout.PropertyField(art.FindPropertyRelative("Accent"), new GUIContent("Цвет акцента", "Рамки и заголовки — в пределах общей темы."));
             EditorGUILayout.Space(6f);
             preview720 = GUILayout.Toolbar(preview720 ? 1 : 0, new[] { "1920×1080", "1280×720" }, GUILayout.Width(240f)) == 1;
-            DrawScreenPreview(entry, entry.Art.Screen, entry.Data.ShortDescription);
+            Rect frame = DrawScreenPreview(entry, entry.Art.Screen, entry.Data.ShortDescription, false);
+            SettlementImageDrop.Handle(frame, entry.Data.Id, sprite =>
+            {
+                art.FindPropertyRelative("Screen").FindPropertyRelative("Image").objectReferenceValue = sprite;
+                imageDropMessage = null;
+            }, message => imageDropMessage = message);
+            EditorGUILayout.LabelField("Перетащите картинку на предпросмотр (из Project или файл с диска) — она станет изображением экрана.", EditorStyles.centeredGreyMiniLabel);
+            if (!string.IsNullOrEmpty(imageDropMessage))
+                EditorGUILayout.HelpBox(imageDropMessage, MessageType.Warning);
+            DrawSettlementPoints(art, entry, frame);
+        }
+
+        // 12Х (канон v1.76): точки зданий на изображении экрана. Выбрать
+        // действие и кликнуть по предпросмотру — точка встанет туда; без
+        // записи точка стоит по умолчанию (как в игре).
+        private string pointActionId;
+        private string imageDropMessage;
+
+        private static bool PointAction(SettlementActionDefinition action) =>
+            action != null && action.Type != SettlementActionType.LocalMap;
+
+        private void DrawSettlementPoints(SerializedProperty art, SettlementProfileEntry entry, Rect frame)
+        {
+            EditorGUILayout.Space(6f);
+            EditorGUILayout.LabelField("Точки зданий на изображении", EditorStyles.boldLabel);
+            List<SettlementActionDefinition> actions = entry.Data.Actions.FindAll(PointAction);
+            if (actions.Count == 0)
+            {
+                EditorGUILayout.HelpBox("У профиля нет действий — точек нет. Действия — в разделе «Люди и действия».", MessageType.None);
+                return;
+            }
+            EditorGUILayout.HelpBox(string.IsNullOrEmpty(pointActionId)
+                ? "Выберите действие и кликните по предпросмотру. В игре точка — круг с подписью; клик по нему открывает это дело. Без своей точки — место по умолчанию (пунктирный круг)."
+                : "Клик по предпросмотру — поставить точку «" + actions.Find(a => a.Id == pointActionId)?.Label + "». Ещё раз по кнопке — снять выбор.", MessageType.None);
+            SerializedProperty points = art.FindPropertyRelative("Points");
+            foreach (SettlementActionDefinition action in actions)
+            {
+                EditorGUILayout.BeginHorizontal();
+                bool on = pointActionId == action.Id;
+                bool has = entry.Art.TryGetPoint(action.Id, out Vector2 at);
+                string title = action.Label + (has ? "  (" + at.x.ToString("0.00") + "; " + at.y.ToString("0.00") + ")" : "  — по умолчанию");
+                if (GUILayout.Toggle(on, title, "Button") != on)
+                    pointActionId = on ? null : action.Id;
+                using (new EditorGUI.DisabledScope(!has))
+                {
+                    if (GUILayout.Button("По умолчанию", GUILayout.Width(110f)))
+                    {
+                        for (int i = points.arraySize - 1; i >= 0; i--)
+                            if (points.GetArrayElementAtIndex(i).FindPropertyRelative("ActionId").stringValue == action.Id)
+                                points.DeleteArrayElementAtIndex(i);
+                    }
+                }
+                EditorGUILayout.EndHorizontal();
+            }
+
+            // Круги поверх предпросмотра и клик.
+            Sprite sprite = entry.Art.Screen?.Image;
+            if (sprite == null || sprite.texture == null)
+                return;
+            SettlementImageFraming framing = entry.Art.Screen;
+            Rect tr = sprite.textureRect;
+            Rect uv = SettlementImageMath.VisibleUv(tr.width, tr.height, frame.width, frame.height, framing.Fit == SettlementImageFit.Cover,
+                framing.Focus, framing.Zoom, out Rect draw);
+            GUIStyle label = new GUIStyle(EditorStyles.whiteMiniLabel) { alignment = TextAnchor.UpperCenter };
+            for (int i = 0; i < actions.Count; i++)
+            {
+                SettlementActionDefinition action = actions[i];
+                bool authored = entry.Art.TryGetPoint(action.Id, out Vector2 image);
+                if (!authored)
+                    image = SettlementImageMath.DefaultPoint(i, actions.Count);
+                if (!SettlementImageMath.ImageToFrame(image, uv, draw, out Vector2 f))
+                    continue;
+                Vector2 p = new Vector2(frame.x + f.x * frame.width, frame.y + f.y * frame.height);
+                Color color = action.Id == pointActionId ? new Color(1f, 0.9f, 0.4f) : authored ? new Color(0.87f, 0.7f, 0.38f) : new Color(0.7f, 0.7f, 0.7f, 0.8f);
+                Handles.BeginGUI();
+                Handles.color = new Color(0f, 0f, 0f, 0.6f);
+                Handles.DrawSolidDisc(p, Vector3.forward, 10f);
+                Handles.color = color;
+                if (authored)
+                    Handles.DrawSolidDisc(p, Vector3.forward, 7f);
+                else
+                    Handles.DrawWireDisc(p, Vector3.forward, 8f);
+                Handles.EndGUI();
+                GUI.Label(new Rect(p.x - 70f, p.y + 10f, 140f, 16f), action.Label, label);
+            }
+            Event e = Event.current;
+            if (!string.IsNullOrEmpty(pointActionId) && e.type == EventType.MouseDown && e.button == 0 && frame.Contains(e.mousePosition))
+            {
+                Vector2 f = new Vector2((e.mousePosition.x - frame.x) / frame.width, (e.mousePosition.y - frame.y) / frame.height);
+                Vector2 image = SettlementImageMath.FrameToImage(f, uv, draw);
+                SerializedProperty point = null;
+                for (int i = 0; i < points.arraySize; i++)
+                    if (points.GetArrayElementAtIndex(i).FindPropertyRelative("ActionId").stringValue == pointActionId)
+                        point = points.GetArrayElementAtIndex(i);
+                if (point == null)
+                {
+                    points.InsertArrayElementAtIndex(points.arraySize);
+                    point = points.GetArrayElementAtIndex(points.arraySize - 1);
+                    point.FindPropertyRelative("ActionId").stringValue = pointActionId;
+                }
+                point.FindPropertyRelative("Position").vector2Value = image;
+                e.Use();
+                Repaint();
+            }
         }
 
         private void DrawFraming(SerializedProperty framing)
@@ -250,7 +353,7 @@ namespace KingdomSurvival.SettlementDatabase.Editor
 
         // Предпросмотр расположения экрана: фон с кадрированием, левая панель
         // ~31% ширины, строка названия, полоса людей, нижняя строка отряда.
-        private void DrawScreenPreview(SettlementProfileEntry entry, SettlementImageFraming framing, string description)
+        private Rect DrawScreenPreview(SettlementProfileEntry entry, SettlementImageFraming framing, string description, bool actionButtons = true)
         {
             float width = Mathf.Min(position.width - 300f, preview720 ? 640f : 820f);
             Rect frame = GUILayoutUtility.GetRect(width, width * 9f / 16f, GUILayout.Width(width), GUILayout.Height(width * 9f / 16f));
@@ -263,13 +366,16 @@ namespace KingdomSurvival.SettlementDatabase.Editor
             GUI.Label(new Rect(panel.x + 10f, panel.y + 10f, panel.width - 20f, 24f), entry.Data.Name, title);
             GUI.Label(new Rect(panel.x + 10f, panel.y + 38f, panel.width - 20f, 80f), description, body);
             float buttonY = panel.y + 124f;
-            foreach (SettlementActionDefinition action in entry.Data.Actions)
-            {
-                if (action == null || buttonY > panel.yMax - 60f)
-                    continue;
-                GUI.Box(new Rect(panel.x + 10f, buttonY, panel.width - 20f, 20f), action.Label);
-                buttonY += 24f;
-            }
+            // 12Х: на главной странице здания — точками на изображении (их
+            // рисует раздел «Точки зданий»), кнопками — только без изображения.
+            if (actionButtons || framing?.Image == null)
+                foreach (SettlementActionDefinition action in entry.Data.Actions)
+                {
+                    if (action == null || buttonY > panel.yMax - 60f)
+                        continue;
+                    GUI.Box(new Rect(panel.x + 10f, buttonY, panel.width - 20f, 20f), action.Label);
+                    buttonY += 24f;
+                }
             Rect people = new Rect(panel.xMax + 10f, frame.yMax - 78f, frame.width - panel.width - 20f, 44f);
             float px = people.x;
             foreach (SettlementPersonDefinition person in entry.Data.People)
@@ -281,6 +387,7 @@ namespace KingdomSurvival.SettlementDatabase.Editor
             }
             EditorGUI.DrawRect(new Rect(frame.x, frame.yMax - 26f, frame.width, 26f), new Color(0f, 0f, 0f, 0.6f));
             GUI.Label(new Rect(frame.x + 10f, frame.yMax - 24f, frame.width - 20f, 22f), "С вами: Командир, … · В лагере: … · [Выйти]", body);
+            return frame;
         }
 
         private void DrawPeopleAndActions(SerializedProperty data, SettlementProfileEntry entry)
@@ -331,7 +438,7 @@ namespace KingdomSurvival.SettlementDatabase.Editor
                     break;
                 case SettlementActionType.LocalMap:
                     IdPickerDropdown.Field("Исследуемое место", target, "База локаций", LocalOptions, LocalExists);
-                    EditorGUILayout.LabelField("Кнопка «Прогуляться» видна, только если место есть в Базе локаций.", EditorStyles.miniLabel);
+                    EditorGUILayout.HelpBox("«Прогуляться» убрано 05.12.2026 (канон v1.76): деревню не исследуют, в игре это действие не показывается.", MessageType.Warning);
                     break;
                 case SettlementActionType.Healer:
                     EditorGUILayout.PropertyField(action.FindPropertyRelative("Price"), new GUIContent("Цена за раненого, зол."));

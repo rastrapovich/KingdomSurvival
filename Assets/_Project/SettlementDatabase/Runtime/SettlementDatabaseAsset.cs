@@ -32,6 +32,15 @@ namespace KingdomSurvival.SettlementDatabase
         public Sprite Image;
     }
 
+    // 12Х (канон v1.76): точка здания на фоне экрана деревни — действие
+    // профиля по ID и место на изображении (доли: x слева направо, y сверху вниз).
+    [Serializable]
+    public sealed class SettlementPointArt
+    {
+        public string ActionId = string.Empty;
+        public Vector2 Position = new Vector2(0.5f, 0.6f);
+    }
+
     [Serializable]
     public sealed class SettlementArt
     {
@@ -41,6 +50,19 @@ namespace KingdomSurvival.SettlementDatabase
         // Акцент рамок и заголовков в пределах общей темы.
         public Color Accent = new Color(0.87f, 0.71f, 0.39f, 1f);
         public List<SettlementVariantArt> Variants = new List<SettlementVariantArt>();
+        // 12Х: точки зданий на основном изображении; у действия без точки —
+        // место по умолчанию (SettlementImageMath.DefaultPoint).
+        public List<SettlementPointArt> Points = new List<SettlementPointArt>();
+
+        public bool TryGetPoint(string actionId, out Vector2 position)
+        {
+            position = default;
+            SettlementPointArt point = string.IsNullOrEmpty(actionId) || Points == null ? null : Points.Find(p => p != null && p.ActionId == actionId);
+            if (point == null)
+                return false;
+            position = point.Position;
+            return true;
+        }
     }
 
     [Serializable]

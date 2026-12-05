@@ -37,6 +37,37 @@ namespace KingdomSurvival.SettlementDatabase
             return new Rect(u, v, visibleW, visibleH);
         }
 
+        // 12Х: точка изображения (доли, y сверху вниз) → доли кадра (y сверху
+        // вниз) по видимой части uv и прямоугольнику рисования draw из VisibleUv.
+        // false — точка за пределами видимой части.
+        public static bool ImageToFrame(Vector2 image, Rect uv, Rect draw, out Vector2 frame)
+        {
+            float v = 1f - image.y;
+            float nx = uv.width > 0f ? (image.x - uv.x) / uv.width : 0.5f;
+            float ny = uv.height > 0f ? 1f - (v - uv.y) / uv.height : 0.5f;
+            frame = new Vector2(draw.x + nx * draw.width, draw.y + ny * draw.height);
+            return nx >= 0f && nx <= 1f && ny >= 0f && ny <= 1f;
+        }
+
+        // Обратно: доли кадра → точка изображения (для расстановки кликом).
+        public static Vector2 FrameToImage(Vector2 frame, Rect uv, Rect draw)
+        {
+            float nx = draw.width > 0f ? (frame.x - draw.x) / draw.width : 0.5f;
+            float ny = draw.height > 0f ? (frame.y - draw.y) / draw.height : 0.5f;
+            float u = uv.x + nx * uv.width;
+            float v = uv.y + (1f - ny) * uv.height;
+            return new Vector2(Mathf.Clamp01(u), Mathf.Clamp01(1f - v));
+        }
+
+        // Место точки по умолчанию: правее текстовой панели, рядами.
+        public static Vector2 DefaultPoint(int index, int count)
+        {
+            count = Mathf.Max(1, count);
+            float x = 0.42f + 0.5f * (index + 0.5f) / count;
+            float y = 0.6f + (index % 2 == 0 ? -0.06f : 0.08f);
+            return new Vector2(x, y);
+        }
+
         // UV в координатах всей текстуры (у спрайта из атласа — своя область).
         public static Rect TextureUv(Sprite sprite, Rect spriteUv)
         {

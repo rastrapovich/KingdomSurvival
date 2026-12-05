@@ -192,13 +192,20 @@ public partial class PrototypeUIController
         return services;
     }
 
-    // Поселение показано зданиями (есть рисунок MapLab и здания этого места).
-    private bool SettlementMapMode(string locationId)
+    // 12Х (канон v1.76): поселение больше не показывается зданиями на карте —
+    // деревня одним рисунком-пропсом, вход как в место, внутри — экран с
+    // точками зданий. Режим зданий (12У-G) отключён: false всегда; код целей
+    // зданий остаётся без данных (MapLab больше не строит здания услуг).
+    private bool SettlementMapMode(string locationId) => false;
+
+    // Деревня нарисована на живой карте MapLab своим пропсом (деталь места).
+    private bool SettlementPropOnMap(LocationData location)
     {
-        if (worldMapMapLab == null || string.IsNullOrEmpty(locationId))
+        MapLabGameLive.World world = MapLabGameLive.Current;
+        if (worldMapMapLab == null || world == null || !world.Ready || location == null)
             return false;
-        foreach ((string id, string _, Rect _) in worldMapMapLab.Buildings)
-            if (id == locationId)
+        foreach ((GeneratedMapSite site, Rect _, List<(Rect Rect, string ArtId)> _) in world.Features)
+            if (site != null && site.Kind == GeneratedMapSite.VillageKind && SiteIsLocation(site, location))
                 return true;
         return false;
     }
@@ -565,8 +572,8 @@ public partial class PrototypeUIController
         if (worldMapViewport == null)
             return;
         // Подпись: герб стороны, которой подчиняется поселение (если есть), и название.
-        // На дальнем отдалении клик по подписи ведёт отряд к поселению; окна
-        // при этом не открываются — внутрь входят через конкретное здание.
+        // На дальнем отдалении клик по подписи ведёт отряд к поселению (12Х:
+        // вход — как в место, окно здания на карте отменено).
         VisualElement plate = new VisualElement { name = "world-map-village-plate-" + location.Id, pickingMode = PickingMode.Position };
         string plateId = location.Id;
         plate.RegisterCallback<PointerDownEvent>(evt => evt.StopPropagation());

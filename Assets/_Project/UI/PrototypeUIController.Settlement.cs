@@ -262,6 +262,7 @@ public partial class PrototypeUIController
         settlementLocationId = null;
         settlementBuildingRole = null;
         settlementBuildingAction = null;
+        ClearSettlementPoints();
         settlementScreen.style.display = DisplayStyle.None;
         RefreshInterface();
         RefreshTimeControlAvailability();
@@ -388,8 +389,11 @@ public partial class PrototypeUIController
             RenderSettlementPeopleList(profile, tavern);
         else if (settlementMode == SettlementMode.Tavern)
             RenderTavernActions(tavern);
+        else if (SettlementPointsMode(profile))
+            RenderSettlementPointsPanel(profile);
         else
             RenderSettlementActions(profile);
+        RebuildSettlementPoints(profile);
         if (profile == null && settlementMode != SettlementMode.Building)
             AddSettlementHint("Здесь живут, но для проезжих ничего не устроено.", false);
 
@@ -503,6 +507,25 @@ public partial class PrototypeUIController
         }
     }
 
+    // 12Х: здания — точками на изображении; слева — пояснение и «Люди поселения».
+    private void RenderSettlementPointsPanel(SettlementProfileDefinition profile)
+    {
+        AddSettlementHint(SettlementVisibleActions(profile).Count > 0
+            ? "Выберите здание на рисунке."
+            : "Для проезжих здесь ничего не устроено.", false);
+        int people = SettlementAllPeople(profile, TavernService.Tavern(gameState, settlementLocationId)).Count;
+        if (people > 0)
+        {
+            AddSettlementSection(string.Empty);
+            AddSettlementAction("Люди поселения (" + people + ")", "Все, с кем здесь можно поговорить.", true, () =>
+            {
+                settlementMode = SettlementMode.People;
+                settlementMessageText = string.Empty;
+                RenderSettlement();
+            }, false);
+        }
+    }
+
     private void RenderSettlementProfileActions(SettlementProfileDefinition profile)
     {
         if (profile.Actions == null)
@@ -554,7 +577,8 @@ public partial class PrototypeUIController
             case SettlementActionType.Rest:
                 return TavernService.Tavern(gameState, settlementLocationId)?.Lodging?.Enabled == true;
             case SettlementActionType.LocalMap:
-                return LocalLocationCatalog.Find(action.TargetId) != null;
+                // 12Х (канон v1.76): «Прогуляться» убрано — деревню не исследуют.
+                return false;
             case SettlementActionType.NoticeBoard:
                 return NoticeBoardService.Board(gameState, settlementLocationId) != null;
             case SettlementActionType.Healer:
@@ -969,6 +993,8 @@ public partial class PrototypeUIController
         {
             settlementImage.image = null;
             settlementImage.style.display = DisplayStyle.None;
+            settlementImageShown = false;
+            PlaceSettlementPoints();
             return;
         }
         float width = settlementArt.resolvedStyle.width;
@@ -985,6 +1011,11 @@ public partial class PrototypeUIController
         settlementImage.style.width = Length.Percent(draw.width * 100f);
         settlementImage.style.height = Length.Percent(draw.height * 100f);
         settlementImage.style.display = DisplayStyle.Flex;
+        // 12Х: точки зданий — по этому же кадрированию.
+        settlementImageUv = uv;
+        settlementImageDraw = draw;
+        settlementImageShown = framing == entry.Art.Screen;
+        PlaceSettlementPoints();
     }
 
     // ------------------------------------------------------------------
@@ -1057,6 +1088,7 @@ public partial class PrototypeUIController
     private void SyncSettlementPageClass()
     {
         settlementScreen?.EnableInClassList("settlement-screen--page", IsSettlementTradeOpen || IsSettlementBoardOpen);
+        PlaceSettlementPoints();
     }
 
     private static string KindLabel(SettlementKind kind)

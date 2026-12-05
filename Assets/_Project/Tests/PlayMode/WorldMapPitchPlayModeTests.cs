@@ -229,6 +229,7 @@ public sealed class WorldMapPitchPlayModeTests
 
     // Значки: цели зданий и мест на 50°, 42°, 35° стоят на проекции опоры через камеру мира; после
     // шага зума они переставлены в тот же кадр.
+    [Ignore("12Х (канон v1.76): здания деревни на карте отменены — деревня одним пропсом, вход как в место.")]
     [UnityTest]
     public IEnumerator BuildingAndPlaceTargets_FollowCameraProjection_AtEveryPitch_WithoutOneFrameJump()
     {
@@ -314,6 +315,7 @@ public sealed class WorldMapPitchPlayModeTests
     }
 
     // Клик по земле и по зданию на 35°; кадры у поселения на 50° и 35°.
+    [Ignore("12Х (канон v1.76): здания деревни на карте отменены — деревня одним пропсом, вход как в место.")]
     [UnityTest]
     public IEnumerator ClickOnGroundAndBuilding_AtMaxZoom_HitsTheDrawnPoint()
     {

@@ -28,7 +28,8 @@
 }
 
 .text-exploration-routes,
-.text-exploration-nodes {
+.text-exploration-nodes,
+.text-exploration-reveal-fx {
     position: absolute;
     left: 0px; right: 0px; top: 0px; bottom: 0px;
 }
@@ -187,6 +188,13 @@
     color: rgb(240, 214, 156);
 }
 .exploration-node--art:hover > .exploration-node-body { -unity-background-image-tint-color: rgb(255, 244, 222); }
+
+/* Открытие пути (05.12.2026): короткое отдельное состояние на время акцента
+   (~0,6 с), его снимает PrototypeUIController.TextExplorationRevealFx.
+   Блик, кант, ореол и пыль рисует слой text-exploration-reveal-fx; здесь —
+   только тёплый кант рисованной точки и чуть светлее знак картинкой. */
+.exploration-node--reveal { border-color: rgb(250, 226, 160); }
+.exploration-node--art.exploration-node--reveal > .exploration-node-body { -unity-background-image-tint-color: rgb(255, 240, 210); }
 
 /* ---------------- Тема окна исследования (набор «Старая шахта», 30.11.2026) ----------------
    Класс .narrative-dialogue-overlay--skin у общего окна диалога всегда (с 01.12.2026 тема — у всех окон диалога). Картинки —

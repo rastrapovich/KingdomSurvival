@@ -282,6 +282,7 @@ public partial class PrototypeUIController
         textArtColumn.RegisterCallback<GeometryChangedEvent>(_ => LayoutTextArt());
         textRingTicker = textScreen.schedule.Execute(TickTextRing).Every(16);
         textRingTicker.Pause();
+        BindTextRevealLayer();
         textScreen.style.display = DisplayStyle.None;
         textUiBound = true;
     }
@@ -312,6 +313,8 @@ public partial class PrototypeUIController
         textArt.style.backgroundImage = background != null ? new StyleBackground(background) : new StyleBackground((Texture2D)null);
         textArt.style.backgroundColor = background != null ? new Color(0f, 0f, 0f, 0f) : new Color(0.13f, 0.12f, 0.1f);
 
+        // Первый показ, загрузка, повторный вход — исходный снимок без вспышек.
+        ResetTextReveal();
         textNodes.Clear();
         textRoutes.Clear();
         textNodeButtons.Clear();
@@ -335,6 +338,7 @@ public partial class PrototypeUIController
         textBattleLaunchRequested = false;
         textBattleHosting = false;
         textRingStageId = null;
+        ResetTextReveal();
         textNodes?.Clear();
         textRoutes?.Clear();
         textNodeButtons.Clear();
@@ -705,6 +709,8 @@ public partial class PrototypeUIController
             textRingStageId = selected;
             textRingStart = Time.realtimeSinceStartup;
         }
+        // Новые пути после результата — акцент (PrototypeUIController.TextExplorationRevealFx).
+        DetectTextReveals();
     }
 
     // Одно кольцо крутится по часовой: 60°/с, от 0° при новом выборе.
@@ -1332,6 +1338,7 @@ public partial class PrototypeUIController
         SetTextScreenVisible(false);
         textBattleHosting = true;
         textRingTicker?.Pause();
+        ClearTextRevealAccents();
 
         int generation = ++textBattleGeneration;
         textBattle = BattleSandboxController.HostLocalBattle(textBattleHost, request,

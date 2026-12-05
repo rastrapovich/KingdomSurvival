@@ -775,6 +775,105 @@ public sealed class TextExplorationPlayModeTests
         ExplorationDatabaseAsset.ApplyToCatalog();
     }
 
+    // Отображаемое состояние схемы: те же правила, что у RefreshTextNodes.
+    private static Dictionary<string, ExplorationStageStatus> SchemeSnapshot(GameState state, ExplorationSchemeDefinition scheme) =>
+        ExplorationService.VisibleStages(state, scheme).ToDictionary(s => s.Id, s => ExplorationService.StageStatus(state, scheme, s));
+
+    // Новые пути: точка появилась или закрытая стала «?»/доступной.
+    private static List<string> OpenedBetween(ExplorationSchemeDefinition scheme,
+        Dictionary<string, ExplorationStageStatus> before, Dictionary<string, ExplorationStageStatus> after) =>
+        after.Where(entry => (entry.Value == ExplorationStageStatus.Unknown || entry.Value == ExplorationStageStatus.Available) &&
+                             !ExplorationService.IsEntry(scheme, scheme.FindStage(entry.Key)) &&
+                             (!before.TryGetValue(entry.Key, out ExplorationStageStatus old) || old == ExplorationStageStatus.Locked))
+            .Select(entry => entry.Key).ToList();
+
+    // Бриф 05.12.2026: эффект открытия точек. Акцент получает ровно новая
+    // точка и ровно один раз за результат; первый показ, перерисовка, выбор,
+    // повторный вход и закрытие экрана вспышек не дают, слой не ловит клики.
+    [UnityTest]
+    public IEnumerator RevealFx_PlaysOnceOnlyForNewlyOpenedPoints()
+    {
+        yield return Load("ExplorationSandbox");
+        MonoBehaviour main = Main();
+        VisualElement root = main.GetComponent<UIDocument>().rootVisualElement;
+        EnablePointsForTest(row => row.InPool(ExplorationPools.Camp));
+        main.GetType().GetField("sandboxSelectedSchemeId", AnyInstance).SetValue(main, "local.abandoned_camp");
+        Invoke(main, "OnSandboxExploreClicked");
+        yield return Frames(10);
+        GameState campaign = CampaignSession.Current;
+        ExplorationSchemeDefinition scheme = ExplorationCatalog.FindScheme("local.abandoned_camp");
+        Assert.IsTrue((bool)Member(main, "IsTextExplorationOpen"));
+        int Started() => (int)Field(main, "textRevealStartedTotal");
+        List<string> LastIds() => ((List<string>)Field(main, "textRevealLastIds")).ToList();
+        Assert.AreEqual(0, Started(), "Первый показ схемы — без вспышек.");
+
+        VisualElement layer = root.Q("text-exploration-reveal-fx");
+        Assert.IsNotNull(layer, "Декоративный слой есть.");
+        Assert.AreEqual(PickingMode.Ignore, layer.pickingMode, "Слой пропускает клики.");
+        Assert.AreSame(root.Q("text-exploration-art"), layer.parent, "Слой — в рисунке, в координатах точек.");
+
+        bool sawReveal = false;
+        HashSet<string> tried = new HashSet<string>();
+        for (int step = 0; step < 24; step++)
+        {
+            ExplorationStageDefinition next = ExplorationService.VisibleStages(campaign, scheme)
+                .FirstOrDefault(s => ExplorationService.StageStatus(campaign, scheme, s) == ExplorationStageStatus.Unknown);
+            bool attempt = false;
+            if (next == null)
+            {
+                next = ExplorationService.VisibleStages(campaign, scheme).FirstOrDefault(s =>
+                    !tried.Contains(s.Id) && ExplorationService.CanAttempt(campaign, scheme, s) &&
+                    string.IsNullOrEmpty(ExplorationService.RowAt(campaign, scheme, s).DialogueId) &&
+                    string.IsNullOrEmpty(ExplorationService.ActionBlockedReason(campaign, ExplorationService.RowAt(campaign, scheme, s))));
+                attempt = true;
+            }
+            if (next == null)
+                break;
+            tried.Add(next.Id);
+            Dictionary<string, ExplorationStageStatus> before = SchemeSnapshot(campaign, scheme);
+            int startedBefore = Started();
+            Invoke(main, "OnTextNodeClicked", next.Id);
+            Assert.AreEqual(startedBefore, Started(), "Выбор точки — без вспышки.");
+            Invoke(main, attempt ? "OnTextAttemptClicked" : "OnTextExploreClicked", next.Id);
+            yield return Frames(3);
+            List<string> expected = OpenedBetween(scheme, before, SchemeSnapshot(campaign, scheme));
+            CollectionAssert.DoesNotContain(expected, next.Id, "Осмотренная точка меняет состояние обычным образом.");
+            if (expected.Count == 0)
+            {
+                Assert.AreEqual(startedBefore, Started(), "Новых путей нет — новых вспышек нет: " + next.Id);
+                continue;
+            }
+            sawReveal = true;
+            Assert.AreEqual(startedBefore + expected.Count, Started(), next.Id);
+            CollectionAssert.AreEquivalent(expected, LastIds(), "Акцент — ровно у новых точек: " + next.Id);
+
+            // Повторный показ и перерисовка — без нового всплеска.
+            int afterResult = Started();
+            Invoke(main, "RefreshTextExploration");
+            Invoke(main, "LayoutTextArt");
+            yield return Frames(2);
+            Invoke(main, "RefreshTextExploration");
+            Assert.AreEqual(afterResult, Started(), "Повторное обновление не вспыхивает.");
+        }
+        Assert.IsTrue(sawReveal, "Хотя бы одно действие в лагере открыло новый путь.");
+
+        // Затухание закончилось: состояние точки и масштаб знака сняты.
+        yield return Until(() => ((IList)Field(main, "textRevealAccents")).Count == 0, 5f);
+        Assert.AreEqual(0, ((IList)Field(main, "textRevealAccents")).Count);
+        Assert.AreEqual(0, root.Query<Button>(className: "exploration-node--reveal").ToList().Count);
+
+        // Выход и повторный вход — уже открытые точки не вспыхивают.
+        int total = Started();
+        Invoke(main, "OnTextExitClicked");
+        yield return Frames(3);
+        Assert.AreEqual(0, ((IList)Field(main, "textRevealAccents")).Count, "После выхода очередь пуста.");
+        Invoke(main, "OnSandboxExploreClicked");
+        yield return Frames(5);
+        Invoke(main, "RefreshTextExploration");
+        yield return Frames(2);
+        Assert.AreEqual(total, Started(), "Повторный вход — без вспышек.");
+    }
+
     [UnityTest]
     public IEnumerator Sandbox_ListsPlaces_CampExplored_ResetIsClean()
     {

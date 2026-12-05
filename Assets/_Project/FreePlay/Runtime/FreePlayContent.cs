@@ -39,6 +39,8 @@ namespace KingdomSurvival.FreePlay
             ExplorationCatalog.RegisterDefaultSituations(FreePlayExplorationPools.Camp());
             // 12Т: область поиска тайника у старого русла.
             WorldMapSearchAreas.Register(FreePlayCacheStory.SearchAreas);
+            // «Озеро двух огней»: названия сведений (сюжет — данные исследования).
+            FreePlayLakeStory.Register();
         }
 
         public static LocationEntryView LocationEntry(GameState state, string locationId)
@@ -157,6 +159,9 @@ namespace KingdomSurvival.FreePlay
             JournalGoalViewData wolf = FreePlayLastWolfStory.BuildGoal(state);
             if (wolf != null)
                 goals.Add(wolf);
+            JournalGoalViewData lake = FreePlayLakeStory.BuildGoal(state);
+            if (lake != null)
+                goals.Add(lake);
             // 12Т: принятые поручения поселений — одно «Дело» на поручение,
             // откуда бы его ни взяли (доска, корчма, разговор).
             goals.AddRange(ErrandService.BuildGoals(state));

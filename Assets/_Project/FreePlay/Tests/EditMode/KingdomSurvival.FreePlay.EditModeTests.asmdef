@@ -10,7 +10,8 @@
     "KingdomSurvival.BattlefieldDatabase",
     "KingdomSurvival.BattleSandbox.Runtime",
     "KingdomSurvival.UnitDatabase",
-    "KingdomSurvival.SettlementDatabase"
+    "KingdomSurvival.SettlementDatabase",
+    "KingdomSurvival.WorldMapVisual"
   ],
   "includePlatforms": [
     "Editor"

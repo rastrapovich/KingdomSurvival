@@ -302,6 +302,48 @@ public static class AuthoredWorldMapPlaces
                 problems.Add(new AuthoredWorldMapValidation.Problem { IsError = true, Text = name + ": это место Базы карты уже стоит на карте.", Column = cell.Column, Row = cell.Row });
             if (layout.RoadSet.Count > 0 && !NearRoad(g, layout, cell))
                 problems.Add(new AuthoredWorldMapValidation.Problem { Text = name + ": к нему не ведёт тропа («Тропы к местам»).", Column = cell.Column, Row = cell.Row });
+            CheckSecondaryExit(data, place, name, reached, passable, problems);
         }
+    }
+
+    // Второй выход вида места («Исследование места» → вид → «Второй выход»):
+    // смещение от входа в ширинах клетки и шагах ряда. Если автор подвинул
+    // место или его выход, смещение может упереться в воду или скалу —
+    // тогда кнопка «Выйти через другой ход» в игре не появится.
+    public static bool TrySecondaryExitCell(AuthoredWorldMapData data, AuthoredPlace place, out WorldMapHexCell exit)
+    {
+        exit = default;
+        if (place?.At == null || string.IsNullOrWhiteSpace(place.ExplorationKindId))
+            return false;
+        ExplorationSchemeDefinition scheme = ExplorationCatalog.FindScheme(place.ExplorationKindId.Trim());
+        if (scheme == null || (scheme.SecondaryExitColumns == 0f && scheme.SecondaryExitRows == 0f))
+            return false;
+        WorldMapHexGrid g = data.Grid;
+        exit = g.CellAtPixel(place.At.X + scheme.SecondaryExitColumns * g.HexWidth, place.At.Y + scheme.SecondaryExitRows * g.RowStep);
+        return true;
+    }
+
+    private static void CheckSecondaryExit(AuthoredWorldMapData data, AuthoredPlace place, string name, bool[] reached,
+        Func<int, bool> passable, List<AuthoredWorldMapValidation.Problem> problems)
+    {
+        if (!TrySecondaryExitCell(data, place, out WorldMapHexCell exit))
+            return;
+        WorldMapHexGrid g = data.Grid;
+        string kind = ExplorationCatalog.FindScheme(place.ExplorationKindId.Trim())?.DisplayName ?? place.ExplorationKindId;
+        if (!g.IsInside(exit) || !passable(g.IndexOf(exit)))
+            problems.Add(new AuthoredWorldMapValidation.Problem
+            {
+                IsError = true,
+                Text = name + ": второй выход (вид «" + kind + "», «Исследование места») ведёт за край карты или на непроходимую клетку.",
+                Column = exit.Column,
+                Row = exit.Row
+            });
+        else if (reached != null && !reached[g.IndexOf(exit)])
+            problems.Add(new AuthoredWorldMapValidation.Problem
+            {
+                Text = name + ": от второго выхода не дойти до лагеря.",
+                Column = exit.Column,
+                Row = exit.Row
+            });
     }
 }

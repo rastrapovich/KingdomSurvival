@@ -63,6 +63,23 @@ namespace KingdomSurvival.MapLabBridge.Tests
             Assert.AreEqual("Village_Trade_C|" + MapLabRegionPlan.VillagePlaceholderVisual, MapLabRegionPlan.VillageVisual(chosen), "Выбор автора — первым.");
         }
 
+        // 05.12.2026: виды мест исследования — свой знак на карте; пока
+        // заказанного пропса нет, работает готовый рисунок (последняя альтернатива).
+        [Test]
+        public void ExplorationPlaceKinds_HaveArtOnTheMapUntilTheirPropArrives()
+        {
+            foreach (string kind in new[] { "place-camp", "place-bivouac", "place-road", "place-toll", "place-ford", "place-swamp",
+                         "place-empty-village", "place-fields", "place-crafts", "place-tower", "place-watchyard" })
+            {
+                string visual = MapLabRegionPlan.DefaultPlaceVisual(kind);
+                StringAssert.StartsWith("Place_", visual, kind);
+                string fallback = visual.Split('|').Last();
+                Assert.IsNotNull(MapLabGameMap.ArtEntry(MapLabArtBuilder.FeatureParts(fallback)[0].Id), kind);
+                Assert.IsTrue(MapLabGameMap.PlaceArt(kind, out Texture2D texture, out _, out _, out _), kind);
+                Assert.IsNotNull(texture, kind);
+            }
+        }
+
         [Test]
         public void FeatureAlternative_TakesFirstWithArt()
         {

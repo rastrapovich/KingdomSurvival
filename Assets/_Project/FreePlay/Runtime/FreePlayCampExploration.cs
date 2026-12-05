@@ -27,6 +27,7 @@ namespace KingdomSurvival.FreePlay
                 NamePool = new List<string>(FreePlayPlaceKinds.CampNames),
                 ModeId = FreePlayContent.ModeId,
                 SandboxOnly = true,
+                MapArtKind = "place-camp",
                 ImageAspect = 1.5f,
                 EntryTitle = "Край поляны",
                 EntryDescription = "Стоянку бросили недавно: зола ещё пахнет дымом, навес не снят. Людей нет.",

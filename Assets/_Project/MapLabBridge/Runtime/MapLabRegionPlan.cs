@@ -82,6 +82,19 @@ namespace KingdomSurvival.MapLabBridge
                 case "grove": return "Fruit_Tree_A*2+Berry_Bush_A";
                 case "spring": return "Map05_Rock_Round_A+Herb_Clump_A";
                 case "hunters-hut": return "Camp_Tent_A";
+                // 05.12.2026: виды мест исследования — заказанный пропс
+                // (MAP_PLACE_PROPS_ART_BRIEF_RU.md), пока его нет — готовый рисунок.
+                case "place-camp": return "Place_Camp_A|Cold_Campfire_A";
+                case "place-bivouac": return "Place_Bivouac_A|Camp_Tent_A";
+                case "place-road": return "Place_Road_A|Road_Shelter_A";
+                case "place-toll": return "Place_Toll_A|Boundary_Post_A";
+                case "place-ford": return "Place_Ford_A|Broken_Boat_A";
+                case "place-swamp": return "Place_Swamp_A|Fallen_Tree_A";
+                case "place-empty-village": return "Place_EmptyVillage_A|Burnt_House_A_FrontRight";
+                case "place-fields": return "Place_Fields_A|Flax_Bundles_A";
+                case "place-crafts": return "Place_Crafts_A|Charcoal_Mound_A";
+                case "place-tower": return "Place_Tower_A|Watch_Tower_A";
+                case "place-watchyard": return "Place_Watchyard_A|Ruined_Wall_A";
                 default: return string.Empty;
             }
         }

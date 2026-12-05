@@ -429,8 +429,14 @@ public sealed class TextExplorationPlayModeTests
             EnablePointsForTest(row => row.Id == scene.rowId || row.Id.StartsWith(scene.rowId + ".", System.StringComparison.Ordinal));
             GameState state = CampaignSession.Current;
             TestPeople.AdmitAll(state);
-            LocationData location = state.Locations.First(candidate =>
+            LocationData location = state.Locations.FirstOrDefault(candidate =>
                 ExplorationCatalog.ForWorldLocation(state, candidate.Id)?.Id == scene.kind);
+            if (location == null)
+            {
+                // Вида нет на авторской карте (точки ставит автор) — им становится брошенный двор.
+                location = state.Locations.First(candidate => ExplorationCatalog.ForWorldLocation(state, candidate.Id)?.Id == "place.yard");
+                location.ExplorationKindId = scene.kind;
+            }
             location.IsVisibleOnMap = true;
             location.IsDiscovered = true;
             Assert.IsTrue(state.TryStartExpedition(location.Id, new List<string>(), out string reason), reason);
@@ -486,13 +492,22 @@ public sealed class TextExplorationPlayModeTests
         GameState state = CampaignSession.Current;
         var places = new[]
         {
-            (kind: "place.combat.road", pool: "pool.combat.road", name: "Сторожевой тракт"),
             (kind: "place.bivouac", pool: "pool.bivouac", name: "Лесные промыслы"),
-            (kind: "place.combat.water", pool: "pool.combat.water", name: "Берег речной излучины"),
-            (kind: "place.combat.fields", pool: "pool.combat.fields", name: "Дворы у пашни"),
-            (kind: "place.combat.outpost", pool: "pool.combat.outpost", name: "Сторожевые дворы"),
             (kind: "place.yard", pool: "pool.yard", name: "Пустой хутор"),
         };
+        // 05.12.2026: девять раздельных боевых видов — каждый со своим пулом,
+        // доступен автору карты; старые смешанные виды ведут к ближайшим новым.
+        foreach (string id in new[] { "road", "toll", "ford", "swamp", "empty_village", "fields", "crafts", "tower", "watchyard" })
+        {
+            ExplorationSchemeDefinition kind = ExplorationCatalog.FindScheme("place.combat." + id);
+            Assert.IsNotNull(kind, id);
+            Assert.IsFalse(kind.SandboxOnly, id);
+            CollectionAssert.AreEqual(new[] { "pool.combat." + id }, kind.SharedPoolIds, id);
+            Assert.IsNotEmpty(ExplorationCatalog.SituationsInPool("pool.combat." + id), id);
+            Assert.AreEqual("place-" + id.Replace('_', '-'), kind.MapArtKind, id);
+        }
+        Assert.AreEqual("place.combat.ford", ExplorationCatalog.CurrentSchemeId("place.combat.water"));
+        Assert.AreEqual("place.combat.watchyard", ExplorationCatalog.CurrentSchemeId("place.combat.outpost"));
         foreach (var place in places)
         {
             LocationData location = state.Locations.Single(candidate => candidate.Name == place.name);

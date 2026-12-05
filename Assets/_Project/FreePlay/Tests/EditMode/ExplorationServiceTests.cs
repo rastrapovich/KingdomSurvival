@@ -228,9 +228,9 @@ public sealed class ExplorationServiceTests
             Assert.AreEqual(ExplorationPools.Cave, row.LocationId);
             CollectionAssert.AreEqual(new[] { id == "076" ? "gen-cave-3" : "gen-cave-1" }, row.PlaceIds);
         }
-        foreach (string retired in new[] { "place.underground.trader", "place.underground.water", "place.combat.woods" })
+        foreach (string retired in new[] { "place.underground.trader", "place.underground.water", "place.combat.woods", "place.combat.water", "place.combat.outpost" })
             Assert.IsFalse(asset.schemes.Exists(scheme => scheme.Id == retired), retired);
-        foreach (string retired in new[] { "pool.underground.trader", "pool.underground.water", "pool.combat.woods" })
+        foreach (string retired in new[] { "pool.underground.trader", "pool.underground.water", "pool.combat.woods", "pool.combat.water", "pool.combat.outpost" })
             Assert.IsFalse(asset.pools.Exists(pool => pool.Id == retired), retired);
         Assert.IsTrue(asset.situations.All(row => row.Weight == 1));
         Assert.IsFalse(asset.situations.Single(row => row.Id == "underground-029.detour").Enabled);
@@ -570,8 +570,11 @@ public sealed class ExplorationServiceTests
         foreach (var location in new[]
         {
             (kind: "place.cave", file: "cave"), (kind: "place.combat.road", file: "road"),
-            (kind: "place.combat.water", file: "river"), (kind: "place.combat.fields", file: "fields"),
-            (kind: "place.combat.outpost", file: "outpost"), (kind: "place.yard", file: "yard"),
+            (kind: "place.combat.toll", file: "road"), (kind: "place.combat.ford", file: "river"),
+            (kind: "place.combat.swamp", file: "river"), (kind: "place.combat.empty_village", file: "yard"),
+            (kind: "place.combat.fields", file: "fields"), (kind: "place.combat.crafts", file: "fields"),
+            (kind: "place.combat.tower", file: "outpost"), (kind: "place.combat.watchyard", file: "outpost"),
+            (kind: "place.yard", file: "yard"),
         })
         {
             Texture2D texture = Resources.Load<Texture2D>(backgrounds + location.file);

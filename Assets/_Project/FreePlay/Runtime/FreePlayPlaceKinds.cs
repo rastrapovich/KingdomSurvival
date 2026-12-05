@@ -81,7 +81,7 @@ namespace KingdomSurvival.FreePlay
                 Kind("place.burrow", "Нора", new List<string> { ExplorationPools.Burrow, ExplorationPools.Cave }, "pics.burrow",
                     new List<string> { "Барсучья нора", "Глубокая нора", "Лисья нора под корнями", "Логово в овраге" }, "lair", "lair"),
                 Kind("place.bivouac", "Лагерь", new List<string> { ExplorationPools.Bivouac, ExplorationPools.Camp }, "pics.bivouac",
-                    new List<string> { "Брошенный лагерь", "Лагерь углежогов", "Стан лесорубов", "Покинутый табор" }),
+                    new List<string> { "Брошенный лагерь", "Лагерь углежогов", "Стан лесорубов", "Покинутый табор" }, "place-bivouac"),
                 Kind("place.ruins", "Руины", new List<string> { ExplorationPools.Ruins }, ExplorationPools.Ruins,
                     new List<string> { "Развалины сторожки", "Обгорелые срубы", "Старое городище", "Развалины водяной мельницы" }, "ruins", "ruins", "hillfort"),
                 Kind("place.yard", "Брошенный двор", new List<string> { ExplorationPools.Yard }, "pics.yard",

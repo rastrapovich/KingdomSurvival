@@ -129,8 +129,15 @@ namespace KingdomSurvival.MapLabBridge
             worldHeight = 0f;
             aspect = 1f;
             pivot = new Vector2(0.5f, 0f);
-            List<(string Id, int Count)> parts = MapLabArtBuilder.FeatureParts(MapLabRegionPlan.DefaultPlaceVisual(kind));
-            MapLabArtEntry entry = parts.Count > 0 ? ArtEntry(parts[0].Id) : null;
+            // «A|B» — первая альтернатива, у которой рисунок есть.
+            MapLabArtEntry entry = null;
+            foreach (string option in MapLabRegionPlan.DefaultPlaceVisual(kind).Split('|'))
+            {
+                List<(string Id, int Count)> parts = MapLabArtBuilder.FeatureParts(option);
+                entry = parts.Count > 0 ? ArtEntry(parts[0].Id) : null;
+                if (entry != null)
+                    break;
+            }
             if (entry == null)
                 return false;
             texture = entry.Texture;

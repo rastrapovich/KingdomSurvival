@@ -23,7 +23,19 @@ public partial class PrototypeUIController
         { "lair", ("Лог", "Лесное логово") },
         { "spring", ("Род", "Родник") },
         { "hunters-hut", ("Хиж", "Охотничья хижина") },
-        { "apiary", ("Пас", "Пасека") }
+        { "apiary", ("Пас", "Пасека") },
+        // 05.12.2026: виды мест исследования.
+        { "place-camp", ("Ст", "Стоянка") },
+        { "place-bivouac", ("Лаг", "Лагерь") },
+        { "place-road", ("Тр", "Тракт") },
+        { "place-toll", ("Зас", "Застава") },
+        { "place-ford", ("Бр", "Брод") },
+        { "place-swamp", ("Бол", "Болото") },
+        { "place-empty-village", ("Сел", "Пустое село") },
+        { "place-fields", ("Паш", "Пашня") },
+        { "place-crafts", ("Пр", "Промыслы") },
+        { "place-tower", ("Баш", "Башня") },
+        { "place-watchyard", ("Сд", "Сторожевой двор") }
     };
 
     private VisualElement worldMapNodeTooltip;

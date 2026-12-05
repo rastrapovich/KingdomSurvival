@@ -456,6 +456,12 @@ public static class ExplorationCatalog
                 return "place.cave";
             case "place.combat.woods":
                 return "place.bivouac";
+            // 05.12.2026: смешанные виды разделены (Брод / Болото, Башня /
+            // Сторожевой двор); старые места сохранений — ближайшим новым видом.
+            case "place.combat.water":
+                return "place.combat.ford";
+            case "place.combat.outpost":
+                return "place.combat.watchyard";
             default:
                 return id;
         }

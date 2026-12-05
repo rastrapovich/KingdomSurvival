@@ -70,6 +70,10 @@ public static class ExplorationValidator
                 errors.Add(at + "отрицательный вес.");
             if (situation.Minutes < -1)
                 errors.Add(at + "отрицательная цена.");
+            if (situation.AllowBattleBypass && (situation.Kind != ExplorationActionKind.Battle ||
+                situation.BattleBypassMinutes < 0 || string.IsNullOrWhiteSpace(situation.SkipLabel) ||
+                string.IsNullOrWhiteSpace(situation.SkipText)))
+                errors.Add(at + "для обхода схватки нужны действие, итог и неотрицательная цена.");
             if (situation.PlaceCountMax > 0 && situation.PlaceCountMin > situation.PlaceCountMax)
                 errors.Add(at + "«сколько раз в месте» — «от» больше «до».");
             if (!situation.CanRepeatInPlace && (situation.PlaceCountMin > 1 || situation.PlaceCountMax > 1))

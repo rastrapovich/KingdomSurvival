@@ -1352,6 +1352,9 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
             else
                 EditorGUILayout.LabelField("Сколько раз в месте", "1 — схватка и сцена не повторяются");
             DrawPlaceList(property.FindPropertyRelative("PlaceIds"));
+            DrawChoicePopup(property.FindPropertyRelative("OnlySchemeId"), "Только у вида места",
+                new[] { (string.Empty, "Любой вид из выбранных пулов") }.Concat(
+                    ExplorationCatalog.Schemes.Select(scheme => (scheme.Id, scheme.DisplayName))).ToArray());
 
             Section("Чем кончается");
             int kind = EditorGUILayout.Popup("Вид точки", (int)row.Kind, new[] { "Осмотр (рассказчик или сцена)", "Схватка" });
@@ -1540,13 +1543,13 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
 
         private void DrawAttachedBattle(SerializedProperty property)
         {
-            DrawBattleSettings(property);
+            DrawBattleSettings(property, false);
             Field(property.FindPropertyRelative("Minutes"), "Цена, мин");
             DrawConditions(property.FindPropertyRelative("Conditions"), "Доступность в партии");
             DrawConditions(property.FindPropertyRelative("RevealWhen"), "Какой исход открывает схватку");
         }
 
-        private void DrawBattleSettings(SerializedProperty property)
+        private void DrawBattleSettings(SerializedProperty property, bool standalone = true)
         {
             DrawBattleEnemies(property.FindPropertyRelative("Enemies"));
             DrawChoicePopup(property.FindPropertyRelative("ArenaTheme"), "Поле боя", PlaceArena.ThemeChoices);
@@ -1554,6 +1557,17 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
             if (string.IsNullOrEmpty(theme) || PlaceArena.IsUnderground(theme) || theme == PlaceArena.AnyRuins)
                 DrawChoicePopup(property.FindPropertyRelative("ArenaForm"), "Форма подземного поля", PlaceArena.FormChoices);
             Field(property.FindPropertyRelative("AllowRetreat"), "Отход разрешён");
+            if (standalone)
+            {
+                SerializedProperty bypass = property.FindPropertyRelative("AllowBattleBypass");
+                Field(bypass, "Можно пройти мимо");
+                if (bypass.boolValue)
+                {
+                    Field(property.FindPropertyRelative("SkipLabel"), "Действие обхода");
+                    Field(property.FindPropertyRelative("BattleBypassMinutes"), "Цена обхода, мин");
+                    TextArea(property.FindPropertyRelative("SkipText"), "Итог обхода", 2);
+                }
+            }
             DrawDialoguePopup(property.FindPropertyRelative("IntroDialogueId"), "Сцена перед боем");
             TextArea(property.FindPropertyRelative("ConfirmText"), "Предупреждение перед боем", 2);
             TextArea(property.FindPropertyRelative("VictoryText"), "Итог после победы", 2);

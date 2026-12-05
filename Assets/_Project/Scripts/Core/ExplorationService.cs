@@ -337,7 +337,8 @@ public static class ExplorationService
             return result;
         foreach (ExplorationSituationDefinition row in ExplorationCatalog.Situations)
         {
-            if (row == null || !IsSituationEnabled(scheme, row) || (!row.Required && row.Weight <= 0) || !scheme.SharedPoolIds.Exists(row.InPool) ||
+            if (row == null || !IsSituationEnabled(scheme, row) || !row.AllowsScheme(scheme.Id) ||
+                (!row.Required && row.Weight <= 0) || !scheme.SharedPoolIds.Exists(row.InPool) ||
                 !row.AllowsPlace(placeId) || !Check(state, row.Conditions))
                 continue;
             result.Add(row);
@@ -709,6 +710,13 @@ public static class ExplorationService
                HasLivingEnemies(state, scheme, stage);
     }
 
+    public static bool CanBypassBattle(GameState state, ExplorationSchemeDefinition scheme, ExplorationStageDefinition stage)
+    {
+        ExplorationSituationDefinition row = RowAt(state, scheme, stage);
+        return row?.AllowBattleBypass == true && IsBattleAvailable(state, scheme, stage) &&
+            FindRecord(state, scheme, stage.Id)?.Skipped != true;
+    }
+
     // Итог действия уже открыл схватку. Кнопку можно восстановить по записи
     // места, в том числе после возврата к точке или загрузки партии.
     public static ExplorationStageDefinition ReadyBattleAfterAction(GameState state, ExplorationSchemeDefinition scheme,
@@ -792,7 +800,10 @@ public static class ExplorationService
             return scheme.EntryDescription;
         if (!IsExplored(state, scheme, stage))
             return UnknownText;
-        return RowAt(state, scheme, stage)?.Description ?? string.Empty;
+        ExplorationSituationDefinition row = RowAt(state, scheme, stage);
+        if (row?.AllowBattleBypass == true && IsBattle(row) && IsStageCompleted(state, scheme, stage))
+            return string.Empty;
+        return row?.Description ?? string.Empty;
     }
 
     public static string ActionLabel(ExplorationSituationDefinition row)
@@ -1023,20 +1034,25 @@ public static class ExplorationService
         return true;
     }
 
-    // «Пойти дальше»: отряд проходит мимо без попытки и без последствия;
-    // точка остаётся открытой — к ней можно вернуться и попробовать.
+    // Отказ или обход сохраняет точку для возвращения. У обхода схватки
+    // может быть своя цена, но он не меняет состав и состояние противников.
     public static ExplorationOutcome Skip(GameState state, string stageId)
     {
         ExplorationSchemeDefinition scheme = ActiveScheme(state);
         ExplorationStageDefinition stage = scheme?.FindStage(stageId);
-        if (!CanAttempt(state, scheme, stage) || HasPending(state))
+        bool bypass = CanBypassBattle(state, scheme, stage);
+        if ((!bypass && !CanAttempt(state, scheme, stage)) || HasPending(state))
             return null;
         ExplorationSituationDefinition row = RowAt(state, scheme, stage);
         ExplorationRecordData record = Record(state, scheme, stage.Id);
         record.Skipped = true;
         record.Count++;
         record.ResultText = string.IsNullOrWhiteSpace(row.SkipText) ? "Вы не стали задерживаться и пошли дальше." : row.SkipText;
-        return new ExplorationOutcome { StageId = stage.Id, SituationId = row.Id, ResultText = record.ResultText };
+        return new ExplorationOutcome
+        {
+            StageId = stage.Id, SituationId = row.Id, ResultText = record.ResultText,
+            Minutes = bypass ? Math.Max(0, row.BattleBypassMinutes) : 0
+        };
     }
 
     public static void CancelPending(GameState state)

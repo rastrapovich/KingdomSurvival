@@ -919,7 +919,8 @@ public partial class PrototypeUIController
                 AddPanelText(content, "text-exploration-inspect-text", row.InspectText, null);
             }
             bool completed = ExplorationService.IsStageCompleted(gameState, textScheme, stage);
-            if (!completed && record != null && record.Skipped)
+            bool bypassIsLastResult = row.AllowBattleBypass && record?.ResultText == row.SkipText;
+            if (!completed && record != null && record.Skipped && (!ExplorationService.IsBattle(row) || bypassIsLastResult))
             {
                 content.Add(PanelLabel("text-exploration-player", "— " + (string.IsNullOrWhiteSpace(row.SkipLabel) ? "Пойти дальше" : row.SkipLabel), "narrative-dialogue-history-player"));
                 AddPanelText(content, "text-exploration-result", record.ResultText, "text-exploration-result");
@@ -1009,8 +1010,13 @@ public partial class PrototypeUIController
                 CostText(ExplorationService.DisplayedMinutes(gameState, textScheme, followUpBattle)),
                 () => OnTextBattleClicked(followUpBattle.Id), "exploration-choice--danger")?.SetEnabled(!pending);
         else if (ExplorationService.IsBattleAvailable(gameState, textScheme, stage))
+        {
+            if (ExplorationService.CanBypassBattle(gameState, textScheme, stage))
+                AddTextChoice("exploration-skip", row.SkipLabel, CostText(row.BattleBypassMinutes),
+                    () => OnTextSkipClicked(stageId))?.SetEnabled(!pending);
             AddTextChoice("exploration-battle", ExplorationService.ActionLabel(row), CostText(minutes), () => OnTextBattleClicked(stageId),
                 "exploration-choice--danger")?.SetEnabled(!pending);
+        }
         else if (ExplorationService.CanInspect(gameState, textScheme, stage))
         {
             // Сначала осмотреть, потом решать.
@@ -1199,11 +1205,7 @@ public partial class PrototypeUIController
         if (TextCommandsBlocked)
             return;
         textNotice = null;
-        if (ExplorationService.Skip(gameState, stageId) == null)
-            return;
-        RefreshInterface();
-        RefreshTextExploration();
-        Autosave();
+        FinishTextAction(ExplorationService.Skip(gameState, stageId));
     }
 
     private void FinishTextAction(ExplorationOutcome outcome)

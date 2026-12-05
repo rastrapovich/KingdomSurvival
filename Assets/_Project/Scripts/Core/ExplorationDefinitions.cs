@@ -382,6 +382,12 @@ public sealed class ExplorationSituationDefinition
     public string ArenaTheme = string.Empty;
     public string ArenaForm = string.Empty;
     public bool AllowRetreat = true;
+    // У схватки с обходом используются SkipLabel и SkipText. Обход расходует
+    // время, оставляет противников на месте и доступен один раз за партию.
+    public bool AllowBattleBypass;
+    public int BattleBypassMinutes;
+    // Уточняет вид места, если он делит пул с другим видом.
+    public string OnlySchemeId = string.Empty;
     // Сцена перед боем (диалог); пусто — бой сразу после подтверждения.
     public string IntroDialogueId = string.Empty;
     public string ConfirmText = string.Empty;
@@ -415,6 +421,8 @@ public sealed class ExplorationSituationDefinition
         copy.EffectParam = variant.EffectParam ?? string.Empty;
         return copy;
     }
+
+    public bool AllowsScheme(string schemeId) => string.IsNullOrEmpty(OnlySchemeId) || OnlySchemeId == schemeId;
 
     public bool InPool(string poolId) =>
         !string.IsNullOrEmpty(poolId) && (LocationId == poolId || (ExtraPoolIds != null && ExtraPoolIds.Contains(poolId)));

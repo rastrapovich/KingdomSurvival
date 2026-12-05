@@ -120,6 +120,91 @@ public sealed class ExplorationServiceTests
     }
 
     [Test]
+    public void LairCardsKeepBypassRetreatAndClearingSeparate()
+    {
+        ExplorationDatabaseAsset asset = ExplorationDatabaseAsset.Load();
+        ItemDatabaseRuntime.Apply(ItemDatabaseRuntime.Load());
+        GameState state = AtMine(NewFreePlay());
+        for (int number = 1; number <= 72; number++)
+        {
+            string id = "lair-" + number.ToString("D2");
+            ExplorationSituationDefinition row = asset.situations.Single(candidate => candidate.Id == id);
+            List<ExplorationSituationDefinition> branch = asset.situations.FindAll(candidate =>
+                candidate.Id == id || candidate.Id.StartsWith(id + ".", System.StringComparison.Ordinal));
+            var scheme = new ExplorationSchemeDefinition
+            {
+                Id = "test." + id, SandboxOnly = true, SharedPoolIds = new List<string> { row.LocationId },
+                PoolPointsMin = branch.Count, PoolPointsMax = branch.Count,
+                ForcedRowIds = branch.Select(candidate => candidate.Id).ToList(),
+            };
+            ExplorationCatalog.SetOverrides(asset.schemes.Concat(new[] { scheme }), asset.situations);
+            Assert.IsTrue(ExplorationService.Enter(state, scheme, out string reason, true), id + " " + reason);
+            ExplorationStageDefinition root = StageOf(state, scheme, id);
+            Assert.IsFalse(ExplorationService.CanBypassBattle(state, scheme, root), id);
+            Assert.IsTrue(ExplorationService.Explore(state, root.Id, out _, out reason), id + " " + reason);
+            Assert.IsTrue(ExplorationService.IsBattleAvailable(state, scheme, root), id);
+            var following = branch.Skip(1).Select(part => StageOf(state, scheme, part.Id)).ToList();
+            Assert.IsTrue(following.All(point => !ExplorationService.IsStageVisible(state, scheme, point)), id);
+
+            ExplorationOutcome bypass = ExplorationService.Skip(state, root.Id);
+            Assert.IsNotNull(bypass, id);
+            Assert.AreEqual(row.BattleBypassMinutes, bypass.Minutes, id);
+            Assert.AreEqual(row.SkipText, bypass.ResultText, id);
+            Assert.IsFalse(bypass.StageCompletedNow, id);
+            Assert.IsNull(ExplorationService.Skip(state, root.Id), id);
+            Assert.IsNull(ExplorationService.BuildBattleRequest(state), id);
+            Assert.IsTrue(following.All(point => !ExplorationService.IsStageVisible(state, scheme, point)), id);
+
+            Assert.IsTrue(ExplorationService.BeginBattle(state, root.Id, out _, out reason), id + " " + reason);
+            CampaignBattleRequest first = ExplorationService.BuildBattleRequest(state);
+            Assert.AreEqual(id, first.SourceId);
+            Assert.AreEqual(row.ArenaTheme, first.ArenaTheme, id);
+            Assert.IsTrue(first.AllowRetreat, id);
+            foreach (ExplorationEnemyEntry enemy in row.Enemies)
+                Assert.That(first.Enemies.Count(unit => unit.UnitTypeId == enemy.UnitTypeId),
+                    Is.InRange(enemy.CountMin, enemy.CountMax), id + " " + enemy.UnitTypeId);
+            Assert.AreEqual(row.RetreatText, ExplorationService.ApplyBattleOutcome(state, new CampaignBattleResult
+            {
+                Outcome = CampaignBattleOutcome.Retreat,
+                Enemies = first.Enemies.Select(enemy => new CampaignBattleEnemyRecord
+                    { InstanceId = enemy.InstanceId, HitPoints = 1 }).ToList(),
+            }).ResultText, id);
+            Assert.IsTrue(following.All(point => !ExplorationService.IsStageVisible(state, scheme, point)), id);
+            ExplorationService.Exit(state);
+            Assert.IsTrue(ExplorationService.Enter(state, scheme, out reason, true), id + " " + reason);
+            Assert.IsFalse(ExplorationService.CanBypassBattle(state, scheme, root), id);
+
+            Assert.IsTrue(ExplorationService.BeginBattle(state, root.Id, out _, out reason), id + " " + reason);
+            CampaignBattleRequest second = ExplorationService.BuildBattleRequest(state);
+            CollectionAssert.AreEqual(first.Enemies.Select(enemy => enemy.InstanceId), second.Enemies.Select(enemy => enemy.InstanceId), id);
+            Assert.IsTrue(second.Enemies.All(enemy => enemy.CurrentHitPoints == 1), id);
+            Assert.AreEqual(first.Seed, second.Seed, id);
+            ExplorationOutcome victory = ExplorationService.ApplyBattleOutcome(state, new CampaignBattleResult
+                { Outcome = CampaignBattleOutcome.Victory });
+            Assert.IsTrue(victory.StageCompletedNow, id);
+            Assert.AreEqual(row.VictoryText, victory.ResultText, id);
+            Assert.IsFalse(ExplorationService.IsBattleAvailable(state, scheme, root), id);
+
+            foreach (ExplorationStageDefinition point in following)
+            {
+                ExplorationStageDefinition parent = ExplorationService.ParentOf(state, scheme, point);
+                Assert.IsTrue(ExplorationService.IsStageCompleted(state, scheme, parent), id);
+                Assert.IsTrue(ExplorationService.IsStageVisible(state, scheme, point), id);
+                ExplorationSituationDefinition part = ExplorationService.RowAt(state, scheme, point);
+                ExplorationOutcome outcome = Explore(state, point);
+                Assert.IsTrue(outcome.StageCompletedNow, part.Id);
+                Assert.AreEqual(part.ResultText, outcome.ResultText, part.Id);
+                if (part.Effect == ExplorationEffectKind.Item)
+                    Assert.IsNotEmpty(outcome.ItemName, part.Id);
+                if (part.Effect == ExplorationEffectKind.Money)
+                    Assert.AreEqual(part.Amount, outcome.GoldFound, part.Id);
+                Assert.IsFalse(ExplorationService.CanAttempt(state, scheme, point), part.Id);
+            }
+            ExplorationService.Exit(state);
+        }
+    }
+
+    [Test]
     public void AssetDatabase_SchemesAndSituations_AreValid()
     {
         ExplorationDatabaseAsset asset = Resources.Load<ExplorationDatabaseAsset>(ExplorationDatabaseAsset.ResourcesPath);

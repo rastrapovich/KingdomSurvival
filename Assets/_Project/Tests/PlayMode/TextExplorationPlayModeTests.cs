@@ -188,6 +188,73 @@ public sealed class TextExplorationPlayModeTests
     private static string StageTitle(VisualElement root) => root.Q<Label>("text-exploration-stage-title")?.text;
 
     [UnityTest, Timeout(600000)]
+    public IEnumerator LairCards_OpenEveryBattleFromTheSameCard()
+    {
+        yield return Load("ExplorationSandbox");
+        MonoBehaviour main = Main();
+        VisualElement ui = main.GetComponent<UIDocument>().rootVisualElement;
+        for (int number = 1; number <= 72; number++)
+        {
+            string id = "lair-" + number.ToString("D2");
+            ExplorationSituationDefinition row = ExplorationCatalog.FindSituation(id);
+            Assert.IsNotNull(row, id);
+            Assert.IsTrue(SandboxArenaThemes.TryParse(row.ArenaTheme, out SandboxArenaTheme theme), id);
+            bool underground = SandboxArenaThemes.IsUnderground(theme);
+            SandboxArenaForm form = SandboxArenaForm.Open;
+            if (underground)
+                Assert.IsTrue(SandboxArenaForms.TryParse(row.ArenaForm, out form), id);
+
+            Invoke(main, "StartExplorationPointTest", id);
+            yield return null;
+            GameState state = CampaignSession.Current;
+            ExplorationSchemeDefinition scheme = ExplorationService.ActiveScheme(state);
+            Assert.IsNotNull(scheme, id);
+            ExplorationStageDefinition root = ExplorationService.StageOfRow(state, scheme, id);
+            Assert.IsNotNull(root, id);
+            Invoke(main, "OnTextExploreClicked", root.Id);
+            yield return Frames(2);
+            Assert.IsNotNull(ui.Q<Button>("exploration-battle"), id);
+            Assert.IsNotNull(ui.Q<Button>("exploration-skip"), id);
+            Assert.IsNull(Field(main, "textBattle"), id);
+
+            double before = Hours(state);
+            Invoke(main, "OnTextSkipClicked", root.Id);
+            yield return Frames(2);
+            Assert.AreEqual(row.BattleBypassMinutes / 60.0, Hours(state) - before, 0.001, id);
+            Assert.AreEqual(row.SkipText, ui.Q<Label>("text-exploration-result")?.text, id);
+            Assert.IsNull(ui.Q<Button>("exploration-skip"), id);
+            Assert.IsNotNull(ui.Q<Button>("exploration-battle"), id);
+            Assert.IsNull(Field(main, "textBattle"), id);
+
+            Invoke(main, "OnTextBattleClicked", root.Id);
+            yield return Until(() => Field(main, "textBattle") != null, 20f);
+            object host = Field(main, "textBattle");
+            Assert.IsNotNull(host, id);
+            SandboxBattle battle = null;
+            yield return Until(() => (battle = (SandboxBattle)Field(host, "battle")) != null &&
+                battle.Phase == SandboxBattlePhase.InProgress, 20f);
+            Assert.IsNotNull(battle, id);
+            Assert.AreEqual(SandboxBattlePhase.InProgress, battle.Phase, id);
+            Assert.AreEqual(theme, battle.ArenaReport.Theme, id);
+            Assert.AreEqual(form, battle.ArenaReport.Form, id);
+            Assert.AreEqual(underground, battle.IsUndergroundDark, id);
+            var actual = battle.Units.Where(unit => unit.Team == SandboxTeam.Enemy).ToList();
+            CollectionAssert.AreEquivalent(row.Enemies.Select(enemy => enemy.UnitTypeId),
+                actual.Select(enemy => enemy.TypeId).Distinct(), id);
+            foreach (ExplorationEnemyEntry expected in row.Enemies)
+                Assert.That(actual.Count(enemy => enemy.TypeId == expected.UnitTypeId),
+                    Is.InRange(expected.CountMin, expected.CountMax), id);
+            if (actual.Any(enemy => enemy.TypeId == "gnezdovaya_matka"))
+                Assert.That(battle.Objects.Count(obj => obj.Kind == SandboxObjectKind.Egg), Is.InRange(2, 3), id);
+
+            yield return FinishBattle(main, true);
+            Assert.AreEqual(root.Id, state.LocalExploration.TextSelectedStageId, id);
+            Assert.AreEqual(row.VictoryText, ui.Q<Label>("text-exploration-result")?.text, id);
+            Assert.IsNull(ui.Q<Button>("exploration-battle"), id);
+        }
+    }
+
+    [UnityTest, Timeout(600000)]
     public IEnumerator PointPreview_LaunchesSelectedCombatEncountersOnTheirOwnArenas() =>
         CheckSelectedCombatEncounters(null);
 

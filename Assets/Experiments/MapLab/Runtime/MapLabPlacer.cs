@@ -635,10 +635,22 @@ namespace KingdomSurvival.MapLab
                     chance = 0.12f;
                 if (roll > chance * v.Bushes * 1.6f)
                     continue;
-                if (data.SampleMask(data.Field, p.x, p.y) > 0.2f || !CanPlant(data, p, 1.2f) || NearBuilding(data, p, 1.6f))
+                if (data.SampleMask(data.Field, p.x, p.y) > 0.2f || !CanPlant(data, p, 1.2f) || NearBuilding(data, p, 1.6f) || InReserved(data, p))
                     continue;
                 AddBush(data, p, v.TreeSize * Mathf.Lerp(0.38f, 0.6f, scaleRoll), variant, tone);
             }
+        }
+
+        // Площадка места (Composition.Reserved): кусты не лезут на рисунок-пропс
+        // (12Х: деревня одним пропсом).
+        private static bool InReserved(MapLabData data, Vector2 p)
+        {
+            if (data.Composition == null)
+                return false;
+            foreach (MapLabComposition.Zone zone in data.Composition.Reserved)
+                if (Vector2.Distance(p, zone.Center) < zone.Radius * 0.9f)
+                    return true;
+            return false;
         }
 
         // Валуны группами: осыпь у подножия уступов, каменистые берега, выходы в лесу.

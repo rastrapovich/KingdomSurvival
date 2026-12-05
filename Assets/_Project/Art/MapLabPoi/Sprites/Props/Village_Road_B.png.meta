@@ -1,0 +1,1209 @@
+fileFormatVersion: 2
+guid: e3d85b1353586d54184fd7102aca5ded
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -7415410722072155892
+    second: Village_Road_B_0
+  - first:
+      213: 3487233483415155244
+    second: Village_Road_B_1
+  - first:
+      213: 8510801334218224489
+    second: Village_Road_B_2
+  - first:
+      213: -6798865510280495728
+    second: Village_Road_B_3
+  - first:
+      213: 8613417041311118708
+    second: Village_Road_B_4
+  - first:
+      213: 1335270254558784657
+    second: Village_Road_B_5
+  - first:
+      213: -8268397515860328475
+    second: Village_Road_B_6
+  - first:
+      213: 7757284097196407550
+    second: Village_Road_B_7
+  - first:
+      213: -7892150731351319612
+    second: Village_Road_B_8
+  - first:
+      213: -6942295284069837327
+    second: Village_Road_B_9
+  - first:
+      213: 1989336320243744146
+    second: Village_Road_B_10
+  - first:
+      213: -2643740097942778158
+    second: Village_Road_B_11
+  - first:
+      213: 721636151321943530
+    second: Village_Road_B_12
+  - first:
+      213: -1790202354304231566
+    second: Village_Road_B_13
+  - first:
+      213: -2984254335111279552
+    second: Village_Road_B_14
+  - first:
+      213: 3649589216428929234
+    second: Village_Road_B_15
+  - first:
+      213: -2735826882970946080
+    second: Village_Road_B_16
+  - first:
+      213: -5846874830474862406
+    second: Village_Road_B_17
+  - first:
+      213: -5971882033585522533
+    second: Village_Road_B_18
+  - first:
+      213: 8305567906913794614
+    second: Village_Road_B_19
+  - first:
+      213: -7884808383767375717
+    second: Village_Road_B_20
+  - first:
+      213: 817062813087338775
+    second: Village_Road_B_21
+  - first:
+      213: -1120381550516312054
+    second: Village_Road_B_22
+  - first:
+      213: -7808402579370106185
+    second: Village_Road_B_23
+  - first:
+      213: -3620925559254334913
+    second: Village_Road_B_24
+  - first:
+      213: 5953677457394619478
+    second: Village_Road_B_25
+  - first:
+      213: 2170391734667720061
+    second: Village_Road_B_26
+  - first:
+      213: 2136622859563622808
+    second: Village_Road_B_27
+  - first:
+      213: 2707286599812389074
+    second: Village_Road_B_28
+  - first:
+      213: 7340532871703791370
+    second: Village_Road_B_29
+  - first:
+      213: 2470224666782205241
+    second: Village_Road_B_30
+  - first:
+      213: 6842555357284641452
+    second: Village_Road_B_31
+  - first:
+      213: 6561108764494972155
+    second: Village_Road_B_32
+  - first:
+      213: -8604991812918825643
+    second: Village_Road_B_33
+  - first:
+      213: -3095306451693522645
+    second: Village_Road_B_34
+  - first:
+      213: -1981255552274010674
+    second: Village_Road_B_35
+  - first:
+      213: -250947054653531439
+    second: Village_Road_B_36
+  - first:
+      213: 6434443641986726950
+    second: Village_Road_B_37
+  - first:
+      213: 6870053752011923230
+    second: Village_Road_B_38
+  - first:
+      213: -7309845310776745748
+    second: Village_Road_B_39
+  - first:
+      213: -4576524234016380255
+    second: Village_Road_B_40
+  - first:
+      213: -7988347824731852100
+    second: Village_Road_B_41
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 1
+    enableMipMap: 1
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 1
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 2
+    aniso: 2
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 0
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Village_Road_B_0
+      rect:
+        serializedVersion: 2
+        x: 349
+        y: 1307
+        width: 73
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c09244f9c3b271990800000000000000
+      internalID: -7415410722072155892
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Village_Road_B_1
+      rect:
+        serializedVersion: 2
+        x: 501
+        y: 1248
+        width: 26
+        height: 65
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c22fec38064256030800000000000000
+      internalID: 3487233483415155244
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Village_Road_B_2
+      rect:
+        serializedVersion: 2
+        x: 120
+        y: 5
+        width: 1805
+        height: 1290
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9637ff7a8b07c1670800000000000000
+      internalID: 8510801334218224489
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Village_Road_B_3
+      rect:
+        serializedVersion: 2
+        x: 227
+        y: 1278
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 09d731027d395a1a0800000000000000
+      internalID: -6798865510280495728
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Village_Road_B_4
+      rect:
+        serializedVersion: 2
+        x: 238
+        y: 1276
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 47535a9c921098770800000000000000
+      internalID: 8613417041311118708
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Village_Road_B_5
+      rect:
+        serializedVersion: 2
+        x: 444
+        y: 1243
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 19c2f12d835d78210800000000000000
+      internalID: 1335270254558784657
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Village_Road_B_6
+      rect:
+        serializedVersion: 2
+        x: 452
+        y: 1248
+        width: 9
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5ef3c656440c04d80800000000000000
+      internalID: -8268397515860328475
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Village_Road_B_7
+      rect:
+        serializedVersion: 2
+        x: 496
+        y: 1243
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: efabd2b59c867ab60800000000000000
+      internalID: 7757284097196407550
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Village_Road_B_8
+      rect:
+        serializedVersion: 2
+        x: 513
+        y: 1239
+        width: 11
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4cb17f769b2797290800000000000000
+      internalID: -7892150731351319612
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Village_Road_B_9
+      rect:
+        serializedVersion: 2
+        x: 214
+        y: 1225
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1f5d523983308af90800000000000000
+      internalID: -6942295284069837327
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Village_Road_B_10
+      rect:
+        serializedVersion: 2
+        x: 351
+        y: 1210
+        width: 11
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 29d39e2e7da8b9b10800000000000000
+      internalID: 1989336320243744146
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Village_Road_B_11
+      rect:
+        serializedVersion: 2
+        x: 219
+        y: 1210
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2de0aa7536c8f4bd0800000000000000
+      internalID: -2643740097942778158
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Village_Road_B_12
+      rect:
+        serializedVersion: 2
+        x: 224
+        y: 1197
+        width: 20
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aeddf989144c30a00800000000000000
+      internalID: 721636151321943530
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Village_Road_B_13
+      rect:
+        serializedVersion: 2
+        x: 120
+        y: 1107
+        width: 10
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 277d0a3917ce727e0800000000000000
+      internalID: -1790202354304231566
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Village_Road_B_14
+      rect:
+        serializedVersion: 2
+        x: 189
+        y: 1121
+        width: 63
+        height: 80
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 04cc5445e7cc596d0800000000000000
+      internalID: -2984254335111279552
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Village_Road_B_15
+      rect:
+        serializedVersion: 2
+        x: 202
+        y: 1189
+        width: 8
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2d0b7555e02f5a230800000000000000
+      internalID: 3649589216428929234
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Village_Road_B_16
+      rect:
+        serializedVersion: 2
+        x: 443
+        y: 1200
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0e57d89e1f3680ad0800000000000000
+      internalID: -2735826882970946080
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Village_Road_B_17
+      rect:
+        serializedVersion: 2
+        x: 251
+        y: 1183
+        width: 8
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ab0af5bd15abbdea0800000000000000
+      internalID: -5846874830474862406
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Village_Road_B_18
+      rect:
+        serializedVersion: 2
+        x: 248
+        y: 1174
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b98f89b4eec9f1da0800000000000000
+      internalID: -5971882033585522533
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Village_Road_B_19
+      rect:
+        serializedVersion: 2
+        x: 321
+        y: 1166
+        width: 6
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 63a3b7da10e434370800000000000000
+      internalID: 8305567906913794614
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Village_Road_B_20
+      rect:
+        serializedVersion: 2
+        x: 513
+        y: 1159
+        width: 16
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b90168bec88839290800000000000000
+      internalID: -7884808383767375717
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Village_Road_B_21
+      rect:
+        serializedVersion: 2
+        x: 130
+        y: 1149
+        width: 27
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 711904dac4ac65b00800000000000000
+      internalID: 817062813087338775
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Village_Road_B_22
+      rect:
+        serializedVersion: 2
+        x: 316
+        y: 1159
+        width: 6
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a08e2947aea9370f0800000000000000
+      internalID: -1120381550516312054
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Village_Road_B_23
+      rect:
+        serializedVersion: 2
+        x: 579
+        y: 1160
+        width: 6
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7b2a669893bf2a390800000000000000
+      internalID: -7808402579370106185
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Village_Road_B_24
+      rect:
+        serializedVersion: 2
+        x: 199
+        y: 1098
+        width: 22
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f32438a6363efbdc0800000000000000
+      internalID: -3620925559254334913
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Village_Road_B_25
+      rect:
+        serializedVersion: 2
+        x: 219
+        y: 1116
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 654d1438a16bf9250800000000000000
+      internalID: 5953677457394619478
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Village_Road_B_26
+      rect:
+        serializedVersion: 2
+        x: 553
+        y: 1091
+        width: 72
+        height: 48
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d75305098c7ce1e10800000000000000
+      internalID: 2170391734667720061
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Village_Road_B_27
+      rect:
+        serializedVersion: 2
+        x: 1129
+        y: 1106
+        width: 18
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 891e443ab2fc6ad10800000000000000
+      internalID: 2136622859563622808
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Village_Road_B_28
+      rect:
+        serializedVersion: 2
+        x: 120
+        y: 1038
+        width: 15
+        height: 64
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2d81ef691d6329520800000000000000
+      internalID: 2707286599812389074
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Village_Road_B_29
+      rect:
+        serializedVersion: 2
+        x: 181
+        y: 1064
+        width: 38
+        height: 48
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a078bf741cfced560800000000000000
+      internalID: 7340532871703791370
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Village_Road_B_30
+      rect:
+        serializedVersion: 2
+        x: 386
+        y: 1101
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 93506f22f30084220800000000000000
+      internalID: 2470224666782205241
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Village_Road_B_31
+      rect:
+        serializedVersion: 2
+        x: 120
+        y: 861
+        width: 6
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: caaa5e218d3a5fe50800000000000000
+      internalID: 6842555357284641452
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Village_Road_B_32
+      rect:
+        serializedVersion: 2
+        x: 701
+        y: 102
+        width: 11
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bf4cc68b8adbd0b50800000000000000
+      internalID: 6561108764494972155
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Village_Road_B_33
+      rect:
+        serializedVersion: 2
+        x: 708
+        y: 121
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 55d24df898de49880800000000000000
+      internalID: -8604991812918825643
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Village_Road_B_34
+      rect:
+        serializedVersion: 2
+        x: 731
+        y: 112
+        width: 6
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b2135db8e234b05d0800000000000000
+      internalID: -3095306451693522645
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Village_Road_B_35
+      rect:
+        serializedVersion: 2
+        x: 736
+        y: 104
+        width: 11
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ecdef65829a2184e0800000000000000
+      internalID: -1981255552274010674
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Village_Road_B_36
+      rect:
+        serializedVersion: 2
+        x: 746
+        y: 104
+        width: 13
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1da12fdbbf4748cf0800000000000000
+      internalID: -250947054653531439
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Village_Road_B_37
+      rect:
+        serializedVersion: 2
+        x: 697
+        y: 105
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 62cb3e7b66cbb4950800000000000000
+      internalID: 6434443641986726950
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Village_Road_B_38
+      rect:
+        serializedVersion: 2
+        x: 707
+        y: 100
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e1f92840d75575f50800000000000000
+      internalID: 6870053752011923230
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Village_Road_B_39
+      rect:
+        serializedVersion: 2
+        x: 718
+        y: 102
+        width: 6
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ce0e8184b663e8a90800000000000000
+      internalID: -7309845310776745748
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Village_Road_B_40
+      rect:
+        serializedVersion: 2
+        x: 721
+        y: 104
+        width: 6
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1aaac75e47bec70c0800000000000000
+      internalID: -4576524234016380255
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Village_Road_B_41
+      rect:
+        serializedVersion: 2
+        x: 1132
+        y: 26
+        width: 14
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cb2f79c3affa32190800000000000000
+      internalID: -7988347824731852100
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Village_Road_B_0: -7415410722072155892
+      Village_Road_B_1: 3487233483415155244
+      Village_Road_B_10: 1989336320243744146
+      Village_Road_B_11: -2643740097942778158
+      Village_Road_B_12: 721636151321943530
+      Village_Road_B_13: -1790202354304231566
+      Village_Road_B_14: -2984254335111279552
+      Village_Road_B_15: 3649589216428929234
+      Village_Road_B_16: -2735826882970946080
+      Village_Road_B_17: -5846874830474862406
+      Village_Road_B_18: -5971882033585522533
+      Village_Road_B_19: 8305567906913794614
+      Village_Road_B_2: 8510801334218224489
+      Village_Road_B_20: -7884808383767375717
+      Village_Road_B_21: 817062813087338775
+      Village_Road_B_22: -1120381550516312054
+      Village_Road_B_23: -7808402579370106185
+      Village_Road_B_24: -3620925559254334913
+      Village_Road_B_25: 5953677457394619478
+      Village_Road_B_26: 2170391734667720061
+      Village_Road_B_27: 2136622859563622808
+      Village_Road_B_28: 2707286599812389074
+      Village_Road_B_29: 7340532871703791370
+      Village_Road_B_3: -6798865510280495728
+      Village_Road_B_30: 2470224666782205241
+      Village_Road_B_31: 6842555357284641452
+      Village_Road_B_32: 6561108764494972155
+      Village_Road_B_33: -8604991812918825643
+      Village_Road_B_34: -3095306451693522645
+      Village_Road_B_35: -1981255552274010674
+      Village_Road_B_36: -250947054653531439
+      Village_Road_B_37: 6434443641986726950
+      Village_Road_B_38: 6870053752011923230
+      Village_Road_B_39: -7309845310776745748
+      Village_Road_B_4: 8613417041311118708
+      Village_Road_B_40: -4576524234016380255
+      Village_Road_B_41: -7988347824731852100
+      Village_Road_B_5: 1335270254558784657
+      Village_Road_B_6: -8268397515860328475
+      Village_Road_B_7: 7757284097196407550
+      Village_Road_B_8: -7892150731351319612
+      Village_Road_B_9: -6942295284069837327
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

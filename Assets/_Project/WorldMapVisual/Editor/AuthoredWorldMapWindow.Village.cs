@@ -22,7 +22,7 @@ namespace KingdomSurvival.WorldMapVisual.Editor
         private const string VillagePropPrefix = "Village_";
         // Образец записи: высота в мире и категория — как у пропса места.
         private const string VillagePropSample = "Mine_Entrance_A";
-        private const float VillagePropWorldHeight = 6.5f;
+        private const float VillagePropWorldHeight = 9.5f;
 
         // Прежние поля планировки — для общего кода окна (выбор и перетаскивание).
         private int selectedBuilding = -1;

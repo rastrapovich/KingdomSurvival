@@ -15,7 +15,7 @@ MonoBehaviour:
   SchemaVersion: 1
   PackageRevision: 7
   PackageId: ks-maplab-selected-poi-and-factions
-  ImportVersion: 2
+  ImportVersion: 3
   ImportedAt: 2026-11-07 19:11:57
   ManifestSha256: 70873c1ce5a5e68dd5e3bda43ee96cf4ea9f4ae0d1fe401be5df0635b097a86e
   Entries:
@@ -7564,6 +7564,426 @@ MonoBehaviour:
     TileEdgeDifference: 0
     Notes: 
     AuthoringPlane: billboard_6_view
+    ViewTag: 
+    EntranceLocation: 
+    ModuleRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 1
+      height: 1
+    OpacityRange: {x: 0.04, y: 0.12}
+    DrawnYaw: 0
+    EntranceDirection: {x: 0, y: 0}
+    BaseRegistered: 0
+    ReusedFrom: 
+    HeightClass: 
+    Side: 
+    RockTopPx: -1
+    BasePx: -1
+    PxPerUnit: 100
+    WorldWidthHint: 0
+  - Id: Village_Road_A
+    Category: 7
+    Kind: 10
+    ManifestKind: Prop
+    Texture: {fileID: 2800000, guid: 48b9e342299ad9c43a31bcdb55adff61, type: 3}
+    Weight: 1
+    WorldHeight: 9.5
+    Pivot: {x: 0.40429688, y: 0.1953125}
+    Footprint: {x: 1.6392648, y: 1.1383783}
+    MaxSlope: 16
+    Orientation: 0
+    ScaleRange: {x: 0.92, y: 1.08}
+    Light: 0
+    Cutoff: 0.5
+    HeightCorrection: 1
+    PivotEdited: 1
+    Enabled: 1
+    WalkBend: -1
+    WindKind: -1
+    NoCastShadow: 0
+    SizeScale: 1
+    Brightness: 1
+    HueShift: 0
+    Saturation: 1
+    Levels:
+      InputBlack: 0
+      InputWhite: 255
+      Gamma: 1
+      OutputBlack: 0
+      OutputWhite: 255
+    SourcePath: Sprites/Props/Village_Road_A.png
+    Sha256: 3ffc68be0f2de3b00371b1630e302dff993705b7e22c942c41f3a637758d0687
+    Width: 2048
+    Height: 1536
+    SolidRect:
+      serializedVersion: 2
+      x: 0.068847656
+      y: 0.088541664
+      width: 0.8623047
+      height: 0.71028644
+    PivotHint: {x: 0.49193, y: 0.14934}
+    FootX: 0.63806605
+    Direction: FrontRight
+    PitchDownDegrees: 50
+    Role: mine_entrance
+    VariantGroup: 
+    Provenance: author-village-prop
+    MeanColor: {r: 0.7419308, g: 0.6042102, b: 0.42575926, a: 1}
+    TileEdgeDifference: 0
+    Notes: 
+    AuthoringPlane: billboard
+    ViewTag: 
+    EntranceLocation: 
+    ModuleRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 1
+      height: 1
+    OpacityRange: {x: 0.04, y: 0.12}
+    DrawnYaw: 0
+    EntranceDirection: {x: 0, y: 0}
+    BaseRegistered: 0
+    ReusedFrom: 
+    HeightClass: 
+    Side: 
+    RockTopPx: -1
+    BasePx: -1
+    PxPerUnit: 100
+    WorldWidthHint: 0
+  - Id: Village_Road_B
+    Category: 7
+    Kind: 10
+    ManifestKind: Prop
+    Texture: {fileID: 2800000, guid: e3d85b1353586d54184fd7102aca5ded, type: 3}
+    Weight: 1
+    WorldHeight: 9.5
+    Pivot: {x: 0.5410156, y: 0.22135417}
+    Footprint: {x: 1.6392648, y: 1.1383783}
+    MaxSlope: 16
+    Orientation: 0
+    ScaleRange: {x: 0.92, y: 1.08}
+    Light: 0
+    Cutoff: 0.5
+    HeightCorrection: 1
+    PivotEdited: 1
+    Enabled: 1
+    WalkBend: -1
+    WindKind: -1
+    NoCastShadow: 0
+    SizeScale: 1
+    Brightness: 1
+    HueShift: 0
+    Saturation: 1
+    Levels:
+      InputBlack: 0
+      InputWhite: 255
+      Gamma: 1
+      OutputBlack: 0
+      OutputWhite: 255
+    SourcePath: Sprites/Props/Village_Road_B.png
+    Sha256: fcf1ebc92060875c858a24947fe0de11c86562c35dc861ec742f6764baa79e7e
+    Width: 2048
+    Height: 1536
+    SolidRect:
+      serializedVersion: 2
+      x: 0.068359375
+      y: 0.088541664
+      width: 0.86279297
+      height: 0.62890625
+    PivotHint: {x: 0.49193, y: 0.14934}
+    FootX: 0.63806605
+    Direction: FrontRight
+    PitchDownDegrees: 50
+    Role: mine_entrance
+    VariantGroup: 
+    Provenance: author-village-prop
+    MeanColor: {r: 0.73481476, g: 0.60611665, b: 0.4305027, a: 1}
+    TileEdgeDifference: 0
+    Notes: 
+    AuthoringPlane: billboard
+    ViewTag: 
+    EntranceLocation: 
+    ModuleRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 1
+      height: 1
+    OpacityRange: {x: 0.04, y: 0.12}
+    DrawnYaw: 0
+    EntranceDirection: {x: 0, y: 0}
+    BaseRegistered: 0
+    ReusedFrom: 
+    HeightClass: 
+    Side: 
+    RockTopPx: -1
+    BasePx: -1
+    PxPerUnit: 100
+    WorldWidthHint: 0
+  - Id: Village_Trade_A
+    Category: 7
+    Kind: 10
+    ManifestKind: Prop
+    Texture: {fileID: 2800000, guid: 318b9ac72a1dd914f9e800896839b38b, type: 3}
+    Weight: 1
+    WorldHeight: 9.5
+    Pivot: {x: 0.5, y: 0.21354167}
+    Footprint: {x: 1.6392648, y: 1.1383783}
+    MaxSlope: 16
+    Orientation: 0
+    ScaleRange: {x: 0.92, y: 1.08}
+    Light: 0
+    Cutoff: 0.5
+    HeightCorrection: 1
+    PivotEdited: 1
+    Enabled: 1
+    WalkBend: -1
+    WindKind: -1
+    NoCastShadow: 0
+    SizeScale: 1
+    Brightness: 1
+    HueShift: 0
+    Saturation: 1
+    Levels:
+      InputBlack: 0
+      InputWhite: 255
+      Gamma: 1
+      OutputBlack: 0
+      OutputWhite: 255
+    SourcePath: Sprites/Props/Village_Trade_A.png
+    Sha256: d1f640beeb5f60e13fa52aaff3977eb44de67605493057d21932417fbd80b3f2
+    Width: 2048
+    Height: 1536
+    SolidRect:
+      serializedVersion: 2
+      x: 0.068359375
+      y: 0.087890625
+      width: 0.86279297
+      height: 0.7858073
+    PivotHint: {x: 0.49193, y: 0.14934}
+    FootX: 0.63806605
+    Direction: FrontRight
+    PitchDownDegrees: 50
+    Role: mine_entrance
+    VariantGroup: 
+    Provenance: author-village-prop
+    MeanColor: {r: 0.79600966, g: 0.6475077, b: 0.47024822, a: 1}
+    TileEdgeDifference: 0
+    Notes: 
+    AuthoringPlane: billboard
+    ViewTag: 
+    EntranceLocation: 
+    ModuleRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 1
+      height: 1
+    OpacityRange: {x: 0.04, y: 0.12}
+    DrawnYaw: 0
+    EntranceDirection: {x: 0, y: 0}
+    BaseRegistered: 0
+    ReusedFrom: 
+    HeightClass: 
+    Side: 
+    RockTopPx: -1
+    BasePx: -1
+    PxPerUnit: 100
+    WorldWidthHint: 0
+  - Id: Village_Trade_B
+    Category: 7
+    Kind: 10
+    ManifestKind: Prop
+    Texture: {fileID: 2800000, guid: a76a9c1cec5360b429453980b2a0c47d, type: 3}
+    Weight: 1
+    WorldHeight: 9.5
+    Pivot: {x: 0.484375, y: 0.30208334}
+    Footprint: {x: 1.6392648, y: 1.1383783}
+    MaxSlope: 16
+    Orientation: 0
+    ScaleRange: {x: 0.92, y: 1.08}
+    Light: 0
+    Cutoff: 0.5
+    HeightCorrection: 1
+    PivotEdited: 1
+    Enabled: 1
+    WalkBend: -1
+    WindKind: -1
+    NoCastShadow: 0
+    SizeScale: 1
+    Brightness: 1
+    HueShift: 0
+    Saturation: 1
+    Levels:
+      InputBlack: 0
+      InputWhite: 255
+      Gamma: 1
+      OutputBlack: 0
+      OutputWhite: 255
+    SourcePath: Sprites/Props/Village_Trade_B.png
+    Sha256: 8c926c59dc6ebe1d769cbf3fb0a1521aa6a4c077805fc26617518f759463c3d0
+    Width: 2048
+    Height: 1536
+    SolidRect:
+      serializedVersion: 2
+      x: 0.068359375
+      y: 0.088541664
+      width: 0.86328125
+      height: 0.72526044
+    PivotHint: {x: 0.49193, y: 0.14934}
+    FootX: 0.63806605
+    Direction: FrontRight
+    PitchDownDegrees: 50
+    Role: mine_entrance
+    VariantGroup: 
+    Provenance: author-village-prop
+    MeanColor: {r: 0.7851136, g: 0.6335511, b: 0.4670948, a: 1}
+    TileEdgeDifference: 0
+    Notes: 
+    AuthoringPlane: billboard
+    ViewTag: 
+    EntranceLocation: 
+    ModuleRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 1
+      height: 1
+    OpacityRange: {x: 0.04, y: 0.12}
+    DrawnYaw: 0
+    EntranceDirection: {x: 0, y: 0}
+    BaseRegistered: 0
+    ReusedFrom: 
+    HeightClass: 
+    Side: 
+    RockTopPx: -1
+    BasePx: -1
+    PxPerUnit: 100
+    WorldWidthHint: 0
+  - Id: Village_Fort_A
+    Category: 7
+    Kind: 10
+    ManifestKind: Prop
+    Texture: {fileID: 2800000, guid: 58413581eb79ae240aabad386a38db59, type: 3}
+    Weight: 1
+    WorldHeight: 9.5
+    Pivot: {x: 0.5136719, y: 0.23177083}
+    Footprint: {x: 1.6392648, y: 1.1383783}
+    MaxSlope: 16
+    Orientation: 0
+    ScaleRange: {x: 0.92, y: 1.08}
+    Light: 0
+    Cutoff: 0.5
+    HeightCorrection: 1
+    PivotEdited: 1
+    Enabled: 1
+    WalkBend: -1
+    WindKind: -1
+    NoCastShadow: 0
+    SizeScale: 1
+    Brightness: 1
+    HueShift: 0
+    Saturation: 1
+    Levels:
+      InputBlack: 0
+      InputWhite: 255
+      Gamma: 1
+      OutputBlack: 0
+      OutputWhite: 255
+    SourcePath: Sprites/Props/Village_Fort_A.png
+    Sha256: e9115116b3145d4c342ef224b3e2a93a485c9e72c52c54e62840cadec79f8d6b
+    Width: 2048
+    Height: 1536
+    SolidRect:
+      serializedVersion: 2
+      x: 0.068847656
+      y: 0.088541664
+      width: 0.8623047
+      height: 0.7233073
+    PivotHint: {x: 0.49193, y: 0.14934}
+    FootX: 0.63806605
+    Direction: FrontRight
+    PitchDownDegrees: 50
+    Role: mine_entrance
+    VariantGroup: 
+    Provenance: author-village-prop
+    MeanColor: {r: 0.7672618, g: 0.6140374, b: 0.42650807, a: 1}
+    TileEdgeDifference: 0
+    Notes: 
+    AuthoringPlane: billboard
+    ViewTag: 
+    EntranceLocation: 
+    ModuleRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 1
+      height: 1
+    OpacityRange: {x: 0.04, y: 0.12}
+    DrawnYaw: 0
+    EntranceDirection: {x: 0, y: 0}
+    BaseRegistered: 0
+    ReusedFrom: 
+    HeightClass: 
+    Side: 
+    RockTopPx: -1
+    BasePx: -1
+    PxPerUnit: 100
+    WorldWidthHint: 0
+  - Id: Village_Fort_B
+    Category: 7
+    Kind: 10
+    ManifestKind: Prop
+    Texture: {fileID: 2800000, guid: 3a5a78bf9c759d940b6dc8b6ee78d33d, type: 3}
+    Weight: 1
+    WorldHeight: 9.5
+    Pivot: {x: 0.51953125, y: 0.15625}
+    Footprint: {x: 1.6392648, y: 1.1383783}
+    MaxSlope: 16
+    Orientation: 0
+    ScaleRange: {x: 0.92, y: 1.08}
+    Light: 0
+    Cutoff: 0.5
+    HeightCorrection: 1
+    PivotEdited: 1
+    Enabled: 1
+    WalkBend: -1
+    WindKind: -1
+    NoCastShadow: 0
+    SizeScale: 1
+    Brightness: 1
+    HueShift: 0
+    Saturation: 1
+    Levels:
+      InputBlack: 0
+      InputWhite: 255
+      Gamma: 1
+      OutputBlack: 0
+      OutputWhite: 255
+    SourcePath: Sprites/Props/Village_Fort_B.png
+    Sha256: fe2d6b00654bbdbda8a1cee62e2bb2baf55580167f45c9ed890bebf729d3886e
+    Width: 2048
+    Height: 1536
+    SolidRect:
+      serializedVersion: 2
+      x: 0.068847656
+      y: 0.088541664
+      width: 0.86279297
+      height: 0.69596356
+    PivotHint: {x: 0.49193, y: 0.14934}
+    FootX: 0.63806605
+    Direction: FrontRight
+    PitchDownDegrees: 50
+    Role: mine_entrance
+    VariantGroup: 
+    Provenance: author-village-prop
+    MeanColor: {r: 0.76429003, g: 0.605617, b: 0.41845247, a: 1}
+    TileEdgeDifference: 0
+    Notes: 
+    AuthoringPlane: billboard
     ViewTag: 
     EntranceLocation: 
     ModuleRect:

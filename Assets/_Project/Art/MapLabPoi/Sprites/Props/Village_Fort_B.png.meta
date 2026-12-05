@@ -1,0 +1,559 @@
+fileFormatVersion: 2
+guid: 3a5a78bf9c759d940b6dc8b6ee78d33d
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -2156401050990337679
+    second: Village_Fort_B_0
+  - first:
+      213: 6595758509088470807
+    second: Village_Fort_B_1
+  - first:
+      213: -2411451825209350472
+    second: Village_Fort_B_2
+  - first:
+      213: -7987190524374675831
+    second: Village_Fort_B_3
+  - first:
+      213: 8996894607185973934
+    second: Village_Fort_B_4
+  - first:
+      213: -3011194831728984059
+    second: Village_Fort_B_5
+  - first:
+      213: -4360410284364591510
+    second: Village_Fort_B_6
+  - first:
+      213: -7723892763224642781
+    second: Village_Fort_B_7
+  - first:
+      213: -3800612563794814049
+    second: Village_Fort_B_8
+  - first:
+      213: -3272860028979406066
+    second: Village_Fort_B_9
+  - first:
+      213: 5466347028735492147
+    second: Village_Fort_B_10
+  - first:
+      213: 3033658698261057620
+    second: Village_Fort_B_11
+  - first:
+      213: -282924195880830973
+    second: Village_Fort_B_12
+  - first:
+      213: -3161466145388408394
+    second: Village_Fort_B_13
+  - first:
+      213: -4782654050472202163
+    second: Village_Fort_B_14
+  - first:
+      213: 3264591046421969151
+    second: Village_Fort_B_15
+  - first:
+      213: 9213322620633071046
+    second: Village_Fort_B_16
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 1
+    enableMipMap: 1
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 1
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 2
+    aniso: 2
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 0
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Village_Fort_B_0
+      rect:
+        serializedVersion: 2
+        x: 616
+        y: 1319
+        width: 21
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 17121725bace212e0800000000000000
+      internalID: -2156401050990337679
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Village_Fort_B_1
+      rect:
+        serializedVersion: 2
+        x: 1232
+        y: 1332
+        width: 39
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7177a7e0b67d88b50800000000000000
+      internalID: 6595758509088470807
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Village_Fort_B_2
+      rect:
+        serializedVersion: 2
+        x: 104
+        y: 1
+        width: 1816
+        height: 1326
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8b6ed65675dc88ed0800000000000000
+      internalID: -2411451825209350472
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Village_Fort_B_3
+      rect:
+        serializedVersion: 2
+        x: 1088
+        y: 1305
+        width: 16
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 98e0849398cc72190800000000000000
+      internalID: -7987190524374675831
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Village_Fort_B_4
+      rect:
+        serializedVersion: 2
+        x: 1147
+        y: 1310
+        width: 25
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ea292f64af36bdc70800000000000000
+      internalID: 8996894607185973934
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Village_Fort_B_5
+      rect:
+        serializedVersion: 2
+        x: 1206
+        y: 1300
+        width: 6
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5004d4921461636d0800000000000000
+      internalID: -3011194831728984059
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Village_Fort_B_6
+      rect:
+        serializedVersion: 2
+        x: 1271
+        y: 1300
+        width: 7
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a6e0d75e2f5bc73c0800000000000000
+      internalID: -4360410284364591510
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Village_Fort_B_7
+      rect:
+        serializedVersion: 2
+        x: 1280
+        y: 1292
+        width: 6
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 32be8cc64783fc490800000000000000
+      internalID: -7723892763224642781
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Village_Fort_B_8
+      rect:
+        serializedVersion: 2
+        x: 736
+        y: 1258
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f9b9f1e7203814bc0800000000000000
+      internalID: -3800612563794814049
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Village_Fort_B_9
+      rect:
+        serializedVersion: 2
+        x: 1262
+        y: 1221
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e0b9b1dd4277492d0800000000000000
+      internalID: -3272860028979406066
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Village_Fort_B_10
+      rect:
+        serializedVersion: 2
+        x: 1354
+        y: 1210
+        width: 9
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3308ac229ad5cdb40800000000000000
+      internalID: 5466347028735492147
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Village_Fort_B_11
+      rect:
+        serializedVersion: 2
+        x: 460
+        y: 1207
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 450df975388b91a20800000000000000
+      internalID: 3033658698261057620
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Village_Fort_B_12
+      rect:
+        serializedVersion: 2
+        x: 1366
+        y: 1189
+        width: 20
+        height: 28
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 308f82e51f9d21cf0800000000000000
+      internalID: -282924195880830973
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Village_Fort_B_13
+      rect:
+        serializedVersion: 2
+        x: 176
+        y: 116
+        width: 11
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6b153ba7a473024d0800000000000000
+      internalID: -3161466145388408394
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Village_Fort_B_14
+      rect:
+        serializedVersion: 2
+        x: 1818
+        y: 123
+        width: 23
+        height: 36
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d40750e0b7990adb0800000000000000
+      internalID: -4782654050472202163
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Village_Fort_B_15
+      rect:
+        serializedVersion: 2
+        x: 1464
+        y: 84
+        width: 26
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ff8f6ea92482e4d20800000000000000
+      internalID: 3264591046421969151
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Village_Fort_B_16
+      rect:
+        serializedVersion: 2
+        x: 1830
+        y: 24
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6cdb7e3fb1c4cdf70800000000000000
+      internalID: 9213322620633071046
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Village_Fort_B_0: -2156401050990337679
+      Village_Fort_B_1: 6595758509088470807
+      Village_Fort_B_10: 5466347028735492147
+      Village_Fort_B_11: 3033658698261057620
+      Village_Fort_B_12: -282924195880830973
+      Village_Fort_B_13: -3161466145388408394
+      Village_Fort_B_14: -4782654050472202163
+      Village_Fort_B_15: 3264591046421969151
+      Village_Fort_B_16: 9213322620633071046
+      Village_Fort_B_2: -2411451825209350472
+      Village_Fort_B_3: -7987190524374675831
+      Village_Fort_B_4: 8996894607185973934
+      Village_Fort_B_5: -3011194831728984059
+      Village_Fort_B_6: -4360410284364591510
+      Village_Fort_B_7: -7723892763224642781
+      Village_Fort_B_8: -3800612563794814049
+      Village_Fort_B_9: -3272860028979406066
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

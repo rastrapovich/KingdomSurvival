@@ -420,7 +420,7 @@ MonoBehaviour:
       GuaranteeInGenerated: 1
     Art:
       Screen:
-        Image: {fileID: 0}
+        Image: {fileID: 21300000, guid: 1f313e548a527ef45af2af15acbb88a4, type: 3}
         Fit: 0
         Focus: {x: 0.5, y: 0.5}
         Zoom: 1
@@ -439,6 +439,17 @@ MonoBehaviour:
         PanelDim: 0.55
       Accent: {r: 0.87, g: 0.71, b: 0.39, a: 1}
       Variants: []
+      Points:
+      - ActionId: village.trade
+        Position: {x: 0.8484375, y: 0.49166667}
+      - ActionId: village.inn
+        Position: {x: 0.5, y: 0.4027778}
+      - ActionId: village.board
+        Position: {x: 0.640625, y: 0.6805556}
+      - ActionId: village.rest
+        Position: {x: 0.6109375, y: 0.375}
+      - ActionId: village.healer
+        Position: {x: 0.8625, y: 0.94166666}
     AuthorNotes: 
   - Data:
       Id: settlement.trading.post
@@ -974,7 +985,7 @@ MonoBehaviour:
       GuaranteeInGenerated: 1
     Art:
       Screen:
-        Image: {fileID: 0}
+        Image: {fileID: 21300000, guid: bd834353ad01a5f4ba8542cb95c26034, type: 3}
         Fit: 0
         Focus: {x: 0.5, y: 0.5}
         Zoom: 1
@@ -993,6 +1004,13 @@ MonoBehaviour:
         PanelDim: 0.55
       Accent: {r: 0.87, g: 0.71, b: 0.39, a: 1}
       Variants: []
+      Points:
+      - ActionId: trade.store
+        Position: {x: 0.8234375, y: 0.5}
+      - ActionId: trade.tavern
+        Position: {x: 0.5328125, y: 0.41666666}
+      - ActionId: trade.board
+        Position: {x: 0.63125, y: 0.6888889}
     AuthorNotes: 
   - Data:
       Id: settlement.town.fort
@@ -1456,7 +1474,7 @@ MonoBehaviour:
       GuaranteeInGenerated: 1
     Art:
       Screen:
-        Image: {fileID: 0}
+        Image: {fileID: 21300000, guid: 29fb3de710bf3ad4981b36cfe931402d, type: 3}
         Fit: 0
         Focus: {x: 0.5, y: 0.5}
         Zoom: 1
@@ -1475,6 +1493,13 @@ MonoBehaviour:
         PanelDim: 0.55
       Accent: {r: 0.87, g: 0.71, b: 0.39, a: 1}
       Variants: []
+      Points:
+      - ActionId: town.smith
+        Position: {x: 0.8328125, y: 0.5611111}
+      - ActionId: town.tavern
+        Position: {x: 0.540625, y: 0.43611112}
+      - ActionId: town.board
+        Position: {x: 0.65, y: 0.7111111}
     AuthorNotes: 
   errands:
   - Id: settlement.errand.carter_knife

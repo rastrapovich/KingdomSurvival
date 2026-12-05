@@ -1,0 +1,637 @@
+fileFormatVersion: 2
+guid: 0c5d6ea580246db4895281e2fadbd623
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -2632137339307103071
+    second: Place_EmptyVillage_A_0
+  - first:
+      213: 4310385186770945384
+    second: Place_EmptyVillage_A_1
+  - first:
+      213: -4118688776670892687
+    second: Place_EmptyVillage_A_2
+  - first:
+      213: 6624793478569112353
+    second: Place_EmptyVillage_A_3
+  - first:
+      213: 4769061799618053220
+    second: Place_EmptyVillage_A_4
+  - first:
+      213: 8438758313777999046
+    second: Place_EmptyVillage_A_5
+  - first:
+      213: -5319030188231425657
+    second: Place_EmptyVillage_A_6
+  - first:
+      213: 1390780021350995997
+    second: Place_EmptyVillage_A_7
+  - first:
+      213: 4800592398402057411
+    second: Place_EmptyVillage_A_8
+  - first:
+      213: 193264872753575216
+    second: Place_EmptyVillage_A_9
+  - first:
+      213: -7825275003014973005
+    second: Place_EmptyVillage_A_10
+  - first:
+      213: 147871392060967923
+    second: Place_EmptyVillage_A_11
+  - first:
+      213: -5754535346158538136
+    second: Place_EmptyVillage_A_12
+  - first:
+      213: -4774597420837976947
+    second: Place_EmptyVillage_A_13
+  - first:
+      213: 5226681369197850652
+    second: Place_EmptyVillage_A_14
+  - first:
+      213: 5482416590535305590
+    second: Place_EmptyVillage_A_15
+  - first:
+      213: 509533924008304162
+    second: Place_EmptyVillage_A_16
+  - first:
+      213: 5234715723900988211
+    second: Place_EmptyVillage_A_17
+  - first:
+      213: -3659662857654657306
+    second: Place_EmptyVillage_A_18
+  - first:
+      213: 679851672553817076
+    second: Place_EmptyVillage_A_19
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 1
+    enableMipMap: 1
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 1
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 2
+    aniso: 2
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 0
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Place_EmptyVillage_A_0
+      rect:
+        serializedVersion: 2
+        x: 763
+        y: 1263
+        width: 20
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1acee8a1905c87bd0800000000000000
+      internalID: -2632137339307103071
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_EmptyVillage_A_1
+      rect:
+        serializedVersion: 2
+        x: 765
+        y: 1217
+        width: 16
+        height: 49
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 865869e6d7091db30800000000000000
+      internalID: 4310385186770945384
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_EmptyVillage_A_2
+      rect:
+        serializedVersion: 2
+        x: 811
+        y: 1205
+        width: 59
+        height: 84
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 17da42e116a77d6c0800000000000000
+      internalID: -4118688776670892687
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_EmptyVillage_A_3
+      rect:
+        serializedVersion: 2
+        x: 840
+        y: 1291
+        width: 13
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 123bf60b19effeb50800000000000000
+      internalID: 6624793478569112353
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_EmptyVillage_A_4
+      rect:
+        serializedVersion: 2
+        x: 850
+        y: 1261
+        width: 147
+        height: 73
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4648e1e607c1f2240800000000000000
+      internalID: 4769061799618053220
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_EmptyVillage_A_5
+      rect:
+        serializedVersion: 2
+        x: 1068
+        y: 1217
+        width: 63
+        height: 49
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6ccac16d9fd7c1570800000000000000
+      internalID: 8438758313777999046
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_EmptyVillage_A_6
+      rect:
+        serializedVersion: 2
+        x: 1114
+        y: 1292
+        width: 8
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 78103e8a9320f26b0800000000000000
+      internalID: -5319030188231425657
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_EmptyVillage_A_7
+      rect:
+        serializedVersion: 2
+        x: 1117
+        y: 1272
+        width: 35
+        height: 37
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d18165d8f0b0d4310800000000000000
+      internalID: 1390780021350995997
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_EmptyVillage_A_8
+      rect:
+        serializedVersion: 2
+        x: 1131
+        y: 1253
+        width: 12
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3c4f13a0a512f9240800000000000000
+      internalID: 4800592398402057411
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_EmptyVillage_A_9
+      rect:
+        serializedVersion: 2
+        x: 1153
+        y: 1205
+        width: 211
+        height: 101
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 035b908b06d9ea200800000000000000
+      internalID: 193264872753575216
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_EmptyVillage_A_10
+      rect:
+        serializedVersion: 2
+        x: 561
+        y: 1193
+        width: 28
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3b97c8748d9076390800000000000000
+      internalID: -7825275003014973005
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_EmptyVillage_A_11
+      rect:
+        serializedVersion: 2
+        x: 1445
+        y: 1175
+        width: 54
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3fb8c346f385d0200800000000000000
+      internalID: 147871392060967923
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_EmptyVillage_A_12
+      rect:
+        serializedVersion: 2
+        x: 192
+        y: 44
+        width: 1686
+        height: 1145
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8627acc6798c320b0800000000000000
+      internalID: -5754535346158538136
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_EmptyVillage_A_13
+      rect:
+        serializedVersion: 2
+        x: 1454
+        y: 1156
+        width: 18
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d84c47151f83dbdb0800000000000000
+      internalID: -4774597420837976947
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_EmptyVillage_A_14
+      rect:
+        serializedVersion: 2
+        x: 172
+        y: 845
+        width: 12
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c10b03d5307e88840800000000000000
+      internalID: 5226681369197850652
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_EmptyVillage_A_15
+      rect:
+        serializedVersion: 2
+        x: 180
+        y: 850
+        width: 8
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 679a09d87d4751c40800000000000000
+      internalID: 5482416590535305590
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_EmptyVillage_A_16
+      rect:
+        serializedVersion: 2
+        x: 189
+        y: 774
+        width: 11
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 22e968d776a321700800000000000000
+      internalID: 509533924008304162
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_EmptyVillage_A_17
+      rect:
+        serializedVersion: 2
+        x: 172
+        y: 412
+        width: 25
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 33b2547573275a840800000000000000
+      internalID: 5234715723900988211
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_EmptyVillage_A_18
+      rect:
+        serializedVersion: 2
+        x: 177
+        y: 448
+        width: 18
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6ee9dcb4504463dc0800000000000000
+      internalID: -3659662857654657306
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_EmptyVillage_A_19
+      rect:
+        serializedVersion: 2
+        x: 184
+        y: 434
+        width: 6
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4f386828e715f6900800000000000000
+      internalID: 679851672553817076
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Place_EmptyVillage_A_0: -2632137339307103071
+      Place_EmptyVillage_A_1: 4310385186770945384
+      Place_EmptyVillage_A_10: -7825275003014973005
+      Place_EmptyVillage_A_11: 147871392060967923
+      Place_EmptyVillage_A_12: -5754535346158538136
+      Place_EmptyVillage_A_13: -4774597420837976947
+      Place_EmptyVillage_A_14: 5226681369197850652
+      Place_EmptyVillage_A_15: 5482416590535305590
+      Place_EmptyVillage_A_16: 509533924008304162
+      Place_EmptyVillage_A_17: 5234715723900988211
+      Place_EmptyVillage_A_18: -3659662857654657306
+      Place_EmptyVillage_A_19: 679851672553817076
+      Place_EmptyVillage_A_2: -4118688776670892687
+      Place_EmptyVillage_A_3: 6624793478569112353
+      Place_EmptyVillage_A_4: 4769061799618053220
+      Place_EmptyVillage_A_5: 8438758313777999046
+      Place_EmptyVillage_A_6: -5319030188231425657
+      Place_EmptyVillage_A_7: 1390780021350995997
+      Place_EmptyVillage_A_8: 4800592398402057411
+      Place_EmptyVillage_A_9: 193264872753575216
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

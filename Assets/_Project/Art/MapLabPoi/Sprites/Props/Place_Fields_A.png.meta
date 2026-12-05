@@ -1,0 +1,533 @@
+fileFormatVersion: 2
+guid: 0ba07d0a0ee5ada4dbf5452fee6d4e81
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 937031813595582845
+    second: Place_Fields_A_0
+  - first:
+      213: 3305517239549735926
+    second: Place_Fields_A_1
+  - first:
+      213: -3565437920203103528
+    second: Place_Fields_A_2
+  - first:
+      213: -2532806558266159673
+    second: Place_Fields_A_3
+  - first:
+      213: -2466423537818561609
+    second: Place_Fields_A_4
+  - first:
+      213: -2018847162804744973
+    second: Place_Fields_A_5
+  - first:
+      213: -5658863609287863872
+    second: Place_Fields_A_6
+  - first:
+      213: -8812772461192555471
+    second: Place_Fields_A_7
+  - first:
+      213: -4861310962732592133
+    second: Place_Fields_A_8
+  - first:
+      213: 1108392799801110961
+    second: Place_Fields_A_9
+  - first:
+      213: -7705425925518459267
+    second: Place_Fields_A_10
+  - first:
+      213: 12651670251702285
+    second: Place_Fields_A_11
+  - first:
+      213: 4415679608081909106
+    second: Place_Fields_A_12
+  - first:
+      213: 2490897728221210094
+    second: Place_Fields_A_13
+  - first:
+      213: -8555903664084381846
+    second: Place_Fields_A_14
+  - first:
+      213: 1724714646226916637
+    second: Place_Fields_A_15
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 1
+    enableMipMap: 1
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 1
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 2
+    aniso: 2
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 0
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Place_Fields_A_0
+      rect:
+        serializedVersion: 2
+        x: 129
+        y: 26
+        width: 1803
+        height: 1292
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d71da984871010d00800000000000000
+      internalID: 937031813595582845
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Fields_A_1
+      rect:
+        serializedVersion: 2
+        x: 1003
+        y: 1235
+        width: 23
+        height: 124
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6f3ba4e7a6e8fdd20800000000000000
+      internalID: 3305517239549735926
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Fields_A_2
+      rect:
+        serializedVersion: 2
+        x: 1695
+        y: 1249
+        width: 6
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8d226912a15058ec0800000000000000
+      internalID: -3565437920203103528
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Fields_A_3
+      rect:
+        serializedVersion: 2
+        x: 1713
+        y: 1228
+        width: 39
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7cd04c9cad9a9dcd0800000000000000
+      internalID: -2532806558266159673
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Fields_A_4
+      rect:
+        serializedVersion: 2
+        x: 1751
+        y: 1243
+        width: 6
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7b399aa2cd085cdd0800000000000000
+      internalID: -2466423537818561609
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Fields_A_5
+      rect:
+        serializedVersion: 2
+        x: 1023
+        y: 1225
+        width: 6
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3fcc735a33d9bf3e0800000000000000
+      internalID: -2018847162804744973
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Fields_A_6
+      rect:
+        serializedVersion: 2
+        x: 1026
+        y: 1229
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0c11300878da771b0800000000000000
+      internalID: -5658863609287863872
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Fields_A_7
+      rect:
+        serializedVersion: 2
+        x: 1733
+        y: 1204
+        width: 8
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 134d54c732eb2b580800000000000000
+      internalID: -8812772461192555471
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Fields_A_8
+      rect:
+        serializedVersion: 2
+        x: 1865
+        y: 765
+        width: 11
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bf39c9b8f67298cb0800000000000000
+      internalID: -4861310962732592133
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Fields_A_9
+      rect:
+        serializedVersion: 2
+        x: 1854
+        y: 726
+        width: 7
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1b1febff06dc16f00800000000000000
+      internalID: 1108392799801110961
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Fields_A_10
+      rect:
+        serializedVersion: 2
+        x: 1853
+        y: 438
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d7ef26222f3d01590800000000000000
+      internalID: -7705425925518459267
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Fields_A_11
+      rect:
+        serializedVersion: 2
+        x: 870
+        y: 100
+        width: 11
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d080b2780a2fc2000800000000000000
+      internalID: 12651670251702285
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Fields_A_12
+      rect:
+        serializedVersion: 2
+        x: 129
+        y: 69
+        width: 7
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 27588a15535a74d30800000000000000
+      internalID: 4415679608081909106
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Fields_A_13
+      rect:
+        serializedVersion: 2
+        x: 211
+        y: 41
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ee5e3765942719220800000000000000
+      internalID: 2490897728221210094
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Fields_A_14
+      rect:
+        serializedVersion: 2
+        x: 485
+        y: 38
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a6f89c9d2f2534980800000000000000
+      internalID: -8555903664084381846
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Fields_A_15
+      rect:
+        serializedVersion: 2
+        x: 777
+        y: 28
+        width: 9
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d15d44335da6fe710800000000000000
+      internalID: 1724714646226916637
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Place_Fields_A_0: 937031813595582845
+      Place_Fields_A_1: 3305517239549735926
+      Place_Fields_A_10: -7705425925518459267
+      Place_Fields_A_11: 12651670251702285
+      Place_Fields_A_12: 4415679608081909106
+      Place_Fields_A_13: 2490897728221210094
+      Place_Fields_A_14: -8555903664084381846
+      Place_Fields_A_15: 1724714646226916637
+      Place_Fields_A_2: -3565437920203103528
+      Place_Fields_A_3: -2532806558266159673
+      Place_Fields_A_4: -2466423537818561609
+      Place_Fields_A_5: -2018847162804744973
+      Place_Fields_A_6: -5658863609287863872
+      Place_Fields_A_7: -8812772461192555471
+      Place_Fields_A_8: -4861310962732592133
+      Place_Fields_A_9: 1108392799801110961
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

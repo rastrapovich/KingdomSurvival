@@ -8003,3 +8003,773 @@ MonoBehaviour:
     BasePx: -1
     PxPerUnit: 100
     WorldWidthHint: 0
+  - Id: Place_Bivouac_A
+    Category: 7
+    Kind: 10
+    ManifestKind: Prop
+    Texture: {fileID: 2800000, guid: b76b7d8af9d8c4f4fbc83c4355b6f872, type: 3}
+    Weight: 1
+    WorldHeight: 7.5
+    Pivot: {x: 0.49975586, y: 0.13585937}
+    Footprint: {x: 1.6392648, y: 1.1383783}
+    MaxSlope: 16
+    Orientation: 0
+    ScaleRange: {x: 0.92, y: 1.08}
+    Light: 0
+    Cutoff: 0.5
+    HeightCorrection: 1
+    PivotEdited: 0
+    Enabled: 1
+    WalkBend: -1
+    WindKind: -1
+    NoCastShadow: 0
+    SizeScale: 1
+    Brightness: 1
+    HueShift: 0
+    Saturation: 1
+    Levels:
+      InputBlack: 0
+      InputWhite: 255
+      Gamma: 1
+      OutputBlack: 0
+      OutputWhite: 255
+    SourcePath: Sprites/Props/Place_Bivouac_A.png
+    Sha256: ca84959de5ac016994fb9cf36b773c7d01c12ef3e1bbf4fa7385af91a283a57d
+    Width: 2048
+    Height: 1536
+    SolidRect:
+      serializedVersion: 2
+      x: 0.100097656
+      y: 0.09049479
+      width: 0.7993164
+      height: 0.5670573
+    PivotHint: {x: 0.49193, y: 0.14934}
+    FootX: 0.63806605
+    Direction: FrontRight
+    PitchDownDegrees: 50
+    Role: mine_entrance
+    VariantGroup: 
+    Provenance: author-place-prop
+    MeanColor: {r: 0.68225276, g: 0.5672439, b: 0.39541882, a: 1}
+    TileEdgeDifference: 0
+    Notes: 
+    AuthoringPlane: billboard
+    ViewTag: 
+    EntranceLocation: 
+    ModuleRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 1
+      height: 1
+    OpacityRange: {x: 0.04, y: 0.12}
+    DrawnYaw: 0
+    EntranceDirection: {x: 0, y: 0}
+    BaseRegistered: 0
+    ReusedFrom: 
+    HeightClass: 
+    Side: 
+    RockTopPx: -1
+    BasePx: -1
+    PxPerUnit: 100
+    WorldWidthHint: 0
+  - Id: Place_Camp_A
+    Category: 7
+    Kind: 10
+    ManifestKind: Prop
+    Texture: {fileID: 2800000, guid: f6d48ac214ec90144879c4637acd5338, type: 3}
+    Weight: 1
+    WorldHeight: 7.5
+    Pivot: {x: 0.49926758, y: 0.13625}
+    Footprint: {x: 1.6392648, y: 1.1383783}
+    MaxSlope: 16
+    Orientation: 0
+    ScaleRange: {x: 0.92, y: 1.08}
+    Light: 0
+    Cutoff: 0.5
+    HeightCorrection: 1
+    PivotEdited: 0
+    Enabled: 1
+    WalkBend: -1
+    WindKind: -1
+    NoCastShadow: 0
+    SizeScale: 1
+    Brightness: 1
+    HueShift: 0
+    Saturation: 1
+    Levels:
+      InputBlack: 0
+      InputWhite: 255
+      Gamma: 1
+      OutputBlack: 0
+      OutputWhite: 255
+    SourcePath: Sprites/Props/Place_Camp_A.png
+    Sha256: c19b49312768f422affd082ea66adeff80bbf4e2c96d4f92b6ecf987aa9d537b
+    Width: 2048
+    Height: 1536
+    SolidRect:
+      serializedVersion: 2
+      x: 0.10498047
+      y: 0.095052086
+      width: 0.7885742
+      height: 0.51497394
+    PivotHint: {x: 0.49193, y: 0.14934}
+    FootX: 0.63806605
+    Direction: FrontRight
+    PitchDownDegrees: 50
+    Role: mine_entrance
+    VariantGroup: 
+    Provenance: author-place-prop
+    MeanColor: {r: 0.7133958, g: 0.6008252, b: 0.41913724, a: 1}
+    TileEdgeDifference: 0
+    Notes: 
+    AuthoringPlane: billboard
+    ViewTag: 
+    EntranceLocation: 
+    ModuleRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 1
+      height: 1
+    OpacityRange: {x: 0.04, y: 0.12}
+    DrawnYaw: 0
+    EntranceDirection: {x: 0, y: 0}
+    BaseRegistered: 0
+    ReusedFrom: 
+    HeightClass: 
+    Side: 
+    RockTopPx: -1
+    BasePx: -1
+    PxPerUnit: 100
+    WorldWidthHint: 0
+  - Id: Place_Crafts_A
+    Category: 7
+    Kind: 10
+    ManifestKind: Prop
+    Texture: {fileID: 2800000, guid: 948d52fde00b880428820a7a86e4f08d, type: 3}
+    Weight: 1
+    WorldHeight: 7.5
+    Pivot: {x: 0.5004883, y: 0.15541667}
+    Footprint: {x: 1.6392648, y: 1.1383783}
+    MaxSlope: 16
+    Orientation: 0
+    ScaleRange: {x: 0.92, y: 1.08}
+    Light: 0
+    Cutoff: 0.5
+    HeightCorrection: 1
+    PivotEdited: 0
+    Enabled: 1
+    WalkBend: -1
+    WindKind: -1
+    NoCastShadow: 0
+    SizeScale: 1
+    Brightness: 1
+    HueShift: 0
+    Saturation: 1
+    Levels:
+      InputBlack: 0
+      InputWhite: 255
+      Gamma: 1
+      OutputBlack: 0
+      OutputWhite: 255
+    SourcePath: Sprites/Props/Place_Crafts_A.png
+    Sha256: 856ea8e5a335f70398101a9ac656071866baa88f1e2e815f83a38ee0da7c29b1
+    Width: 2048
+    Height: 1536
+    SolidRect:
+      serializedVersion: 2
+      x: 0.10205078
+      y: 0.091145836
+      width: 0.796875
+      height: 0.80338544
+    PivotHint: {x: 0.49193, y: 0.14934}
+    FootX: 0.63806605
+    Direction: FrontRight
+    PitchDownDegrees: 50
+    Role: mine_entrance
+    VariantGroup: 
+    Provenance: author-place-prop
+    MeanColor: {r: 0.72793835, g: 0.60153306, b: 0.44448468, a: 1}
+    TileEdgeDifference: 0
+    Notes: 
+    AuthoringPlane: billboard
+    ViewTag: 
+    EntranceLocation: 
+    ModuleRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 1
+      height: 1
+    OpacityRange: {x: 0.04, y: 0.12}
+    DrawnYaw: 0
+    EntranceDirection: {x: 0, y: 0}
+    BaseRegistered: 0
+    ReusedFrom: 
+    HeightClass: 
+    Side: 
+    RockTopPx: -1
+    BasePx: -1
+    PxPerUnit: 100
+    WorldWidthHint: 0
+  - Id: Place_EmptyVillage_A
+    Category: 7
+    Kind: 10
+    ManifestKind: Prop
+    Texture: {fileID: 2800000, guid: 0c5d6ea580246db4895281e2fadbd623, type: 3}
+    Weight: 1
+    WorldHeight: 7.5
+    Pivot: {x: 0.50024414, y: 0.14247395}
+    Footprint: {x: 1.6392648, y: 1.1383783}
+    MaxSlope: 16
+    Orientation: 0
+    ScaleRange: {x: 0.92, y: 1.08}
+    Light: 0
+    Cutoff: 0.5
+    HeightCorrection: 1
+    PivotEdited: 0
+    Enabled: 1
+    WalkBend: -1
+    WindKind: -1
+    NoCastShadow: 0
+    SizeScale: 1
+    Brightness: 1
+    HueShift: 0
+    Saturation: 1
+    Levels:
+      InputBlack: 0
+      InputWhite: 255
+      Gamma: 1
+      OutputBlack: 0
+      OutputWhite: 255
+    SourcePath: Sprites/Props/Place_EmptyVillage_A.png
+    Sha256: f81da6f8a828baee1cba423efc3dc5dac42264c4efe0e74195662880a12689fb
+    Width: 2048
+    Height: 1536
+    SolidRect:
+      serializedVersion: 2
+      x: 0.10107422
+      y: 0.09049479
+      width: 0.79833984
+      height: 0.64973956
+    PivotHint: {x: 0.49193, y: 0.14934}
+    FootX: 0.63806605
+    Direction: FrontRight
+    PitchDownDegrees: 50
+    Role: mine_entrance
+    VariantGroup: 
+    Provenance: author-place-prop
+    MeanColor: {r: 0.7087377, g: 0.595906, b: 0.4306223, a: 1}
+    TileEdgeDifference: 0
+    Notes: 
+    AuthoringPlane: billboard
+    ViewTag: 
+    EntranceLocation: 
+    ModuleRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 1
+      height: 1
+    OpacityRange: {x: 0.04, y: 0.12}
+    DrawnYaw: 0
+    EntranceDirection: {x: 0, y: 0}
+    BaseRegistered: 0
+    ReusedFrom: 
+    HeightClass: 
+    Side: 
+    RockTopPx: -1
+    BasePx: -1
+    PxPerUnit: 100
+    WorldWidthHint: 0
+  - Id: Place_Fields_A
+    Category: 7
+    Kind: 10
+    ManifestKind: Prop
+    Texture: {fileID: 2800000, guid: 0ba07d0a0ee5ada4dbf5452fee6d4e81, type: 3}
+    Weight: 1
+    WorldHeight: 7.5
+    Pivot: {x: 0.49975586, y: 0.14565104}
+    Footprint: {x: 1.6392648, y: 1.1383783}
+    MaxSlope: 16
+    Orientation: 0
+    ScaleRange: {x: 0.92, y: 1.08}
+    Light: 0
+    Cutoff: 0.5
+    HeightCorrection: 1
+    PivotEdited: 0
+    Enabled: 1
+    WalkBend: -1
+    WindKind: -1
+    NoCastShadow: 0
+    SizeScale: 1
+    Brightness: 1
+    HueShift: 0
+    Saturation: 1
+    Levels:
+      InputBlack: 0
+      InputWhite: 255
+      Gamma: 1
+      OutputBlack: 0
+      OutputWhite: 255
+    SourcePath: Sprites/Props/Place_Fields_A.png
+    Sha256: 124e0e8e0ac2b0282d632f79089a9b6ee60309fec86a9ad05f22909349882be2
+    Width: 2048
+    Height: 1536
+    SolidRect:
+      serializedVersion: 2
+      x: 0.10107422
+      y: 0.091796875
+      width: 0.7973633
+      height: 0.67317706
+    PivotHint: {x: 0.49193, y: 0.14934}
+    FootX: 0.63806605
+    Direction: FrontRight
+    PitchDownDegrees: 50
+    Role: mine_entrance
+    VariantGroup: 
+    Provenance: author-place-prop
+    MeanColor: {r: 0.76281255, g: 0.6217153, b: 0.4423464, a: 1}
+    TileEdgeDifference: 0
+    Notes: 
+    AuthoringPlane: billboard
+    ViewTag: 
+    EntranceLocation: 
+    ModuleRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 1
+      height: 1
+    OpacityRange: {x: 0.04, y: 0.12}
+    DrawnYaw: 0
+    EntranceDirection: {x: 0, y: 0}
+    BaseRegistered: 0
+    ReusedFrom: 
+    HeightClass: 
+    Side: 
+    RockTopPx: -1
+    BasePx: -1
+    PxPerUnit: 100
+    WorldWidthHint: 0
+  - Id: Place_Ford_A
+    Category: 7
+    Kind: 10
+    ManifestKind: Prop
+    Texture: {fileID: 2800000, guid: 1df916ba7b6164745abe1510e4a9a1bb, type: 3}
+    Weight: 1
+    WorldHeight: 7.5
+    Pivot: {x: 0.5, y: 0.14643228}
+    Footprint: {x: 1.6392648, y: 1.1383783}
+    MaxSlope: 16
+    Orientation: 0
+    ScaleRange: {x: 0.92, y: 1.08}
+    Light: 0
+    Cutoff: 0.5
+    HeightCorrection: 1
+    PivotEdited: 0
+    Enabled: 1
+    WalkBend: -1
+    WindKind: -1
+    NoCastShadow: 0
+    SizeScale: 1
+    Brightness: 1
+    HueShift: 0
+    Saturation: 1
+    Levels:
+      InputBlack: 0
+      InputWhite: 255
+      Gamma: 1
+      OutputBlack: 0
+      OutputWhite: 255
+    SourcePath: Sprites/Props/Place_Ford_A.png
+    Sha256: 69084ce637fda5cbf968aabadb45395546fafc7d8cad50a707a3d8364fe2e69a
+    Width: 2048
+    Height: 1536
+    SolidRect:
+      serializedVersion: 2
+      x: 0.10107422
+      y: 0.09049479
+      width: 0.79785156
+      height: 0.69921875
+    PivotHint: {x: 0.49193, y: 0.14934}
+    FootX: 0.63806605
+    Direction: FrontRight
+    PitchDownDegrees: 50
+    Role: mine_entrance
+    VariantGroup: 
+    Provenance: author-place-prop
+    MeanColor: {r: 0.7265672, g: 0.63448304, b: 0.47342318, a: 1}
+    TileEdgeDifference: 0
+    Notes: 
+    AuthoringPlane: billboard
+    ViewTag: 
+    EntranceLocation: 
+    ModuleRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 1
+      height: 1
+    OpacityRange: {x: 0.04, y: 0.12}
+    DrawnYaw: 0
+    EntranceDirection: {x: 0, y: 0}
+    BaseRegistered: 0
+    ReusedFrom: 
+    HeightClass: 
+    Side: 
+    RockTopPx: -1
+    BasePx: -1
+    PxPerUnit: 100
+    WorldWidthHint: 0
+  - Id: Place_Road_A
+    Category: 7
+    Kind: 10
+    ManifestKind: Prop
+    Texture: {fileID: 2800000, guid: 34cb2db4c7a898e4d88ad0bfff3e1049, type: 3}
+    Weight: 1
+    WorldHeight: 7.5
+    Pivot: {x: 0.5004883, y: 0.13486978}
+    Footprint: {x: 1.6392648, y: 1.1383783}
+    MaxSlope: 16
+    Orientation: 0
+    ScaleRange: {x: 0.92, y: 1.08}
+    Light: 0
+    Cutoff: 0.5
+    HeightCorrection: 1
+    PivotEdited: 0
+    Enabled: 1
+    WalkBend: -1
+    WindKind: -1
+    NoCastShadow: 0
+    SizeScale: 1
+    Brightness: 1
+    HueShift: 0
+    Saturation: 1
+    Levels:
+      InputBlack: 0
+      InputWhite: 255
+      Gamma: 1
+      OutputBlack: 0
+      OutputWhite: 255
+    SourcePath: Sprites/Props/Place_Road_A.png
+    Sha256: 958bc4222ce35e802239aa1996fdf630b9029d93fbf042b5d1133179f5f4bc62
+    Width: 2048
+    Height: 1536
+    SolidRect:
+      serializedVersion: 2
+      x: 0.10107422
+      y: 0.09049479
+      width: 0.7988281
+      height: 0.5546875
+    PivotHint: {x: 0.49193, y: 0.14934}
+    FootX: 0.63806605
+    Direction: FrontRight
+    PitchDownDegrees: 50
+    Role: mine_entrance
+    VariantGroup: 
+    Provenance: author-place-prop
+    MeanColor: {r: 0.7788234, g: 0.6411467, b: 0.45311344, a: 1}
+    TileEdgeDifference: 0
+    Notes: 
+    AuthoringPlane: billboard
+    ViewTag: 
+    EntranceLocation: 
+    ModuleRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 1
+      height: 1
+    OpacityRange: {x: 0.04, y: 0.12}
+    DrawnYaw: 0
+    EntranceDirection: {x: 0, y: 0}
+    BaseRegistered: 0
+    ReusedFrom: 
+    HeightClass: 
+    Side: 
+    RockTopPx: -1
+    BasePx: -1
+    PxPerUnit: 100
+    WorldWidthHint: 0
+  - Id: Place_Swamp_A
+    Category: 7
+    Kind: 10
+    ManifestKind: Prop
+    Texture: {fileID: 2800000, guid: da2c580c4c00b5646ba08290922d30e8, type: 3}
+    Weight: 1
+    WorldHeight: 7.5
+    Pivot: {x: 0.5, y: 0.15036458}
+    Footprint: {x: 1.6392648, y: 1.1383783}
+    MaxSlope: 16
+    Orientation: 0
+    ScaleRange: {x: 0.92, y: 1.08}
+    Light: 0
+    Cutoff: 0.5
+    HeightCorrection: 1
+    PivotEdited: 0
+    Enabled: 1
+    WalkBend: -1
+    WindKind: -1
+    NoCastShadow: 0
+    SizeScale: 1
+    Brightness: 1
+    HueShift: 0
+    Saturation: 1
+    Levels:
+      InputBlack: 0
+      InputWhite: 255
+      Gamma: 1
+      OutputBlack: 0
+      OutputWhite: 255
+    SourcePath: Sprites/Props/Place_Swamp_A.png
+    Sha256: 2c3e6e905e1f20d97ed75a2e2b153522dc7c69019e7124d6679bd865d1173d20
+    Width: 2048
+    Height: 1536
+    SolidRect:
+      serializedVersion: 2
+      x: 0.10107422
+      y: 0.091145836
+      width: 0.79785156
+      height: 0.7402344
+    PivotHint: {x: 0.49193, y: 0.14934}
+    FootX: 0.63806605
+    Direction: FrontRight
+    PitchDownDegrees: 50
+    Role: mine_entrance
+    VariantGroup: 
+    Provenance: author-place-prop
+    MeanColor: {r: 0.6411629, g: 0.5606301, b: 0.39059263, a: 1}
+    TileEdgeDifference: 0
+    Notes: 
+    AuthoringPlane: billboard
+    ViewTag: 
+    EntranceLocation: 
+    ModuleRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 1
+      height: 1
+    OpacityRange: {x: 0.04, y: 0.12}
+    DrawnYaw: 0
+    EntranceDirection: {x: 0, y: 0}
+    BaseRegistered: 0
+    ReusedFrom: 
+    HeightClass: 
+    Side: 
+    RockTopPx: -1
+    BasePx: -1
+    PxPerUnit: 100
+    WorldWidthHint: 0
+  - Id: Place_Toll_A
+    Category: 7
+    Kind: 10
+    ManifestKind: Prop
+    Texture: {fileID: 2800000, guid: 7dd2b5ab2716ca54eaada169bb01a2f3, type: 3}
+    Weight: 1
+    WorldHeight: 7.5
+    Pivot: {x: 0.50024414, y: 0.1403125}
+    Footprint: {x: 1.6392648, y: 1.1383783}
+    MaxSlope: 16
+    Orientation: 0
+    ScaleRange: {x: 0.92, y: 1.08}
+    Light: 0
+    Cutoff: 0.5
+    HeightCorrection: 1
+    PivotEdited: 0
+    Enabled: 1
+    WalkBend: -1
+    WindKind: -1
+    NoCastShadow: 0
+    SizeScale: 1
+    Brightness: 1
+    HueShift: 0
+    Saturation: 1
+    Levels:
+      InputBlack: 0
+      InputWhite: 255
+      Gamma: 1
+      OutputBlack: 0
+      OutputWhite: 255
+    SourcePath: Sprites/Props/Place_Toll_A.png
+    Sha256: e0c3df7bba5b425ec504890c09982c0fd905297d291a3c3c3990bff87eb740a6
+    Width: 2048
+    Height: 1536
+    SolidRect:
+      serializedVersion: 2
+      x: 0.10107422
+      y: 0.091145836
+      width: 0.79833984
+      height: 0.6145833
+    PivotHint: {x: 0.49193, y: 0.14934}
+    FootX: 0.63806605
+    Direction: FrontRight
+    PitchDownDegrees: 50
+    Role: mine_entrance
+    VariantGroup: 
+    Provenance: author-place-prop
+    MeanColor: {r: 0.7587045, g: 0.6309132, b: 0.4498023, a: 1}
+    TileEdgeDifference: 0
+    Notes: 
+    AuthoringPlane: billboard
+    ViewTag: 
+    EntranceLocation: 
+    ModuleRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 1
+      height: 1
+    OpacityRange: {x: 0.04, y: 0.12}
+    DrawnYaw: 0
+    EntranceDirection: {x: 0, y: 0}
+    BaseRegistered: 0
+    ReusedFrom: 
+    HeightClass: 
+    Side: 
+    RockTopPx: -1
+    BasePx: -1
+    PxPerUnit: 100
+    WorldWidthHint: 0
+  - Id: Place_Tower_A
+    Category: 7
+    Kind: 10
+    ManifestKind: Prop
+    Texture: {fileID: 2800000, guid: 653d46b3150d336418b59f144e5ff7cc, type: 3}
+    Weight: 1
+    WorldHeight: 7.5
+    Pivot: {x: 0.49975586, y: 0.15257813}
+    Footprint: {x: 1.6392648, y: 1.1383783}
+    MaxSlope: 16
+    Orientation: 0
+    ScaleRange: {x: 0.92, y: 1.08}
+    Light: 0
+    Cutoff: 0.5
+    HeightCorrection: 1
+    PivotEdited: 0
+    Enabled: 1
+    WalkBend: -1
+    WindKind: -1
+    NoCastShadow: 0
+    SizeScale: 1
+    Brightness: 1
+    HueShift: 0
+    Saturation: 1
+    Levels:
+      InputBlack: 0
+      InputWhite: 255
+      Gamma: 1
+      OutputBlack: 0
+      OutputWhite: 255
+    SourcePath: Sprites/Props/Place_Tower_A.png
+    Sha256: f12281788cfc5c33eee18a4e7ef862d99042dafa167c864a86c9860ea04da3e9
+    Width: 2048
+    Height: 1536
+    SolidRect:
+      serializedVersion: 2
+      x: 0.10205078
+      y: 0.091796875
+      width: 0.79541016
+      height: 0.7597656
+    PivotHint: {x: 0.49193, y: 0.14934}
+    FootX: 0.63806605
+    Direction: FrontRight
+    PitchDownDegrees: 50
+    Role: mine_entrance
+    VariantGroup: 
+    Provenance: author-place-prop
+    MeanColor: {r: 0.7413914, g: 0.6124994, b: 0.4112958, a: 1}
+    TileEdgeDifference: 0
+    Notes: 
+    AuthoringPlane: billboard
+    ViewTag: 
+    EntranceLocation: 
+    ModuleRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 1
+      height: 1
+    OpacityRange: {x: 0.04, y: 0.12}
+    DrawnYaw: 0
+    EntranceDirection: {x: 0, y: 0}
+    BaseRegistered: 0
+    ReusedFrom: 
+    HeightClass: 
+    Side: 
+    RockTopPx: -1
+    BasePx: -1
+    PxPerUnit: 100
+    WorldWidthHint: 0
+  - Id: Place_Watchyard_A
+    Category: 7
+    Kind: 10
+    ManifestKind: Prop
+    Texture: {fileID: 2800000, guid: 7750d5033b13d8f4c924324f51da978d, type: 3}
+    Weight: 1
+    WorldHeight: 7.5
+    Pivot: {x: 0.5, y: 0.14942709}
+    Footprint: {x: 1.6392648, y: 1.1383783}
+    MaxSlope: 16
+    Orientation: 0
+    ScaleRange: {x: 0.92, y: 1.08}
+    Light: 0
+    Cutoff: 0.5
+    HeightCorrection: 1
+    PivotEdited: 0
+    Enabled: 1
+    WalkBend: -1
+    WindKind: -1
+    NoCastShadow: 0
+    SizeScale: 1
+    Brightness: 1
+    HueShift: 0
+    Saturation: 1
+    Levels:
+      InputBlack: 0
+      InputWhite: 255
+      Gamma: 1
+      OutputBlack: 0
+      OutputWhite: 255
+    SourcePath: Sprites/Props/Place_Watchyard_A.png
+    Sha256: 4e2982f8fed72340037cc5b9857c725d0525858a78cf64533b86ec4b99860d18
+    Width: 2048
+    Height: 1536
+    SolidRect:
+      serializedVersion: 2
+      x: 0.10058594
+      y: 0.091145836
+      width: 0.7988281
+      height: 0.7285156
+    PivotHint: {x: 0.49193, y: 0.14934}
+    FootX: 0.63806605
+    Direction: FrontRight
+    PitchDownDegrees: 50
+    Role: mine_entrance
+    VariantGroup: 
+    Provenance: author-place-prop
+    MeanColor: {r: 0.7630062, g: 0.61536545, b: 0.42068988, a: 1}
+    TileEdgeDifference: 0
+    Notes: 
+    AuthoringPlane: billboard
+    ViewTag: 
+    EntranceLocation: 
+    ModuleRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 1
+      height: 1
+    OpacityRange: {x: 0.04, y: 0.12}
+    DrawnYaw: 0
+    EntranceDirection: {x: 0, y: 0}
+    BaseRegistered: 0
+    ReusedFrom: 
+    HeightClass: 
+    Side: 
+    RockTopPx: -1
+    BasePx: -1
+    PxPerUnit: 100
+    WorldWidthHint: 0

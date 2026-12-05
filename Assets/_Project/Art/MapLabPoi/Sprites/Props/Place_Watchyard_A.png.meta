@@ -1,0 +1,2015 @@
+fileFormatVersion: 2
+guid: 7750d5033b13d8f4c924324f51da978d
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -4488305926087199243
+    second: Place_Watchyard_A_0
+  - first:
+      213: 8231189603606669797
+    second: Place_Watchyard_A_1
+  - first:
+      213: 5836818866611116138
+    second: Place_Watchyard_A_2
+  - first:
+      213: 2243507560216519415
+    second: Place_Watchyard_A_3
+  - first:
+      213: -4993797561095667428
+    second: Place_Watchyard_A_4
+  - first:
+      213: -8143145895474018315
+    second: Place_Watchyard_A_5
+  - first:
+      213: 7379460081899349546
+    second: Place_Watchyard_A_6
+  - first:
+      213: 6451347650713448283
+    second: Place_Watchyard_A_7
+  - first:
+      213: 7736130651799621666
+    second: Place_Watchyard_A_8
+  - first:
+      213: 773555558633487020
+    second: Place_Watchyard_A_9
+  - first:
+      213: 3822513542462570846
+    second: Place_Watchyard_A_10
+  - first:
+      213: -1842595684430170549
+    second: Place_Watchyard_A_11
+  - first:
+      213: 8406176243989228814
+    second: Place_Watchyard_A_12
+  - first:
+      213: 4403065227915194343
+    second: Place_Watchyard_A_13
+  - first:
+      213: -3047825378986418938
+    second: Place_Watchyard_A_14
+  - first:
+      213: 5579867375994726753
+    second: Place_Watchyard_A_15
+  - first:
+      213: -4981887730481280196
+    second: Place_Watchyard_A_16
+  - first:
+      213: -3146755624315552671
+    second: Place_Watchyard_A_17
+  - first:
+      213: 3311234006300014312
+    second: Place_Watchyard_A_18
+  - first:
+      213: 5862117689142223232
+    second: Place_Watchyard_A_19
+  - first:
+      213: 1921474067342240899
+    second: Place_Watchyard_A_20
+  - first:
+      213: -4927313660073744791
+    second: Place_Watchyard_A_21
+  - first:
+      213: -8707526869200073779
+    second: Place_Watchyard_A_22
+  - first:
+      213: -718886424862227326
+    second: Place_Watchyard_A_23
+  - first:
+      213: -36622857895790949
+    second: Place_Watchyard_A_24
+  - first:
+      213: 5480168266885500695
+    second: Place_Watchyard_A_25
+  - first:
+      213: -6552213036485154982
+    second: Place_Watchyard_A_26
+  - first:
+      213: -6212194179573090087
+    second: Place_Watchyard_A_27
+  - first:
+      213: -8309799008022307131
+    second: Place_Watchyard_A_28
+  - first:
+      213: -5639992476546443445
+    second: Place_Watchyard_A_29
+  - first:
+      213: 82745732908892118
+    second: Place_Watchyard_A_30
+  - first:
+      213: -4451507092776387224
+    second: Place_Watchyard_A_31
+  - first:
+      213: 2605049274379414610
+    second: Place_Watchyard_A_32
+  - first:
+      213: -1038298132646635605
+    second: Place_Watchyard_A_33
+  - first:
+      213: 8158129290716690666
+    second: Place_Watchyard_A_34
+  - first:
+      213: -5863866796091418479
+    second: Place_Watchyard_A_35
+  - first:
+      213: -1341795114195699241
+    second: Place_Watchyard_A_36
+  - first:
+      213: 6800354793349639190
+    second: Place_Watchyard_A_37
+  - first:
+      213: 9031676638762870706
+    second: Place_Watchyard_A_38
+  - first:
+      213: -3652303104641544710
+    second: Place_Watchyard_A_39
+  - first:
+      213: 6396054634145048484
+    second: Place_Watchyard_A_40
+  - first:
+      213: -4100468958489316271
+    second: Place_Watchyard_A_41
+  - first:
+      213: -830105474638320715
+    second: Place_Watchyard_A_42
+  - first:
+      213: 8704947505251304281
+    second: Place_Watchyard_A_43
+  - first:
+      213: -6464604859765089706
+    second: Place_Watchyard_A_44
+  - first:
+      213: -4529449148496169694
+    second: Place_Watchyard_A_45
+  - first:
+      213: 670643991744314615
+    second: Place_Watchyard_A_46
+  - first:
+      213: -1960231670501026910
+    second: Place_Watchyard_A_47
+  - first:
+      213: 4482821867283574318
+    second: Place_Watchyard_A_48
+  - first:
+      213: -8853850761712196639
+    second: Place_Watchyard_A_49
+  - first:
+      213: 564371851336663944
+    second: Place_Watchyard_A_50
+  - first:
+      213: 1853267766552250331
+    second: Place_Watchyard_A_51
+  - first:
+      213: 4862989553009798161
+    second: Place_Watchyard_A_52
+  - first:
+      213: -53890085881219491
+    second: Place_Watchyard_A_53
+  - first:
+      213: -8870558290903109652
+    second: Place_Watchyard_A_54
+  - first:
+      213: 2260934967844407220
+    second: Place_Watchyard_A_55
+  - first:
+      213: -813364682076178787
+    second: Place_Watchyard_A_56
+  - first:
+      213: -3094034401205784846
+    second: Place_Watchyard_A_57
+  - first:
+      213: -4902947716317171771
+    second: Place_Watchyard_A_58
+  - first:
+      213: 6185548866611224501
+    second: Place_Watchyard_A_59
+  - first:
+      213: 4033586330208428720
+    second: Place_Watchyard_A_60
+  - first:
+      213: -8122732237555943443
+    second: Place_Watchyard_A_61
+  - first:
+      213: -4536880905827156174
+    second: Place_Watchyard_A_62
+  - first:
+      213: 4292628755049254153
+    second: Place_Watchyard_A_63
+  - first:
+      213: 1647101933536837570
+    second: Place_Watchyard_A_64
+  - first:
+      213: 2463022914187325559
+    second: Place_Watchyard_A_65
+  - first:
+      213: -3865185750408895850
+    second: Place_Watchyard_A_66
+  - first:
+      213: -6570095590771514278
+    second: Place_Watchyard_A_67
+  - first:
+      213: 1002187024437549158
+    second: Place_Watchyard_A_68
+  - first:
+      213: -5106908629518038108
+    second: Place_Watchyard_A_69
+  - first:
+      213: -8857810599226344622
+    second: Place_Watchyard_A_70
+  - first:
+      213: 7615026814988744923
+    second: Place_Watchyard_A_71
+  - first:
+      213: -7285160776485011878
+    second: Place_Watchyard_A_72
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 1
+    enableMipMap: 1
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 1
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 2
+    aniso: 2
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 0
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Place_Watchyard_A_0
+      rect:
+        serializedVersion: 2
+        x: 677
+        y: 1427
+        width: 36
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5f5ba405a8556b1c0800000000000000
+      internalID: -4488305926087199243
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Watchyard_A_1
+      rect:
+        serializedVersion: 2
+        x: 769
+        y: 1446
+        width: 77
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5e92dd1755f0b3270800000000000000
+      internalID: 8231189603606669797
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Watchyard_A_2
+      rect:
+        serializedVersion: 2
+        x: 1093
+        y: 1296
+        width: 160
+        height: 151
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a6857aa95db800150800000000000000
+      internalID: 5836818866611116138
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Watchyard_A_3
+      rect:
+        serializedVersion: 2
+        x: 1144
+        y: 1441
+        width: 7
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7f2eb994d3a822f10800000000000000
+      internalID: 2243507560216519415
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Watchyard_A_4
+      rect:
+        serializedVersion: 2
+        x: 1374
+        y: 1417
+        width: 20
+        height: 29
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c114ea2939772bab0800000000000000
+      internalID: -4993797561095667428
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Watchyard_A_5
+      rect:
+        serializedVersion: 2
+        x: 555
+        y: 1395
+        width: 24
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5f7471ac3fbbdfe80800000000000000
+      internalID: -8143145895474018315
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Watchyard_A_6
+      rect:
+        serializedVersion: 2
+        x: 555
+        y: 1306
+        width: 72
+        height: 101
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a2629cfa8db196660800000000000000
+      internalID: 7379460081899349546
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Watchyard_A_7
+      rect:
+        serializedVersion: 2
+        x: 636
+        y: 1427
+        width: 18
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b5f6353f18ac78950800000000000000
+      internalID: 6451347650713448283
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Watchyard_A_8
+      rect:
+        serializedVersion: 2
+        x: 722
+        y: 1348
+        width: 24
+        height: 45
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 220178c07d14c5b60800000000000000
+      internalID: 7736130651799621666
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Watchyard_A_9
+      rect:
+        serializedVersion: 2
+        x: 750
+        y: 1385
+        width: 64
+        height: 56
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: caab06e9ea83cba00800000000000000
+      internalID: 773555558633487020
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Watchyard_A_10
+      rect:
+        serializedVersion: 2
+        x: 867
+        y: 1293
+        width: 193
+        height: 136
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e510a9770db4c0530800000000000000
+      internalID: 3822513542462570846
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Watchyard_A_11
+      rect:
+        serializedVersion: 2
+        x: 1047
+        y: 1340
+        width: 49
+        height: 51
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b463fdcccf8cd66e0800000000000000
+      internalID: -1842595684430170549
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Watchyard_A_12
+      rect:
+        serializedVersion: 2
+        x: 1070
+        y: 1401
+        width: 13
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e0d2e4e81ccb8a470800000000000000
+      internalID: 8406176243989228814
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Watchyard_A_13
+      rect:
+        serializedVersion: 2
+        x: 1077
+        y: 1405
+        width: 9
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7ef62c01f74da1d30800000000000000
+      internalID: 4403065227915194343
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Watchyard_A_14
+      rect:
+        serializedVersion: 2
+        x: 1082
+        y: 1412
+        width: 9
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 60d181447f2f3b5d0800000000000000
+      internalID: -3047825378986418938
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Watchyard_A_15
+      rect:
+        serializedVersion: 2
+        x: 1093
+        y: 1412
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 169e4f7a0dbaf6d40800000000000000
+      internalID: 5579867375994726753
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Watchyard_A_16
+      rect:
+        serializedVersion: 2
+        x: 1372
+        y: 1382
+        width: 55
+        height: 32
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c3b49c91187ccdab0800000000000000
+      internalID: -4981887730481280196
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Watchyard_A_17
+      rect:
+        serializedVersion: 2
+        x: 1396
+        y: 1423
+        width: 6
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 16c75b19e6a7454d0800000000000000
+      internalID: -3146755624315552671
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Watchyard_A_18
+      rect:
+        serializedVersion: 2
+        x: 1396
+        y: 1414
+        width: 14
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8e6b4b9f8cdd3fd20800000000000000
+      internalID: 3311234006300014312
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Watchyard_A_19
+      rect:
+        serializedVersion: 2
+        x: 1409
+        y: 1417
+        width: 29
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0812bdcbafc6a5150800000000000000
+      internalID: 5862117689142223232
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Watchyard_A_20
+      rect:
+        serializedVersion: 2
+        x: 1415
+        y: 1335
+        width: 51
+        height: 65
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 38c2f0ddb727aaa10800000000000000
+      internalID: 1921474067342240899
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Watchyard_A_21
+      rect:
+        serializedVersion: 2
+        x: 1437
+        y: 1396
+        width: 14
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 966ef5a055aae9bb0800000000000000
+      internalID: -4927313660073744791
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Watchyard_A_22
+      rect:
+        serializedVersion: 2
+        x: 1467
+        y: 1417
+        width: 9
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dcb09296276a82780800000000000000
+      internalID: -8707526869200073779
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Watchyard_A_23
+      rect:
+        serializedVersion: 2
+        x: 1467
+        y: 1376
+        width: 11
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2848c3cfa900606f0800000000000000
+      internalID: -718886424862227326
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Watchyard_A_24
+      rect:
+        serializedVersion: 2
+        x: 1472
+        y: 1417
+        width: 19
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b96367c64b3ed7ff0800000000000000
+      internalID: -36622857895790949
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Watchyard_A_25
+      rect:
+        serializedVersion: 2
+        x: 1477
+        y: 1386
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 71f0419e0087d0c40800000000000000
+      internalID: 5480168266885500695
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Watchyard_A_26
+      rect:
+        serializedVersion: 2
+        x: 1477
+        y: 1371
+        width: 12
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a576e9b55fcd115a0800000000000000
+      internalID: -6552213036485154982
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Watchyard_A_27
+      rect:
+        serializedVersion: 2
+        x: 1488
+        y: 1303
+        width: 91
+        height: 111
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9d8fbcaae4ad9c9a0800000000000000
+      internalID: -6212194179573090087
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Watchyard_A_28
+      rect:
+        serializedVersion: 2
+        x: 1462
+        y: 1376
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5cedfe354d9adac80800000000000000
+      internalID: -8309799008022307131
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Watchyard_A_29
+      rect:
+        serializedVersion: 2
+        x: 1462
+        y: 1371
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b47d29b79b8bab1b0800000000000000
+      internalID: -5639992476546443445
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Watchyard_A_30
+      rect:
+        serializedVersion: 2
+        x: 1467
+        y: 1366
+        width: 11
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6dfb6b04ec8f52100800000000000000
+      internalID: 82745732908892118
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Watchyard_A_31
+      rect:
+        serializedVersion: 2
+        x: 680
+        y: 1355
+        width: 10
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 86d7eeb52e11932c0800000000000000
+      internalID: -4451507092776387224
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Watchyard_A_32
+      rect:
+        serializedVersion: 2
+        x: 1354
+        y: 1298
+        width: 56
+        height: 53
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 25c26cd438ef62420800000000000000
+      internalID: 2605049274379414610
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Watchyard_A_33
+      rect:
+        serializedVersion: 2
+        x: 1426
+        y: 1314
+        width: 19
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ba755a879593791f0800000000000000
+      internalID: -1038298132646635605
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Watchyard_A_34
+      rect:
+        serializedVersion: 2
+        x: 1457
+        y: 1331
+        width: 6
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ae8b0e4cd5f773170800000000000000
+      internalID: 8158129290716690666
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Watchyard_A_35
+      rect:
+        serializedVersion: 2
+        x: 1460
+        y: 1324
+        width: 21
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 19853c0973c5f9ea0800000000000000
+      internalID: -5863866796091418479
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Watchyard_A_36
+      rect:
+        serializedVersion: 2
+        x: 475
+        y: 1303
+        width: 15
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7d9b209e37cf06de0800000000000000
+      internalID: -1341795114195699241
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Watchyard_A_37
+      rect:
+        serializedVersion: 2
+        x: 484
+        y: 1303
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 61cea3c97a6bf5e50800000000000000
+      internalID: 6800354793349639190
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Watchyard_A_38
+      rect:
+        serializedVersion: 2
+        x: 491
+        y: 1301
+        width: 11
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2b7a7a31d06f65d70800000000000000
+      internalID: 9031676638762870706
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Watchyard_A_39
+      rect:
+        serializedVersion: 2
+        x: 977
+        y: 1311
+        width: 12
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: afdc8c35da9605dc0800000000000000
+      internalID: -3652303104641544710
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Watchyard_A_40
+      rect:
+        serializedVersion: 2
+        x: 983
+        y: 1296
+        width: 11
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4a7e4305dc953c850800000000000000
+      internalID: 6396054634145048484
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Watchyard_A_41
+      rect:
+        serializedVersion: 2
+        x: 1346
+        y: 1311
+        width: 7
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1547abc15353817c0800000000000000
+      internalID: -4100468958489316271
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Watchyard_A_42
+      rect:
+        serializedVersion: 2
+        x: 1510
+        y: 1306
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5bb631a087fda74f0800000000000000
+      internalID: -830105474638320715
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Watchyard_A_43
+      rect:
+        serializedVersion: 2
+        x: 95
+        y: 85
+        width: 1837
+        height: 1212
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9534dee92af2ec870800000000000000
+      internalID: 8704947505251304281
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Watchyard_A_44
+      rect:
+        serializedVersion: 2
+        x: 916
+        y: 1297
+        width: 9
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 65a1078812c1946a0800000000000000
+      internalID: -6464604859765089706
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Watchyard_A_45
+      rect:
+        serializedVersion: 2
+        x: 952
+        y: 1290
+        width: 19
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 225b0bb5ff92421c0800000000000000
+      internalID: -4529449148496169694
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Watchyard_A_46
+      rect:
+        serializedVersion: 2
+        x: 585
+        y: 1252
+        width: 11
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7fc7ba2482b9e4900800000000000000
+      internalID: 670643991744314615
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Watchyard_A_47
+      rect:
+        serializedVersion: 2
+        x: 596
+        y: 1252
+        width: 8
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2a3d0527eabdbc4e0800000000000000
+      internalID: -1960231670501026910
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Watchyard_A_48
+      rect:
+        serializedVersion: 2
+        x: 968
+        y: 1251
+        width: 25
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e2e6acebcbe263e30800000000000000
+      internalID: 4482821867283574318
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Watchyard_A_49
+      rect:
+        serializedVersion: 2
+        x: 1531
+        y: 1262
+        width: 11
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1e3a2d554adc02580800000000000000
+      internalID: -8853850761712196639
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Watchyard_A_50
+      rect:
+        serializedVersion: 2
+        x: 183
+        y: 911
+        width: 20
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 883c628653d05d700800000000000000
+      internalID: 564371851336663944
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Watchyard_A_51
+      rect:
+        serializedVersion: 2
+        x: 1867
+        y: 911
+        width: 55
+        height: 131
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bd74703f63128b910800000000000000
+      internalID: 1853267766552250331
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Watchyard_A_52
+      rect:
+        serializedVersion: 2
+        x: 1842
+        y: 817
+        width: 18
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 11ca595bb3fcc7340800000000000000
+      internalID: 4862989553009798161
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Watchyard_A_53
+      rect:
+        serializedVersion: 2
+        x: 1857
+        y: 810
+        width: 21
+        height: 30
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d56722e904b804ff0800000000000000
+      internalID: -53890085881219491
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Watchyard_A_54
+      rect:
+        serializedVersion: 2
+        x: 1865
+        y: 815
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cefe25f8b3275e480800000000000000
+      internalID: -8870558290903109652
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Watchyard_A_55
+      rect:
+        serializedVersion: 2
+        x: 1869
+        y: 807
+        width: 22
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4b700a2df54706f10800000000000000
+      internalID: 2260934967844407220
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Watchyard_A_56
+      rect:
+        serializedVersion: 2
+        x: 134
+        y: 675
+        width: 69
+        height: 64
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d96300c812956b4f0800000000000000
+      internalID: -813364682076178787
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Watchyard_A_57
+      rect:
+        serializedVersion: 2
+        x: 119
+        y: 521
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2fe6a41ea18cf05d0800000000000000
+      internalID: -3094034401205784846
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Watchyard_A_58
+      rect:
+        serializedVersion: 2
+        x: 134
+        y: 520
+        width: 47
+        height: 62
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5cf2a98670b35fbb0800000000000000
+      internalID: -4902947716317171771
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Watchyard_A_59
+      rect:
+        serializedVersion: 2
+        x: 185
+        y: 518
+        width: 15
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5bf9e27fbeb77d550800000000000000
+      internalID: 6185548866611224501
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Watchyard_A_60
+      rect:
+        serializedVersion: 2
+        x: 147
+        y: 465
+        width: 42
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0b2e1fe756d2af730800000000000000
+      internalID: 4033586330208428720
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Watchyard_A_61
+      rect:
+        serializedVersion: 2
+        x: 1906
+        y: 465
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: de73dd6e012464f80800000000000000
+      internalID: -8122732237555943443
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Watchyard_A_62
+      rect:
+        serializedVersion: 2
+        x: 1918
+        y: 466
+        width: 9
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 23f7be38ad2c901c0800000000000000
+      internalID: -4536880905827156174
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Watchyard_A_63
+      rect:
+        serializedVersion: 2
+        x: 191
+        y: 432
+        width: 12
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 90d86510c1b729b30800000000000000
+      internalID: 4292628755049254153
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Watchyard_A_64
+      rect:
+        serializedVersion: 2
+        x: 185
+        y: 356
+        width: 13
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2cf72595b7eabd610800000000000000
+      internalID: 1647101933536837570
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Watchyard_A_65
+      rect:
+        serializedVersion: 2
+        x: 145
+        y: 311
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 77078c17a4a6e2220800000000000000
+      internalID: 2463022914187325559
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Watchyard_A_66
+      rect:
+        serializedVersion: 2
+        x: 196
+        y: 226
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 692e9f3e90a1c5ac0800000000000000
+      internalID: -3865185750408895850
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Watchyard_A_67
+      rect:
+        serializedVersion: 2
+        x: 1032
+        y: 121
+        width: 9
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a5424bbbed452d4a0800000000000000
+      internalID: -6570095590771514278
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Watchyard_A_68
+      rect:
+        serializedVersion: 2
+        x: 1049
+        y: 104
+        width: 102
+        height: 62
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6681b16f9cb78ed00800000000000000
+      internalID: 1002187024437549158
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Watchyard_A_69
+      rect:
+        serializedVersion: 2
+        x: 1457
+        y: 113
+        width: 24
+        height: 28
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4ab4335b8ad9029b0800000000000000
+      internalID: -5106908629518038108
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Watchyard_A_70
+      rect:
+        serializedVersion: 2
+        x: 1477
+        y: 114
+        width: 9
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 25b7c61d03cb21580800000000000000
+      internalID: -8857810599226344622
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Watchyard_A_71
+      rect:
+        serializedVersion: 2
+        x: 1393
+        y: 113
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bd87a76ca820ea960800000000000000
+      internalID: 7615026814988744923
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Watchyard_A_72
+      rect:
+        serializedVersion: 2
+        x: 340
+        y: 89
+        width: 21
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a5e700a4fd8e5ea90800000000000000
+      internalID: -7285160776485011878
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Place_Watchyard_A_0: -4488305926087199243
+      Place_Watchyard_A_1: 8231189603606669797
+      Place_Watchyard_A_10: 3822513542462570846
+      Place_Watchyard_A_11: -1842595684430170549
+      Place_Watchyard_A_12: 8406176243989228814
+      Place_Watchyard_A_13: 4403065227915194343
+      Place_Watchyard_A_14: -3047825378986418938
+      Place_Watchyard_A_15: 5579867375994726753
+      Place_Watchyard_A_16: -4981887730481280196
+      Place_Watchyard_A_17: -3146755624315552671
+      Place_Watchyard_A_18: 3311234006300014312
+      Place_Watchyard_A_19: 5862117689142223232
+      Place_Watchyard_A_2: 5836818866611116138
+      Place_Watchyard_A_20: 1921474067342240899
+      Place_Watchyard_A_21: -4927313660073744791
+      Place_Watchyard_A_22: -8707526869200073779
+      Place_Watchyard_A_23: -718886424862227326
+      Place_Watchyard_A_24: -36622857895790949
+      Place_Watchyard_A_25: 5480168266885500695
+      Place_Watchyard_A_26: -6552213036485154982
+      Place_Watchyard_A_27: -6212194179573090087
+      Place_Watchyard_A_28: -8309799008022307131
+      Place_Watchyard_A_29: -5639992476546443445
+      Place_Watchyard_A_3: 2243507560216519415
+      Place_Watchyard_A_30: 82745732908892118
+      Place_Watchyard_A_31: -4451507092776387224
+      Place_Watchyard_A_32: 2605049274379414610
+      Place_Watchyard_A_33: -1038298132646635605
+      Place_Watchyard_A_34: 8158129290716690666
+      Place_Watchyard_A_35: -5863866796091418479
+      Place_Watchyard_A_36: -1341795114195699241
+      Place_Watchyard_A_37: 6800354793349639190
+      Place_Watchyard_A_38: 9031676638762870706
+      Place_Watchyard_A_39: -3652303104641544710
+      Place_Watchyard_A_4: -4993797561095667428
+      Place_Watchyard_A_40: 6396054634145048484
+      Place_Watchyard_A_41: -4100468958489316271
+      Place_Watchyard_A_42: -830105474638320715
+      Place_Watchyard_A_43: 8704947505251304281
+      Place_Watchyard_A_44: -6464604859765089706
+      Place_Watchyard_A_45: -4529449148496169694
+      Place_Watchyard_A_46: 670643991744314615
+      Place_Watchyard_A_47: -1960231670501026910
+      Place_Watchyard_A_48: 4482821867283574318
+      Place_Watchyard_A_49: -8853850761712196639
+      Place_Watchyard_A_5: -8143145895474018315
+      Place_Watchyard_A_50: 564371851336663944
+      Place_Watchyard_A_51: 1853267766552250331
+      Place_Watchyard_A_52: 4862989553009798161
+      Place_Watchyard_A_53: -53890085881219491
+      Place_Watchyard_A_54: -8870558290903109652
+      Place_Watchyard_A_55: 2260934967844407220
+      Place_Watchyard_A_56: -813364682076178787
+      Place_Watchyard_A_57: -3094034401205784846
+      Place_Watchyard_A_58: -4902947716317171771
+      Place_Watchyard_A_59: 6185548866611224501
+      Place_Watchyard_A_6: 7379460081899349546
+      Place_Watchyard_A_60: 4033586330208428720
+      Place_Watchyard_A_61: -8122732237555943443
+      Place_Watchyard_A_62: -4536880905827156174
+      Place_Watchyard_A_63: 4292628755049254153
+      Place_Watchyard_A_64: 1647101933536837570
+      Place_Watchyard_A_65: 2463022914187325559
+      Place_Watchyard_A_66: -3865185750408895850
+      Place_Watchyard_A_67: -6570095590771514278
+      Place_Watchyard_A_68: 1002187024437549158
+      Place_Watchyard_A_69: -5106908629518038108
+      Place_Watchyard_A_7: 6451347650713448283
+      Place_Watchyard_A_70: -8857810599226344622
+      Place_Watchyard_A_71: 7615026814988744923
+      Place_Watchyard_A_72: -7285160776485011878
+      Place_Watchyard_A_8: 7736130651799621666
+      Place_Watchyard_A_9: 773555558633487020
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

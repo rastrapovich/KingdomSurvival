@@ -1,0 +1,559 @@
+fileFormatVersion: 2
+guid: f6d48ac214ec90144879c4637acd5338
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 4754552282397978960
+    second: Place_Camp_A_0
+  - first:
+      213: 5163354585501999748
+    second: Place_Camp_A_1
+  - first:
+      213: 2594865497555009272
+    second: Place_Camp_A_2
+  - first:
+      213: -4322943160940213455
+    second: Place_Camp_A_3
+  - first:
+      213: 7587893445707044962
+    second: Place_Camp_A_4
+  - first:
+      213: -2453406171835083639
+    second: Place_Camp_A_5
+  - first:
+      213: 7612611583121812727
+    second: Place_Camp_A_6
+  - first:
+      213: 3626729180482343314
+    second: Place_Camp_A_7
+  - first:
+      213: 1378554228425351776
+    second: Place_Camp_A_8
+  - first:
+      213: 8789975894315842780
+    second: Place_Camp_A_9
+  - first:
+      213: 179613791980819739
+    second: Place_Camp_A_10
+  - first:
+      213: -3977556439115985746
+    second: Place_Camp_A_11
+  - first:
+      213: -7664803132278193907
+    second: Place_Camp_A_12
+  - first:
+      213: 7122707724756524229
+    second: Place_Camp_A_13
+  - first:
+      213: -3629661773830350072
+    second: Place_Camp_A_14
+  - first:
+      213: -2865090203021593094
+    second: Place_Camp_A_15
+  - first:
+      213: 123501384468200465
+    second: Place_Camp_A_16
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 1
+    enableMipMap: 1
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 1
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 2
+    aniso: 2
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 0
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Place_Camp_A_0
+      rect:
+        serializedVersion: 2
+        x: 190
+        y: 1159
+        width: 47
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 051ba523c109bf140800000000000000
+      internalID: 4754552282397978960
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Camp_A_1
+      rect:
+        serializedVersion: 2
+        x: 698
+        y: 1061
+        width: 263
+        height: 308
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4822b3e83abe7a740800000000000000
+      internalID: 5163354585501999748
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Camp_A_2
+      rect:
+        serializedVersion: 2
+        x: 1035
+        y: 1045
+        width: 517
+        height: 416
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8fefeadfb60d20420800000000000000
+      internalID: 2594865497555009272
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Camp_A_3
+      rect:
+        serializedVersion: 2
+        x: 1671
+        y: 1091
+        width: 313
+        height: 338
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 13b44fb5912d104c0800000000000000
+      internalID: -4322943160940213455
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Camp_A_4
+      rect:
+        serializedVersion: 2
+        x: 1393
+        y: 1047
+        width: 10
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 26812e0f2ec9d4960800000000000000
+      internalID: 7587893445707044962
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Camp_A_5
+      rect:
+        serializedVersion: 2
+        x: 1690
+        y: 997
+        width: 59
+        height: 62
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 984d40ed510c3fdd0800000000000000
+      internalID: -2453406171835083639
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Camp_A_6
+      rect:
+        serializedVersion: 2
+        x: 1283
+        y: 1019
+        width: 12
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7fceff8c6ed65a960800000000000000
+      internalID: 7612611583121812727
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Camp_A_7
+      rect:
+        serializedVersion: 2
+        x: 1714
+        y: 991
+        width: 10
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 291913379fab45230800000000000000
+      internalID: 3626729180482343314
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Camp_A_8
+      rect:
+        serializedVersion: 2
+        x: 1767
+        y: 958
+        width: 26
+        height: 34
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 062e7e054cb912310800000000000000
+      internalID: 1378554228425351776
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Camp_A_9
+      rect:
+        serializedVersion: 2
+        x: 1701
+        y: 969
+        width: 15
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cdc31fc21844cf970800000000000000
+      internalID: 8789975894315842780
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Camp_A_10
+      rect:
+        serializedVersion: 2
+        x: 33
+        y: 44
+        width: 1855
+        height: 920
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b1517cbcacd1e7200800000000000000
+      internalID: 179613791980819739
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Camp_A_11
+      rect:
+        serializedVersion: 2
+        x: 1850
+        y: 796
+        width: 6
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eac8c6c1e71ecc8c0800000000000000
+      internalID: -3977556439115985746
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Camp_A_12
+      rect:
+        serializedVersion: 2
+        x: 1855
+        y: 799
+        width: 6
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d01c14b392621a590800000000000000
+      internalID: -7664803132278193907
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Camp_A_13
+      rect:
+        serializedVersion: 2
+        x: 1862
+        y: 801
+        width: 42
+        height: 49
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5cc1b0d10f0f8d260800000000000000
+      internalID: 7122707724756524229
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Camp_A_14
+      rect:
+        serializedVersion: 2
+        x: 1880
+        y: 836
+        width: 6
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 80b1704f8d9d0adc0800000000000000
+      internalID: -3629661773830350072
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Camp_A_15
+      rect:
+        serializedVersion: 2
+        x: 1958
+        y: 738
+        width: 31
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: af53277e3a72d38d0800000000000000
+      internalID: -2865090203021593094
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Place_Camp_A_16
+      rect:
+        serializedVersion: 2
+        x: 1068
+        y: 44
+        width: 14
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 11cfe76dad3c6b100800000000000000
+      internalID: 123501384468200465
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Place_Camp_A_0: 4754552282397978960
+      Place_Camp_A_1: 5163354585501999748
+      Place_Camp_A_10: 179613791980819739
+      Place_Camp_A_11: -3977556439115985746
+      Place_Camp_A_12: -7664803132278193907
+      Place_Camp_A_13: 7122707724756524229
+      Place_Camp_A_14: -3629661773830350072
+      Place_Camp_A_15: -2865090203021593094
+      Place_Camp_A_16: 123501384468200465
+      Place_Camp_A_2: 2594865497555009272
+      Place_Camp_A_3: -4322943160940213455
+      Place_Camp_A_4: 7587893445707044962
+      Place_Camp_A_5: -2453406171835083639
+      Place_Camp_A_6: 7612611583121812727
+      Place_Camp_A_7: 3626729180482343314
+      Place_Camp_A_8: 1378554228425351776
+      Place_Camp_A_9: 8789975894315842780
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

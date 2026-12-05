@@ -29,45 +29,51 @@ public partial class PrototypeUIController
     {
         // Блик по маршруту: голова проходит линию за GleamDuration, хвост
         // отстаёт на GleamTailLag.
-        public const float GleamDuration = 0.10f;
-        public const float GleamTailLag = 0.05f;
-        public const float GleamTailShare = 0.28f; // длина светлой части, доля маршрута
-        public const float GleamWidth = 0.6f;      // доля толщины маршрута
-        public const float GleamAlpha = 0.9f;
+        // 05.12.2026, после проверки пользователя: ярче и медленнее (~0,9 с).
+        public const float GleamDuration = 0.25f;
+        public const float GleamTailLag = 0.12f;
+        public const float GleamTailShare = 0.35f; // длина светлой части, доля маршрута
+        public const float GleamWidth = 1.3f;      // доля толщины маршрута
+        public const float GleamAlpha = 1f;
+        public const float GleamGlowWidth = 3.2f;  // мягкое свечение под бликом, доля толщины
+        public const float GleamGlowAlpha = 0.4f;
 
-        // Толчок знака: 90% → 108% → 100%.
-        public const float PopStart = 0.10f;
-        public const float PopPeakTime = 0.17f;
-        public const float PopEnd = 0.24f;
-        public const float PopFrom = 0.90f;
-        public const float PopPeak = 1.08f;
+        // Толчок знака: 88% → 115% → 100%.
+        public const float PopStart = 0.25f;
+        public const float PopPeakTime = 0.36f;
+        public const float PopEnd = 0.50f;
+        public const float PopFrom = 0.88f;
+        public const float PopPeak = 1.15f;
 
         // Вспышка края (пик — на пике толчка) и ореол.
-        public const float EdgeFadeEnd = 0.32f;
-        public const float EdgeAlpha = 0.95f;
-        public const float EdgeWidth = 1.7f;       // px при точке 28 px
-        public const float HaloEnd = 0.60f;
-        public const float HaloAlpha = 0.34f;
+        public const float EdgeFadeEnd = 0.62f;
+        public const float EdgeAlpha = 1f;
+        public const float EdgeWidth = 2.6f;       // px при точке 28 px
+        public const float HaloEnd = 0.90f;
+        public const float HaloAlpha = 0.6f;
+        public const float HaloWidth = 3.4f;       // px при точке 28 px
 
         // Пыль.
-        public const float DustStart = 0.13f;
-        public const float DustEnd = 0.60f;
-        public const int DustMin = 6;
-        public const int DustMax = 8;
-        public const float DustFanDegrees = 110f;  // ширина веера
-        public const float DustSpeedMin = 55f;     // px/с при точке 28 px
-        public const float DustSpeedMax = 95f;
-        public const float DustDamping = 5f;
-        public const float DustGravity = 38f;      // px/с²
-        public const float DustSizeMin = 0.9f;
-        public const float DustSizeMax = 1.8f;
+        public const float DustStart = 0.30f;
+        public const float DustEnd = 0.95f;
+        public const int DustMin = 10;
+        public const int DustMax = 14;
+        public const float DustFanDegrees = 140f;  // ширина веера
+        public const float DustSpeedMin = 75f;     // px/с при точке 28 px
+        public const float DustSpeedMax = 135f;
+        public const float DustDamping = 4f;
+        public const float DustGravity = 40f;      // px/с²
+        public const float DustSizeMin = 1.3f;
+        public const float DustSizeMax = 2.6f;
         public const float DustStreakShare = 0.35f;
 
-        // Разбежка группы: 70 мс, но вся группа — не дольше GroupSpanMax.
-        public const float Stagger = 0.07f;
-        public const float GroupSpanMax = 0.28f;
+        // Разбежка группы: 120 мс, но вся группа — не дольше GroupSpanMax.
+        public const float Stagger = 0.12f;
+        public const float GroupSpanMax = 0.5f;
         // Задержка старта: следующий кадр после раскладки.
         public const float StartDelay = 0.03f;
+        // При входе в место: схема видна EntryDelay, затем блик от входа.
+        public const float EntryDelay = 0.3f;
 
         public static readonly Color Gold = new Color32(0xDE, 0xB2, 0x60, 0xFF);   // #DEB260
         public static readonly Color Peak = new Color32(0xFA, 0xE2, 0xA0, 0xFF);   // #FAE2A0
@@ -105,6 +111,9 @@ public partial class PrototypeUIController
     // Отображаемое состояние точек на момент последнего готового показа.
     private readonly Dictionary<string, ExplorationStageStatus> textRevealSnapshot = new Dictionary<string, ExplorationStageStatus>();
     private bool textRevealBaselinePending = true;
+    // Вход в место с карты или из полигона (не загрузка): при первом готовом
+    // показе — блик от входа к его прямым продолжениям.
+    private bool textRevealEntryPending;
     private float textRevealClock = -1f;
     // Для PlayMode-проверок: сколько акцентов запущено с начала работы
     // контроллера и какие точки получили акцент последним результатом.
@@ -124,6 +133,9 @@ public partial class PrototypeUIController
     }
 
     // Первый показ экрана, загрузка, повторный вход: снимок без вспышек.
+    // Вход загружает исходный снимок, но с бликом от входа (EnterTextExploration).
+    private void RequestTextEntryReveal() => textRevealEntryPending = true;
+
     private void ResetTextReveal()
     {
         ClearTextRevealAccents();
@@ -159,6 +171,23 @@ public partial class PrototypeUIController
             current[stage.Id] = ExplorationService.StageStatus(gameState, textScheme, stage);
 
         List<ExplorationStageDefinition> opened = new List<ExplorationStageDefinition>();
+        float extraDelay = 0f;
+        if (textRevealBaselinePending && textRevealEntryPending)
+        {
+            // Вход: только видимые точки, связанные прямо со входом.
+            foreach (KeyValuePair<string, ExplorationStageStatus> entry in current)
+            {
+                ExplorationStageDefinition stage = textScheme.FindStage(entry.Key);
+                if (stage == null || ExplorationService.IsEntry(textScheme, stage))
+                    continue;
+                ExplorationStageDefinition parent = ExplorationService.MapStage(gameState, textScheme,
+                    ExplorationService.ParentOf(gameState, textScheme, stage));
+                if (parent != null && ExplorationService.IsEntry(textScheme, parent))
+                    opened.Add(stage);
+            }
+            extraDelay = RevealFx.EntryDelay;
+        }
+        textRevealEntryPending = false;
         if (!textRevealBaselinePending)
         {
             foreach (KeyValuePair<string, ExplorationStageStatus> entry in current)
@@ -179,10 +208,10 @@ public partial class PrototypeUIController
         foreach (KeyValuePair<string, ExplorationStageStatus> entry in current)
             textRevealSnapshot[entry.Key] = entry.Value;
         if (opened.Count > 0)
-            StartTextReveals(opened);
+            StartTextReveals(opened, extraDelay);
     }
 
-    private void StartTextReveals(List<ExplorationStageDefinition> stages)
+    private void StartTextReveals(List<ExplorationStageDefinition> stages, float extraDelay = 0f)
     {
         // Снизу вверх, на одном уровне — слева направо.
         stages.Sort((a, b) =>
@@ -207,17 +236,14 @@ public partial class PrototypeUIController
             {
                 StageId = stage.Id,
                 FromId = route ? from.Id : null,
-                Delay = i * stagger,
+                Delay = extraDelay + i * stagger,
                 Dust = BuildRevealDust(stage.Id + ":" + textRevealStartedTotal)
             };
             textRevealAccents.Add(accent);
             textRevealLastIds.Add(stage.Id);
             textRevealStartedTotal++;
             if (textNodeButtons.TryGetValue(stage.Id, out Button button))
-            {
                 button.AddToClassList(RevealNodeClass);
-                SetRevealScale(button, RevealFx.PopFrom);
-            }
         }
         textRevealClock = -1f;
         textRevealTicker?.Resume();
@@ -239,7 +265,7 @@ public partial class PrototypeUIController
                 Angle = slot * fan + R(-0.18f, 0.18f),
                 Speed = R(RevealFx.DustSpeedMin, RevealFx.DustSpeedMax),
                 Delay = R(0f, 0.06f),
-                Life = R(0.30f, RevealFx.DustEnd - RevealFx.DustStart - 0.06f),
+                Life = R(0.40f, RevealFx.DustEnd - RevealFx.DustStart - 0.06f),
                 Size = R(RevealFx.DustSizeMin, RevealFx.DustSizeMax),
                 Streak = random.NextDouble() < RevealFx.DustStreakShare,
                 Tone = R(0f, 1f)
@@ -265,8 +291,10 @@ public partial class PrototypeUIController
 
     private static float RevealScale(float u)
     {
+        if (u <= 0f)
+            return 1f;
         if (u <= RevealFx.PopStart)
-            return RevealFx.PopFrom;
+            return Mathf.Lerp(1f, RevealFx.PopFrom, u / RevealFx.PopStart); // приседает, пока идёт блик
         if (u <= RevealFx.PopPeakTime)
         {
             float k = (u - RevealFx.PopStart) / (RevealFx.PopPeakTime - RevealFx.PopStart);
@@ -384,8 +412,15 @@ public partial class PrototypeUIController
         float tail = Mathf.Max(tailEnd, head - RevealFx.GleamTailShare);
         if (head - tail < 0.005f)
             return;
-        float width = Mathf.Max(1f, textRouteWidth * RevealFx.GleamWidth);
+        float width = Mathf.Max(1.5f, textRouteWidth * RevealFx.GleamWidth);
         painter.lineCap = LineCap.Round;
+        // Мягкое тёплое свечение под всей светлой частью — видно на любом фоне.
+        painter.strokeColor = WithAlpha(RevealFx.Gold, RevealFx.GleamGlowAlpha);
+        painter.lineWidth = Mathf.Max(3f, textRouteWidth * RevealFx.GleamGlowWidth);
+        painter.BeginPath();
+        painter.MoveTo(start + direction * (length * tail));
+        painter.LineTo(start + direction * (length * head));
+        painter.Stroke();
         // Хвост темнее и прозрачнее, голова — светлый пик.
         const int pieces = 6;
         for (int i = 0; i < pieces; i++)
@@ -420,9 +455,9 @@ public partial class PrototypeUIController
         float radius = textNodeDiameter * 0.52f * RevealScale(u);
         if (halo > 0.001f)
         {
-            float[] shares = { 0.55f, 0.32f, 0.14f };
+            float[] shares = { 0.7f, 0.45f, 0.25f, 0.1f };
             for (int i = 0; i < shares.Length; i++)
-                Ring(painter, center, radius + (1.5f + i * 2.2f) * k, 2.4f * k,
+                Ring(painter, center, radius + (1.8f + i * 3f) * k, RevealFx.HaloWidth * k,
                     WithAlpha(RevealFx.Gold, RevealFx.HaloAlpha * halo * shares[i]));
         }
         if (edge > 0.001f)

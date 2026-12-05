@@ -144,6 +144,7 @@ public partial class PrototypeUIController
             AddReport(reason);
             return true;
         }
+        RequestTextEntryReveal();
         OpenTextExplorationScreen();
         AddReport("Отряд вошёл: " + ExplorationService.PlaceName(gameState, scheme) + ".");
         Autosave();
@@ -339,6 +340,7 @@ public partial class PrototypeUIController
         textBattleHosting = false;
         textRingStageId = null;
         ResetTextReveal();
+        textRevealEntryPending = false;
         textNodes?.Clear();
         textRoutes?.Clear();
         textNodeButtons.Clear();

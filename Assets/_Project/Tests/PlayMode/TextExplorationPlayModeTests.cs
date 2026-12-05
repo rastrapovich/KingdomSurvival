@@ -805,7 +805,15 @@ public sealed class TextExplorationPlayModeTests
         Assert.IsTrue((bool)Member(main, "IsTextExplorationOpen"));
         int Started() => (int)Field(main, "textRevealStartedTotal");
         List<string> LastIds() => ((List<string>)Field(main, "textRevealLastIds")).ToList();
-        Assert.AreEqual(0, Started(), "Первый показ схемы — без вспышек.");
+        // Вход: блик от входа только к его прямым продолжениям.
+        List<string> EntryChildren() => ExplorationService.VisibleStages(campaign, scheme)
+            .Where(s => !ExplorationService.IsEntry(scheme, s) && ExplorationService.IsEntry(scheme,
+                ExplorationService.MapStage(campaign, scheme, ExplorationService.ParentOf(campaign, scheme, s))))
+            .Select(s => s.Id).ToList();
+        List<string> firstRing = EntryChildren();
+        Assert.IsNotEmpty(firstRing, "У входа есть видимые продолжения.");
+        Assert.AreEqual(firstRing.Count, Started(), "Вход — по акценту на каждое продолжение входа.");
+        CollectionAssert.AreEquivalent(firstRing, LastIds());
 
         VisualElement layer = root.Q("text-exploration-reveal-fx");
         Assert.IsNotNull(layer, "Декоративный слой есть.");
@@ -862,7 +870,7 @@ public sealed class TextExplorationPlayModeTests
         Assert.AreEqual(0, ((IList)Field(main, "textRevealAccents")).Count);
         Assert.AreEqual(0, root.Query<Button>(className: "exploration-node--reveal").ToList().Count);
 
-        // Выход и повторный вход — уже открытые точки не вспыхивают.
+        // Выход и повторный вход: акцент только у продолжений входа.
         int total = Started();
         Invoke(main, "OnTextExitClicked");
         yield return Frames(3);
@@ -871,7 +879,18 @@ public sealed class TextExplorationPlayModeTests
         yield return Frames(5);
         Invoke(main, "RefreshTextExploration");
         yield return Frames(2);
-        Assert.AreEqual(total, Started(), "Повторный вход — без вспышек.");
+        List<string> ring = EntryChildren();
+        Assert.AreEqual(total + ring.Count, Started(), "Повторный вход — только блик от входа.");
+        CollectionAssert.AreEquivalent(ring, LastIds());
+
+        // Как после загрузки: экран открывается заново без входа — без вспышек.
+        total = Started();
+        Invoke(main, "CloseTextExplorationScreen");
+        yield return Frames(5);
+        Assert.IsTrue((bool)Member(main, "IsTextExplorationOpen"), "Экран снова открыт.");
+        Invoke(main, "RefreshTextExploration");
+        yield return Frames(2);
+        Assert.AreEqual(total, Started(), "Повторное открытие без входа — без вспышек.");
     }
 
     [UnityTest]

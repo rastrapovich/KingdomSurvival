@@ -18,14 +18,17 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
     public sealed class ExplorationDatabaseWindow : EditorWindow
     {
         private enum Tab { Points, Places, Pictures, Pools }
+        private enum CombatFilter { All, Combat, NonCombat }
 
         private static readonly string[] TabNames = { "Точки", "Виды мест", "Картинки пулов", "Пулы и рассказчик" };
+        private static readonly string[] CombatFilterNames = { "Все события", "Боевые", "Небоевые" };
 
         private ExplorationDatabaseAsset database;
         private SerializedObject serialized;
         private Tab tab;
         private string poolFilter = string.Empty;
         private string search = string.Empty;
+        private CombatFilter combatFilter;
         private bool showDisabled = true;
         private int selectedRow = -1;
         private readonly HashSet<string> expandedChains = new HashSet<string>();
@@ -452,11 +455,14 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
                 poolNames.Add(pool.Name + "  (" + chains.Groups.Count(group => GroupInPool(group, pool.Id)) + ")");
             }
             int poolIndex = Mathf.Max(0, poolIds.IndexOf(poolFilter));
-            poolFilter = poolIds[EditorGUILayout.Popup(poolIndex, poolNames.ToArray(), GUILayout.Width(260f))];
-            search = EditorGUILayout.TextField(search, EditorStyles.toolbarSearchField, GUILayout.Width(220f));
+            poolFilter = poolIds[EditorGUILayout.Popup(poolIndex, poolNames.ToArray(), GUILayout.Width(235f))];
+            CombatFilter previousCombatFilter = combatFilter;
+            combatFilter = (CombatFilter)EditorGUILayout.Popup((int)combatFilter, CombatFilterNames, GUILayout.Width(115f));
+            search = EditorGUILayout.TextField(search, EditorStyles.toolbarSearchField, GUILayout.Width(165f));
             showDisabled = EditorGUILayout.ToggleLeft("Выключенные тоже", showDisabled, GUILayout.Width(140f));
             if (selectedRow >= 0 && selectedRow < rows.arraySize &&
-                (chains.GroupByRow[selectedRow] == null || !GroupInPool(chains.GroupByRow[selectedRow], poolFilter)))
+                (chains.GroupByRow[selectedRow] == null || !GroupInPool(chains.GroupByRow[selectedRow], poolFilter) ||
+                    (previousCombatFilter != combatFilter && !MatchesCombatFilter(chains.GroupByRow[selectedRow]))))
                 selectedRow = -1;
             GUILayout.FlexibleSpace();
             if (GUILayout.Button("+ Точка", GUILayout.Width(80f)))
@@ -488,7 +494,8 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
             listScroll = EditorGUILayout.BeginScrollView(listScroll, GUILayout.Width(listWidth));
             foreach (var group in chains.Groups)
             {
-                if (!GroupInPool(group, poolFilter) || !group.Any(step => MatchesSearch(database.situations[step.Index])))
+                if (!MatchesCombatFilter(group) || !GroupInPool(group, poolFilter) ||
+                    !group.Any(step => MatchesSearch(database.situations[step.Index])))
                     continue;
                 DrawPointGroup(chains, group, listWidth);
             }
@@ -528,6 +535,13 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
             EditorGUILayout.EndScrollView();
             EditorGUILayout.EndHorizontal();
         }
+
+        private bool MatchesCombatFilter(List<(int Index, int Depth)> group) => combatFilter switch
+        {
+            CombatFilter.Combat => group.Any(step => ExplorationService.IsBattle(database.situations[step.Index])),
+            CombatFilter.NonCombat => group.All(step => !ExplorationService.IsBattle(database.situations[step.Index])),
+            _ => true
+        };
 
         private bool GroupInPool(List<(int Index, int Depth)> group, string poolId) =>
             group.Any(step =>

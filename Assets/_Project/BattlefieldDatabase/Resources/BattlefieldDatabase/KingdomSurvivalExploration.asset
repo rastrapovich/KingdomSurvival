@@ -22278,3 +22278,2391 @@ MonoBehaviour:
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
+  - SituationId: "mine.dumps.search"
+    Picture: {fileID: 2800000, guid: 06cf358755534248960c697ef9ec3194, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "mine.mark.inspect"
+    Picture: {fileID: 2800000, guid: c33ea1a137d64299906c02e0e51789e7, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "mine.signs.listen"
+    Picture: {fileID: 2800000, guid: 783b18c159b7cb944b87cde51f936c88, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "mine.face.inspect"
+    Picture: {fileID: 2800000, guid: 566b855677ca25b429b7b45e47e340f8, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "mine.pool.cart"
+    Picture: {fileID: 2800000, guid: e2f29f307f1b88348a6322ba7053ad28, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "mine.pool.boots"
+    Picture: {fileID: 2800000, guid: d71341dbf3fe4a939be554696b40b711, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "mine.pool.slab"
+    Picture: {fileID: 2800000, guid: c7787d2a576244e2a7ca3d0f4a21aee1, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "mine.pool.burdock"
+    Picture: {fileID: 2800000, guid: 20dc64b21d60b4147a9a3ad959bdbbf5, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "mine.pool.bats"
+    Picture: {fileID: 2800000, guid: 0456a55bb6764409a1938e4d6a866c68, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "mine.pool.spring"
+    Picture: {fileID: 2800000, guid: f67988b04d8e4f01aea030b83326dd0a, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "mine.pool.cairn"
+    Picture: {fileID: 2800000, guid: b58afe1c126349beb285758d0e02d97c, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "mine.pool.ashes"
+    Picture: {fileID: 2800000, guid: 44b5c362eb5543d6892ba445ab2cc6bd, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "mine.pool.rope"
+    Picture: {fileID: 2800000, guid: 001da170071e9904e87ad6a5bb1dad58, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "mine.pool.sack"
+    Picture: {fileID: 2800000, guid: 54c386857d2522e40b52adaadda71746, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "mine.pool.ore"
+    Picture: {fileID: 2800000, guid: c3da63f6944c10543a8afa216b45e806, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "mine.pool.mound"
+    Picture: {fileID: 2800000, guid: 71e73435003241e8ab3e78a7675d116e, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "mine.pool.viper"
+    Picture: {fileID: 2800000, guid: 8a1971bedc954da78f3433d105a6f4ec, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "mine.pool.crevice"
+    Picture: {fileID: 2800000, guid: c2d186d64e9e4519b8a1e145c247a646, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "mine.pool.tally"
+    Picture: {fileID: 2800000, guid: c13a798a6b5746c3bc5ffcf683e8bcc8, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "mine.pool.bones"
+    Picture: {fileID: 2800000, guid: c83095e94e934ad895362698f922673b, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "mine.pool.purse"
+    Picture: {fileID: 2800000, guid: 70720a07df1c7994f8a5dd08c86fa637, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "mine.pool.awning"
+    Picture: {fileID: 2800000, guid: ea095ef0083db1d4eb9708854398f606, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "mine.pool.ledge"
+    Picture: {fileID: 2800000, guid: d331550ade3f4c2a856ab44af9509a35, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "mine.pool.pick"
+    Picture: {fileID: 2800000, guid: 2c018d24742f48a49ee37241e5e4b3c8, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "cave.pool.drip"
+    Picture: {fileID: 2800000, guid: e83bcae702474c29bd77ee5a6c5060e7, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "cave.pool.soot"
+    Picture: {fileID: 2800000, guid: 89a471749c82bc143927269e2c970bb0, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "cave.pool.niche"
+    Picture: {fileID: 2800000, guid: 55bdfb0446b458b4d820920dd267ee49, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "cave.pool.bones"
+    Picture: {fileID: 2800000, guid: ab72148be7f745d4daca2e6c7299f1de, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "cave.pool.draft"
+    Picture: {fileID: 2800000, guid: 3710b0313a2e1ab42b9fd625b1f12755, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "cave.pool.coin"
+    Picture: {fileID: 2800000, guid: afb7b8914a19b0a48a8a59afa86fb8eb, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "cave.pool.signs"
+    Picture: {fileID: 2800000, guid: 6b4692c7b0354d19acb3035afc932458, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "cave.pool.bundle"
+    Picture: {fileID: 2800000, guid: 58d9c56a5faec044498b4fb5fab79194, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "cave.pool.bats"
+    Picture: {fileID: 2800000, guid: 7a799bc58f26c47469eba85156f7c5fd, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "cave.pool.puddle"
+    Picture: {fileID: 2800000, guid: 890c3d6a2d76458f97d667eb13718446, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "camp.fire.empty"
+    Picture: {fileID: 2800000, guid: 14476c8be08a88140908c58bef560a79, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "camp.awning.silver"
+    Picture: {fileID: 2800000, guid: 6c8ea49a6be24a55ae714cb9d7dd67e3, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "camp.bales.knots"
+    Picture: {fileID: 2800000, guid: 8a9d65ed82b2199478c4be334c7f5a20, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "camp.tether.post"
+    Picture: {fileID: 2800000, guid: dafef030c8b64079bfcd6a7eca2ade1e, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "camp.edge.drag"
+    Picture: {fileID: 2800000, guid: 0242edbfb5d140fb999d83e4e3e658b5, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "camp.trail.inspect"
+    Picture: {fileID: 2800000, guid: 0242edbfb5d140fb999d83e4e3e658b5, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "camp.pool.pot"
+    Picture: {fileID: 2800000, guid: 19fb74f29a1d6d643b47dd56a4fa701e, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "camp.pool.bedding"
+    Picture: {fileID: 2800000, guid: aa451d6ce2df1474fbdc8bd71bf05163, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "camp.pool.boot"
+    Picture: {fileID: 2800000, guid: f333a960f483d974aa0fdb644b8f125b, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "camp.pool.cut"
+    Picture: {fileID: 2800000, guid: c02990d4f4314de890d15b29ac9b83e8, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "camp.pool.bag"
+    Picture: {fileID: 2800000, guid: 28a5ac52a3f5ef9468527971b72b264b, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "camp.pool.mark"
+    Picture: {fileID: 2800000, guid: 9e3f820b12f747d481ab8324969e53c6, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "camp.pool.coins"
+    Picture: {fileID: 2800000, guid: a3b09f07fcd452e4c9c17c21acc63010, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "camp.pool.nothing"
+    Picture: {fileID: 2800000, guid: 976a31b2e4fce5645b458c2099dbd93d, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-001"
+    Picture: {fileID: 2800000, guid: 20ff6bd6834b4907809ce912c80ba4aa, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-001.battle"
+    Picture: {fileID: 2800000, guid: 20ff6bd6834b4907809ce912c80ba4aa, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-001.after"
+    Picture: {fileID: 2800000, guid: 20ff6bd6834b4907809ce912c80ba4aa, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-002"
+    Picture: {fileID: 2800000, guid: 5031e34538f34462ae78ebfdd306e445, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-002.battle"
+    Picture: {fileID: 2800000, guid: 5031e34538f34462ae78ebfdd306e445, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-002.battle.alt"
+    Picture: {fileID: 2800000, guid: 5031e34538f34462ae78ebfdd306e445, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-003"
+    Picture: {fileID: 2800000, guid: d07cdd08e06f4e8e86aefaa41c650af1, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-003.battle"
+    Picture: {fileID: 2800000, guid: d07cdd08e06f4e8e86aefaa41c650af1, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-004"
+    Picture: {fileID: 2800000, guid: 21a5874999304476b6757f2d67146c1a, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-004.battle"
+    Picture: {fileID: 2800000, guid: 21a5874999304476b6757f2d67146c1a, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-005"
+    Picture: {fileID: 2800000, guid: 8098f663184949c190941005d8c89ac8, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-005.battle"
+    Picture: {fileID: 2800000, guid: 8098f663184949c190941005d8c89ac8, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-005.after"
+    Picture: {fileID: 2800000, guid: 8098f663184949c190941005d8c89ac8, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-006"
+    Picture: {fileID: 2800000, guid: 201d73e403ba45a29ee7cf17001e73da, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-006.battle"
+    Picture: {fileID: 2800000, guid: 201d73e403ba45a29ee7cf17001e73da, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-007"
+    Picture: {fileID: 2800000, guid: 172083c1949840af99f19a4af92b60a5, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-007.battle"
+    Picture: {fileID: 2800000, guid: 172083c1949840af99f19a4af92b60a5, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-009"
+    Picture: {fileID: 2800000, guid: 54862e1be2b94ecba02778fbe6a6ba06, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-009.battle"
+    Picture: {fileID: 2800000, guid: 54862e1be2b94ecba02778fbe6a6ba06, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-010"
+    Picture: {fileID: 2800000, guid: cc2a91e72e554a51a1c8e8f788aac65a, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-010.battle"
+    Picture: {fileID: 2800000, guid: cc2a91e72e554a51a1c8e8f788aac65a, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-011"
+    Picture: {fileID: 2800000, guid: 6cb1473db2a54052bf97ca5d9f8b5262, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-011.battle"
+    Picture: {fileID: 2800000, guid: 6cb1473db2a54052bf97ca5d9f8b5262, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-012"
+    Picture: {fileID: 2800000, guid: 0d78645d564e406f809fa3e4155d5688, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-012.battle"
+    Picture: {fileID: 2800000, guid: 0d78645d564e406f809fa3e4155d5688, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-012.after"
+    Picture: {fileID: 2800000, guid: 0d78645d564e406f809fa3e4155d5688, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-013"
+    Picture: {fileID: 2800000, guid: 582016c59d764329a120c9cab3b8f918, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-013.battle"
+    Picture: {fileID: 2800000, guid: 582016c59d764329a120c9cab3b8f918, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-014"
+    Picture: {fileID: 2800000, guid: 3108c4e8d4f04e75945295a97a6def5f, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-014.battle"
+    Picture: {fileID: 2800000, guid: 3108c4e8d4f04e75945295a97a6def5f, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-015"
+    Picture: {fileID: 2800000, guid: 209588d1c47f40c0b3c4479295bc27b8, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-015.battle"
+    Picture: {fileID: 2800000, guid: 209588d1c47f40c0b3c4479295bc27b8, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-016"
+    Picture: {fileID: 2800000, guid: 437dbf771b1f4f9daba41772d1b6fc04, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-016.battle"
+    Picture: {fileID: 2800000, guid: 437dbf771b1f4f9daba41772d1b6fc04, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-017"
+    Picture: {fileID: 2800000, guid: f34aa7e9add54781976609e28b32d8bb, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-017.battle"
+    Picture: {fileID: 2800000, guid: f34aa7e9add54781976609e28b32d8bb, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-018"
+    Picture: {fileID: 2800000, guid: 14a5f68c0d7448fe837dc9e51fc0d346, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-018.battle"
+    Picture: {fileID: 2800000, guid: 14a5f68c0d7448fe837dc9e51fc0d346, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-018.after"
+    Picture: {fileID: 2800000, guid: 14a5f68c0d7448fe837dc9e51fc0d346, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-019"
+    Picture: {fileID: 2800000, guid: 8edd8b5362ad41d5a61c46550db82b5f, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-019.battle"
+    Picture: {fileID: 2800000, guid: 8edd8b5362ad41d5a61c46550db82b5f, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-019.after"
+    Picture: {fileID: 2800000, guid: 8edd8b5362ad41d5a61c46550db82b5f, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-020"
+    Picture: {fileID: 2800000, guid: 996dcec4547a4903bbea2bff07c58acc, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-020.battle"
+    Picture: {fileID: 2800000, guid: 996dcec4547a4903bbea2bff07c58acc, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-021"
+    Picture: {fileID: 2800000, guid: 2b78eb31322447dcb838aafac0cad727, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-021.battle"
+    Picture: {fileID: 2800000, guid: 2b78eb31322447dcb838aafac0cad727, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-022"
+    Picture: {fileID: 2800000, guid: 37f1ef7a011e4cd18e4b3fb647aac1a5, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-022.battle"
+    Picture: {fileID: 2800000, guid: 37f1ef7a011e4cd18e4b3fb647aac1a5, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-023"
+    Picture: {fileID: 2800000, guid: 244016cc193f4bf1b9bf4306c1cfd358, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-023.battle"
+    Picture: {fileID: 2800000, guid: 244016cc193f4bf1b9bf4306c1cfd358, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-024"
+    Picture: {fileID: 2800000, guid: 060aa69616c644699531c2165c498414, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-024.battle"
+    Picture: {fileID: 2800000, guid: 060aa69616c644699531c2165c498414, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-025"
+    Picture: {fileID: 2800000, guid: 68c5b671bfb74e7c94e9cebe151d3d26, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-025.battle"
+    Picture: {fileID: 2800000, guid: 68c5b671bfb74e7c94e9cebe151d3d26, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-026"
+    Picture: {fileID: 2800000, guid: 9c4b24f6024543809a48ec24d0367a5e, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-026.battle"
+    Picture: {fileID: 2800000, guid: 9c4b24f6024543809a48ec24d0367a5e, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-027"
+    Picture: {fileID: 2800000, guid: 60959b18725e4c63938d0c120891da94, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-027.battle"
+    Picture: {fileID: 2800000, guid: 60959b18725e4c63938d0c120891da94, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-028"
+    Picture: {fileID: 2800000, guid: aa5c0da288e845c6adfeab1f8b59b6fe, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-028.battle"
+    Picture: {fileID: 2800000, guid: aa5c0da288e845c6adfeab1f8b59b6fe, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-029"
+    Picture: {fileID: 2800000, guid: 1e7ab9855a1140dfa91e7752b1fbf585, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-029.battle"
+    Picture: {fileID: 2800000, guid: 1e7ab9855a1140dfa91e7752b1fbf585, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-029.after"
+    Picture: {fileID: 2800000, guid: 1e7ab9855a1140dfa91e7752b1fbf585, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-030"
+    Picture: {fileID: 2800000, guid: 16ed1ae8a72f442c9e8138cb669e1484, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-030.battle"
+    Picture: {fileID: 2800000, guid: 16ed1ae8a72f442c9e8138cb669e1484, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-031"
+    Picture: {fileID: 2800000, guid: a6ecee06793e4b528f7fb21f83c54fe6, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-031.battle"
+    Picture: {fileID: 2800000, guid: a6ecee06793e4b528f7fb21f83c54fe6, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-032"
+    Picture: {fileID: 2800000, guid: 6d5252f4b2f8422f8d550117bb489f77, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-032.battle"
+    Picture: {fileID: 2800000, guid: 6d5252f4b2f8422f8d550117bb489f77, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-033"
+    Picture: {fileID: 2800000, guid: ac6f6000947e4f7b864e92c59219cd06, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-033.battle"
+    Picture: {fileID: 2800000, guid: ac6f6000947e4f7b864e92c59219cd06, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-034"
+    Picture: {fileID: 2800000, guid: 1708e2eeedb443979b860e75ac00a01b, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-034.battle"
+    Picture: {fileID: 2800000, guid: 1708e2eeedb443979b860e75ac00a01b, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-035"
+    Picture: {fileID: 2800000, guid: 0944877c69c941ed8bb27bc58782eb11, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-035.battle"
+    Picture: {fileID: 2800000, guid: 0944877c69c941ed8bb27bc58782eb11, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-036"
+    Picture: {fileID: 2800000, guid: 90db155d5d2b44f890a90f9edbd99d3c, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-036.battle"
+    Picture: {fileID: 2800000, guid: 90db155d5d2b44f890a90f9edbd99d3c, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-036.after"
+    Picture: {fileID: 2800000, guid: 90db155d5d2b44f890a90f9edbd99d3c, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-037"
+    Picture: {fileID: 2800000, guid: a2be3a56c9e64de4bd05ddd7dd64d302, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-037.battle"
+    Picture: {fileID: 2800000, guid: a2be3a56c9e64de4bd05ddd7dd64d302, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-038"
+    Picture: {fileID: 2800000, guid: 19dafe99ae0a43c6a8e4b16eb6229bbe, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-038.battle"
+    Picture: {fileID: 2800000, guid: 19dafe99ae0a43c6a8e4b16eb6229bbe, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-039"
+    Picture: {fileID: 2800000, guid: 18448c7ba5ca49b4b1b44380cbc4b26b, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-039.battle"
+    Picture: {fileID: 2800000, guid: 18448c7ba5ca49b4b1b44380cbc4b26b, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-040"
+    Picture: {fileID: 2800000, guid: 3f712db54db641e4b865c82262c0569d, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-040.battle"
+    Picture: {fileID: 2800000, guid: 3f712db54db641e4b865c82262c0569d, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-041"
+    Picture: {fileID: 2800000, guid: 12a4e3e0db174d3d84cdabf61b02d14a, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-041.battle"
+    Picture: {fileID: 2800000, guid: 12a4e3e0db174d3d84cdabf61b02d14a, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-042"
+    Picture: {fileID: 2800000, guid: 079c10112b724ef4b280df65a135a365, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-042.battle"
+    Picture: {fileID: 2800000, guid: 079c10112b724ef4b280df65a135a365, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-043"
+    Picture: {fileID: 2800000, guid: 24d5704029a84f04a9d8f47f7f7d69c9, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-043.battle"
+    Picture: {fileID: 2800000, guid: 24d5704029a84f04a9d8f47f7f7d69c9, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-044"
+    Picture: {fileID: 2800000, guid: 18c34be1fda1487986c3e63b0c95b70c, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-044.battle"
+    Picture: {fileID: 2800000, guid: 18c34be1fda1487986c3e63b0c95b70c, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-045"
+    Picture: {fileID: 2800000, guid: 17937b6ebd7746ab9819a7341ef14edc, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-045.battle"
+    Picture: {fileID: 2800000, guid: 17937b6ebd7746ab9819a7341ef14edc, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-046"
+    Picture: {fileID: 2800000, guid: ccb88709df8a4a1d97772e2a3e4f2377, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-046.battle"
+    Picture: {fileID: 2800000, guid: ccb88709df8a4a1d97772e2a3e4f2377, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-047"
+    Picture: {fileID: 2800000, guid: 88faa03aded2407181cfbeb190cbb2a3, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-047.battle"
+    Picture: {fileID: 2800000, guid: 88faa03aded2407181cfbeb190cbb2a3, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-049"
+    Picture: {fileID: 2800000, guid: 92938e3cd057451ca8fb649121e354a4, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-049.battle"
+    Picture: {fileID: 2800000, guid: 92938e3cd057451ca8fb649121e354a4, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-050"
+    Picture: {fileID: 2800000, guid: 148c1aa7cec64d0b82c255ce36d1bc9c, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-050.battle"
+    Picture: {fileID: 2800000, guid: 148c1aa7cec64d0b82c255ce36d1bc9c, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-051"
+    Picture: {fileID: 2800000, guid: a149d3d54c3e4ccf898707c0e0e082ff, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-051.battle"
+    Picture: {fileID: 2800000, guid: a149d3d54c3e4ccf898707c0e0e082ff, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-052"
+    Picture: {fileID: 2800000, guid: aef41ec8062045a0b6635d421b8b5cfc, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-052.battle"
+    Picture: {fileID: 2800000, guid: aef41ec8062045a0b6635d421b8b5cfc, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-052.after"
+    Picture: {fileID: 2800000, guid: aef41ec8062045a0b6635d421b8b5cfc, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-053"
+    Picture: {fileID: 2800000, guid: db81acb6a5aa458d9799d3de5f107fa0, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-053.battle"
+    Picture: {fileID: 2800000, guid: db81acb6a5aa458d9799d3de5f107fa0, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-054"
+    Picture: {fileID: 2800000, guid: ce6115c326174d55b6fc866ae63778a5, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-054.battle"
+    Picture: {fileID: 2800000, guid: ce6115c326174d55b6fc866ae63778a5, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-055"
+    Picture: {fileID: 2800000, guid: a6e4a1a77fea41568ed556a03c422334, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-055.battle"
+    Picture: {fileID: 2800000, guid: a6e4a1a77fea41568ed556a03c422334, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-056"
+    Picture: {fileID: 2800000, guid: c8c3ff2bc8304fe5a8d6b43698db7a36, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-056.battle"
+    Picture: {fileID: 2800000, guid: c8c3ff2bc8304fe5a8d6b43698db7a36, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-057"
+    Picture: {fileID: 2800000, guid: 6defcc5161f9427eb52dfe2d78bce44b, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-057.battle"
+    Picture: {fileID: 2800000, guid: 6defcc5161f9427eb52dfe2d78bce44b, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-058"
+    Picture: {fileID: 2800000, guid: bb09bbdfa65046e581e69b6b1b6877a0, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-058.battle"
+    Picture: {fileID: 2800000, guid: bb09bbdfa65046e581e69b6b1b6877a0, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-059"
+    Picture: {fileID: 2800000, guid: 19e7aad62cc5491e8162b6f55b9547be, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-059.battle"
+    Picture: {fileID: 2800000, guid: 19e7aad62cc5491e8162b6f55b9547be, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-060"
+    Picture: {fileID: 2800000, guid: ad63a3a5978a48cb8af001c007153798, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-060.battle"
+    Picture: {fileID: 2800000, guid: ad63a3a5978a48cb8af001c007153798, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-061"
+    Picture: {fileID: 2800000, guid: 6dd35808df6d4034b7a49ca9e9214ab2, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-061.battle"
+    Picture: {fileID: 2800000, guid: 6dd35808df6d4034b7a49ca9e9214ab2, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-062"
+    Picture: {fileID: 2800000, guid: 80b7e59dae844af0a7f490de1c6b3c3c, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-062.battle"
+    Picture: {fileID: 2800000, guid: 80b7e59dae844af0a7f490de1c6b3c3c, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-063"
+    Picture: {fileID: 2800000, guid: 54fed9dfc0b34864a82f73bc85cc8ac6, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-063.battle"
+    Picture: {fileID: 2800000, guid: 54fed9dfc0b34864a82f73bc85cc8ac6, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-064"
+    Picture: {fileID: 2800000, guid: 001f9c4bb5924cba8be07be6deff3b04, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-064.battle"
+    Picture: {fileID: 2800000, guid: 001f9c4bb5924cba8be07be6deff3b04, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-065"
+    Picture: {fileID: 2800000, guid: f1a796883bdc41b0810eb2a82cee4d5f, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-065.battle"
+    Picture: {fileID: 2800000, guid: f1a796883bdc41b0810eb2a82cee4d5f, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-066"
+    Picture: {fileID: 2800000, guid: 785ecc50179947caad537f729629c0c5, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-066.battle"
+    Picture: {fileID: 2800000, guid: 785ecc50179947caad537f729629c0c5, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-067"
+    Picture: {fileID: 2800000, guid: 31f2f53238d34a259cfc8a359d7a33fd, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-067.battle"
+    Picture: {fileID: 2800000, guid: 31f2f53238d34a259cfc8a359d7a33fd, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-068"
+    Picture: {fileID: 2800000, guid: ed1c3539441d4cbdaa569d4c0048169f, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-068.battle"
+    Picture: {fileID: 2800000, guid: ed1c3539441d4cbdaa569d4c0048169f, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-069"
+    Picture: {fileID: 2800000, guid: f4e885a7cdc0419b9bf4a47c2787dac1, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-069.battle"
+    Picture: {fileID: 2800000, guid: f4e885a7cdc0419b9bf4a47c2787dac1, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-070"
+    Picture: {fileID: 2800000, guid: d206dcf409eb4845aa71cf8af513d90d, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-070.battle"
+    Picture: {fileID: 2800000, guid: d206dcf409eb4845aa71cf8af513d90d, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-070.after"
+    Picture: {fileID: 2800000, guid: d206dcf409eb4845aa71cf8af513d90d, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-071"
+    Picture: {fileID: 2800000, guid: 661ec163b0024644b291834f0aff32dc, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-071.battle"
+    Picture: {fileID: 2800000, guid: 661ec163b0024644b291834f0aff32dc, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-072"
+    Picture: {fileID: 2800000, guid: 33445724ddcd4dd1ace75a1e39d124fc, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-072.battle"
+    Picture: {fileID: 2800000, guid: 33445724ddcd4dd1ace75a1e39d124fc, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-073"
+    Picture: {fileID: 2800000, guid: 306eccd9c3c74c4aabb6407615bfcfe8, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-073.battle"
+    Picture: {fileID: 2800000, guid: 306eccd9c3c74c4aabb6407615bfcfe8, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-074"
+    Picture: {fileID: 2800000, guid: a844487ee6704c67b09e8402908c7d41, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-074.battle"
+    Picture: {fileID: 2800000, guid: a844487ee6704c67b09e8402908c7d41, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-075"
+    Picture: {fileID: 2800000, guid: 2cd42317d51b45cabbab9ec5b6280523, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-075.battle"
+    Picture: {fileID: 2800000, guid: 2cd42317d51b45cabbab9ec5b6280523, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-076"
+    Picture: {fileID: 2800000, guid: 5f914b377b8b49afabe47c335fce5f3e, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-076.battle"
+    Picture: {fileID: 2800000, guid: 5f914b377b8b49afabe47c335fce5f3e, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-077"
+    Picture: {fileID: 2800000, guid: 9cadc7d390b5458499591f4202052c99, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-077.battle"
+    Picture: {fileID: 2800000, guid: 9cadc7d390b5458499591f4202052c99, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-078"
+    Picture: {fileID: 2800000, guid: 5836381cc7ed4be4a5cc42e0bf399abc, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-078.battle"
+    Picture: {fileID: 2800000, guid: 5836381cc7ed4be4a5cc42e0bf399abc, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-079"
+    Picture: {fileID: 2800000, guid: cb2399fd9aa345c09962f52531f0b622, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-079.battle"
+    Picture: {fileID: 2800000, guid: cb2399fd9aa345c09962f52531f0b622, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-080"
+    Picture: {fileID: 2800000, guid: eeddf580cb0b45e6885286a7b1a9061d, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-080.battle"
+    Picture: {fileID: 2800000, guid: eeddf580cb0b45e6885286a7b1a9061d, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-081"
+    Picture: {fileID: 2800000, guid: 40a58d0b785241f7b66cd23c0f2b7d68, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-081.battle"
+    Picture: {fileID: 2800000, guid: 40a58d0b785241f7b66cd23c0f2b7d68, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-081.after"
+    Picture: {fileID: 2800000, guid: 40a58d0b785241f7b66cd23c0f2b7d68, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-082"
+    Picture: {fileID: 2800000, guid: 5a3f2eb8c6fe4702880023bea6e7a7b5, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-082.battle"
+    Picture: {fileID: 2800000, guid: 5a3f2eb8c6fe4702880023bea6e7a7b5, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-083"
+    Picture: {fileID: 2800000, guid: 69bea3fdb2924178950df180df9e7dae, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-083.battle"
+    Picture: {fileID: 2800000, guid: 69bea3fdb2924178950df180df9e7dae, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-084"
+    Picture: {fileID: 2800000, guid: ce38e0dfe5124d80ac8d0a1264b22375, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-084.battle"
+    Picture: {fileID: 2800000, guid: ce38e0dfe5124d80ac8d0a1264b22375, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-085"
+    Picture: {fileID: 2800000, guid: 14b14cd9a7cb436888f07d8dac758ceb, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-085.battle"
+    Picture: {fileID: 2800000, guid: 14b14cd9a7cb436888f07d8dac758ceb, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-086"
+    Picture: {fileID: 2800000, guid: 2cd2f7e7ac8d4a8d88d76f24974ef0d0, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-086.battle"
+    Picture: {fileID: 2800000, guid: 2cd2f7e7ac8d4a8d88d76f24974ef0d0, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-087"
+    Picture: {fileID: 2800000, guid: ce13a2525e8b47fe8cae61c7f0f5ff8f, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-087.battle"
+    Picture: {fileID: 2800000, guid: ce13a2525e8b47fe8cae61c7f0f5ff8f, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-088"
+    Picture: {fileID: 2800000, guid: 77a3a093428b42c7a8b2b07f3be85559, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-088.battle"
+    Picture: {fileID: 2800000, guid: 77a3a093428b42c7a8b2b07f3be85559, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-089"
+    Picture: {fileID: 2800000, guid: 345573d4d0fd44c9ab346c637757b79c, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-089.battle"
+    Picture: {fileID: 2800000, guid: 345573d4d0fd44c9ab346c637757b79c, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-090"
+    Picture: {fileID: 2800000, guid: bd58df48305c4895880ef3e759d25e3c, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-090.battle"
+    Picture: {fileID: 2800000, guid: bd58df48305c4895880ef3e759d25e3c, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-091"
+    Picture: {fileID: 2800000, guid: 291b7d06d61b4f5485bd6b397eaf1b07, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-091.battle"
+    Picture: {fileID: 2800000, guid: 291b7d06d61b4f5485bd6b397eaf1b07, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-092"
+    Picture: {fileID: 2800000, guid: 9d54168f235f4162905b733cca97ff4f, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-092.battle"
+    Picture: {fileID: 2800000, guid: 9d54168f235f4162905b733cca97ff4f, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-092.battle.alt"
+    Picture: {fileID: 2800000, guid: 9d54168f235f4162905b733cca97ff4f, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-092.remaining"
+    Picture: {fileID: 2800000, guid: 9d54168f235f4162905b733cca97ff4f, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-093"
+    Picture: {fileID: 2800000, guid: d6b66df1be874519923eee230207b7d4, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-093.battle"
+    Picture: {fileID: 2800000, guid: d6b66df1be874519923eee230207b7d4, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-093.after"
+    Picture: {fileID: 2800000, guid: d6b66df1be874519923eee230207b7d4, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-094"
+    Picture: {fileID: 2800000, guid: 323d11077e844e898ad65991ff61613c, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-094.battle"
+    Picture: {fileID: 2800000, guid: 323d11077e844e898ad65991ff61613c, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-095"
+    Picture: {fileID: 2800000, guid: 03b05e51fb6a41399fdc8bd80acba599, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-095.battle"
+    Picture: {fileID: 2800000, guid: 03b05e51fb6a41399fdc8bd80acba599, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-096"
+    Picture: {fileID: 2800000, guid: 075c439f4dc44ed09b331d8e70207f46, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-096.battle"
+    Picture: {fileID: 2800000, guid: 075c439f4dc44ed09b331d8e70207f46, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-097"
+    Picture: {fileID: 2800000, guid: 3928f24ecab34b63b7dcc1ce9d8f8200, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-097.battle"
+    Picture: {fileID: 2800000, guid: 3928f24ecab34b63b7dcc1ce9d8f8200, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-099"
+    Picture: {fileID: 2800000, guid: e5902960c7244a4d8179841e48fc990b, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-099.battle"
+    Picture: {fileID: 2800000, guid: e5902960c7244a4d8179841e48fc990b, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-100"
+    Picture: {fileID: 2800000, guid: d70d7353c120424596cb6bfa065af368, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "combat-100.battle"
+    Picture: {fileID: 2800000, guid: d70d7353c120424596cb6bfa065af368, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-01"
+    Picture: {fileID: 2800000, guid: a86165afd6774499bd66df0b56726691, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-01.after"
+    Picture: {fileID: 2800000, guid: a86165afd6774499bd66df0b56726691, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-02"
+    Picture: {fileID: 2800000, guid: dac4c1bba9cc42b699a15149873c8505, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-03"
+    Picture: {fileID: 2800000, guid: 354486ee556740c7935c761edeb97fb0, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-03.after"
+    Picture: {fileID: 2800000, guid: 354486ee556740c7935c761edeb97fb0, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-04"
+    Picture: {fileID: 2800000, guid: 595ae41fc5b74085a4ddf37f4647e15e, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-04.after"
+    Picture: {fileID: 2800000, guid: 595ae41fc5b74085a4ddf37f4647e15e, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-05"
+    Picture: {fileID: 2800000, guid: 7b7ee8de3ace4e709b81f6362489f0d3, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-05.after"
+    Picture: {fileID: 2800000, guid: 7b7ee8de3ace4e709b81f6362489f0d3, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-06"
+    Picture: {fileID: 2800000, guid: 638665d47e00448d9edd3261b99f1156, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-07"
+    Picture: {fileID: 2800000, guid: ce28cac977ee4f8aa6a35ac9424aca51, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-08"
+    Picture: {fileID: 2800000, guid: a03aadb84cd64457843c86b222f72228, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-08.after"
+    Picture: {fileID: 2800000, guid: a03aadb84cd64457843c86b222f72228, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-09"
+    Picture: {fileID: 2800000, guid: 5a75694b159a46c7bccb0381681c89c3, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-09.after"
+    Picture: {fileID: 2800000, guid: 5a75694b159a46c7bccb0381681c89c3, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-10"
+    Picture: {fileID: 2800000, guid: 4502a0038da446129aaca6974a31f751, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-11"
+    Picture: {fileID: 2800000, guid: 1081fdf02e164eccbdf524fa85346221, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-12"
+    Picture: {fileID: 2800000, guid: cce624efbb1b4c8ba6ef383f31c560b7, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-13"
+    Picture: {fileID: 2800000, guid: ac9e584e910a43e587b170b2bec13f2d, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-14"
+    Picture: {fileID: 2800000, guid: a40c94b8796b40378afc658c3d8b158e, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-14.after"
+    Picture: {fileID: 2800000, guid: a40c94b8796b40378afc658c3d8b158e, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-15"
+    Picture: {fileID: 2800000, guid: fbc42a94d3794116a8daeba6cab078a5, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-16"
+    Picture: {fileID: 2800000, guid: 5cffce96b5fc4a31be1938b427004485, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-17"
+    Picture: {fileID: 2800000, guid: d26544457dea4b0895729fafdbb18e99, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-18"
+    Picture: {fileID: 2800000, guid: e3ede654d4f649b3ad6d1f817b797a5d, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-19"
+    Picture: {fileID: 2800000, guid: 847e51e95c894702904ca3df1d742d36, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-19.after"
+    Picture: {fileID: 2800000, guid: 847e51e95c894702904ca3df1d742d36, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-20"
+    Picture: {fileID: 2800000, guid: 25f9768017424ae2a0523fc1b3f6374e, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-21"
+    Picture: {fileID: 2800000, guid: 3191eef381cb44ac9d3430c81c1d3897, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-22"
+    Picture: {fileID: 2800000, guid: dbe15644f36d43c596c2c2c1f22177ce, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-22.after"
+    Picture: {fileID: 2800000, guid: dbe15644f36d43c596c2c2c1f22177ce, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-23"
+    Picture: {fileID: 2800000, guid: b0f89e33e46141cea10ef1754e569343, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-24"
+    Picture: {fileID: 2800000, guid: dbeee43096ae4078b2a60886318c02ba, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-25"
+    Picture: {fileID: 2800000, guid: 14008ad2650542bdab81998513db1412, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-26"
+    Picture: {fileID: 2800000, guid: 39c015b6b09d4134800d44cb08f78793, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-27"
+    Picture: {fileID: 2800000, guid: 2b4dd4280506490988dbb13778e210d6, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-27.after"
+    Picture: {fileID: 2800000, guid: 2b4dd4280506490988dbb13778e210d6, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-28"
+    Picture: {fileID: 2800000, guid: f6282f3ced8f4b6aaa9824bd5c222738, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-29"
+    Picture: {fileID: 2800000, guid: bb5b8fa05acc4e8c8697d96940cccddc, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-29.after"
+    Picture: {fileID: 2800000, guid: bb5b8fa05acc4e8c8697d96940cccddc, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-30"
+    Picture: {fileID: 2800000, guid: ed8ee265de664cba8c812e550b15dad0, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-30.after"
+    Picture: {fileID: 2800000, guid: ed8ee265de664cba8c812e550b15dad0, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-31"
+    Picture: {fileID: 2800000, guid: db67d4f8ab544177a3e468da80ecafc1, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-32"
+    Picture: {fileID: 2800000, guid: 83dcdf5ea8dd4c08a5a40aac54eceb08, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-32.after"
+    Picture: {fileID: 2800000, guid: 83dcdf5ea8dd4c08a5a40aac54eceb08, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-33"
+    Picture: {fileID: 2800000, guid: 037e9a13443c4dc080a822507384f1cf, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-34"
+    Picture: {fileID: 2800000, guid: b09605c70b034b1cab2d2f06d9df989f, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-35"
+    Picture: {fileID: 2800000, guid: 63a17f18930642bb97d3e689690eba51, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-36"
+    Picture: {fileID: 2800000, guid: 8b68dd0972c94d89b71fbd5338bd82f6, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-36.after"
+    Picture: {fileID: 2800000, guid: 8b68dd0972c94d89b71fbd5338bd82f6, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-37"
+    Picture: {fileID: 2800000, guid: 88dcccd260ae4f38a00cba3fa1c35fb0, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-37.after"
+    Picture: {fileID: 2800000, guid: 88dcccd260ae4f38a00cba3fa1c35fb0, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-38"
+    Picture: {fileID: 2800000, guid: ee840c213000493589baa730be43d4ec, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-38.after"
+    Picture: {fileID: 2800000, guid: ee840c213000493589baa730be43d4ec, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-39"
+    Picture: {fileID: 2800000, guid: 69468626664b47f783885a07dcec2ba9, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-39.after"
+    Picture: {fileID: 2800000, guid: 69468626664b47f783885a07dcec2ba9, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-40"
+    Picture: {fileID: 2800000, guid: f8bff7564441410d88f378a87fce8881, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-40.after"
+    Picture: {fileID: 2800000, guid: f8bff7564441410d88f378a87fce8881, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-41"
+    Picture: {fileID: 2800000, guid: 39ed6da795c84f44abe55d60ceb2d3bb, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-41.branch-a"
+    Picture: {fileID: 2800000, guid: 39ed6da795c84f44abe55d60ceb2d3bb, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-41.branch-b"
+    Picture: {fileID: 2800000, guid: 39ed6da795c84f44abe55d60ceb2d3bb, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-42"
+    Picture: {fileID: 2800000, guid: 6a97f1bfbb4141f0a7773eec1218a661, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-42.clear"
+    Picture: {fileID: 2800000, guid: 6a97f1bfbb4141f0a7773eec1218a661, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-42.branch-a"
+    Picture: {fileID: 2800000, guid: 6a97f1bfbb4141f0a7773eec1218a661, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-42.branch-b"
+    Picture: {fileID: 2800000, guid: 6a97f1bfbb4141f0a7773eec1218a661, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-43"
+    Picture: {fileID: 2800000, guid: b4948ab5f0934eaa83cb8d498cb9eefb, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-43.after"
+    Picture: {fileID: 2800000, guid: b4948ab5f0934eaa83cb8d498cb9eefb, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-44"
+    Picture: {fileID: 2800000, guid: 16d8f261acb8485aad44520d91c61260, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-44.after"
+    Picture: {fileID: 2800000, guid: 16d8f261acb8485aad44520d91c61260, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-45"
+    Picture: {fileID: 2800000, guid: 7c3cf2319fc04302977dac844bf397e0, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-45.after"
+    Picture: {fileID: 2800000, guid: 7c3cf2319fc04302977dac844bf397e0, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-46"
+    Picture: {fileID: 2800000, guid: 8cc7260ba2d946bca97494daaf682826, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-46.after"
+    Picture: {fileID: 2800000, guid: 8cc7260ba2d946bca97494daaf682826, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-47"
+    Picture: {fileID: 2800000, guid: 55181960d5564cdcb36a013bef536654, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-47.branch-a"
+    Picture: {fileID: 2800000, guid: 55181960d5564cdcb36a013bef536654, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-47.branch-b"
+    Picture: {fileID: 2800000, guid: 55181960d5564cdcb36a013bef536654, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-48"
+    Picture: {fileID: 2800000, guid: b3d32cdf558844b39456b23d55d19006, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-48.clear"
+    Picture: {fileID: 2800000, guid: b3d32cdf558844b39456b23d55d19006, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-48.branch-a"
+    Picture: {fileID: 2800000, guid: b3d32cdf558844b39456b23d55d19006, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-48.branch-b"
+    Picture: {fileID: 2800000, guid: b3d32cdf558844b39456b23d55d19006, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-49"
+    Picture: {fileID: 2800000, guid: 7229686466124698b5b0b812537919a0, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-49.after"
+    Picture: {fileID: 2800000, guid: 7229686466124698b5b0b812537919a0, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-50"
+    Picture: {fileID: 2800000, guid: 0ca0c5dea4e346feae8fe01830396759, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-50.after"
+    Picture: {fileID: 2800000, guid: 0ca0c5dea4e346feae8fe01830396759, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-51"
+    Picture: {fileID: 2800000, guid: f8f546ed27434552a331831e25d32080, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-51.after"
+    Picture: {fileID: 2800000, guid: f8f546ed27434552a331831e25d32080, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-52"
+    Picture: {fileID: 2800000, guid: ee970d6fc95e44cdaa2cfb48086b2a0c, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-52.after"
+    Picture: {fileID: 2800000, guid: ee970d6fc95e44cdaa2cfb48086b2a0c, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-53"
+    Picture: {fileID: 2800000, guid: 1c0e84c021a04a60aa8d2e2eff0462ae, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-53.clear"
+    Picture: {fileID: 2800000, guid: 1c0e84c021a04a60aa8d2e2eff0462ae, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-53.branch-a"
+    Picture: {fileID: 2800000, guid: 1c0e84c021a04a60aa8d2e2eff0462ae, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-53.branch-b"
+    Picture: {fileID: 2800000, guid: 1c0e84c021a04a60aa8d2e2eff0462ae, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-54"
+    Picture: {fileID: 2800000, guid: 6f3a2c243b6247e0b04158b3ad70e897, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-54.branch-a"
+    Picture: {fileID: 2800000, guid: 6f3a2c243b6247e0b04158b3ad70e897, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-54.branch-b"
+    Picture: {fileID: 2800000, guid: 6f3a2c243b6247e0b04158b3ad70e897, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-55"
+    Picture: {fileID: 2800000, guid: 1fdb31a80c5142d79fe484b6554325c9, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-55.after"
+    Picture: {fileID: 2800000, guid: 1fdb31a80c5142d79fe484b6554325c9, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-56"
+    Picture: {fileID: 2800000, guid: a703f70496e94041aa153236eae4bb5f, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-56.after"
+    Picture: {fileID: 2800000, guid: a703f70496e94041aa153236eae4bb5f, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-57"
+    Picture: {fileID: 2800000, guid: bf59f50905704b23b3914b1e265a0e9b, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-57.after"
+    Picture: {fileID: 2800000, guid: bf59f50905704b23b3914b1e265a0e9b, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-58"
+    Picture: {fileID: 2800000, guid: f1af39c1022145f2baee5bbb9f157c56, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-58.after"
+    Picture: {fileID: 2800000, guid: f1af39c1022145f2baee5bbb9f157c56, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-59"
+    Picture: {fileID: 2800000, guid: 72131930d7104eca8e3edc27407399c4, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-59.clear"
+    Picture: {fileID: 2800000, guid: 72131930d7104eca8e3edc27407399c4, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-59.branch-a"
+    Picture: {fileID: 2800000, guid: 72131930d7104eca8e3edc27407399c4, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-59.branch-b"
+    Picture: {fileID: 2800000, guid: 72131930d7104eca8e3edc27407399c4, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-60"
+    Picture: {fileID: 2800000, guid: 91dfe2dac65441caa25b08d33e2d2504, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-60.branch-a"
+    Picture: {fileID: 2800000, guid: 91dfe2dac65441caa25b08d33e2d2504, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-60.branch-b"
+    Picture: {fileID: 2800000, guid: 91dfe2dac65441caa25b08d33e2d2504, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-61"
+    Picture: {fileID: 2800000, guid: f523ab162d4f4c2da3d92ee58705677c, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-61.after"
+    Picture: {fileID: 2800000, guid: f523ab162d4f4c2da3d92ee58705677c, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-62"
+    Picture: {fileID: 2800000, guid: 3ba12deb72034672b157b69447057c69, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-62.after"
+    Picture: {fileID: 2800000, guid: 3ba12deb72034672b157b69447057c69, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-63"
+    Picture: {fileID: 2800000, guid: 6f3c70dd9f764f1292ab5e1e0bd6292e, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-63.after"
+    Picture: {fileID: 2800000, guid: 6f3c70dd9f764f1292ab5e1e0bd6292e, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-64"
+    Picture: {fileID: 2800000, guid: ca036c5da5814c03994e56d494e82cba, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-64.after"
+    Picture: {fileID: 2800000, guid: ca036c5da5814c03994e56d494e82cba, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-65"
+    Picture: {fileID: 2800000, guid: 4674889b976848c8a3b1168e4ab00c2b, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-65.clear"
+    Picture: {fileID: 2800000, guid: 4674889b976848c8a3b1168e4ab00c2b, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-65.branch-a"
+    Picture: {fileID: 2800000, guid: 4674889b976848c8a3b1168e4ab00c2b, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-65.branch-b"
+    Picture: {fileID: 2800000, guid: 4674889b976848c8a3b1168e4ab00c2b, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-66"
+    Picture: {fileID: 2800000, guid: c076e4222dd147c68780c7232fa35534, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-66.clear"
+    Picture: {fileID: 2800000, guid: c076e4222dd147c68780c7232fa35534, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-66.branch-a"
+    Picture: {fileID: 2800000, guid: c076e4222dd147c68780c7232fa35534, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-66.branch-b"
+    Picture: {fileID: 2800000, guid: c076e4222dd147c68780c7232fa35534, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-67"
+    Picture: {fileID: 2800000, guid: d28962b58c794400a381b24c94e5ff07, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-67.after"
+    Picture: {fileID: 2800000, guid: d28962b58c794400a381b24c94e5ff07, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-68"
+    Picture: {fileID: 2800000, guid: fafa00f854654540b43612b8e0d707be, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-68.after"
+    Picture: {fileID: 2800000, guid: fafa00f854654540b43612b8e0d707be, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-69"
+    Picture: {fileID: 2800000, guid: dd6ce9fc0c364960b3fefa6b1f64764c, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-69.after"
+    Picture: {fileID: 2800000, guid: dd6ce9fc0c364960b3fefa6b1f64764c, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-70"
+    Picture: {fileID: 2800000, guid: 520b1a470f7f40e19c9703d607ffd60b, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-70.after"
+    Picture: {fileID: 2800000, guid: 520b1a470f7f40e19c9703d607ffd60b, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-71"
+    Picture: {fileID: 2800000, guid: 2ba5e255e88a4b1ba888d3510fa665f6, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-71.clear"
+    Picture: {fileID: 2800000, guid: 2ba5e255e88a4b1ba888d3510fa665f6, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-71.branch-a"
+    Picture: {fileID: 2800000, guid: 2ba5e255e88a4b1ba888d3510fa665f6, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-71.branch-b"
+    Picture: {fileID: 2800000, guid: 2ba5e255e88a4b1ba888d3510fa665f6, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-72"
+    Picture: {fileID: 2800000, guid: ed189150950d4a3aa6e1b1bdee3116ff, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-72.clear"
+    Picture: {fileID: 2800000, guid: ed189150950d4a3aa6e1b1bdee3116ff, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-72.branch-a"
+    Picture: {fileID: 2800000, guid: ed189150950d4a3aa6e1b1bdee3116ff, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1
+  - SituationId: "lair-72.branch-b"
+    Picture: {fileID: 2800000, guid: ed189150950d4a3aa6e1b1bdee3116ff, type: 3}
+    Focus: {x: 0.5, y: 0.5}
+    Zoom: 1
+    BackgroundFocus: {x: 0.5, y: 0.5}
+    BackgroundZoom: 1

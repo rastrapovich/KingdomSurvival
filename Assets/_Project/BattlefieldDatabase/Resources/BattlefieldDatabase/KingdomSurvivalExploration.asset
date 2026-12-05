@@ -21337,31 +21337,31 @@ MonoBehaviour:
   narratorPortrait: {fileID: 0}
   pictures:
   - SituationId: underground-104
-    Picture: {fileID: 2800000, guid: 806f1025d07248b9accbd2a3f432cb0b, type: 3}
+    Picture: {fileID: 2800000, guid: ff58ae662a9c49e1bc0c6f3937162c8a, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-107
-    Picture: {fileID: 2800000, guid: c63ab9c5dad54157bacf2f0587375744, type: 3}
+    Picture: {fileID: 2800000, guid: 1a8f3d488c304262af274399c6b1fc82, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-110
-    Picture: {fileID: 2800000, guid: 8ca91633558f4ec4a474532a80885b52, type: 3}
+    Picture: {fileID: 2800000, guid: 8905814deb7d41d8ab6beaf3fb2695ad, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-114
-    Picture: {fileID: 2800000, guid: de1f655cfd4d4e16b5e1a2ccdd609e68, type: 3}
+    Picture: {fileID: 2800000, guid: 6b1deb13a26c48358a53012af20d6094, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-117
-    Picture: {fileID: 2800000, guid: 4cb7aea6616648348bb1a23bf637326b, type: 3}
+    Picture: {fileID: 2800000, guid: 91fb143e8fb94ed3aae0d7f11cbcde88, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
@@ -21379,43 +21379,43 @@ MonoBehaviour:
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-008
-    Picture: {fileID: 2800000, guid: a12f2cff92714f2d8286a9ecd4d832d5, type: 3}
+    Picture: {fileID: 2800000, guid: b260a1f1cb1b4be381b085bd882c2de6, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-014
-    Picture: {fileID: 2800000, guid: 5ad923f4f43b40b298c5f2b7333acf01, type: 3}
+    Picture: {fileID: 2800000, guid: 3e8a2da84bee4aa3a69dff12fa9e708e, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-046
-    Picture: {fileID: 2800000, guid: 566b855677ca25b429b7b45e47e340f8, type: 3}
+    Picture: {fileID: 2800000, guid: fda5b8f416e14f319dac3826653e7778, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-046.cave
-    Picture: {fileID: 2800000, guid: 566b855677ca25b429b7b45e47e340f8, type: 3}
+    Picture: {fileID: 2800000, guid: 6c849435954949159b5511810404d160, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: mine.lair
-    Picture: {fileID: 2800000, guid: 566b855677ca25b429b7b45e47e340f8, type: 3}
+    Picture: {fileID: 2800000, guid: cd63a0aa05ce499ca475229623e145c3, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-050
-    Picture: {fileID: 2800000, guid: 5769676032cc4fb1992a63c02b6f8b78, type: 3}
+    Picture: {fileID: 2800000, guid: 66d8a401409e482192e2fc7258402485, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-050.battle
-    Picture: {fileID: 2800000, guid: 5769676032cc4fb1992a63c02b6f8b78, type: 3}
+    Picture: {fileID: 2800000, guid: 3deb04eb42ef4bd2a6850f641c66ee45, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
@@ -21439,73 +21439,73 @@ MonoBehaviour:
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-021.niche
-    Picture: {fileID: 2800000, guid: 55bdfb0446b458b4d820920dd267ee49, type: 3}
+    Picture: {fileID: 2800000, guid: 0e455ddcdd6146869eab557d41cffd27, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-067.shift
-    Picture: {fileID: 2800000, guid: 7f541e2059d943dc9a48e6f599174c00, type: 3}
+    Picture: {fileID: 2800000, guid: 06db4b71049a495b92eabf7a3110090a, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-075.knocks
-    Picture: {fileID: 2800000, guid: 89a471749c82bc143927269e2c970bb0, type: 3}
+    Picture: {fileID: 2800000, guid: 1e0d5dbb92c84b4392d8faf16bf7b93d, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-021
-    Picture: {fileID: 2800000, guid: 8d98f45c42754a0f81cac9654dc341f7, type: 3}
+    Picture: {fileID: 2800000, guid: f6bcdaeb43334973bdba3cdf686588a4, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-029
-    Picture: {fileID: 2800000, guid: 5758987ee7554d96a452da81711b6ba5, type: 3}
+    Picture: {fileID: 2800000, guid: 9e3228deb492478193acbf64a649d6b8, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-047
-    Picture: {fileID: 2800000, guid: 2f256c7f27ff473d97569650ce19def5, type: 3}
+    Picture: {fileID: 2800000, guid: 616c1938c8274c99a8ea8d89482b6713, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-051
-    Picture: {fileID: 2800000, guid: 0de90270c6ae4b3291670d7c5984b00e, type: 3}
+    Picture: {fileID: 2800000, guid: 83ba3749306b444b915025963eeaa381, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-053
-    Picture: {fileID: 2800000, guid: 8395f0ae7b3347c4baef9965c7887f88, type: 3}
+    Picture: {fileID: 2800000, guid: 6a2843d976504c0fb4b2dbdd21e40c5d, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-054
-    Picture: {fileID: 2800000, guid: 57852995203d4c3bbbb0be9b5dc7ade6, type: 3}
+    Picture: {fileID: 2800000, guid: b51dcfe411554d50ab57c09d381012fa, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-058
-    Picture: {fileID: 2800000, guid: 3a4c1e91080d4c08a135ec406bfb47e3, type: 3}
+    Picture: {fileID: 2800000, guid: 20baa8c9f5e546c4a3fb0fb47b3702c4, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-060
-    Picture: {fileID: 2800000, guid: 9a5005765b3c46c28c4b0a4dab29913a, type: 3}
+    Picture: {fileID: 2800000, guid: 975c1bc0b2c04865bd543f7a9842d851, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-062
-    Picture: {fileID: 2800000, guid: caf50dbae72f4ee587a4d85fee0e8946, type: 3}
+    Picture: {fileID: 2800000, guid: 90eae553488146f694e394d369da50fa, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
@@ -21529,13 +21529,13 @@ MonoBehaviour:
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-066
-    Picture: {fileID: 2800000, guid: eba2f46ce7ea4f689d9736516e9a4206, type: 3}
+    Picture: {fileID: 2800000, guid: af9b251f4a7543d6b31ab17a4a8d7507, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-067
-    Picture: {fileID: 2800000, guid: 7f541e2059d943dc9a48e6f599174c00, type: 3}
+    Picture: {fileID: 2800000, guid: d0ff71514bb24f89bb1a97d28c08c3e2, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
@@ -21547,31 +21547,31 @@ MonoBehaviour:
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-071
-    Picture: {fileID: 2800000, guid: 652b58e1b0d54a50a34013a2e4daab86, type: 3}
+    Picture: {fileID: 2800000, guid: 7c7e32976af14a9ab6b6ebf54f2a2bcb, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-072
-    Picture: {fileID: 2800000, guid: 0588011c2d814d6585caf467c8812fa4, type: 3}
+    Picture: {fileID: 2800000, guid: 5064cf1af9f3479ab4d7fd7dd1f7a0b8, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-073
-    Picture: {fileID: 2800000, guid: 914059b91e6041abb17cfa05f0a2eac5, type: 3}
+    Picture: {fileID: 2800000, guid: 1eeb91a3f29f429181d58ab50da1695a, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-074
-    Picture: {fileID: 2800000, guid: 26f4f2c5baf841298f417b9fb7880403, type: 3}
+    Picture: {fileID: 2800000, guid: 4f1a2e5058cd4876a15c69a891bff4c7, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-075
-    Picture: {fileID: 2800000, guid: e9a94d6d7d594b7d94e1e13dd71b7739, type: 3}
+    Picture: {fileID: 2800000, guid: 50027355b5e54e6eb748c8ec2baadfbf, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
@@ -21583,31 +21583,31 @@ MonoBehaviour:
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-078
-    Picture: {fileID: 2800000, guid: 2593aca0b3ca41e2872df5e1a3aa525e, type: 3}
+    Picture: {fileID: 2800000, guid: 22006c2bebe24e83b48aace5505af843, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-079
-    Picture: {fileID: 2800000, guid: 39d4542be0ac4ecabbca6bc7503e5031, type: 3}
+    Picture: {fileID: 2800000, guid: 6c04b8eed9264b72be0e3e66f6af2791, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-080
-    Picture: {fileID: 2800000, guid: c46e9fc0e6544ea0968b1b4db0f9d802, type: 3}
+    Picture: {fileID: 2800000, guid: d32a78a84b6a45768e254c2745003950, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-081
-    Picture: {fileID: 2800000, guid: 0d486286bc3e49a993e475309dab8c9f, type: 3}
+    Picture: {fileID: 2800000, guid: 99ac4b08e4e949b28872221143f615cd, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-082
-    Picture: {fileID: 2800000, guid: 543a0657683b4d118348c33637903ec9, type: 3}
+    Picture: {fileID: 2800000, guid: d83f03f4603b458f837c8346f147a635, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
@@ -21625,139 +21625,139 @@ MonoBehaviour:
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-085
-    Picture: {fileID: 2800000, guid: 73ec4f1f1c3b4804b48f2cc664275e63, type: 3}
+    Picture: {fileID: 2800000, guid: e7757eb3d5604c10a7a8a3efb7802f7e, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-088
-    Picture: {fileID: 2800000, guid: 1aaec129723e49638f811f777f32d86b, type: 3}
+    Picture: {fileID: 2800000, guid: 77b69ab0d707453ba856e5eba547e830, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-089
-    Picture: {fileID: 2800000, guid: ce25fd199a8a43c1b12610cb4f2ec48a, type: 3}
+    Picture: {fileID: 2800000, guid: 1cebd9e165624c7980bffe17999c4168, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-090
-    Picture: {fileID: 2800000, guid: d8f469d2934048dfa9df326a1e0f3c4b, type: 3}
+    Picture: {fileID: 2800000, guid: 8a167a8a27f64ed586262e9f16bfc208, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-091
-    Picture: {fileID: 2800000, guid: d39d569be16c48ee9866a89924cad0da, type: 3}
+    Picture: {fileID: 2800000, guid: 313dddbb72694b8a99e1a2eed466fa03, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-095
-    Picture: {fileID: 2800000, guid: b47c2f85a7e74c5fa74a5e40484727dd, type: 3}
+    Picture: {fileID: 2800000, guid: fcdca049ae794db8809ff2b5b3ddbafb, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-096
-    Picture: {fileID: 2800000, guid: 56e389308e6b44329ee7abc061b7f3a6, type: 3}
+    Picture: {fileID: 2800000, guid: 8d7d5428c30f4265a591e9df06e462fd, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-097
-    Picture: {fileID: 2800000, guid: e579147411df404793f685ae91746e6f, type: 3}
+    Picture: {fileID: 2800000, guid: ca0f8e6a7b0b4720a426b0064896b98c, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-098
-    Picture: {fileID: 2800000, guid: f83caec47ef940d7aa176332946ea75b, type: 3}
+    Picture: {fileID: 2800000, guid: 1b23c053f4f3400c99a7cb64b27930e9, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-100
-    Picture: {fileID: 2800000, guid: 630af404f24a46b28f39e6f057e7b991, type: 3}
+    Picture: {fileID: 2800000, guid: 4c33283a87f24121ace9af0e27ea5b7e, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-101
-    Picture: {fileID: 2800000, guid: 09058ae397ff4b7ca02b6cfc5f7c86d5, type: 3}
+    Picture: {fileID: 2800000, guid: 10d041a5d10d4311a9257e5585b39744, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-102
-    Picture: {fileID: 2800000, guid: f4880f75da9248d494f30195ab617c4e, type: 3}
+    Picture: {fileID: 2800000, guid: e9eeb17ae53a4791b6e796cca9d1bda0, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-103
-    Picture: {fileID: 2800000, guid: c8a11ca79d6148d49892551ac91afe85, type: 3}
+    Picture: {fileID: 2800000, guid: 5a221e7bc647460a99db74114b564eb7, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-105
-    Picture: {fileID: 2800000, guid: a86c61a329364bdbb751e3b2f10f94f0, type: 3}
+    Picture: {fileID: 2800000, guid: aecc97d48a31424b94244ed834901163, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-106
-    Picture: {fileID: 2800000, guid: fd6482b697ec426294a12cc887fe05ea, type: 3}
+    Picture: {fileID: 2800000, guid: 51a00ca8a78649dd91feef0c0da0c00a, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-108
-    Picture: {fileID: 2800000, guid: 14b5132251d54d0b912f2bfd42481ff6, type: 3}
+    Picture: {fileID: 2800000, guid: 466fd0802ecd4dea9a19e233f37b10d5, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-111
-    Picture: {fileID: 2800000, guid: 3d9c81e27798418d84a866f76a81eb13, type: 3}
+    Picture: {fileID: 2800000, guid: 4e71f668fb9245e69df272ad76fdb17c, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-112
-    Picture: {fileID: 2800000, guid: 9546de6cfa8444dd830d00fdd29b3788, type: 3}
+    Picture: {fileID: 2800000, guid: be917275c81d4de08322f5a2ed70563d, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-113
-    Picture: {fileID: 2800000, guid: c89a8df6f4ac49878d95aab24dd11a8d, type: 3}
+    Picture: {fileID: 2800000, guid: 1cfda8680dae40e6bc0aaf19e3de31d6, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-115
-    Picture: {fileID: 2800000, guid: 161b6f2481834bf6b012793d5a793e81, type: 3}
+    Picture: {fileID: 2800000, guid: c51642a3fae2468f96aa554643a2ab71, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-118
-    Picture: {fileID: 2800000, guid: 0e31dfc6f7874ae7856bbc8fd1fe884f, type: 3}
+    Picture: {fileID: 2800000, guid: 3307e39b571647d5a2d61cb6b9800329, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-121
-    Picture: {fileID: 2800000, guid: bd29e9d0ccd2468796868771610e1b06, type: 3}
+    Picture: {fileID: 2800000, guid: 3395b93b21f8488ba6dcbfa4787f8b50, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-122
-    Picture: {fileID: 2800000, guid: e344ecd7172545fdaa3e29f79f0141de, type: 3}
+    Picture: {fileID: 2800000, guid: 21e5d235719e408f88d60d6a39fe7d0b, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
@@ -21769,25 +21769,25 @@ MonoBehaviour:
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-124
-    Picture: {fileID: 2800000, guid: 52f2e96b8b5a4e75a5d04ef0dec5b854, type: 3}
+    Picture: {fileID: 2800000, guid: d498edfb211d43f78771f7e47355d775, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-125
-    Picture: {fileID: 2800000, guid: b1929e06c4ed40b2bc9f8aa1aec3cbc8, type: 3}
+    Picture: {fileID: 2800000, guid: bbb8f3f11a3b41ebab590ac111c8620a, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-127
-    Picture: {fileID: 2800000, guid: 0ef0497772db4204a3377aca6052a91a, type: 3}
+    Picture: {fileID: 2800000, guid: e647c2ab9cbc40d19f6091542aab7791, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-128
-    Picture: {fileID: 2800000, guid: 751d05bb3dc04eaebbfc6b408e85e02b, type: 3}
+    Picture: {fileID: 2800000, guid: 4ed0e7d46e664db1b57db4bfdee77326, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
@@ -21799,37 +21799,37 @@ MonoBehaviour:
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-130
-    Picture: {fileID: 2800000, guid: a2a2970f91594f958ff01eec236d11bf, type: 3}
+    Picture: {fileID: 2800000, guid: 62d6b60180ec4c39ae5ecc771667761c, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-135
-    Picture: {fileID: 2800000, guid: a318d5bf6bd741fab9967046de9b9ecc, type: 3}
+    Picture: {fileID: 2800000, guid: e9ec42b5c9644864af4d5bf0dcb960f6, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-137
-    Picture: {fileID: 2800000, guid: 2b28181b1bd24f3abb1a1583d8a1b25a, type: 3}
+    Picture: {fileID: 2800000, guid: 8c149bf309fc4c73abd9911799635ff9, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-139
-    Picture: {fileID: 2800000, guid: 879777ddd70b459e9ae54dfb3fe561b9, type: 3}
+    Picture: {fileID: 2800000, guid: f31a6e6943544e4ba108e50546ec0625, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-140
-    Picture: {fileID: 2800000, guid: 89dcb94dc3b0453ab169f68b6de5fe74, type: 3}
+    Picture: {fileID: 2800000, guid: f5b5cd7490a242a7aac75f5ba1cf8334, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-141
-    Picture: {fileID: 2800000, guid: 4d8b7da345914c3fb7c696a2249adc0a, type: 3}
+    Picture: {fileID: 2800000, guid: 2283faa25ea34d30b870a61e2631f74a, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
@@ -21841,49 +21841,49 @@ MonoBehaviour:
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-143
-    Picture: {fileID: 2800000, guid: f9afce1b586a46968128560068c1cc24, type: 3}
+    Picture: {fileID: 2800000, guid: ad59b4357a5e4151a8c821618f503615, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-144
-    Picture: {fileID: 2800000, guid: 08575ce28a23454bb32e0143b6dde860, type: 3}
+    Picture: {fileID: 2800000, guid: d51bc1d9895c49e4a3150e147ca988fe, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-146
-    Picture: {fileID: 2800000, guid: 20bb06203a224813ac70b595a8312cb6, type: 3}
+    Picture: {fileID: 2800000, guid: 1db6c53869b14352a3d190d01c457c6a, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-147
-    Picture: {fileID: 2800000, guid: 79b9b796786e4a13b5971d505c204a89, type: 3}
+    Picture: {fileID: 2800000, guid: bd587670311c4a61b96e3f41a28c32cb, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-148
-    Picture: {fileID: 2800000, guid: 5a93ce545867486799a07c1712dd8c56, type: 3}
+    Picture: {fileID: 2800000, guid: 04a2d9b85bfa4290bfccf31900480d4a, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-150
-    Picture: {fileID: 2800000, guid: 82bdde2fe9724da4829eab0da3bfe7b7, type: 3}
+    Picture: {fileID: 2800000, guid: a91ecae830b84f198dc0acebd00bdccc, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-151
-    Picture: {fileID: 2800000, guid: 27d3bd98be14454197e17a4567c6bb52, type: 3}
+    Picture: {fileID: 2800000, guid: 6429e203cd1946bcb21d00c4f238e02f, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-152
-    Picture: {fileID: 2800000, guid: 1608f84a97db45bcb36b5a0cf224395d, type: 3}
+    Picture: {fileID: 2800000, guid: 71d7fbfee7404338ab057db67f7c02f3, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
@@ -21901,7 +21901,7 @@ MonoBehaviour:
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-155
-    Picture: {fileID: 2800000, guid: 6d9909422c0e46609c92f720938b1a35, type: 3}
+    Picture: {fileID: 2800000, guid: d2468f63ece448f1aedef8d7826a39d5, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
@@ -21913,25 +21913,25 @@ MonoBehaviour:
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-157
-    Picture: {fileID: 2800000, guid: 50d2a38cacbb46018c8cb3b6f25fca6e, type: 3}
+    Picture: {fileID: 2800000, guid: 7991b06d51e444a1b6ddf9d0f7ae5ca7, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-158
-    Picture: {fileID: 2800000, guid: 6edec08147bd472caef1f910c18f9101, type: 3}
+    Picture: {fileID: 2800000, guid: 918cadbc8e534968afc870bbd381d63e, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-161
-    Picture: {fileID: 2800000, guid: e8c8636590e64661b75dc6044d8f5bf4, type: 3}
+    Picture: {fileID: 2800000, guid: 637c7423582741f799b60ba127e9d65e, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-163
-    Picture: {fileID: 2800000, guid: b58da22d217c4c72976f713bdb539b1b, type: 3}
+    Picture: {fileID: 2800000, guid: 04022b9366be403babdc4947559e5dcd, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
@@ -21943,181 +21943,181 @@ MonoBehaviour:
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-168
-    Picture: {fileID: 2800000, guid: f4b8179b5ae64efc8167f67b2283f69b, type: 3}
+    Picture: {fileID: 2800000, guid: 790497cdb996406bb8c46d4c23975164, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-170
-    Picture: {fileID: 2800000, guid: 8330694774a04e3296402d4e9952a248, type: 3}
+    Picture: {fileID: 2800000, guid: 6f1de1c1c5c44a959fadb0da0df9ffd8, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-172
-    Picture: {fileID: 2800000, guid: dbbb1051bd124e1590654882bfed189a, type: 3}
+    Picture: {fileID: 2800000, guid: 104db6f8e78b4366bacf1916a71b85a9, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-173
-    Picture: {fileID: 2800000, guid: b635d0f02ecf47aabc1bab71bf09fde2, type: 3}
+    Picture: {fileID: 2800000, guid: c504b7597c4a46eeb980f8c0d2c71767, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-174
-    Picture: {fileID: 2800000, guid: 8b50335f19604f0ab2c76286c748cb77, type: 3}
+    Picture: {fileID: 2800000, guid: 7c34cb3cdce844ee98581070ab9a8498, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-176
-    Picture: {fileID: 2800000, guid: dab9be933835435bba3e2c4f980151f1, type: 3}
+    Picture: {fileID: 2800000, guid: 54ced100471243668a41c1fa56d1c360, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-178
-    Picture: {fileID: 2800000, guid: 86f69ec90c394f19a2f2ea122d2db6f8, type: 3}
+    Picture: {fileID: 2800000, guid: 456a882da6364ac2bc839694758bf19c, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-179
-    Picture: {fileID: 2800000, guid: 167b8f72657e466c9685c41bc87bf1c2, type: 3}
+    Picture: {fileID: 2800000, guid: 4bc5e3f143984c0cbe5736aa8d3918a6, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-008.shelf
-    Picture: {fileID: 2800000, guid: 55bdfb0446b458b4d820920dd267ee49, type: 3}
+    Picture: {fileID: 2800000, guid: 70b2ad1d341c44f8b30397efffe07083, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-008.low
-    Picture: {fileID: 2800000, guid: 55bdfb0446b458b4d820920dd267ee49, type: 3}
+    Picture: {fileID: 2800000, guid: 4413bb39d82c45f2a3a0fbed4697011c, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-021.beam
-    Picture: {fileID: 2800000, guid: 8d4bb749de134910bc4d6c2b7f9e9d0d, type: 3}
+    Picture: {fileID: 2800000, guid: 64bd1f61ad544064aef28b9d05802d61, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-029.shelf
-    Picture: {fileID: 2800000, guid: c89a8df6f4ac49878d95aab24dd11a8d, type: 3}
+    Picture: {fileID: 2800000, guid: 874802b103f54b17b75056eb064cffd5, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-029.cairn
-    Picture: {fileID: 2800000, guid: de3f1a0aff854301af4cd319b1701cbf, type: 3}
+    Picture: {fileID: 2800000, guid: 4ca8af155f4d4588b4939df330ab1d1a, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-029.detour
-    Picture: {fileID: 2800000, guid: 958fd3210a1c4404aea0c8e34575222b, type: 3}
+    Picture: {fileID: 2800000, guid: fe5a03d280414fb69c60e5788cbf95be, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-046.cave.back
-    Picture: {fileID: 2800000, guid: 55bdfb0446b458b4d820920dd267ee49, type: 3}
+    Picture: {fileID: 2800000, guid: d478108659114f1a9b916ab53597831b, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-046.mine.back
-    Picture: {fileID: 2800000, guid: ee8c7d77888944938f4f967575774e94, type: 3}
+    Picture: {fileID: 2800000, guid: ffa0bf2bf34b467a8d75963be8ff24b6, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-047.battle
-    Picture: {fileID: 2800000, guid: 2f256c7f27ff473d97569650ce19def5, type: 3}
+    Picture: {fileID: 2800000, guid: a68464f2cf644235bc196f49bdd1c0f5, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-047.safe
-    Picture: {fileID: 2800000, guid: c89a8df6f4ac49878d95aab24dd11a8d, type: 3}
+    Picture: {fileID: 2800000, guid: 168d5030db0549bea83abcf931d337d3, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-050.detour
-    Picture: {fileID: 2800000, guid: 5769676032cc4fb1992a63c02b6f8b78, type: 3}
+    Picture: {fileID: 2800000, guid: 53ebb494ea1b44198de3fe5ef33c7cf0, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-051.battle
-    Picture: {fileID: 2800000, guid: 0de90270c6ae4b3291670d7c5984b00e, type: 3}
+    Picture: {fileID: 2800000, guid: 8ea2d5aee1ba4ee2b9d583395a38a9f9, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-051.safe
-    Picture: {fileID: 2800000, guid: 0de90270c6ae4b3291670d7c5984b00e, type: 3}
+    Picture: {fileID: 2800000, guid: 7af7bed5163d43ecaa555e1d5973b42f, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-051.after
-    Picture: {fileID: 2800000, guid: c63ab9c5dad54157bacf2f0587375744, type: 3}
+    Picture: {fileID: 2800000, guid: abce82aa6dba42c88949e42a2548bf51, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-053.battle
-    Picture: {fileID: 2800000, guid: 8395f0ae7b3347c4baef9965c7887f88, type: 3}
+    Picture: {fileID: 2800000, guid: 7d9546bbbc7c4c9eb2456f4af1d6d153, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-053.stone
-    Picture: {fileID: 2800000, guid: 86cca3991f854ca3853d60d7c15ac746, type: 3}
+    Picture: {fileID: 2800000, guid: a7b21138655342f68359c01dd1fef52d, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-054.nook
-    Picture: {fileID: 2800000, guid: d911c5646c53402fbaa3b9593b7d1587, type: 3}
+    Picture: {fileID: 2800000, guid: 24e19d99ca0b44298cda21de1ae781c3, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-058.battle
-    Picture: {fileID: 2800000, guid: 3a4c1e91080d4c08a135ec406bfb47e3, type: 3}
+    Picture: {fileID: 2800000, guid: 10cc2ef19d9c4d408be183905d28ddb2, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-058.far
-    Picture: {fileID: 2800000, guid: 231c2e3ba95d4ca9b279bd6cda0c0c64, type: 3}
+    Picture: {fileID: 2800000, guid: 6d09cce929ab4f92a219caa7453e0bd2, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-060.battle
-    Picture: {fileID: 2800000, guid: 9a5005765b3c46c28c4b0a4dab29913a, type: 3}
+    Picture: {fileID: 2800000, guid: 51962f2b578a4d97a74b6a5f820ac009, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-060.wait
-    Picture: {fileID: 2800000, guid: d67bb3ce72324ae0a459baa4017d712a, type: 3}
+    Picture: {fileID: 2800000, guid: 0faf6794648f4dbd8fef1d031e782983, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-066.recipient
-    Picture: {fileID: 2800000, guid: 1a36b6378a8944e7870615907bfec17d, type: 3}
+    Picture: {fileID: 2800000, guid: 8156da92c95f49538a9be3e1dc9551ef, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
@@ -22129,19 +22129,19 @@ MonoBehaviour:
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-071.release
-    Picture: {fileID: 2800000, guid: 652b58e1b0d54a50a34013a2e4daab86, type: 3}
+    Picture: {fileID: 2800000, guid: f113c7311eac4e8ab97c95e15b524ebb, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-074.brace
-    Picture: {fileID: 2800000, guid: 0f672a102979483794b8fb648dbf4583, type: 3}
+    Picture: {fileID: 2800000, guid: 3aebde335677412f9baf66baaefbe350, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-076.song
-    Picture: {fileID: 2800000, guid: 04cd295b1c4f402cb8ea21bc83a73c24, type: 3}
+    Picture: {fileID: 2800000, guid: 57dd6ca58f7c4ed2b084cceb5b7974ae, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
@@ -22153,31 +22153,31 @@ MonoBehaviour:
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-090.return
-    Picture: {fileID: 2800000, guid: d8f469d2934048dfa9df326a1e0f3c4b, type: 3}
+    Picture: {fileID: 2800000, guid: 64086ffe71154e9b98c246cad5b5981b, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-112.store
-    Picture: {fileID: 2800000, guid: 13c22ace8e45499fbe5bc2a8756d091e, type: 3}
+    Picture: {fileID: 2800000, guid: 3575bf27835a43d08a4ac7c99a64bb9e, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-155.door
-    Picture: {fileID: 2800000, guid: 26dcf422e1d14504819e228264eabb47, type: 3}
+    Picture: {fileID: 2800000, guid: 64e3e20bd9364ea580ee27a4384a838a, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-150.battle
-    Picture: {fileID: 2800000, guid: 82bdde2fe9724da4829eab0da3bfe7b7, type: 3}
+    Picture: {fileID: 2800000, guid: 5697bac1a57c4a6c880a56fd64138405, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-150.side
-    Picture: {fileID: 2800000, guid: 55bdfb0446b458b4d820920dd267ee49, type: 3}
+    Picture: {fileID: 2800000, guid: 0ab0640ce2554965bf8893b910200124, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
@@ -22195,85 +22195,85 @@ MonoBehaviour:
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-174.watch
-    Picture: {fileID: 2800000, guid: caf50dbae72f4ee587a4d85fee0e8946, type: 3}
+    Picture: {fileID: 2800000, guid: b36be3af88af410b9f8d6cc9432932d2, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-178.pass
-    Picture: {fileID: 2800000, guid: 6bbbd88c84b340a89d9a1bbe7f79ae29, type: 3}
+    Picture: {fileID: 2800000, guid: 73785f5e4da14dbdb15a0ea92541b30f, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-082.ledge
-    Picture: {fileID: 2800000, guid: d67bb3ce72324ae0a459baa4017d712a, type: 3}
+    Picture: {fileID: 2800000, guid: a2e13a199b4445f9b8a2be0874a8fe63, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-051.wait
-    Picture: {fileID: 2800000, guid: 0de90270c6ae4b3291670d7c5984b00e, type: 3}
+    Picture: {fileID: 2800000, guid: f1f5b4d925f74eb3bba9268a1e93ad77, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-135.side
-    Picture: {fileID: 2800000, guid: a318d5bf6bd741fab9967046de9b9ecc, type: 3}
+    Picture: {fileID: 2800000, guid: d067568c10934ef49bb418641806da54, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-151.side
-    Picture: {fileID: 2800000, guid: 27d3bd98be14454197e17a4567c6bb52, type: 3}
+    Picture: {fileID: 2800000, guid: 095265570b1340b8a0f0c5ae9aabd428, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-172.side
-    Picture: {fileID: 2800000, guid: d39d569be16c48ee9866a89924cad0da, type: 3}
+    Picture: {fileID: 2800000, guid: cce9d1f3dba744a48fa883c4101a7719, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-081.slab
-    Picture: {fileID: 2800000, guid: e8a347dd7ef44e1f912c088dd8864e30, type: 3}
+    Picture: {fileID: 2800000, guid: 31af92fc772e43b1bb10b02db4f0ec9d, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-095.gate
-    Picture: {fileID: 2800000, guid: 04e7cf3b28f94ccd955fd452bd3cf8e2, type: 3}
+    Picture: {fileID: 2800000, guid: a51bacab92464c6387bd633ad790ebca, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-096.answer
-    Picture: {fileID: 2800000, guid: c63ab9c5dad54157bacf2f0587375744, type: 3}
+    Picture: {fileID: 2800000, guid: 0199bf6de4d74a96bfad51ed5c1e2041, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-108.mark
-    Picture: {fileID: 2800000, guid: 14b5132251d54d0b912f2bfd42481ff6, type: 3}
+    Picture: {fileID: 2800000, guid: d691e052a7d741e0a17afac16b520275, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-113.bend
-    Picture: {fileID: 2800000, guid: c89a8df6f4ac49878d95aab24dd11a8d, type: 3}
+    Picture: {fileID: 2800000, guid: f049228d28104ee8bf4def01e9bcf998, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-137.run
-    Picture: {fileID: 2800000, guid: 2b28181b1bd24f3abb1a1583d8a1b25a, type: 3}
+    Picture: {fileID: 2800000, guid: a3a83d7f0c7d404e938e56d02d8f5c41, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: underground-072.spring
-    Picture: {fileID: 2800000, guid: d67bb3ce72324ae0a459baa4017d712a, type: 3}
+    Picture: {fileID: 2800000, guid: c3048395bcf6496cb9eadcbb3d39bdd8, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
@@ -22291,19 +22291,19 @@ MonoBehaviour:
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: "mine.signs.listen"
-    Picture: {fileID: 2800000, guid: 783b18c159b7cb944b87cde51f936c88, type: 3}
+    Picture: {fileID: 2800000, guid: 5cbc2a6bc0bc49308a126d621722a60b, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: "mine.face.inspect"
-    Picture: {fileID: 2800000, guid: 566b855677ca25b429b7b45e47e340f8, type: 3}
+    Picture: {fileID: 2800000, guid: 98c8ce0d4aea4a7dbc2e4a3c11e8c737, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: "mine.pool.cart"
-    Picture: {fileID: 2800000, guid: e2f29f307f1b88348a6322ba7053ad28, type: 3}
+    Picture: {fileID: 2800000, guid: 8cfddd108e314f98ac99f06929362697, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
@@ -22321,7 +22321,7 @@ MonoBehaviour:
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: "mine.pool.burdock"
-    Picture: {fileID: 2800000, guid: 20dc64b21d60b4147a9a3ad959bdbbf5, type: 3}
+    Picture: {fileID: 2800000, guid: 9afb8d3398ae4f0293e284058a6e326d, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
@@ -22357,13 +22357,13 @@ MonoBehaviour:
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: "mine.pool.sack"
-    Picture: {fileID: 2800000, guid: 54c386857d2522e40b52adaadda71746, type: 3}
+    Picture: {fileID: 2800000, guid: cdeb41e041a24ce1b1de13f3015a007a, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: "mine.pool.ore"
-    Picture: {fileID: 2800000, guid: c3da63f6944c10543a8afa216b45e806, type: 3}
+    Picture: {fileID: 2800000, guid: 202e21d7626248dc8e1b5c2f369cadc8, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
@@ -22399,13 +22399,13 @@ MonoBehaviour:
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: "mine.pool.purse"
-    Picture: {fileID: 2800000, guid: 70720a07df1c7994f8a5dd08c86fa637, type: 3}
+    Picture: {fileID: 2800000, guid: e641fa01cebc4584a342be73414a7e71, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: "mine.pool.awning"
-    Picture: {fileID: 2800000, guid: ea095ef0083db1d4eb9708854398f606, type: 3}
+    Picture: {fileID: 2800000, guid: 424c86e2ad0a4a7e899853ef42574865, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
@@ -22429,13 +22429,13 @@ MonoBehaviour:
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: "cave.pool.soot"
-    Picture: {fileID: 2800000, guid: 89a471749c82bc143927269e2c970bb0, type: 3}
+    Picture: {fileID: 2800000, guid: 512fa81b3e054c5cbb35c2e9abd6fa7f, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: "cave.pool.niche"
-    Picture: {fileID: 2800000, guid: 55bdfb0446b458b4d820920dd267ee49, type: 3}
+    Picture: {fileID: 2800000, guid: 4c259832786f48b784aba90fb58b9355, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
@@ -23233,85 +23233,85 @@ MonoBehaviour:
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: "combat-054"
-    Picture: {fileID: 2800000, guid: ce6115c326174d55b6fc866ae63778a5, type: 3}
+    Picture: {fileID: 2800000, guid: 0c9be28351594bb7a584333bd4a12996, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: "combat-054.battle"
-    Picture: {fileID: 2800000, guid: ce6115c326174d55b6fc866ae63778a5, type: 3}
+    Picture: {fileID: 2800000, guid: 3aa269a7190a4327909f4d52c13e997e, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: "combat-055"
-    Picture: {fileID: 2800000, guid: a6e4a1a77fea41568ed556a03c422334, type: 3}
+    Picture: {fileID: 2800000, guid: ea49b0b92acc4248b547d0d654374f0c, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: "combat-055.battle"
-    Picture: {fileID: 2800000, guid: a6e4a1a77fea41568ed556a03c422334, type: 3}
+    Picture: {fileID: 2800000, guid: e07354f018f949aeb2b200a0f8e9e024, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: "combat-056"
-    Picture: {fileID: 2800000, guid: c8c3ff2bc8304fe5a8d6b43698db7a36, type: 3}
+    Picture: {fileID: 2800000, guid: d68541655e144e36a52a7840f04a6724, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: "combat-056.battle"
-    Picture: {fileID: 2800000, guid: c8c3ff2bc8304fe5a8d6b43698db7a36, type: 3}
+    Picture: {fileID: 2800000, guid: 1adb9c8d83d14683bb68ce5e2fc29d91, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: "combat-057"
-    Picture: {fileID: 2800000, guid: 6defcc5161f9427eb52dfe2d78bce44b, type: 3}
+    Picture: {fileID: 2800000, guid: fc6806403937423180112ca7e2832d31, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: "combat-057.battle"
-    Picture: {fileID: 2800000, guid: 6defcc5161f9427eb52dfe2d78bce44b, type: 3}
+    Picture: {fileID: 2800000, guid: 6b38200f37bd4a069d39c7d7425d856a, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: "combat-058"
-    Picture: {fileID: 2800000, guid: bb09bbdfa65046e581e69b6b1b6877a0, type: 3}
+    Picture: {fileID: 2800000, guid: c6571e144db84513959d109188e31dad, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: "combat-058.battle"
-    Picture: {fileID: 2800000, guid: bb09bbdfa65046e581e69b6b1b6877a0, type: 3}
+    Picture: {fileID: 2800000, guid: 734959cc118a4162b925e5e979ba229f, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: "combat-059"
-    Picture: {fileID: 2800000, guid: 19e7aad62cc5491e8162b6f55b9547be, type: 3}
+    Picture: {fileID: 2800000, guid: 181f76cff07d4b24bdfdd97ce89591da, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: "combat-059.battle"
-    Picture: {fileID: 2800000, guid: 19e7aad62cc5491e8162b6f55b9547be, type: 3}
+    Picture: {fileID: 2800000, guid: c219af15b23c41e39e9900a6a08ec1dd, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: "combat-060"
-    Picture: {fileID: 2800000, guid: ad63a3a5978a48cb8af001c007153798, type: 3}
+    Picture: {fileID: 2800000, guid: 7e505bac72da480e94b498a1d5e3725e, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}
     BackgroundZoom: 1
   - SituationId: "combat-060.battle"
-    Picture: {fileID: 2800000, guid: ad63a3a5978a48cb8af001c007153798, type: 3}
+    Picture: {fileID: 2800000, guid: c8893447fcf34c128171907631088200, type: 3}
     Focus: {x: 0.5, y: 0.5}
     Zoom: 1
     BackgroundFocus: {x: 0.5, y: 0.5}

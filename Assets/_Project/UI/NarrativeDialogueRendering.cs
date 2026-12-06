@@ -158,7 +158,9 @@ public static class NarrativeDialogueRendering
         line.AddToClassList("narrative-check-header");
         line.AddToClassList("narrative-check-inline");
 
-        Label source = new Label(NarrativeCheckPresentationBuilder.BuildSourceLabel(data).ToUpperInvariant() + ":");
+        // Канон v1.77 §27.12.5: пассивная проверка — одной строкой без броска.
+        Label source = new Label((data.Kind == NarrativeCheckKind.Passive ? "ПАССИВНО · " : string.Empty) +
+                                 NarrativeCheckPresentationBuilder.BuildSourceLabel(data).ToUpperInvariant() + ":");
         source.AddToClassList("narrative-check-source");
         line.Add(source);
 
@@ -212,11 +214,13 @@ public static class NarrativeDialogueRendering
         if (data.Kind == NarrativeCheckKind.Passive)
             AddTooltipValueRow(container, "База пассивной проверки", data.PassiveBase, forceSign: false);
         else
-            AddTooltipTextRow(container, "Кубики: " + data.DieOne + " + " + data.DieTwo + " = " + (data.DieOne + data.DieTwo));
+            AddTooltipTextRow(container, NarrativeCheckPresentationText.DescribeDice(data));
 
         AddTooltipValueRow(container, data.QualityLabel, data.QualityValue, forceSign: false);
         if (data.HasCompetency)
-            AddTooltipValueRow(container, data.CompetencyLabel, data.CompetencyValue, forceSign: false);
+            AddTooltipTextRow(container, data.CompetencyLabel + ": " + NarrativeCheckPresentationText.DescribeCompetency(data));
+        if (data.Edge != NarrativeCheckEdge.None)
+            AddTooltipTextRow(container, "Итог по кубикам: " + NarrativeCheckPresentationText.DescribeEdge(data.Edge));
 
         if (data.AppliedModifiers != null && data.AppliedModifiers.Count > 0)
         {

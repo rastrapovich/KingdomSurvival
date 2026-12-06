@@ -2,8 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-// Шесть финальных качеств героя (1-10). См. производственную инструкцию
-// "качества, проверки и реактивный текст" §2.
+// Шесть характеристик героя (1–10; до канона v1.77 — «качества»). Имя типа
+// в коде прежнее, чтобы не ломать данные.
 public enum HeroQuality
 {
     Strength,
@@ -67,21 +67,6 @@ public static class NarrativeCompetencyIds
         }
     }
 
-    // Каталог постоянного бойца уже каталога Командира: бой и поход (§25.5).
-    public static IReadOnlyList<string> FighterCatalog
-    {
-        get
-        {
-            List<string> ids = new List<string>();
-            foreach (CompetencyCatalogEntry entry in ProgressionCatalog.Current.Competencies)
-            {
-                if (entry != null && entry.FighterCatalog && !string.IsNullOrWhiteSpace(entry.Id) && !ids.Contains(entry.Id))
-                    ids.Add(entry.Id);
-            }
-            return ids;
-        }
-    }
-
     public static bool IsKnown(string competencyId)
     {
         return !string.IsNullOrWhiteSpace(competencyId) && Known.Contains(competencyId);
@@ -127,9 +112,9 @@ public sealed class HeroCompetencyData
     }
 }
 
-// Хранит шесть качеств отдельными полями (не словарём), компетенции и
+// Хранит шесть характеристик отдельными полями (не словарём), компетенции и
 // особенности как сериализуемые списки со стабильными строковыми ID.
-// См. §2-§4, §8 инструкции.
+// Компетенция освоена (Value = 1) или нет (канон v1.77 §27.12.2).
 [Serializable]
 public sealed class HeroProfileData
 {
@@ -189,6 +174,29 @@ public sealed class HeroProfileData
         }
 
         return 0;
+    }
+
+    public bool IsCompetencyMastered(string competencyId)
+    {
+        return GetCompetency(competencyId) > 0;
+    }
+
+    public void SetCompetencyMastered(string competencyId, bool mastered)
+    {
+        SetCompetency(competencyId, mastered ? 1 : 0);
+    }
+
+    public List<string> MasteredCompetencies()
+    {
+        List<string> result = new List<string>();
+        if (Competencies == null)
+            return result;
+        foreach (HeroCompetencyData entry in Competencies)
+        {
+            if (entry != null && entry.Value > 0 && !string.IsNullOrWhiteSpace(entry.CompetencyId) && !result.Contains(entry.CompetencyId))
+                result.Add(entry.CompetencyId);
+        }
+        return result;
     }
 
     public void SetCompetency(string competencyId, int value)

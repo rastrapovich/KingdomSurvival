@@ -228,6 +228,11 @@ public partial class PrototypeUIController
         debugResetGameButton.AddToClassList("debug-danger-button");
         scroll.Add(debugResetGameButton);
 
+        // Канон v1.77 §27.12.2: проверка проверок — освоить/снять компетенцию Командира.
+        AddDebugSectionTitle(scroll, "КОМПЕТЕНЦИИ КОМАНДИРА");
+        debugCompetencyList = new VisualElement();
+        scroll.Add(debugCompetencyList);
+
         Label note = new Label(
             "Debug доступен только в Unity Editor и Development Build. " +
             "Старый стратегический BattleSystem и кризис столицы удалены.");
@@ -307,10 +312,39 @@ public partial class PrototypeUIController
         RefreshDebugMenu();
     }
 
+    private VisualElement debugCompetencyList;
+
+    private void RefreshDebugCompetencies()
+    {
+        if (debugCompetencyList == null)
+            return;
+        debugCompetencyList.Clear();
+        CommanderData commander = gameState?.GetSelectedCommander();
+        if (commander == null)
+            return;
+        foreach (string competencyId in NarrativeCompetencyIds.Known)
+        {
+            string id = competencyId;
+            Toggle toggle = new Toggle(NarrativeCompetencyLabels.GetLabel(id))
+            {
+                value = CharacterProgressionService.IsCompetencyMastered(gameState, commander.Id, id)
+            };
+            toggle.AddToClassList("debug-note");
+            toggle.RegisterValueChangedCallback(evt =>
+            {
+                CharacterProgressionService.SetCompetencyMastered(gameState, commander.Id, id, evt.newValue);
+                AddReport("[DEBUG] " + NarrativeCompetencyLabels.GetLabel(id) + ": " + (evt.newValue ? "освоена" : "не освоена") + ".");
+                RefreshInterface();
+            });
+            debugCompetencyList.Add(toggle);
+        }
+    }
+
     private void RefreshDebugMenu()
     {
         if (!debugMenuInitialized || gameState == null)
             return;
+        RefreshDebugCompetencies();
 
         debugToggleButton.SetEnabled(!isGameOver);
         debugArmyGoldValueLabel.text = gameState.ArmyGold.ToString();

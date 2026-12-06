@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using KingdomSurvival.UnitDatabase;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -33,10 +34,8 @@ public partial class PrototypeUIController
     {
         public string Id;
         public string Name;
-        public int Rank;
-        public int Practice;
-        public int Needed;
-        public bool Capped;
+        public bool Mastered;
+        public string QualityLabel;
     }
 
     private string heroCardPersonId;
@@ -269,8 +268,8 @@ heroCardSubtitle != null && heroCardLevel != null && heroCardExperienceLabel != 
 
     // Развитие: выбор каждые 3 уровня (§27.1.1) — карточками в сетке с
     // фильтром по группе (показ растёт с 3 до 35 карточек, 12Е-3);
-    // особенности и следы; компетенции со ступенью и практикой (§27.6,
-    // каталог v1.49 §27.11) в выбранном порядке.
+    // особенности и следы; компетенции Командира «освоено / нет»
+    // (канон v1.77 §27.12). Награда уровня — по таблице Базы развития.
     private void RefreshHeroCardDevelopment(string personId)
     {
         heroCardChoice.Clear();
@@ -283,23 +282,29 @@ heroCardSubtitle != null && heroCardLevel != null && heroCardExperienceLabel != 
         if (record == null)
         {
             heroGrowthChoiceTitle.text = "ВЫБОР РАЗВИТИЯ";
-            heroCardChoice.Add(CreateHeroItemRow("Не развивается", "Уровень и компетенции есть у Командира и постоянных бойцов."));
+            heroCardChoice.Add(CreateHeroItemRow("Не развивается", "Уровень есть у Командира и постоянных бойцов; компетенции — только у Командира."));
             AddHeroScreenHint(heroCardCompetencies, "Компетенций нет.");
             return;
         }
 
         if (pending > 0)
         {
+            LevelReward reward = CharacterProgressionService.PendingReward(gameState, personId);
+            int choiceLevel = CharacterProgressionService.PendingChoiceLevel(gameState, personId);
             heroGrowthChoiceTitle.text = "ВЫБОР РАЗВИТИЯ" + (pending > 1 ? " — ждёт " + pending : string.Empty) +
-                                         "  ·  кем становится человек: из пережитого или новое направление";
-            List<DevelopmentOption> options = CharacterProgressionService.GetChoiceOptions(gameState, personId);
+                                         (reward != LevelReward.None
+                                             ? "  ·  уровень " + choiceLevel + ": " + CharacterProgressionService.RewardLabel(reward).ToUpperInvariant()
+                                             : "  ·  кем становится человек: из пережитого или новое направление");
+            List<DevelopmentOption> options = CharacterProgressionService.GetChoicePresentation(gameState, personId);
+            // Закрытые — в конце своей группы.
+            options.Sort((a, b) => a.Locked.CompareTo(b.Locked));
             heroGrowthFilter.SetCount(HeroGrowthFilter.All, options.Count);
             heroGrowthFilter.SetCount(HeroGrowthFilter.Personal, options.FindAll(o => GetHeroGrowthGroup(o) == HeroGrowthFilter.Personal).Count);
             heroGrowthFilter.SetCount(HeroGrowthFilter.Learn, options.FindAll(o => GetHeroGrowthGroup(o) == HeroGrowthFilter.Learn).Count);
             heroGrowthFilter.SetCount(HeroGrowthFilter.Neutral, options.FindAll(o => GetHeroGrowthGroup(o) == HeroGrowthFilter.Neutral).Count);
 
             // Группы по смыслу, внутри — как предложил сервис.
-            options.Sort((a, b) => GetHeroGrowthGroup(a).CompareTo(GetHeroGrowthGroup(b)));
+            options = options.OrderBy(o => GetHeroGrowthGroup(o)).ThenBy(o => o.Locked).ToList();
             foreach (DevelopmentOption option in options)
             {
                 HeroGrowthFilter group = GetHeroGrowthGroup(option);
@@ -316,7 +321,9 @@ heroCardSubtitle != null && heroCardLevel != null && heroCardExperienceLabel != 
             heroGrowthChoiceTitle.text = "ВЫБОР РАЗВИТИЯ";
             int nextChoiceLevel = CharacterProgressionService.ProfileFor(gameState, personId).NextChoiceLevel(record.Level);
             heroCardChoice.Add(CreateHeroItemRow(
-                nextChoiceLevel > 0 ? "Следующий выбор — на уровне " + nextChoiceLevel : "Выборов развития больше нет",
+                nextChoiceLevel > 0
+                    ? "Следующий выбор — на уровне " + nextChoiceLevel + RewardSuffix(personId, nextChoiceLevel)
+                    : "Выборов развития больше нет",
                 "Опыт — за новое и значимое: бои, места, встречи. Повтор одного и того же почти ничему не учит; уровень сам сил не прибавляет."));
         }
 
@@ -352,6 +359,17 @@ heroCardSubtitle != null && heroCardLevel != null && heroCardExperienceLabel != 
         groupLabel.AddToClassList("hero-growth-card-group");
         card.Insert(0, groupLabel);
 
+        if (option.Locked)
+        {
+            // Канон v1.77 §27.12.8: закрытая — с причиной и числами.
+            card.AddToClassList("hero-growth-card--locked");
+            card.SetEnabled(false);
+            Label reason = new Label("Закрыто: " + option.BlockReason);
+            reason.AddToClassList("hero-competency-note");
+            card.Add(reason);
+            return card;
+        }
+
         string optionId = option.Id;
         VisualElement actions = new VisualElement();
         actions.AddToClassList("hero-item-actions");
@@ -360,6 +378,16 @@ heroCardSubtitle != null && heroCardLevel != null && heroCardExperienceLabel != 
             .AddToClassList("hero-item-button--primary");
         card.Add(actions);
         return card;
+    }
+
+    // " (освоение компетенции)" — награда будущего уровня Командира.
+    private string RewardSuffix(string personId, int level)
+    {
+        CommanderData commander = gameState.GetSelectedCommander();
+        if (commander == null || commander.Id != personId)
+            return string.Empty;
+        LevelReward reward = CharacterProgressionService.ProfileFor(gameState, personId).RewardAt(level);
+        return reward == LevelReward.None ? string.Empty : " (" + CharacterProgressionService.RewardLabel(reward).ToLowerInvariant() + ")";
     }
 
     // Особенности человека (12Е-2): название с рангом, что даёт и откуда взялась.
@@ -395,25 +423,15 @@ heroCardSubtitle != null && heroCardLevel != null && heroCardExperienceLabel != 
         heroCardFeatures.Add(row);
     }
 
-    // Компетенции: ступень точками, практика до следующей ступени; порядок —
-    // по ступени, по близости роста или по названию.
+    // Компетенции (канон v1.77 §27.12.2): у Командира весь перечень —
+    // «Освоено» / «Не освоено», чем помогает и как освоить; у бойцов их нет.
     private void RefreshHeroCardCompetencies(string personId, PersonProgressionData record)
     {
-        List<HeroCompetencyEntry> entries = new List<HeroCompetencyEntry>();
-        foreach (string competencyId in CharacterProgressionService.KnownCompetencies(gameState, personId))
+        List<HeroCompetencyEntry> entries = BuildHeroCompetencyEntries(personId);
+        if (entries == null)
         {
-            int rank = CharacterProgressionService.GetCompetencyRank(gameState, personId, competencyId);
-            CompetencyProgressData progress = record.FindCompetency(competencyId);
-            int ceiling = progress != null ? Mathf.Max(CharacterProgression.PracticeCeiling, progress.Ceiling) : CharacterProgression.PracticeCeiling;
-            entries.Add(new HeroCompetencyEntry
-            {
-                Id = competencyId,
-                Name = NarrativeCompetencyLabels.GetLabel(competencyId),
-                Rank = rank,
-                Practice = progress != null ? progress.Practice : 0,
-                Needed = CharacterProgression.PracticeToNextRank(rank),
-                Capped = rank >= CharacterProgression.MaxCompetencyRank || rank >= ceiling
-            });
+            AddHeroScreenHint(heroCardCompetencies, "У бойцов компетенций нет — они растут уровнями и особенностями.");
+            return;
         }
 
         HeroCompetencySort sort = heroCompetencySort.Value;
@@ -421,21 +439,40 @@ heroCardSubtitle != null && heroCardLevel != null && heroCardExperienceLabel != 
         {
             int result = 0;
             if (sort == HeroCompetencySort.Rank)
-                result = b.Rank.CompareTo(a.Rank);
+                result = b.Mastered.CompareTo(a.Mastered);
             else if (sort == HeroCompetencySort.Practice)
-                result = a.Capped != b.Capped ? a.Capped.CompareTo(b.Capped) : HeroPracticeShare(b).CompareTo(HeroPracticeShare(a));
+                result = string.Compare(a.QualityLabel, b.QualityLabel, System.StringComparison.CurrentCulture);
             return result != 0 ? result : string.Compare(a.Name, b.Name, System.StringComparison.CurrentCulture);
         });
 
         foreach (HeroCompetencyEntry entry in entries)
             heroCardCompetencies.Add(CreateHeroCompetencyRow(entry));
-
-        if (entries.Count == 0)
-            AddHeroScreenHint(heroCardCompetencies, "Пока ничего не освоено: компетенции растут от применения.");
+        AddHeroScreenHint(heroCardCompetencies, NarrativeCompetencyLabels.AcquisitionText);
     }
 
-    // Вкладка «Герой»: ждёт ли Командир выбора и чем он уже владеет —
-    // компетенции по ступени; подробности и выбор — на «Развитии».
+    // Все компетенции каталога для Командира; null — человек не Командир.
+    private List<HeroCompetencyEntry> BuildHeroCompetencyEntries(string personId)
+    {
+        CommanderData commander = gameState.GetSelectedCommander();
+        if (commander == null || commander.Id != personId)
+            return null;
+        List<HeroCompetencyEntry> entries = new List<HeroCompetencyEntry>();
+        foreach (string competencyId in NarrativeCompetencyIds.Known)
+        {
+            CompetencyCatalogEntry catalog = ProgressionCatalog.Current.FindCompetency(competencyId);
+            entries.Add(new HeroCompetencyEntry
+            {
+                Id = competencyId,
+                Name = NarrativeCompetencyLabels.GetLabel(competencyId),
+                Mastered = CharacterProgressionService.IsCompetencyMastered(gameState, personId, competencyId),
+                QualityLabel = catalog != null ? NarrativeQualityLabels.GetLabel(catalog.Quality) : string.Empty
+            });
+        }
+        return entries;
+    }
+
+    // Вкладка «Герой»: ждёт ли Командир выбора и что он уже освоил;
+    // подробности и выбор — на «Развитии».
     private void RefreshHeroGrowthSummary()
     {
         heroHeroGrowthList.Clear();
@@ -451,41 +488,22 @@ heroCardSubtitle != null && heroCardLevel != null && heroCardExperienceLabel != 
         int next = CharacterProgressionService.ProfileFor(gameState, commander.Id).NextChoiceLevel(record.Level);
         heroHeroGrowthLabel.text = pending > 0
             ? "Ждёт выбор развития" + (pending > 1 ? ": " + pending : string.Empty) + " — вкладка «Развитие»."
-            : next > 0 ? "Следующий выбор развития — на уровне " + next + "." : "Выборов развития больше нет.";
+            : next > 0 ? "Следующая награда уровня — на уровне " + next + "." : "Наград уровней больше нет.";
 
-        List<HeroCompetencyEntry> entries = new List<HeroCompetencyEntry>();
-        foreach (string competencyId in CharacterProgressionService.KnownCompetencies(gameState, commander.Id))
-        {
-            int rank = CharacterProgressionService.GetCompetencyRank(gameState, commander.Id, competencyId);
-            CompetencyProgressData progress = record.FindCompetency(competencyId);
-            int ceiling = progress != null ? Mathf.Max(CharacterProgression.PracticeCeiling, progress.Ceiling) : CharacterProgression.PracticeCeiling;
-            entries.Add(new HeroCompetencyEntry
-            {
-                Id = competencyId,
-                Name = NarrativeCompetencyLabels.GetLabel(competencyId),
-                Rank = rank,
-                Practice = progress != null ? progress.Practice : 0,
-                Needed = CharacterProgression.PracticeToNextRank(rank),
-                Capped = rank >= CharacterProgression.MaxCompetencyRank || rank >= ceiling
-            });
-        }
-        entries.Sort((a, b) => a.Rank != b.Rank ? b.Rank.CompareTo(a.Rank) : string.Compare(a.Name, b.Name, System.StringComparison.CurrentCulture));
+        List<HeroCompetencyEntry> entries = BuildHeroCompetencyEntries(commander.Id) ?? new List<HeroCompetencyEntry>();
+        entries.RemoveAll(entry => !entry.Mastered);
+        entries.Sort((a, b) => string.Compare(a.Name, b.Name, System.StringComparison.CurrentCulture));
         foreach (HeroCompetencyEntry entry in entries)
             heroHeroGrowthList.Add(CreateHeroCompetencyRow(entry));
         if (entries.Count == 0)
-            AddHeroScreenHint(heroHeroGrowthList, "Компетенций пока нет: они растут от применения.");
-    }
-
-    private static float HeroPracticeShare(HeroCompetencyEntry entry)
-    {
-        return entry.Needed > 0 ? (float)entry.Practice / entry.Needed : 0f;
+            AddHeroScreenHint(heroHeroGrowthList, "Пока ничего не освоено. " + NarrativeCompetencyLabels.AcquisitionText);
     }
 
     private VisualElement CreateHeroCompetencyRow(HeroCompetencyEntry entry)
     {
         VisualElement row = new VisualElement();
         row.AddToClassList("hero-competency-row");
-        row.EnableInClassList("hero-competency-row--capped", entry.Capped && entry.Rank < CharacterProgression.MaxCompetencyRank);
+        row.EnableInClassList("hero-competency-row--capped", !entry.Mastered);
 
         VisualElement head = new VisualElement();
         head.AddToClassList("hero-competency-head");
@@ -494,29 +512,23 @@ heroCardSubtitle != null && heroCardLevel != null && heroCardExperienceLabel != 
         head.Add(name);
         VisualElement pips = new VisualElement();
         pips.AddToClassList("hero-competency-pips");
-        for (int i = 1; i <= CharacterProgression.MaxCompetencyRank; i++)
-        {
-            VisualElement pip = new VisualElement();
-            pip.AddToClassList("hero-competency-pip");
-            pip.EnableInClassList("hero-competency-pip--filled", i <= entry.Rank);
-            pips.Add(pip);
-        }
+        VisualElement pip = new VisualElement();
+        pip.AddToClassList("hero-competency-pip");
+        pip.EnableInClassList("hero-competency-pip--filled", entry.Mastered);
+        pips.Add(pip);
         head.Add(pips);
         row.Add(head);
 
-        string practice = entry.Rank >= CharacterProgression.MaxCompetencyRank
-            ? "Высшая ступень."
-            : entry.Capped
-                ? "Собственной практикой дальше не вырасти: нужен наставник или новое знание."
-                : "Практика: " + entry.Practice + " / " + entry.Needed + " до ступени " + (entry.Rank + 1) + ".";
-        if (!entry.Capped)
-            row.Add(HeroMiniBar(HeroPracticeShare(entry), null));
-        Label note = new Label("Ступень " + entry.Rank + " из " + CharacterProgression.MaxCompetencyRank + ". " + practice);
+        string effect = NarrativeCompetencyLabels.GetEffect(entry.Id);
+        string state = entry.Mastered ? "Освоено" : "Не освоено";
+        string quality = string.IsNullOrEmpty(entry.QualityLabel) ? string.Empty : " · " + entry.QualityLabel;
+        Label note = new Label(state + quality + (entry.Mastered ? ". " + effect : "."));
         note.AddToClassList("hero-competency-note");
         row.Add(note);
 
         string title = entry.Name.ToUpperInvariant();
-        string explanation = NarrativeCompetencyLabels.GetDescription(entry.Id) + "\nРастёт от реального применения и учителей. " + practice;
+        string explanation = NarrativeCompetencyLabels.GetDescription(entry.Id) + "\n" + state + ". " + effect +
+                             (entry.Mastered ? string.Empty : "\n" + NarrativeCompetencyLabels.AcquisitionText);
         row.RegisterCallback<PointerEnterEvent>(_ => ShowHeroScreenStatTooltip(row, title, explanation));
         row.RegisterCallback<PointerLeaveEvent>(_ => HideHeroScreenStatTooltip());
         return row;

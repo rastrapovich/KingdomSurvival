@@ -1,36 +1,11 @@
 using System;
 using System.Collections.Generic;
 
-// Канон v1.48 §27 (с §§25.4–25.5, 26.1 и каталогом v1.49 §27.11): единая
-// прогрессия Командира и постоянных бойцов. Общий опыт (уровень 1–100)
-// отмечает уникально пережитое; практика — реальные применения конкретной
-// компетенции. Это разные прогрессии. Каждые 3 уровня — значимый выбор.
-//
-// Каталог особенностей (перков) в каноне открыт, поэтому выбор пока
-// составляется из того, что уже работает: углубить практикуемую
-// компетенцию (персональный вариант), начать новое дело и крепость тела
-// (нейтральные варианты).
-
-[Serializable]
-public sealed class CompetencyProgressData
-{
-    public string CompetencyId = string.Empty;
-
-    // Ступень 0–5 бойца. Ступень Командира живёт в HeroProfile (её читают
-    // проверки), здесь у него — только практика и потолок.
-    public int Rank;
-
-    // Практика к следующей ступени; обнуляется при росте.
-    public int Practice;
-
-    // Практика с последнего значимого выбора — из неё растут персональные
-    // варианты развития (§27.1.1).
-    public int PracticeSinceChoice;
-
-    // До этой ступени компетенция растёт собственной практикой; выше —
-    // только после наставника или нового знания (§27.6).
-    public int Ceiling = CharacterProgression.PracticeCeiling;
-}
+// Канон v1.48 §27 с моделью v1.77 §27.12: общий уровень 1–100 отмечает
+// уникально пережитое. Компетенции есть только у Командира и бывают лишь
+// освоены (HeroProfileData); ступеней, практики и потолков нет. Командир на
+// каждом уровне таблицы наград выбирает награду её категории; боец — каждые
+// 3 уровня (особенность или крепость тела).
 
 [Serializable]
 public sealed class PersonProgressionData
@@ -47,8 +22,9 @@ public sealed class PersonProgressionData
 
     public int ChoicesTaken;
     public int ToughnessChoices;
+    // ID взятых вариантов («quality:Strength», «combat:attack», «learn:…»):
+    // по ним считаются потолки роста от уровней.
     public List<string> ChosenOptionIds = new List<string>();
-    public List<CompetencyProgressData> Competencies = new List<CompetencyProgressData>();
 
     // Особенности с рангом и источником (12Е-2, CharacterFeatureService).
     public List<PersonFeatureData> Features = new List<PersonFeatureData>();
@@ -56,28 +32,17 @@ public sealed class PersonProgressionData
     // Следы развития (12Е-8, ProgressionTraces): какие ситуации засчитаны.
     public List<PersonTraceData> Traces = new List<PersonTraceData>();
 
-    public CompetencyProgressData FindCompetency(string competencyId)
+    public int CountChosen(string optionId)
     {
-        if (Competencies == null)
-            return null;
-        foreach (CompetencyProgressData entry in Competencies)
+        int count = 0;
+        if (ChosenOptionIds == null)
+            return 0;
+        foreach (string id in ChosenOptionIds)
         {
-            if (entry != null && entry.CompetencyId == competencyId)
-                return entry;
+            if (id == optionId)
+                count++;
         }
-        return null;
-    }
-
-    public CompetencyProgressData GetOrCreateCompetency(string competencyId)
-    {
-        CompetencyProgressData entry = FindCompetency(competencyId);
-        if (entry != null)
-            return entry;
-        if (Competencies == null)
-            Competencies = new List<CompetencyProgressData>();
-        entry = new CompetencyProgressData { CompetencyId = competencyId };
-        Competencies.Add(entry);
-        return entry;
+        return count;
     }
 }
 
@@ -114,11 +79,9 @@ public sealed class ProgressionStateData
     public int FeatureActivationSequence;
 
     // 12Е-5: отложенные эффекты особенностей (переброс или +1 следующей
-    // проверке, отпереть проверку после нового сведения), счётчик сцен
-    // (диалогов) и применения компетенций с последнего привала (Наставник).
+    // проверке, отпереть проверку после нового сведения) и счётчик сцен.
     public List<FeaturePendingData> FeaturePendings = new List<FeaturePendingData>();
     public int SceneCounter;
-    public List<string> RecentApplications = new List<string>();
 }
 
 public sealed class ExperienceGain
@@ -131,27 +94,32 @@ public sealed class ExperienceGain
     public bool NewChoiceAvailable;
 }
 
-public sealed class PracticeGain
-{
-    public string PersonId;
-    public string DisplayName;
-    public string CompetencyId;
-    public int Points;
-    public int OldRank;
-    public int NewRank;
-    public bool ReachedCeiling;
-}
-
 public enum DevelopmentOptionKind
 {
-    // Персональный: углубить компетенцию, которую человек реально применял.
-    Deepen,
-    // Нейтральный: начать осваивать новое дело.
+    // Освоить компетенцию (только Командир).
     Learn,
-    // Нейтральный: крепость тела, немного здоровья (строго ограничено).
+    // Крепость тела, немного здоровья (бойцы; строго ограничено).
     Toughness,
     // Особенность из каталога (12Е-3): новая или следующий ранг.
-    Feature
+    Feature,
+    // +1 к характеристике (Командир, не больше потолка от уровней).
+    Quality,
+    // Боевое улучшение (Командир, в пределах потолков от уровней).
+    CombatStat,
+    // Запасной вариант, когда у категории нет кандидатов и все потолки
+    // достигнуты: уровень засчитан без прибавки.
+    Path
+}
+
+// Боевое улучшение от уровней Командира (канон v1.77 §27.12.7).
+public enum LevelCombatStat
+{
+    HitPoints,
+    Attack,
+    Defense,
+    Damage,
+    Initiative,
+    Movement
 }
 
 public sealed class DevelopmentOption
@@ -161,27 +129,27 @@ public sealed class DevelopmentOption
     public string CompetencyId;
     public string FeatureId;
     public int FeatureRank;
+    public HeroQuality Quality;
+    public LevelCombatStat CombatStat;
     public string Title;
     public string Description;
     public bool IsPersonal;
+    // Показан, но закрыт: причина в BlockReason (окно повышения уровня).
+    public bool Locked;
+    public string BlockReason = string.Empty;
 }
 
 // Числа прогрессии берутся из действующих правил «Базы развития»
 // (ProgressionRules.Current; без базы — рабочие значения по умолчанию
-// [РАБОЧЕЕ]). Канон v1.48 §27.10 оставляет кривую XP, ступени компетенций,
-// число вариантов и коэффициенты открытыми для настройки; утверждены потолок
-// 100, выбор каждые 3 уровня и деление боевого банка 60/40.
+// [РАБОЧЕЕ]). Утверждены потолок 100, выбор каждые 3 уровня и банк 60/40.
 public static class CharacterProgression
 {
     public const int MaxLevel = ProgressionProfile.LevelCount;
-    public const int MaxCompetencyRank = 5;
 
     private static ProgressionRules Rules => ProgressionRules.Current;
 
     public static int ParticipationPercent => Rules.ParticipationPercent;
     public static int RetreatBankPercent => Rules.RetreatBankPercent;
-    public static int PracticePerUse => Rules.PracticePerUse;
-    public static int PracticeCeiling => Math.Max(1, Math.Min(MaxCompetencyRank, Rules.PracticeCeiling));
     public static int ExplorationExperience => Rules.ExplorationExperience;
     public static int ToughnessHitPoints => Rules.ToughnessHitPoints;
     public static int MaxToughnessChoices => Rules.MaxToughnessChoices;
@@ -194,8 +162,6 @@ public static class CharacterProgression
         int count = first + Math.Max(0, choicesTaken) * Math.Max(0, Rules.ChoiceOptionsGrowth);
         return Math.Max(first, Math.Min(Math.Max(first, Rules.MaxChoiceOptions), count));
     }
-    public static int CombatBonusFirstRank => Rules.CombatBonusFirstRank;
-    public static int CombatBonusSecondRank => Rules.CombatBonusSecondRank;
 
     // Кривая Командира (профиль «hero»). У каждого типа персонажа — своя
     // карта развития: ProgressionRules.Current.GetProfile(id).
@@ -214,11 +180,6 @@ public static class CharacterProgression
         return Rules.GetProfile(ProgressionRules.HeroProfileId).LevelForExperience(experience);
     }
 
-    public static int PracticeToNextRank(int rank)
-    {
-        return Rules.PracticeToNext(rank);
-    }
-
     public static int RepeatBattlePercent(int previousCount)
     {
         int[] percents = Rules.RepeatBattlePercents;
@@ -226,15 +187,6 @@ public static class CharacterProgression
             return 100;
         int index = Math.Max(0, Math.Min(percents.Length - 1, previousCount));
         return percents[index];
-    }
-
-    // Сотый безопасный удар почти ничему не учит (§27.6).
-    public static int RepeatPractice(int previousCount)
-    {
-        int[] points = Rules.RepeatPracticePoints;
-        if (previousCount < 0)
-            previousCount = 0;
-        return points != null && previousCount < points.Length ? points[previousCount] : 0;
     }
 
     // «Цена» противника по характеристикам, если карта уровня её не задаёт.

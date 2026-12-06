@@ -128,7 +128,10 @@ public sealed class FreePlayIsolationTests
         // Поля Дома старого формата — JsonUtility их просто пропускает.
         string json = JsonUtility.ToJson(data).Replace("\"Day\":", "\"Food\":72,\"Population\":24,\"Gold\":120,\"Day\":");
         CampaignSaveData loaded = JsonUtility.FromJson<CampaignSaveData>(json);
-        Assert.IsTrue(CampaignSaveService.IsLoadable(loaded, null, 0, out string reason), reason);
+        // Канон v1.77 §27.12.9: игроку такое сохранение не загружается (формат 4);
+        // преобразование формата 2 в RestoreCampaign проверяется дальше напрямую.
+        Assert.IsFalse(CampaignSaveService.IsLoadable(loaded, null, 0, out string reason));
+        Assert.AreEqual(CampaignSaveService.OldVersionReason, reason);
 
         GameState restored = CampaignSaveService.RestoreCampaign(loaded);
         string hero = restored.GetSelectedCommander().Id;

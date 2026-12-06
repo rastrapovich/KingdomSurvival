@@ -200,8 +200,20 @@ public static class CombatStatsAssembler
             }
         }
 
+        // Канон v1.77 §27.12.7: выбранные на уровнях боевые улучшения Командира.
+        StatModifier chosen = CharacterProgressionService.LevelCombatBonus(state, personId);
+        if (!chosen.IsZero)
+        {
+            Apply(ref stats, chosen);
+            sources.Add("Улучшения уровней: " + chosen.Describe());
+            AddContributions(result, "Улучшения уровней", chosen, false);
+        }
+
+        // Канон v1.77 §27.12.6: освоенная компетенция владения подходящим
+        // оружием — +1 атака; «Щит и строй» со щитом в ячейке оружия — +1 защита.
         string weapon = CharacterProgressionService.WeaponCompetencyFor(state, personId, stats.AttackRange > 1);
-        int attackBonus = CompetencyBonus(CharacterProgressionService.GetCompetencyRank(state, personId, weapon));
+        int attackBonus = CharacterProgressionService.IsCompetencyMastered(state, personId, weapon)
+            ? ProgressionRules.Current.CompetencyAttackBonus : 0;
         if (attackBonus > 0)
         {
             stats.Attack += attackBonus;
@@ -209,7 +221,9 @@ public static class CombatStatsAssembler
             AddContribution(result, CombatStat.Attack, NarrativeCompetencyLabels.GetLabel(weapon), attackBonus);
         }
 
-        int defenseBonus = CompetencyBonus(CharacterProgressionService.GetCompetencyRank(state, personId, NarrativeCompetencyIds.ShieldAndLine));
+        int defenseBonus = CharacterProgressionService.IsCompetencyMastered(state, personId, NarrativeCompetencyIds.ShieldAndLine) &&
+                           HasShieldInHand(state, personId)
+            ? ProgressionRules.Current.CompetencyDefenseBonus : 0;
         if (defenseBonus > 0)
         {
             stats.Defense += defenseBonus;
@@ -217,7 +231,7 @@ public static class CombatStatsAssembler
             AddContribution(result, CombatStat.Defense, NarrativeCompetencyLabels.GetLabel(NarrativeCompetencyIds.ShieldAndLine), defenseBonus);
         }
 
-        int hitPoints = CharacterProgressionService.BonusMaxHitPoints(state, personId);
+        int hitPoints = CharacterProgressionService.BonusMaxHitPoints(state, personId) - chosen.MaxHitPoints;
         if (hitPoints > 0)
         {
             stats.MaxHitPoints += hitPoints;
@@ -226,11 +240,18 @@ public static class CombatStatsAssembler
         }
     }
 
-    private static int CompetencyBonus(int rank)
+    // Щит в первой или второй ячейке оружия (или оружие со щитом в комплекте).
+    public static bool HasShieldInHand(GameState state, string personId)
     {
-        if (rank >= CharacterProgression.CombatBonusSecondRank)
-            return 2;
-        return rank >= CharacterProgression.CombatBonusFirstRank ? 1 : 0;
+        foreach (ItemInstanceData item in ItemService.OwnedBy(state, personId))
+        {
+            if (item.Slot != ItemSlot.Weapon && item.Slot != ItemSlot.Weapon2)
+                continue;
+            ItemDefinition definition = ItemCatalog.Find(item.ItemId);
+            if (definition != null && (definition.Kind == ItemKind.Shield || definition.Id == ItemCatalog.SwordAndShield))
+                return true;
+        }
+        return false;
     }
 
     private static void Apply(ref UnitCombatStats stats, StatModifier modifier)

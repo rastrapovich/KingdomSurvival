@@ -62,6 +62,12 @@ namespace KingdomSurvival.ProgressionDatabase.Tests
                         case FeatureRequirementKind.Quality:
                             Assert.IsTrue(System.Enum.TryParse(requirement.Id, out HeroQuality _), trait.Code + ": " + requirement.Id);
                             break;
+                        case FeatureRequirementKind.Level:
+                            Assert.That(requirement.Value, Is.InRange(1, ProgressionProfile.LevelCount), trait.Code);
+                            break;
+                        case FeatureRequirementKind.WorldFact:
+                            Assert.IsFalse(string.IsNullOrWhiteSpace(requirement.Id), trait.Code);
+                            break;
                         default:
                             Assert.IsNotNull(catalog.FindTrait(requirement.Id), trait.Code + ": " + requirement.Id);
                             break;
@@ -83,7 +89,8 @@ namespace KingdomSurvival.ProgressionDatabase.Tests
             Assert.AreEqual("Держать строй", holdLine.Name);
             Assert.AreEqual(3, holdLine.Ranks.Count);
             Assert.AreEqual("Командир строя", holdLine.RankName(3));
-            Assert.IsTrue(holdLine.Requirements.Any(r => r.Id == NarrativeCompetencyIds.ShieldAndLine && r.Value == 2));
+            Assert.IsTrue(holdLine.Requirements.All(r => r.Kind != FeatureRequirementKind.Competency || r.Value == 1),
+                "Канон v1.77: компетенция в требовании — без ступеней.");
 
             TraitCatalogEntry scout = catalog.Traits.Single(t => t.Code == "Н-50");
             CollectionAssert.AreEqual(new[] { "Разведчик", "Глазомер", "Читает строй" }, scout.Ranks.Select(r => r.Name).ToArray());

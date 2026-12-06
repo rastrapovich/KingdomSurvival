@@ -8,7 +8,7 @@ using System.Globalization;
 // первой ошибки остаётся; Полевой лекарь — до 1/4 здоровья, 1/ночёвку.
 // Все формулировки и числа каталога — [РАБОЧЕЕ].
 //
-// Проверки 2d6 в игре пока проходит только Командир, поэтому особенности,
+// Проверки D12 в игре проходит только Командир, поэтому особенности,
 // которые работают через проверки, бойцу в выбор не предлагаются.
 
 public enum FeaturePendingKind
@@ -146,8 +146,7 @@ public static class FeatureCheckHooks
             PersonId = personId,
             FeatureId = featureId,
             Trigger = FeatureTrigger.CheckResolved,
-            Text = "переброс, кубик " + after.RerolledDieBefore + " → " +
-                   (after.DieOne + after.DieTwo - (before.DieOne + before.DieTwo) + after.RerolledDieBefore) +
+            Text = "переброс, кубик " + after.RerolledDieBefore + " → " + after.KeptDie +
                    (after.Success ? " — теперь получилось." : " — всё равно не вышло.")
         };
     }
@@ -252,11 +251,11 @@ public static class FeatureImplementationsFirstBatch
         FeatureDispatcher.Register(FeatureIds.FirstGlance, FeatureTrigger.LocationEntered, OnFirstGlance);
         FeatureDispatcher.Register(FeatureIds.Lead, FeatureTrigger.CheckResolved, OnLead, order: 10);
         FeatureDispatcher.Register(FeatureIds.FieldMedic, FeatureTrigger.CampNight, OnFieldMedic);
-        FeatureDispatcher.Register(FeatureIds.Mentor, FeatureTrigger.CampNight, OnMentor);
         // Эти работают через FeatureEffects (изменение чисел похода и лагеря).
         ProgressionFeatureImplementations.Register(FeatureIds.RainyDayStock);
         ProgressionFeatureImplementations.Register(FeatureIds.SpareRoute);
         ProgressionFeatureImplementations.Register(FeatureIds.FieldCamp);
+        ProgressionFeatureImplementations.Register(FeatureIds.Mentor);
 
         foreach (string id in new[] { FeatureIds.Lucky, FeatureIds.AlmostThere, FeatureIds.SecondVersion, FeatureIds.FirstGlance, FeatureIds.Lead })
             ProgressionFeatureImplementations.SetCommanderChecksOnly(id);
@@ -266,7 +265,7 @@ public static class FeatureImplementationsFirstBatch
         ProgressionFeatureImplementations.SetImplementedRanks(FeatureIds.Mentor, 1);
     }
 
-    // Н-01 Счастливчик: переброс одного d6 проваленной проверки, 1/поход.
+    // Н-01 Счастливчик: переброс проваленной проверки (новый D12 или пара), 1/поход.
     private static void OnLucky(FeatureEvent featureEvent, string owner, int rank)
     {
         NarrativeCheckResult result = featureEvent.CheckResult;
@@ -407,62 +406,18 @@ public static class FeatureImplementationsFirstBatch
             "выхаживает " + worst.DisplayName + ": +" + heal + " здоровья");
     }
 
-    // Н-81 Наставник I: кто с последнего привала применял ту же компетенцию,
-    // что и наставник (у наставника 4+, у ученика ≤2; бой считается),
-    // получает +1 практики — не больше раза за ночь и не выше потолка.
-    private static void OnMentor(FeatureEvent featureEvent, string owner, int rank)
+    // Н-81 Наставник (канон v1.77 §27.12.3): компетенций у бойцов нет, поэтому
+    // наставник не учит практике, а прибавляет бойцам в походе с ним долю
+    // опыта (MentorExperiencePercent). Вызывается из AwardExperience.
+    public static int MentorBonus(GameState state, string personId, int amount)
     {
-        GameState state = featureEvent.State;
-        ProgressionStateData progression = CharacterProgressionService.EnsureState(state);
-        string since = ApplicationEpoch(progression.ExpeditionEpoch, progression.CampEpoch - 1);
-        List<string> mentorCompetencies = AppliedSince(progression, since, owner);
-        foreach (string competencyId in mentorCompetencies)
-        {
-            if (CharacterProgressionService.GetCompetencyRank(state, owner, competencyId) < 4)
-                continue;
-            foreach (string studentId in CharacterProgressionService.PartyPersonIds(state))
-            {
-                if (studentId == owner || !AppliedSince(progression, since, studentId).Contains(competencyId) ||
-                    CharacterProgressionService.GetCompetencyRank(state, studentId, competencyId) > 2 ||
-                    !FeatureLimits.TryConsume(state, studentId, FeatureIds.Mentor))
-                    continue;
-                CharacterProgressionService.AddPractice(state, studentId, competencyId, 1, countsAsApplication: false);
-                FeatureDispatcher.Activate(featureEvent, owner, FeatureIds.Mentor,
-                    "показал " +
-                    CharacterProgressionService.DisplayName(state, studentId) + ", как надо: " +
-                    NarrativeCompetencyLabels.GetLabel(competencyId) + " +1 практики");
-            }
-        }
-    }
-
-    // Применение компетенции с последнего привала: «эпоха похода:эпоха ночёвки|человек|компетенция».
-    public static void RecordApplication(GameState state, string personId, string competencyId)
-    {
-        ProgressionStateData progression = CharacterProgressionService.EnsureState(state);
-        string epoch = ApplicationEpoch(progression.ExpeditionEpoch, progression.CampEpoch);
-        string key = epoch + "|" + personId + "|" + competencyId;
-        progression.RecentApplications.RemoveAll(entry => entry == null ||
-                                                         (!entry.StartsWith(epoch + "|", StringComparison.Ordinal) &&
-                                                          !entry.StartsWith(ApplicationEpoch(progression.ExpeditionEpoch, progression.CampEpoch - 1) + "|", StringComparison.Ordinal)));
-        if (!progression.RecentApplications.Contains(key))
-            progression.RecentApplications.Add(key);
-    }
-
-    private static string ApplicationEpoch(int expeditionEpoch, int campEpoch)
-    {
-        return expeditionEpoch.ToString(CultureInfo.InvariantCulture) + ":" + campEpoch.ToString(CultureInfo.InvariantCulture);
-    }
-
-    private static List<string> AppliedSince(ProgressionStateData progression, string epoch, string personId)
-    {
-        List<string> competencies = new List<string>();
-        string prefix = epoch + "|" + personId + "|";
-        foreach (string entry in progression.RecentApplications)
-        {
-            if (entry != null && entry.StartsWith(prefix, StringComparison.Ordinal))
-                competencies.Add(entry.Substring(prefix.Length));
-        }
-        return competencies;
+        if (state == null || amount <= 0)
+            return 0;
+        CommanderData hero = state.GetSelectedCommander();
+        if (hero == null || hero.Id == personId || !CharacterFeatureService.Has(state, hero.Id, FeatureIds.Mentor) ||
+            !CharacterProgressionService.PartyPersonIds(state).Contains(personId))
+            return 0;
+        return amount * Math.Max(0, ProgressionRules.Current.MentorExperiencePercent) / 100;
     }
 
     private static void ReplacePending(GameState state, FeaturePendingData pending)

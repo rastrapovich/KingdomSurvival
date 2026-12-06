@@ -15,6 +15,8 @@ namespace KingdomSurvival.ProgressionDatabase
     {
         public int experienceToNext;
         public bool choice;
+        // Канон v1.77 §27.12.7: награда уровня Командира (у бойцов — None).
+        public LevelReward reward;
         public int hitPoints;
         public int attack;
         public int defense;
@@ -25,6 +27,8 @@ namespace KingdomSurvival.ProgressionDatabase
         public string note = string.Empty;
     }
 
+    // Стартовая компетенция профиля. С v1.77 rank > 0 значит «освоена»
+    // (ступеней нет; поле оставлено ради чтения прежних записей).
     [Serializable]
     public sealed class CompetencyRankRecord
     {
@@ -63,12 +67,22 @@ namespace KingdomSurvival.ProgressionDatabase
         public int enemyBaseInitiative = 3;
         public int enemyBaseRange = 1;
         public List<string> enemyCombatTagIds = new List<string> { "combat.ranged", "role.defender", "trait.armored", "trait.human_slayer", "trait.beast_slayer" };
-        public int practicePerUse = 2;
-        public List<int> repeatPracticePoints = new List<int>();
-        public List<int> practiceToNextRank = new List<int>();
-        public int practiceCeiling = 3;
-        public int combatBonusFirstRank = 3;
-        public int combatBonusSecondRank = 5;
+        // Канон v1.77 §27.12: пассивная база, боевые компетенции, наставник,
+        // пределы наград уровней Командира.
+        public int passiveBase = 7;
+        public int passiveAdvantageBase = 8;
+        public int passiveDisadvantageBase = 5;
+        public int competencyAttackBonus = 1;
+        public int competencyDefenseBonus = 1;
+        public int mentorExperiencePercent = 10;
+        public int levelQualityCap = 3;
+        public int levelHitPointStep = 2;
+        public int levelHitPointCap = 10;
+        public int levelAttackCap = 2;
+        public int levelDefenseCap = 2;
+        public int levelDamageCap = 1;
+        public int levelInitiativeCap = 1;
+        public int levelMovementCap = 1;
         public int explorationExperience = 30;
         public int encounterReactionExperience;
         public int encounterMicroExperience;
@@ -128,6 +142,8 @@ namespace KingdomSurvival.ProgressionDatabase
         [TextArea(1, 4)] public string unlockText = string.Empty;
         public List<FeatureRequirementRecord> requirements = new List<FeatureRequirementRecord>();
         public bool requirementsAnyOf;
+        // Значимая особенность — награда каждого 3-го уровня Командира.
+        public bool major;
         public List<FeatureRankRecord> ranks = new List<FeatureRankRecord>();
         public string dependency = string.Empty;
         [TextArea(1, 3)] public string support = string.Empty;
@@ -156,6 +172,7 @@ namespace KingdomSurvival.ProgressionDatabase
                 Limit = limit,
                 UnlockText = unlockText ?? string.Empty,
                 RequirementsAnyOf = requirementsAnyOf,
+                Major = major,
                 Dependency = dependency ?? string.Empty,
                 Support = support ?? string.Empty,
                 Display = display ?? string.Empty,
@@ -198,6 +215,7 @@ namespace KingdomSurvival.ProgressionDatabase
                 limit = entry.Limit,
                 unlockText = entry.UnlockText ?? string.Empty,
                 requirementsAnyOf = entry.RequirementsAnyOf,
+                major = entry.Major,
                 dependency = entry.Dependency ?? string.Empty,
                 support = entry.Support ?? string.Empty,
                 display = entry.Display ?? string.Empty,
@@ -220,7 +238,9 @@ namespace KingdomSurvival.ProgressionDatabase
         public string id = string.Empty;
         public string displayName = string.Empty;
         [TextArea(2, 4)] public string description = string.Empty;
-        public bool fighterCatalog;
+        // Связанная характеристика и чем помогает освоенная (канон v1.77).
+        public HeroQuality quality = HeroQuality.Judgment;
+        [TextArea(2, 4)] public string effect = string.Empty;
     }
 
     [CreateAssetMenu(fileName = "KingdomSurvivalProgression", menuName = "Kingdom Survival/База развития")]
@@ -234,8 +254,10 @@ namespace KingdomSurvival.ProgressionDatabase
         // 5 — первая партия боевых особенностей активна (12Е-6);
         // 6 — пороги следов развития в правилах (12Е-8);
         // 7 — ход, инициатива, дальность и теги в цене противника (12Ж);
+        // 8 — канон v1.77: бинарные компетенции только у Командира, награды
+        // уровней, требования без ступеней, D12;
         // новые поля правил приходят со значениями по умолчанию.
-        public const int CurrentSchemaVersion = 7;
+        public const int CurrentSchemaVersion = 8;
 
         public int schemaVersion = CurrentSchemaVersion;
         public ProgressionGlobalRecord rules = new ProgressionGlobalRecord();
@@ -271,6 +293,8 @@ namespace KingdomSurvival.ProgressionDatabase
             // Схемы 4 и 5: у новых реализованных особенностей — «Активна».
             if (schemaVersion < 5)
                 UpgradeToFirstBatch();
+            if (schemaVersion < 8)
+                UpgradeToBinaryCompetencies();
             schemaVersion = CurrentSchemaVersion;
             return true;
         }
@@ -298,6 +322,59 @@ namespace KingdomSurvival.ProgressionDatabase
                     trait.dependency = source.Dependency;
                     trait.implementation = source.Implementation;
                 }
+            }
+        }
+
+        // Схема 8 (канон v1.77 §27.12): у бойцов и существ компетенций нет;
+        // Командир получает таблицу наград уровней; компетенции — характеристику
+        // и эффект; требования особенностей — без ступеней; признак «значимая».
+        private void UpgradeToBinaryCompetencies()
+        {
+            ProgressionCatalog defaults = ProgressionCatalog.CreateDefault();
+            LevelReward[] heroRewards = ProgressionProfile.DefaultHeroRewards();
+            foreach (ProgressionProfileRecord profile in profiles ?? new List<ProgressionProfileRecord>())
+            {
+                if (profile == null)
+                    continue;
+                if (profile.id != ProgressionRules.HeroProfileId)
+                {
+                    profile.startingCompetencies?.Clear();
+                    profile.choiceCompetencies?.Clear();
+                    continue;
+                }
+                profile.choiceCompetencies?.Clear();
+                if (profile.levels == null || profile.levels.Exists(level => level != null && level.reward != LevelReward.None))
+                    continue;
+                for (int i = 0; i < profile.levels.Count && i + 1 < heroRewards.Length; i++)
+                {
+                    if (profile.levels[i] == null)
+                        continue;
+                    profile.levels[i].reward = heroRewards[i + 1];
+                    profile.levels[i].choice = heroRewards[i + 1] == LevelReward.MajorFeature;
+                }
+            }
+
+            foreach (CompetencyRecord competency in competencies ?? new List<CompetencyRecord>())
+            {
+                CompetencyCatalogEntry source = competency != null ? defaults.FindCompetency(competency.id) : null;
+                if (source == null)
+                    continue;
+                competency.quality = source.Quality;
+                if (string.IsNullOrWhiteSpace(competency.effect))
+                    competency.effect = source.Effect;
+            }
+
+            ProgressionCatalog current = ToCatalog();
+            for (int i = 0; i < traits.Count; i++)
+            {
+                if (traits[i] == null)
+                    continue;
+                TraitCatalogEntry entry = traits[i].ToEntry();
+                FeatureRequirementMigration.Convert(entry, current);
+                traits[i].requirements = new List<FeatureRequirementRecord>();
+                foreach (FeatureRequirement requirement in entry.Requirements)
+                    traits[i].requirements.Add(new FeatureRequirementRecord { kind = requirement.Kind, id = requirement.Id, value = requirement.Value });
+                traits[i].major = FeatureRequirementMigration.DefaultMajor(entry);
             }
         }
 
@@ -370,12 +447,20 @@ namespace KingdomSurvival.ProgressionDatabase
                 EnemyBaseInitiative = rules.enemyBaseInitiative,
                 EnemyBaseRange = rules.enemyBaseRange,
                 EnemyCombatTagIds = rules.enemyCombatTagIds != null ? rules.enemyCombatTagIds.ToArray() : new string[0],
-                PracticePerUse = rules.practicePerUse,
-                RepeatPracticePoints = ToArray(rules.repeatPracticePoints, new int[0]),
-                PracticeToNextRank = ToArray(rules.practiceToNextRank, new[] { 3, 6, 10, 15, 20 }),
-                PracticeCeiling = rules.practiceCeiling,
-                CombatBonusFirstRank = rules.combatBonusFirstRank,
-                CombatBonusSecondRank = rules.combatBonusSecondRank,
+                PassiveBase = rules.passiveBase,
+                PassiveAdvantageBase = rules.passiveAdvantageBase,
+                PassiveDisadvantageBase = rules.passiveDisadvantageBase,
+                CompetencyAttackBonus = rules.competencyAttackBonus,
+                CompetencyDefenseBonus = rules.competencyDefenseBonus,
+                MentorExperiencePercent = rules.mentorExperiencePercent,
+                LevelQualityCap = rules.levelQualityCap,
+                LevelHitPointStep = rules.levelHitPointStep,
+                LevelHitPointCap = rules.levelHitPointCap,
+                LevelAttackCap = rules.levelAttackCap,
+                LevelDefenseCap = rules.levelDefenseCap,
+                LevelDamageCap = rules.levelDamageCap,
+                LevelInitiativeCap = rules.levelInitiativeCap,
+                LevelMovementCap = rules.levelMovementCap,
                 ExplorationExperience = rules.explorationExperience,
                 EncounterReactionExperience = rules.encounterReactionExperience,
                 EncounterMicroExperience = rules.encounterMicroExperience,
@@ -416,8 +501,9 @@ namespace KingdomSurvival.ProgressionDatabase
             {
                 foreach (CompetencyRankRecord starting in record.startingCompetencies)
                 {
-                    if (starting != null && !string.IsNullOrWhiteSpace(starting.competencyId))
-                        profile.StartingCompetencies.Add(new CompetencyRank { CompetencyId = starting.competencyId, Rank = starting.rank });
+                    if (starting != null && starting.rank > 0 && !string.IsNullOrWhiteSpace(starting.competencyId) &&
+                        !profile.StartingCompetencies.Contains(starting.competencyId))
+                        profile.StartingCompetencies.Add(starting.competencyId);
                 }
             }
             if (record.choiceCompetencies != null)
@@ -438,6 +524,7 @@ namespace KingdomSurvival.ProgressionDatabase
                     {
                         ExperienceToNext = i + 1 >= ProgressionProfile.LevelCount ? 0 : level.experienceToNext,
                         Choice = level.choice,
+                        Reward = level.reward,
                         Bonus = new StatModifier
                         {
                             MaxHitPoints = level.hitPoints,
@@ -476,7 +563,8 @@ namespace KingdomSurvival.ProgressionDatabase
                         Id = competency.id,
                         Name = competency.displayName,
                         Description = competency.description,
-                        FighterCatalog = competency.fighterCatalog
+                        Quality = competency.quality,
+                        Effect = competency.effect ?? string.Empty
                     });
                 }
             }
@@ -505,12 +593,20 @@ namespace KingdomSurvival.ProgressionDatabase
                 enemyBaseInitiative = source.EnemyBaseInitiative,
                 enemyBaseRange = source.EnemyBaseRange,
                 enemyCombatTagIds = new List<string>(source.EnemyCombatTagIds ?? new string[0]),
-                practicePerUse = source.PracticePerUse,
-                repeatPracticePoints = new List<int>(source.RepeatPracticePoints ?? new int[0]),
-                practiceToNextRank = new List<int>(source.PracticeToNextRank ?? new int[0]),
-                practiceCeiling = source.PracticeCeiling,
-                combatBonusFirstRank = source.CombatBonusFirstRank,
-                combatBonusSecondRank = source.CombatBonusSecondRank,
+                passiveBase = source.PassiveBase,
+                passiveAdvantageBase = source.PassiveAdvantageBase,
+                passiveDisadvantageBase = source.PassiveDisadvantageBase,
+                competencyAttackBonus = source.CompetencyAttackBonus,
+                competencyDefenseBonus = source.CompetencyDefenseBonus,
+                mentorExperiencePercent = source.MentorExperiencePercent,
+                levelQualityCap = source.LevelQualityCap,
+                levelHitPointStep = source.LevelHitPointStep,
+                levelHitPointCap = source.LevelHitPointCap,
+                levelAttackCap = source.LevelAttackCap,
+                levelDefenseCap = source.LevelDefenseCap,
+                levelDamageCap = source.LevelDamageCap,
+                levelInitiativeCap = source.LevelInitiativeCap,
+                levelMovementCap = source.LevelMovementCap,
                 explorationExperience = source.ExplorationExperience,
                 encounterReactionExperience = source.EncounterReactionExperience,
                 encounterMicroExperience = source.EncounterMicroExperience,
@@ -545,7 +641,8 @@ namespace KingdomSurvival.ProgressionDatabase
                     id = competency.Id,
                     displayName = competency.Name,
                     description = competency.Description,
-                    fighterCatalog = competency.FighterCatalog
+                    quality = competency.Quality,
+                    effect = competency.Effect ?? string.Empty
                 });
             }
         }
@@ -561,8 +658,8 @@ namespace KingdomSurvival.ProgressionDatabase
                 meleeCompetencyId = profile.MeleeCompetencyId ?? string.Empty,
                 rangedCompetencyId = profile.RangedCompetencyId ?? string.Empty
             };
-            foreach (CompetencyRank starting in profile.StartingCompetencies)
-                record.startingCompetencies.Add(new CompetencyRankRecord { competencyId = starting.CompetencyId, rank = starting.Rank });
+            foreach (string starting in profile.StartingCompetencies)
+                record.startingCompetencies.Add(new CompetencyRankRecord { competencyId = starting, rank = 1 });
             record.choiceCompetencies.AddRange(profile.ChoiceCompetencies);
             for (int level = 1; level <= ProgressionProfile.LevelCount; level++)
             {
@@ -571,6 +668,7 @@ namespace KingdomSurvival.ProgressionDatabase
                 {
                     experienceToNext = source.ExperienceToNext,
                     choice = source.Choice,
+                    reward = source.Reward,
                     hitPoints = source.Bonus.MaxHitPoints,
                     attack = source.Bonus.Attack,
                     defense = source.Bonus.Defense,
@@ -601,18 +699,16 @@ namespace KingdomSurvival.ProgressionDatabase
                 errors.Add("Доля участия в банке боя должна быть от 0 до 100%.");
             else if (rules.participationPercent != 60)
                 warnings.Add("Доля участия " + rules.participationPercent + "% — канон v1.48 §27.2 утверждает 60/40.");
-            if (rules.practiceToNextRank == null || rules.practiceToNextRank.Count < CharacterProgression.MaxCompetencyRank)
-                errors.Add("Практика до ступени: нужно " + CharacterProgression.MaxCompetencyRank + " значений (0→1 … 4→5).");
-            else
-            {
-                for (int i = 0; i < rules.practiceToNextRank.Count; i++)
-                {
-                    if (rules.practiceToNextRank[i] <= 0)
-                        errors.Add("Практика до ступени " + (i + 1) + " должна быть больше нуля.");
-                }
-            }
-            if (rules.practiceCeiling < 1 || rules.practiceCeiling > CharacterProgression.MaxCompetencyRank)
-                errors.Add("Потолок собственной практики должен быть от 1 до 5.");
+            // Канон v1.77 §27.12.4: пассивная база 7 / 8 / 5.
+            if (rules.passiveDisadvantageBase > rules.passiveBase || rules.passiveBase > rules.passiveAdvantageBase)
+                errors.Add("Пассивная база: помеха ≤ обычная ≤ преимущество.");
+            else if (rules.passiveBase != 7 || rules.passiveAdvantageBase != 8 || rules.passiveDisadvantageBase != 5)
+                warnings.Add("Пассивная база " + rules.passiveBase + " / " + rules.passiveAdvantageBase + " / " + rules.passiveDisadvantageBase + " — канон v1.77 §27.12.4: 7 / 8 / 5.");
+            if (rules.competencyAttackBonus < 0 || rules.competencyDefenseBonus < 0 || rules.mentorExperiencePercent < 0)
+                errors.Add("Бонусы компетенций и доля «Наставника» не могут быть отрицательными.");
+            if (rules.levelQualityCap < 0 || rules.levelHitPointStep < 1 || rules.levelHitPointCap < 0 || rules.levelAttackCap < 0 ||
+                rules.levelDefenseCap < 0 || rules.levelDamageCap < 0 || rules.levelInitiativeCap < 0 || rules.levelMovementCap < 0)
+                errors.Add("Пределы наград уровней не могут быть отрицательными; шаг здоровья — хотя бы 1.");
             if (rules.repeatBattlePercents == null || rules.repeatBattlePercents.Count == 0)
                 errors.Add("Повтор боя: нужен хотя бы один процент (первый бой).");
             if (rules.firstChoiceOptions < 1)
@@ -653,7 +749,7 @@ namespace KingdomSurvival.ProgressionDatabase
             foreach (HeroQuality quality in Enum.GetValues(typeof(HeroQuality)))
             {
                 if (qualities.Find(entry => entry != null && entry.quality == quality) == null)
-                    errors.Add("В перечне нет качества " + quality + ".");
+                    errors.Add("В перечне нет характеристики " + quality + ".");
             }
 
             HashSet<string> profileIds = new HashSet<string>();
@@ -701,16 +797,24 @@ namespace KingdomSurvival.ProgressionDatabase
                         case FeatureRequirementKind.Competency:
                             if (!competencyIds.Contains(requirement.id))
                                 errors.Add(name + ": требование — неизвестная компетенция «" + requirement.id + "».");
-                            else if (requirement.value < 1 || requirement.value > CharacterProgression.MaxCompetencyRank)
-                                errors.Add(name + ": ступень компетенции в требовании вне 1–5.");
+                            else if (requirement.value > 1)
+                                warnings.Add(name + ": у компетенции нет ступеней (канон v1.77) — требование значит «освоена».");
                             break;
                         case FeatureRequirementKind.Quality:
                             if (!Enum.TryParse(requirement.id, out HeroQuality _))
-                                errors.Add(name + ": требование — неизвестное качество «" + requirement.id + "».");
+                                errors.Add(name + ": требование — неизвестная характеристика «" + requirement.id + "».");
                             break;
                         case FeatureRequirementKind.Feature:
                             if (!traitIds.Contains(requirement.id))
                                 errors.Add(name + ": требование — неизвестная особенность «" + requirement.id + "».");
+                            break;
+                        case FeatureRequirementKind.Level:
+                            if (requirement.value < 1 || requirement.value > ProgressionProfile.LevelCount)
+                                errors.Add(name + ": требование уровня вне 1–" + ProgressionProfile.LevelCount + ".");
+                            break;
+                        case FeatureRequirementKind.WorldFact:
+                            if (string.IsNullOrWhiteSpace(requirement.id))
+                                errors.Add(name + ": требование факта мира без ID.");
                             break;
                     }
                 }
@@ -751,6 +855,7 @@ namespace KingdomSurvival.ProgressionDatabase
             }
 
             bool canonChoices = true;
+            bool hero = profile.id == ProgressionRules.HeroProfileId;
             for (int i = 0; i < ProgressionProfile.LevelCount - 1; i++)
             {
                 ProgressionLevelRecord level = profile.levels[i];
@@ -760,11 +865,21 @@ namespace KingdomSurvival.ProgressionDatabase
             for (int i = 0; i < ProgressionProfile.LevelCount; i++)
             {
                 ProgressionLevelRecord level = profile.levels[i];
-                if (level != null && level.choice != ((i + 1) % 3 == 0))
+                if (level == null)
+                    continue;
+                if (!hero && level.choice != ((i + 1) % 3 == 0))
+                    canonChoices = false;
+                if (!hero && level.reward != LevelReward.None)
+                    warnings.Add(name + ", уровень " + (i + 1) + ": награды уровней — только у Командира (канон v1.77 §27.12.7).");
+                if (hero && ((i + 1) % 3 == 0) != (level.reward == LevelReward.MajorFeature) && i > 0)
                     canonChoices = false;
             }
             if (profile.progresses && !canonChoices)
-                warnings.Add(name + ": уровни выбора отличаются от канона v1.48 §27.1.1 (каждые 3 уровня).");
+                warnings.Add(name + (hero
+                    ? ": значимая особенность не на каждом 3-м уровне (канон v1.77 §27.12.7)."
+                    : ": уровни выбора отличаются от канона v1.48 §27.1.1 (каждые 3 уровня)."));
+            if (!hero && profile.startingCompetencies != null && profile.startingCompetencies.Count > 0)
+                warnings.Add(name + ": у бойцов и существ компетенций нет (канон v1.77 §27.12.3) — стартовые не выдаются.");
 
             if (profile.startingLevel < 1 || profile.startingLevel > ProgressionProfile.LevelCount)
                 errors.Add(name + ": стартовый уровень вне 1–100.");
@@ -773,8 +888,7 @@ namespace KingdomSurvival.ProgressionDatabase
             {
                 if (starting == null || !competencyIds.Contains(starting.competencyId))
                     errors.Add(name + ": стартовая компетенция «" + starting?.competencyId + "» не найдена в перечне.");
-                else if (starting.rank < 0 || starting.rank > CharacterProgression.MaxCompetencyRank)
-                    errors.Add(name + ": ступень стартовой компетенции «" + starting.competencyId + "» вне 0–5.");
+
             }
             foreach (string id in profile.choiceCompetencies)
             {

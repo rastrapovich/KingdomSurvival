@@ -88,9 +88,11 @@ namespace KingdomSurvival.ProgressionDatabase.Tests
                 Assert.AreEqual("ветеран строя", copy.GetLevel(10).Note);
                 Assert.AreEqual(3, copy.StartingLevel);
                 Assert.AreEqual(source.GetProfile("guard").TotalExperienceForLevel(100), copy.TotalExperienceForLevel(100));
+                CollectionAssert.AreEqual(source.GetProfile("guard").StartingCompetencies, copy.StartingCompetencies);
                 CollectionAssert.AreEqual(
-                    source.GetProfile("guard").StartingCompetencies.Select(entry => entry.CompetencyId).ToList(),
-                    copy.StartingCompetencies.Select(entry => entry.CompetencyId).ToList());
+                    Enumerable.Range(1, ProgressionProfile.LevelCount).Select(level => source.GetProfile(ProgressionRules.HeroProfileId).GetLevel(level).Reward).ToList(),
+                    Enumerable.Range(1, ProgressionProfile.LevelCount).Select(level => result.GetProfile(ProgressionRules.HeroProfileId).GetLevel(level).Reward).ToList(),
+                    "Награды уровней Командира переживают базу.");
                 Assert.AreEqual(24, database.ToCatalog().Competencies.Count);
             }
             finally

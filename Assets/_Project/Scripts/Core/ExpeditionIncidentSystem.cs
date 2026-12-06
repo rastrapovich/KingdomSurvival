@@ -345,7 +345,7 @@ public static class ExpeditionIncidentSystem
         NarrativeEvaluationContext context = new NarrativeEvaluationContext(hero, narrativeState);
         NarrativeCheckSpec detectionCheck = BuildRoadPredatorDetectionCheck(checkId);
         NarrativeCheckMathBreakdown breakdown = NarrativeCheckResolver.ComputeBreakdown(detectionCheck, context);
-        bool detected = NarrativeCheckMath.PassiveBase + breakdown.Bonus >= detectionCheck.Difficulty;
+        bool detected = NarrativeCheckMath.PassiveBaseFor(breakdown.Edge) + breakdown.Bonus >= detectionCheck.Difficulty;
         naturalistBonus = detected && hero.HasTrait(NarrativeTraitIds.Naturalist);
 
         if (!detected)

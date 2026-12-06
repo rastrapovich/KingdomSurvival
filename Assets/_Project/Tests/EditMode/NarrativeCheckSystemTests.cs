@@ -24,18 +24,17 @@ public sealed class NarrativeCheckSystemTests
     }
 
     [Test]
-    public void HeroProfile_Competency_Is_Clamped_To_0_5()
+    public void HeroProfile_Competency_Is_Mastered_Or_Not()
     {
         HeroProfileData hero = new HeroProfileData();
 
         hero.SetCompetency(NarrativeCompetencyIds.Fieldcraft, -3);
         Assert.AreEqual(0, hero.GetCompetency(NarrativeCompetencyIds.Fieldcraft));
+        Assert.IsFalse(hero.IsCompetencyMastered(NarrativeCompetencyIds.Fieldcraft));
 
         hero.SetCompetency(NarrativeCompetencyIds.Fieldcraft, 99);
-        Assert.AreEqual(5, hero.GetCompetency(NarrativeCompetencyIds.Fieldcraft));
-
-        hero.SetCompetency(NarrativeCompetencyIds.Fieldcraft, 3);
-        Assert.AreEqual(3, hero.GetCompetency(NarrativeCompetencyIds.Fieldcraft));
+        Assert.AreEqual(1, hero.GetCompetency(NarrativeCompetencyIds.Fieldcraft));
+        Assert.IsTrue(hero.IsCompetencyMastered(NarrativeCompetencyIds.Fieldcraft));
     }
 
     [Test]
@@ -64,9 +63,9 @@ public sealed class NarrativeCheckSystemTests
     {
         HeroProfileData hero = new HeroProfileData();
         hero.SetQuality(HeroQuality.Instinct, 5);
-        hero.SetCompetency(NarrativeCompetencyIds.Fieldcraft, 2);
+        hero.SetCompetencyMastered(NarrativeCompetencyIds.Fieldcraft, true);
 
-        // 6 (база) + 5 (качество) + 2 (компетенция) = 13 == сложность.
+        // Освоенная компетенция — преимущество: 8 (база) + 5 = 13 == сложность.
         NarrativeCheckSpec spec = new NarrativeCheckSpec
         {
             CheckId = "passive_exact",
@@ -81,25 +80,149 @@ public sealed class NarrativeCheckSystemTests
         Assert.AreEqual(13, result.Total);
         Assert.IsTrue(result.Success);
         Assert.IsFalse(result.HasDice);
+        Assert.AreEqual(NarrativeCheckEdge.Advantage, result.Edge);
     }
 
-    [TestCase(2, 1.0)]
-    [TestCase(7, 21.0 / 36.0)]
-    [TestCase(12, 1.0 / 36.0)]
-    [TestCase(13, 0.0)]
-    public void ActiveProbability_Matches_2d6_Distribution(int requiredRoll, double expected)
+    // Канон v1.77 §27.12.4: D12, натуральная 1 — провал, 12 — успех,
+    // шанс активной проверки всегда в пределах 1/12…11/12.
+    [TestCase(-5, 11.0 / 12.0)]
+    [TestCase(1, 11.0 / 12.0)]
+    [TestCase(2, 11.0 / 12.0)]
+    [TestCase(7, 6.0 / 12.0)]
+    [TestCase(12, 1.0 / 12.0)]
+    [TestCase(13, 1.0 / 12.0)]
+    [TestCase(40, 1.0 / 12.0)]
+    public void ActiveProbability_Matches_D12_With_Naturals(int requiredRoll, double expected)
     {
         Assert.That(NarrativeProbabilityTable.GetSuccessProbability(requiredRoll), Is.EqualTo(expected).Within(1e-9));
     }
 
     [Test]
+    public void D12_Has_Twelve_Equal_Outcomes()
+    {
+        for (int required = -3; required <= 16; required++)
+        {
+            int faces = 0;
+            for (int die = 1; die <= 12; die++)
+                faces += NarrativeProbabilityTable.IsSuccessfulFace(die, required) ? 1 : 0;
+            Assert.AreEqual(faces, NarrativeProbabilityTable.SuccessfulFaces(required), "required " + required);
+            Assert.That(faces, Is.InRange(1, 11));
+        }
+    }
+
+    // 144 пары: преимущество — больший кубик, помеха — меньший, без суммирования.
+    [Test]
+    public void D12_Advantage_And_Disadvantage_Match_144_Pairs()
+    {
+        for (int required = -2; required <= 15; required++)
+        {
+            int advantage = 0, disadvantage = 0;
+            for (int a = 1; a <= 12; a++)
+            {
+                for (int b = 1; b <= 12; b++)
+                {
+                    Assert.AreEqual(System.Math.Max(a, b), NarrativeProbabilityTable.KeptDie(a, b, NarrativeCheckEdge.Advantage));
+                    Assert.AreEqual(System.Math.Min(a, b), NarrativeProbabilityTable.KeptDie(a, b, NarrativeCheckEdge.Disadvantage));
+                    if (NarrativeProbabilityTable.IsSuccessfulFace(System.Math.Max(a, b), required)) advantage++;
+                    if (NarrativeProbabilityTable.IsSuccessfulFace(System.Math.Min(a, b), required)) disadvantage++;
+                }
+            }
+            Assert.That(NarrativeProbabilityTable.GetSuccessProbability(required, NarrativeCheckEdge.Advantage), Is.EqualTo(advantage / 144.0).Within(1e-9));
+            Assert.That(NarrativeProbabilityTable.GetSuccessProbability(required, NarrativeCheckEdge.Disadvantage), Is.EqualTo(disadvantage / 144.0).Within(1e-9));
+        }
+    }
+
+    [Test]
+    public void Natural12_Succeeds_And_Natural1_Fails_Regardless_Of_Bonus()
+    {
+        HeroProfileData hero = new HeroProfileData();
+        hero.SetQuality(HeroQuality.Dexterity, 10);
+        NarrativeEvaluationContext context = NewContext(hero);
+        NarrativeCheckSpec impossible = new NarrativeCheckSpec { CheckId = "nat12", Kind = NarrativeCheckKind.ActiveDecisive, Quality = HeroQuality.Dexterity, Difficulty = 40 };
+        NarrativeCheckSpec trivial = new NarrativeCheckSpec { CheckId = "nat1", Kind = NarrativeCheckKind.ActiveDecisive, Quality = HeroQuality.Dexterity, Difficulty = 2 };
+
+        NarrativeCheckResult natural12 = NarrativeCheckResolver.BuildRolledResult(impossible, 1,
+            NarrativeCheckResolver.ComputeBreakdown(impossible, context), 12, 0, new List<NarrativeAppliedModifierSnapshot>());
+        NarrativeCheckResult natural1 = NarrativeCheckResolver.BuildRolledResult(trivial, 1,
+            NarrativeCheckResolver.ComputeBreakdown(trivial, context), 1, 0, new List<NarrativeAppliedModifierSnapshot>());
+
+        Assert.IsTrue(natural12.Success);
+        Assert.IsTrue(natural12.IsNaturalSuccess);
+        Assert.IsFalse(natural1.Success);
+        Assert.IsTrue(natural1.IsNaturalFailure);
+    }
+
+    [Test]
+    public void Mastered_Competency_Gives_Advantage_And_Keeps_Higher_Die()
+    {
+        HeroProfileData hero = new HeroProfileData();
+        hero.SetQuality(HeroQuality.Instinct, 5);
+        hero.SetCompetencyMastered(NarrativeCompetencyIds.Fieldcraft, true);
+        NarrativeCheckSpec spec = new NarrativeCheckSpec
+        {
+            CheckId = "adv_keep", Kind = NarrativeCheckKind.ActiveDecisive,
+            Quality = HeroQuality.Instinct, CompetencyId = NarrativeCompetencyIds.Fieldcraft, Difficulty = 13
+        };
+        NarrativeCheckMathBreakdown breakdown = NarrativeCheckResolver.ComputeBreakdown(spec, NewContext(hero));
+
+        NarrativeCheckResult result = NarrativeCheckResolver.BuildRolledResult(spec, 1, breakdown, 3, 9, new List<NarrativeAppliedModifierSnapshot>());
+
+        Assert.AreEqual(NarrativeCheckEdge.Advantage, breakdown.Edge);
+        Assert.AreEqual(5, breakdown.Bonus, "компетенция не прибавляется числом");
+        Assert.AreEqual(9, result.KeptDie);
+        Assert.AreEqual(14, result.Total);
+        Assert.IsTrue(result.Success);
+    }
+
+    [Test]
+    public void Advantage_And_Disadvantage_Cancel_Out()
+    {
+        HeroProfileData hero = new HeroProfileData();
+        hero.SetCompetencyMastered(NarrativeCompetencyIds.Fieldcraft, true);
+        NarrativeCheckSpec spec = new NarrativeCheckSpec
+        {
+            CheckId = "edge_cancel", Kind = NarrativeCheckKind.ActiveDecisive,
+            Quality = HeroQuality.Instinct, CompetencyId = NarrativeCompetencyIds.Fieldcraft, Difficulty = 13
+        };
+        spec.ModifierRules.Add(new NarrativeContextModifierRule { SourceId = "fog", Label = "Туман", Edge = NarrativeCheckEdge.Disadvantage });
+
+        NarrativeCheckMathBreakdown breakdown = NarrativeCheckResolver.ComputeBreakdown(spec, NewContext(hero));
+
+        Assert.AreEqual(NarrativeCheckEdge.None, breakdown.Edge);
+        Assert.AreEqual(NarrativeCheckMath.PassiveBase, NarrativeCheckMath.PassiveBaseFor(breakdown.Edge));
+    }
+
+    [Test]
+    public void Passive_Bases_Are_7_8_5()
+    {
+        Assert.AreEqual(7, NarrativeCheckMath.PassiveBaseFor(NarrativeCheckEdge.None));
+        Assert.AreEqual(8, NarrativeCheckMath.PassiveBaseFor(NarrativeCheckEdge.Advantage));
+        Assert.AreEqual(5, NarrativeCheckMath.PassiveBaseFor(NarrativeCheckEdge.Disadvantage));
+    }
+
+    [Test]
     public void DeterministicRandom_Same_Seed_CheckId_Attempt_Gives_Same_Dice()
     {
-        NarrativeDeterministicRandom.RollTwoDice(42, "check_a", 1, out int firstA, out int firstB);
-        NarrativeDeterministicRandom.RollTwoDice(42, "check_a", 1, out int secondA, out int secondB);
+        NarrativeDeterministicRandom.RollD12Pair(42, "check_a", 1, 0, out int firstA, out int firstB);
+        NarrativeDeterministicRandom.RollD12Pair(42, "check_a", 1, 0, out int secondA, out int secondB);
 
         Assert.AreEqual(firstA, secondA);
         Assert.AreEqual(firstB, secondB);
+    }
+
+    [Test]
+    public void DeterministicRandom_D12_Stays_In_Range_And_Covers_All_Faces()
+    {
+        bool[] seen = new bool[13];
+        for (int i = 0; i < 600; i++)
+        {
+            NarrativeDeterministicRandom.RollD12Pair(i, "range_" + (i % 7), 1 + i % 3, i % 2, out int a, out int b);
+            Assert.That(a, Is.InRange(1, 12));
+            Assert.That(b, Is.InRange(1, 12));
+            seen[a] = seen[b] = true;
+        }
+        for (int face = 1; face <= 12; face++)
+            Assert.IsTrue(seen[face], "грань " + face);
     }
 
     [Test]
@@ -111,11 +234,21 @@ public sealed class NarrativeCheckSystemTests
         Assert.AreNotEqual(seedAttempt1, seedAttempt2);
     }
 
+    // Мир, где у первой попытки нет натуральной 12 (на D12 она спасает любую проверку).
+    private static int SeedWithoutNatural12(string checkId, int attempt = 1)
+    {
+        for (int seed = 1; ; seed++)
+        {
+            NarrativeDeterministicRandom.RollD12Pair(seed, checkId, attempt, 0, out int die, out _);
+            if (die != NarrativeCheckMath.NaturalSuccess)
+                return seed;
+        }
+    }
+
     private static NarrativeCheckSpec MakeGuaranteedFailSpec(string checkId, NarrativeCheckKind kind)
     {
-        // Максимально возможный бонус (10 + 5 + 3 = 18) плюс максимальный
-        // бросок 12 всё равно меньше сложности 23 — провал гарантирован
-        // при любых допустимых значениях героя.
+        // Максимальный бонус (10 + 3) с любым кубиком, кроме натуральной 12,
+        // меньше сложности — провал, если мир выбран без натуральной 12.
         return new NarrativeCheckSpec
         {
             CheckId = checkId,
@@ -133,12 +266,13 @@ public sealed class NarrativeCheckSystemTests
         NarrativeEvaluationContext context = NewContext(hero, state);
         NarrativeCheckSpec spec = MakeGuaranteedFailSpec("returnable_lock", NarrativeCheckKind.ActiveReturnable);
 
-        NarrativeCheckAttempt first = NarrativeCheckResolver.TryResolveActive(spec, context, worldSeed: 1);
+        int seed = SeedWithoutNatural12("returnable_lock");
+        NarrativeCheckAttempt first = NarrativeCheckResolver.TryResolveActive(spec, context, worldSeed: seed);
         Assert.AreEqual(NarrativeCheckAttemptOutcome.Resolved, first.Outcome);
         Assert.IsFalse(first.Result.Success);
         Assert.IsTrue(state.IsCheckLocked("returnable_lock"));
 
-        NarrativeCheckAttempt second = NarrativeCheckResolver.TryResolveActive(spec, context, worldSeed: 1);
+        NarrativeCheckAttempt second = NarrativeCheckResolver.TryResolveActive(spec, context, worldSeed: seed);
         Assert.AreEqual(NarrativeCheckAttemptOutcome.Blocked, second.Outcome);
     }
 
@@ -150,13 +284,14 @@ public sealed class NarrativeCheckSystemTests
         NarrativeEvaluationContext context = NewContext(hero, state);
         NarrativeCheckSpec spec = MakeGuaranteedFailSpec("returnable_unlock", NarrativeCheckKind.ActiveReturnable);
 
-        NarrativeCheckResolver.TryResolveActive(spec, context, worldSeed: 1);
+        int seed = SeedWithoutNatural12("returnable_unlock");
+        NarrativeCheckResolver.TryResolveActive(spec, context, worldSeed: seed);
         Assert.IsTrue(state.IsCheckLocked("returnable_unlock"));
 
         state.UnlockCheck("returnable_unlock");
         Assert.IsFalse(state.IsCheckLocked("returnable_unlock"));
 
-        NarrativeCheckAttempt third = NarrativeCheckResolver.TryResolveActive(spec, context, worldSeed: 1);
+        NarrativeCheckAttempt third = NarrativeCheckResolver.TryResolveActive(spec, context, worldSeed: seed);
         Assert.AreEqual(NarrativeCheckAttemptOutcome.Resolved, third.Outcome);
         Assert.AreEqual(2, third.Result.AttemptNumber);
     }
@@ -284,7 +419,7 @@ public sealed class NarrativeCheckSystemTests
     {
         HeroProfileData hero = new HeroProfileData();
         hero.SetQuality(HeroQuality.Instinct, 7);
-        hero.SetCompetency(NarrativeCompetencyIds.Fieldcraft, 3);
+        hero.SetCompetencyMastered(NarrativeCompetencyIds.Fieldcraft, true);
         NarrativeStateData state = new NarrativeStateData();
         NarrativeEvaluationContext context = NewContext(hero, state);
 
@@ -304,7 +439,9 @@ public sealed class NarrativeCheckSystemTests
         Assert.AreEqual(7, presentation.QualityValue);
         Assert.IsTrue(presentation.HasCompetency);
         Assert.AreEqual("Следопытство", presentation.CompetencyLabel);
-        Assert.AreEqual(3, presentation.CompetencyValue);
+        Assert.AreEqual(1, presentation.CompetencyValue);
+        Assert.AreEqual(NarrativeCheckEdge.Advantage, presentation.Edge);
+        Assert.AreEqual(8, presentation.PassiveBase);
     }
 
     // §20, пункт 8: tooltip обязан показывать снимок фактического расчёта,
@@ -361,7 +498,7 @@ public sealed class NarrativeCheckSystemTests
     public void PlayerFacing_Breakdown_Text_Never_Contains_Internal_Ids()
     {
         HeroProfileData hero = new HeroProfileData();
-        hero.SetCompetency(NarrativeCompetencyIds.Fieldcraft, 2);
+        hero.SetCompetencyMastered(NarrativeCompetencyIds.Fieldcraft, true);
         NarrativeStateData state = new NarrativeStateData();
 
         NarrativeCheckSpec spec = new NarrativeCheckSpec

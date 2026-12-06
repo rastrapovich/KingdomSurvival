@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Globalization;
 
-// Русские подписи качеств, компетенций и особенностей для механической строки
+// Русские подписи характеристик, компетенций и особенностей для механической строки
 // диалога и экрана героя (§14, §17). Названия и описания — из «Базы развития»
 // (ProgressionCatalog). Чисто отображение — не влияет на расчёт.
 public static class NarrativeQualityLabels
@@ -34,6 +34,18 @@ public static class NarrativeCompetencyLabels
         CompetencyCatalogEntry entry = ProgressionCatalog.Current.FindCompetency(competencyId);
         return entry != null ? entry.Description ?? string.Empty : string.Empty;
     }
+
+    // Чем помогает освоенная компетенция (канон v1.77 §27.12.4–27.12.6).
+    public static string GetEffect(string competencyId)
+    {
+        CompetencyCatalogEntry entry = ProgressionCatalog.Current.FindCompetency(competencyId);
+        return entry != null && !string.IsNullOrWhiteSpace(entry.Effect)
+            ? entry.Effect
+            : ProgressionCatalog.DefaultEffect(competencyId);
+    }
+
+    // Способы освоения для карточки героя.
+    public const string AcquisitionText = "Можно освоить: при повышении уровня; у наставников и в событиях мира.";
 }
 
 public static class NarrativeTraitLabels

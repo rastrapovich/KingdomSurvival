@@ -10,13 +10,13 @@ public enum NarrativeCheckKind
     ActiveDecisive
 }
 
-// Именованные значения сложности из §5. Нечётные промежуточные значения
-// разрешены для тонкой настройки — это не единственные допустимые числа,
-// только удобные ориентиры.
+// Именованные значения сложности под D12 (канон v1.77 §27.12.9; при
+// характеристике 5 без преимущества: 7 — 92%, 10 — 67%, 13 — 42%, 15 — 25%,
+// 17 и выше — только натуральная 12). Промежуточные значения разрешены.
 public static class NarrativeDifficulty
 {
-    public const int Obvious = 9;
-    public const int Simple = 11;
+    public const int Obvious = 7;
+    public const int Simple = 10;
     public const int Ordinary = 13;
     public const int Demanding = 15;
     public const int Hard = 17;
@@ -33,24 +33,59 @@ public static class NarrativeDifficulty
     }
 }
 
+// Канон v1.77 §27.12.4: преимущество — больший из двух D12, помеха —
+// меньший; оба сразу — один D12. Источники не накапливаются.
+public enum NarrativeCheckEdge
+{
+    None,
+    Advantage,
+    Disadvantage
+}
+
 public static class NarrativeCheckMath
 {
-    public const int PassiveBase = 6;
     public const int MinContextModifier = -3;
     public const int MaxContextModifier = 3;
 
-    // Минимальный/максимальный возможный результат 2d6.
-    public const int MinDieSum = 2;
-    public const int MaxDieSum = 12;
+    // Единый кубик игры — D12 (канон v1.77 §27.12.4).
+    public const int DieSides = 12;
+    public const int NaturalFailure = 1;
+    public const int NaturalSuccess = 12;
+
+    // Пассивная проверка без броска: база + характеристика + модификатор.
+    // Числа — рабочие значения Базы развития (7 / 8 / 5).
+    public static int PassiveBase => ProgressionRules.Current.PassiveBase;
+
+    public static int PassiveBaseFor(NarrativeCheckEdge edge)
+    {
+        ProgressionRules rules = ProgressionRules.Current;
+        switch (edge)
+        {
+            case NarrativeCheckEdge.Advantage: return rules.PassiveAdvantageBase;
+            case NarrativeCheckEdge.Disadvantage: return rules.PassiveDisadvantageBase;
+            default: return rules.PassiveBase;
+        }
+    }
+
+    // Итог источников: есть оба вида — отмена (один кубик).
+    public static NarrativeCheckEdge CombineEdges(int advantageSources, int disadvantageSources)
+    {
+        bool advantage = advantageSources > 0;
+        bool disadvantage = disadvantageSources > 0;
+        if (advantage == disadvantage)
+            return NarrativeCheckEdge.None;
+        return advantage ? NarrativeCheckEdge.Advantage : NarrativeCheckEdge.Disadvantage;
+    }
 
     public static int ClampQuality(int value)
     {
         return Clamp(value, HeroProfileData.MinQualityValue, HeroProfileData.MaxQualityValue);
     }
 
+    // Компетенция освоена (1) или нет (0) — канон v1.77 §27.12.2.
     public static int ClampCompetency(int value)
     {
-        return Clamp(value, 0, 5);
+        return Clamp(value, 0, 1);
     }
 
     public static int ClampContextModifier(int value)
@@ -66,24 +101,60 @@ public static class NarrativeCheckMath
     }
 }
 
-// Точное распределение суммы 2d6 (36 равновероятных исходов), без
-// симуляции. См. §5 инструкции.
+// Точные вероятности D12 без симуляции: 12 исходов одного кубика,
+// 144 упорядоченные пары для преимущества и помехи. Натуральная 12 —
+// автоуспех, натуральная 1 — автопровал (канон v1.77 §27.12.4).
 public static class NarrativeProbabilityTable
 {
-    // Количество исходов (из 36) с суммой >= порога, индекс 0 соответствует
-    // порогу 2, индекс 11 — порогу 13.
-    private static readonly int[] SuccessOutcomeCounts = { 36, 35, 33, 30, 26, 21, 15, 10, 6, 3, 1, 0 };
+    // Успешна ли грань kept при нужном броске requiredRoll (= сложность −
+    // бонус): 12 всегда, 1 никогда, иначе kept ≥ requiredRoll.
+    public static bool IsSuccessfulFace(int kept, int requiredRoll)
+    {
+        if (kept >= NarrativeCheckMath.NaturalSuccess)
+            return true;
+        if (kept <= NarrativeCheckMath.NaturalFailure)
+            return false;
+        return kept >= requiredRoll;
+    }
+
+    // Сколько из 12 граней дают успех (от 1 до 11).
+    public static int SuccessfulFaces(int requiredRoll)
+    {
+        int count = 0;
+        for (int face = 1; face <= NarrativeCheckMath.DieSides; face++)
+        {
+            if (IsSuccessfulFace(face, requiredRoll))
+                count++;
+        }
+        return count;
+    }
 
     public static double GetSuccessProbability(int requiredRoll)
     {
-        int clamped = requiredRoll;
-        if (clamped < NarrativeCheckMath.MinDieSum)
-            clamped = NarrativeCheckMath.MinDieSum;
-        if (clamped > NarrativeCheckMath.MinDieSum + SuccessOutcomeCounts.Length - 1)
-            clamped = NarrativeCheckMath.MinDieSum + SuccessOutcomeCounts.Length - 1;
+        return GetSuccessProbability(requiredRoll, NarrativeCheckEdge.None);
+    }
 
-        int index = clamped - NarrativeCheckMath.MinDieSum;
-        return SuccessOutcomeCounts[index] / 36.0;
+    public static double GetSuccessProbability(int requiredRoll, NarrativeCheckEdge edge)
+    {
+        double p = SuccessfulFaces(requiredRoll) / (double)NarrativeCheckMath.DieSides;
+        switch (edge)
+        {
+            case NarrativeCheckEdge.Advantage: return 1.0 - (1.0 - p) * (1.0 - p);
+            case NarrativeCheckEdge.Disadvantage: return p * p;
+            default: return p;
+        }
+    }
+
+    // Какой кубик идёт в итог: больший при преимуществе, меньший при помехе,
+    // первый — без них. Кубики не суммируются.
+    public static int KeptDie(int dieOne, int dieTwo, NarrativeCheckEdge edge)
+    {
+        switch (edge)
+        {
+            case NarrativeCheckEdge.Advantage: return Math.Max(dieOne, dieTwo);
+            case NarrativeCheckEdge.Disadvantage: return Math.Min(dieOne, dieTwo);
+            default: return dieOne;
+        }
     }
 }
 
@@ -101,11 +172,17 @@ public static class NarrativeDeterministicRandom
         return Fnv1a64(key);
     }
 
-    public static void RollTwoDice(int worldSeed, string checkId, int attemptNumber, out int dieOne, out int dieTwo)
+    // Два независимых D12 из устойчивого потока попытки. pairIndex 0 —
+    // бросок, 1 — переброс (следующие значения того же потока): перезагрузка
+    // не меняет ни бросок, ни переброс (канон v1.77 §27.12.4). Второй кубик
+    // бросается всегда, а идёт в дело только при преимуществе или помехе.
+    public static void RollD12Pair(int worldSeed, string checkId, int attemptNumber, int pairIndex, out int dieOne, out int dieTwo)
     {
         ulong state = ComputeSeed(worldSeed, checkId, attemptNumber);
-        dieOne = 1 + (int)(NextSplitMix64(ref state) % 6);
-        dieTwo = 1 + (int)(NextSplitMix64(ref state) % 6);
+        for (int skip = 0; skip < Math.Max(0, pairIndex) * 2; skip++)
+            NextSplitMix64(ref state);
+        dieOne = 1 + (int)(NextSplitMix64(ref state) % NarrativeCheckMath.DieSides);
+        dieTwo = 1 + (int)(NextSplitMix64(ref state) % NarrativeCheckMath.DieSides);
     }
 
     private static ulong Fnv1a64(string text)
@@ -141,6 +218,8 @@ public sealed class NarrativeContextModifierRule
     public string SourceId = string.Empty;
     public string Label = string.Empty;
     public int Value;
+    // Ситуация может дать преимущество или помеху вместо числа (или вместе).
+    public NarrativeCheckEdge Edge;
     public NarrativeConditionGroup Condition = new NarrativeConditionGroup();
 
     public bool IsApplicable(NarrativeEvaluationContext context)
@@ -161,16 +240,19 @@ public sealed class NarrativeAppliedModifierSnapshot
     public string SourceId = string.Empty;
     public string Label = string.Empty;
     public int Value;
+    public NarrativeCheckEdge Edge;
 
     public NarrativeAppliedModifierSnapshot()
     {
     }
 
-    public NarrativeAppliedModifierSnapshot(string sourceId, string label, int value)
+    public NarrativeAppliedModifierSnapshot(string sourceId, string label, int value,
+        NarrativeCheckEdge edge = NarrativeCheckEdge.None)
     {
         SourceId = sourceId ?? string.Empty;
         Label = label ?? string.Empty;
         Value = value;
+        Edge = edge;
     }
 }
 
@@ -198,6 +280,8 @@ public sealed class NarrativeCheckSpec
     }
 }
 
+// Competency — 1, если компетенция проверки освоена (даёт преимущество, а не
+// число). Bonus = характеристика + модификатор (канон v1.77 §27.12.4).
 public readonly struct NarrativeCheckMathBreakdown
 {
     public readonly int Quality;
@@ -205,6 +289,9 @@ public readonly struct NarrativeCheckMathBreakdown
     public readonly int RawContextModifier;
     public readonly int AppliedContextModifier;
     public readonly int Bonus;
+    public readonly int AdvantageSources;
+    public readonly int DisadvantageSources;
+    public readonly NarrativeCheckEdge Edge;
     public readonly IReadOnlyList<NarrativeContextModifierRule> AppliedModifiers;
 
     public NarrativeCheckMathBreakdown(
@@ -212,13 +299,18 @@ public readonly struct NarrativeCheckMathBreakdown
         int competency,
         int rawContextModifier,
         int appliedContextModifier,
-        IReadOnlyList<NarrativeContextModifierRule> appliedModifiers)
+        IReadOnlyList<NarrativeContextModifierRule> appliedModifiers,
+        int advantageSources = 0,
+        int disadvantageSources = 0)
     {
         Quality = quality;
         Competency = competency;
         RawContextModifier = rawContextModifier;
         AppliedContextModifier = appliedContextModifier;
-        Bonus = quality + competency + appliedContextModifier;
+        Bonus = quality + appliedContextModifier;
+        AdvantageSources = advantageSources;
+        DisadvantageSources = disadvantageSources;
+        Edge = NarrativeCheckMath.CombineEdges(advantageSources, disadvantageSources);
         AppliedModifiers = appliedModifiers;
     }
 }
@@ -260,6 +352,9 @@ public static class NarrativeCheckResolver
             ? 0
             : context.Hero.GetCompetency(spec.CompetencyId);
 
+        // Применимая освоенная компетенция — источник преимущества.
+        int advantage = competency > 0 ? 1 : 0;
+        int disadvantage = 0;
         int rawContext = 0;
         List<NarrativeContextModifierRule> applied = new List<NarrativeContextModifierRule>();
         if (spec.ModifierRules != null)
@@ -271,6 +366,7 @@ public static class NarrativeCheckResolver
                     continue;
 
                 rawContext += rule.Value;
+                CountEdge(rule, ref advantage, ref disadvantage);
                 applied.Add(rule);
             }
         }
@@ -282,18 +378,29 @@ public static class NarrativeCheckResolver
         foreach (NarrativeContextModifierRule rule in featureRules)
         {
             rawContext += rule.Value;
+            CountEdge(rule, ref advantage, ref disadvantage);
             applied.Add(rule);
         }
 
         int appliedContext = NarrativeCheckMath.ClampContextModifier(rawContext);
-        return new NarrativeCheckMathBreakdown(quality, competency, rawContext, appliedContext, applied);
+        return new NarrativeCheckMathBreakdown(quality, competency, rawContext, appliedContext, applied, advantage, disadvantage);
     }
 
+    private static void CountEdge(NarrativeContextModifierRule rule, ref int advantage, ref int disadvantage)
+    {
+        if (rule.Edge == NarrativeCheckEdge.Advantage)
+            advantage++;
+        else if (rule.Edge == NarrativeCheckEdge.Disadvantage)
+            disadvantage++;
+    }
+
+    // Пассивная проверка — детерминированный порог без броска и без
+    // натуральных исходов: база (7 / 8 / 5 по преимуществу) + бонус.
     public static NarrativeCheckResult ResolvePassive(NarrativeCheckSpec spec, NarrativeEvaluationContext context)
     {
         RequireKind(spec, NarrativeCheckKind.Passive);
         NarrativeCheckMathBreakdown breakdown = ComputeBreakdown(spec, context);
-        int total = NarrativeCheckMath.PassiveBase + breakdown.Bonus;
+        int total = NarrativeCheckMath.PassiveBaseFor(breakdown.Edge) + breakdown.Bonus;
         bool success = total >= spec.Difficulty;
 
         NarrativeCheckResult result = new NarrativeCheckResult(
@@ -308,7 +415,8 @@ public static class NarrativeCheckResolver
             breakdown.AppliedContextModifier,
             total,
             spec.Difficulty,
-            appliedModifiers: BuildAppliedModifierSnapshots(breakdown.AppliedModifiers));
+            appliedModifiers: BuildAppliedModifierSnapshots(breakdown.AppliedModifiers),
+            edge: breakdown.Edge);
 
         context.State.RecordCheckResult(NarrativeCheckKind.Passive, result);
         return result;
@@ -330,7 +438,7 @@ public static class NarrativeCheckResolver
             if (rule == null)
                 continue;
 
-            snapshots.Add(new NarrativeAppliedModifierSnapshot(rule.SourceId, rule.Label, rule.Value));
+            snapshots.Add(new NarrativeAppliedModifierSnapshot(rule.SourceId, rule.Label, rule.Value, rule.Edge));
         }
 
         return snapshots;
@@ -341,7 +449,31 @@ public static class NarrativeCheckResolver
         RequireActiveKind(spec);
         NarrativeCheckMathBreakdown breakdown = ComputeBreakdown(spec, context);
         int requiredRoll = spec.Difficulty - breakdown.Bonus;
-        return NarrativeProbabilityTable.GetSuccessProbability(requiredRoll);
+        return NarrativeProbabilityTable.GetSuccessProbability(requiredRoll, breakdown.Edge);
+    }
+
+    // Итог броска: выбранный кубик + бонус; натуральные 12 и 1 решают сами.
+    public static NarrativeCheckResult BuildRolledResult(NarrativeCheckSpec spec, int attemptNumber,
+        NarrativeCheckMathBreakdown breakdown, int dieOne, int dieTwo,
+        List<NarrativeAppliedModifierSnapshot> appliedModifiers)
+    {
+        int kept = NarrativeProbabilityTable.KeptDie(dieOne, dieTwo, breakdown.Edge);
+        int total = kept + breakdown.Bonus;
+        bool success = NarrativeProbabilityTable.IsSuccessfulFace(kept, spec.Difficulty - breakdown.Bonus);
+        return new NarrativeCheckResult(
+            spec.CheckId,
+            attemptNumber,
+            success,
+            dieOne,
+            breakdown.Edge == NarrativeCheckEdge.None ? 0 : dieTwo,
+            breakdown.Quality,
+            breakdown.Competency,
+            breakdown.RawContextModifier,
+            breakdown.AppliedContextModifier,
+            total,
+            spec.Difficulty,
+            appliedModifiers: appliedModifiers,
+            edge: breakdown.Edge);
     }
 
     // Проверяет, можно ли прямо сейчас совершить попытку, не тратя её и не
@@ -421,22 +553,8 @@ public static class NarrativeCheckResolver
         NarrativeCheckResult result;
         if (forcedOutcome == NarrativeCheckForcedOutcome.None)
         {
-            NarrativeDeterministicRandom.RollTwoDice(worldSeed, spec.CheckId, attemptNumber, out int dieOne, out int dieTwo);
-            int total = dieOne + dieTwo + breakdown.Bonus;
-            bool success = total >= spec.Difficulty;
-            result = new NarrativeCheckResult(
-                spec.CheckId,
-                attemptNumber,
-                success,
-                dieOne,
-                dieTwo,
-                breakdown.Quality,
-                breakdown.Competency,
-                breakdown.RawContextModifier,
-                breakdown.AppliedContextModifier,
-                total,
-                spec.Difficulty,
-                appliedModifiers: appliedModifiers);
+            NarrativeDeterministicRandom.RollD12Pair(worldSeed, spec.CheckId, attemptNumber, 0, out int dieOne, out int dieTwo);
+            result = BuildRolledResult(spec, attemptNumber, breakdown, dieOne, dieTwo, appliedModifiers);
         }
         else
         {
@@ -454,21 +572,14 @@ public static class NarrativeCheckResolver
                 total: breakdown.Bonus,
                 spec.Difficulty,
                 isForcedByPreview: true,
-                appliedModifiers: appliedModifiers);
+                appliedModifiers: appliedModifiers,
+                edge: breakdown.Edge);
         }
 
         context.State.RecordCheckResult(spec.Kind, result);
 
-        // Канон v1.47 §26.1 / v1.48 §27.6: содержательное применение
-        // компетенции даёт практику — и при неудаче. Повторная попытка той
-        // же проверки новой практики не даёт.
-        if (forcedOutcome == NarrativeCheckForcedOutcome.None && attemptNumber == 1 &&
-            !string.IsNullOrWhiteSpace(spec.CompetencyId) && context.GameState != null)
-        {
-            CommanderData hero = context.GameState.GetSelectedCommander();
-            if (hero != null && ReferenceEquals(hero.HeroProfile, context.Hero))
-                CharacterProgressionService.AddPractice(context.GameState, hero.Id, spec.CompetencyId, CharacterProgression.PracticePerUse);
-        }
+        // Канон v1.77 §27.12.2: практики больше нет — применение компетенции
+        // остаётся следом в фактах мира и Хронике, а не шкалой роста.
 
         // 12Е-4/12Е-5: отложенные перебросы и особенности Командира узнают о
         // решённой проверке; результат — окончательный, после перебросов.

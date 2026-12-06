@@ -312,7 +312,7 @@
                 <ui:Button name="hero-screen-close-button" text="ЗАКРЫТЬ" class="ks-button hero-screen-close-button" />
             </ui:VisualElement>
             <!-- Экран героя на вкладках (PrototypeUIController.HeroScreen.cs):
-                 ГЕРОЙ — Командир, качества, особенности, запасы; ОТРЯД — состав похода,
+                 ГЕРОЙ — Командир, характеристики, особенности, запасы; ОТРЯД — состав похода,
                  свита и таблица людей с фильтром и порядком; СНАРЯЖЕНИЕ и РАЗВИТИЕ —
                  рабочее место выбранного слева человека (hero-screen-unit-card):
                  характеристики, вещи, сумка и кладовая / выбор развития, особенности,
@@ -342,7 +342,7 @@
                     </ui:VisualElement>
                     <ui:VisualElement name="hero-screen-center-column" class="hero-screen-center-column">
                         <ui:VisualElement name="hero-screen-qualities" class="ks-panel">
-                            <ui:Label name="hero-screen-qualities-title" text="КАЧЕСТВА — наведите, чтобы узнать, на что влияют" class="ks-panel-title" />
+                            <ui:Label name="hero-screen-qualities-title" text="ХАРАКТЕРИСТИКИ — наведите, чтобы узнать, на что влияют" class="ks-panel-title" />
                             <ui:VisualElement name="hero-screen-qualities-grid" class="hero-screen-stat-wrap-grid">
                                 <ui:VisualElement name="hero-screen-quality-strength" class="hero-screen-stat-box">
                                     <ui:Label text="Сила" class="hero-screen-stat-box-caption ks-muted-text" />
@@ -689,8 +689,8 @@
                             <ui:Label name="hero-screen-growth-competencies-title" text="КОМПЕТЕНЦИИ" class="ks-panel-title" />
                             <ui:VisualElement name="hero-screen-growth-competency-toolbar" class="hero-screen-toolbar">
                                 <ui:Label text="ПОРЯДОК" class="hero-screen-toolbar-caption ks-muted-text" />
-                                <ui:Button name="hero-screen-growth-sort-rank" text="Ступень" class="ks-button hero-screen-toggle hero-screen-toggle--active" />
-                                <ui:Button name="hero-screen-growth-sort-practice" text="Ближе к росту" class="ks-button hero-screen-toggle" />
+                                <ui:Button name="hero-screen-growth-sort-rank" text="Освоенные" class="ks-button hero-screen-toggle hero-screen-toggle--active" />
+                                <ui:Button name="hero-screen-growth-sort-practice" text="Характеристика" class="ks-button hero-screen-toggle" />
                                 <ui:Button name="hero-screen-growth-sort-name" text="Название" class="ks-button hero-screen-toggle" />
                             </ui:VisualElement>
                             <ui:ScrollView name="hero-screen-growth-competency-scroll" class="hero-screen-list-scroll" horizontal-scroller-visibility="Hidden">

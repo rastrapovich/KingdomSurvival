@@ -548,7 +548,7 @@ public partial class PrototypeUIController
 
     private void OnNarrativeDialogueChoiceSelected(string choiceId, string choiceText, DialogueChoiceKind choiceKind)
     {
-        if (!IsNarrativeDialogueActive)
+        if (!IsNarrativeDialogueActive || narrativeDiceRolling)
             return;
 
         // Continue — управляющий элемент ("читать дальше"), а не реплика
@@ -587,8 +587,25 @@ public partial class PrototypeUIController
             return;
         }
 
+        // Канон v1.77 §27.12.5: активная проверка — бросок D12, затем итог.
+        if (result.CheckPresentation != null && result.CheckPresentation.HasDice &&
+            result.CheckPresentation.Kind != NarrativeCheckKind.Passive)
+        {
+            narrativeDiceRolling = true;
+            D12DiceRollOverlay.Play(interfaceRoot, result.CheckPresentation, () =>
+            {
+                narrativeDiceRolling = false;
+                if (IsNarrativeDialogueActive)
+                    DisplayNarrativeView(result.View, result.CheckPresentation, features);
+            });
+            return;
+        }
+
         DisplayNarrativeView(result.View, result.CheckPresentation, features);
     }
+
+    // Пока кубик катится, новый выбор не принимается.
+    private bool narrativeDiceRolling;
 
     private void CloseNarrativeDialogue()
     {

@@ -161,24 +161,7 @@ public static class BattleExperience
             lines.Add("Опыт боя" + reason + ": " + string.Join(", ", parts) + ".");
         }
         lines.AddRange(CharacterProgressionService.DescribeLevelUps(gains));
-
-        List<PracticeGain> practice = new List<PracticeGain>();
-        foreach (CampaignBattleContribution contribution in contributions)
-        {
-            ResidentState resident = PeopleService.Find(state, contribution.PersonId);
-            if (resident != null && !resident.IsAlive)
-                continue;
-            if (contribution.DamageDealt > 0 && contribution.UsedRangedAttack)
-                practice.Add(CharacterProgressionService.AddPractice(state, contribution.PersonId,
-                    CharacterProgressionService.WeaponCompetencyFor(state, contribution.PersonId, true), CharacterProgression.PracticePerUse, repeatKey));
-            if (contribution.DamageDealt > 0 && (contribution.UsedMeleeAttack || !contribution.UsedRangedAttack))
-                practice.Add(CharacterProgressionService.AddPractice(state, contribution.PersonId,
-                    CharacterProgressionService.WeaponCompetencyFor(state, contribution.PersonId, false), CharacterProgression.PracticePerUse, repeatKey));
-            if (contribution.DamagePrevented > 0)
-                practice.Add(CharacterProgressionService.AddPractice(state, contribution.PersonId,
-                    NarrativeCompetencyIds.ShieldAndLine, CharacterProgression.PracticePerUse, repeatKey));
-        }
-        lines.AddRange(CharacterProgressionService.DescribePractice(practice));
+        // Канон v1.77 §27.12.2: компетенции от боя сами не осваиваются.
         return lines;
     }
 

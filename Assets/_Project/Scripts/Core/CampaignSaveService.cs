@@ -14,8 +14,14 @@ public static class CampaignSaveService
     // 3 — канон v1.59: кампания «Дом на чужой воде» и модель исходного Дома
     // удалены. Свободная игра формата 2 преобразуется при загрузке
     // (ConvertFromFormat2); сохранение удалённой кампании не загружается.
-    public const int CurrentSaveFormatVersion = 3;
+    // 4 — канон v1.77 §27.12.9: бинарные компетенции только у Командира,
+    // награды уровней, D12. Старые сохранения не мигрируются (решение
+    // пользователя 06.12.2026): честное сообщение, файл не удаляется.
+    public const int CurrentSaveFormatVersion = 4;
     public const int FreePlayHomeSaveFormatVersion = 2;
+    public const int RemovedHomeSaveFormatVersion = 3;
+
+    public const string OldVersionReason = "сохранение от старой версии игры — начните новую игру";
 
     // ID удалённой кампании — только чтобы узнать её старые сохранения.
     public const string RemovedCrisisId = "crisis.home_on_foreign_water";
@@ -86,6 +92,13 @@ public static class CampaignSaveService
         if (IsRemovedCampaign(data))
         {
             reason = RemovedCampaignReason;
+            return false;
+        }
+
+        // Канон v1.77 §27.12.9: сохранения до формата 4 не мигрируются.
+        if (data.SaveFormatVersion < CurrentSaveFormatVersion)
+        {
+            reason = OldVersionReason;
             return false;
         }
 
@@ -161,7 +174,7 @@ public static class CampaignSaveService
         ContinuousSimulationSystem.RestoreSnapshot(state, data.ClockSnapshot);
 
         // Канон v1.59: свободная игра формата 2 — снять остатки исходного Дома.
-        if (data.SaveFormatVersion < CurrentSaveFormatVersion)
+        if (data.SaveFormatVersion < RemovedHomeSaveFormatVersion)
             ConvertFromFormat2(state);
 
         // ПР-08: вещи — у старых сохранений выдаётся стартовый набор один раз.

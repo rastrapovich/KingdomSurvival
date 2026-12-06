@@ -183,10 +183,14 @@ public sealed class ProgressionTracesTests
     [Test]
     public void Characteristic_OpensFeature_InsteadOfRequirement_AsPersonal()
     {
+        // Канон v1.77: у особенностей бойца требования компетенции сняты —
+        // ставим недостижимое требование уровня, чтобы проверить, что след
+        // открывает особенность вместо требования.
+        ProgressionCatalog.Current.FindTrait(CombatFeatureIds.ColdEye).Requirements.Add(
+            new FeatureRequirement { Kind = FeatureRequirementKind.Level, Id = "level", Value = 99 });
         GameState state = OnTheRoad("garrick");
-        Assert.Less(CharacterProgressionService.GetCompetencyRank(state, "garrick", NarrativeCompetencyIds.Shooting), 2);
         Assert.IsFalse(Options(state, "garrick").Any(o => o.FeatureId == CombatFeatureIds.ColdEye),
-            "Без «Стрельбы 2» и без следа «Холодный глаз» не предлагается.");
+            "Без требования и без следа «Холодный глаз» не предлагается.");
 
         foreach (string battle in new[] { "battle:1", "battle:2" })
             ProgressionTraces.Note(state, "garrick", TraceIds.ShotFromPlace, battle, out _);

@@ -474,11 +474,11 @@ namespace KingdomSurvival.DialogueDatabase
             if (spec == null)
                 return true;
 
-            int maxCompetency = string.IsNullOrWhiteSpace(spec.CompetencyId) ? 0 : 5;
-            int maxDieContribution = spec.Kind == NarrativeCheckKind.Passive
-                ? NarrativeCheckMath.PassiveBase
-                : NarrativeCheckMath.MaxDieSum;
-            int maxTotal = maxDieContribution + HeroProfileData.MaxQualityValue + maxCompetency + NarrativeCheckMath.MaxContextModifier;
+            // D12 (канон v1.77 §27.12.4): активную проверку всегда может
+            // спасти натуральная 12; пассивная — потолок 8 + характеристика + контекст.
+            if (spec.Kind != NarrativeCheckKind.Passive)
+                return true;
+            int maxTotal = NarrativeCheckMath.PassiveBaseFor(NarrativeCheckEdge.Advantage) + HeroProfileData.MaxQualityValue + NarrativeCheckMath.MaxContextModifier;
             return maxTotal >= spec.Difficulty;
         }
 

@@ -28,6 +28,8 @@ public sealed class ExplorationOutcome
     // Проверка героя: строка для окна и её исход.
     public string CheckText = string.Empty;
     public bool CheckFailed;
+    // Для показа броска D12 (канон v1.77 §27.12.5); null — проверки не было.
+    public NarrativeCheckPresentationData CheckPresentation;
     public string ReadyBattleStageId = string.Empty;
     public List<string> Reports = new List<string>();
 }
@@ -1213,11 +1215,13 @@ public static class ExplorationService
             return true;
         if (state.Narrative == null)
             state.Narrative = new NarrativeStateData();
-        NarrativeCheckAttempt attempt = NarrativeCheckResolver.TryResolveActive(CheckSpec(state, scheme, row, stage), Context(state), state.WorldSeed);
+        NarrativeCheckSpec spec = CheckSpec(state, scheme, row, stage);
+        NarrativeCheckAttempt attempt = NarrativeCheckResolver.TryResolveActive(spec, Context(state), state.WorldSeed);
         NarrativeCheckResult result = attempt?.Result;
         if (result == null)
             return true;
         outcome.CheckText = CheckLine(row, result);
+        outcome.CheckPresentation = NarrativeCheckPresentationBuilder.Build(spec, result);
         outcome.CheckFailed = !result.Success;
         return result.Success;
     }
@@ -1231,8 +1235,14 @@ public static class ExplorationService
     }
 
     public static string CheckLine(ExplorationSituationDefinition row, NarrativeCheckResult result) =>
-        "Проверка: " + CheckName(row) + " — " + result.DieOne + " + " + result.DieTwo + " на костях, итог " + result.Total +
+        "Проверка: " + CheckName(row) + " — " + DiceText(result) + ", итог " + result.Total +
         " против " + result.Difficulty + ": " + (result.Success ? "успех" : "провал") + ".";
+
+    // D12 (канон v1.77 §27.12.4): один кубик или пара с выбранным.
+    private static string DiceText(NarrativeCheckResult result) =>
+        result.HasSecondDie
+            ? "на D12 " + result.DieOne + " и " + result.DieTwo + ", взят " + result.KeptDie
+            : "на D12 " + result.DieOne;
 
     public static string EffectKey(GameState state, ExplorationSchemeDefinition scheme, ExplorationSituationDefinition row) =>
         RecordKeyPrefix + PlaceKey(state, scheme) + "." + row.Id;

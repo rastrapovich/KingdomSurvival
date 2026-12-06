@@ -11,14 +11,30 @@ using System.Collections.Generic;
 // боевой банк 60/40, уровень сам не раздувает характеристики. База может
 // отклониться от этих чисел — окно базы показывает такие отклонения.
 
+// Награда уровня в таблице наград Командира (канон v1.77 §27.12.7): на
+// уровне игрок выбирает из кандидатов этой категории. None — без награды.
+public enum LevelReward
+{
+    None,
+    MajorFeature,
+    MinorFeature,
+    Competency,
+    CombatStat,
+    Quality
+}
+
 // Один уровень карты развития типа персонажа.
 public sealed class ProgressionLevel
 {
     // Опыт от этого уровня до следующего (на 100-м — 0).
     public int ExperienceToNext;
 
-    // На этом уровне человек получает значимый выбор развития.
+    // На этом уровне человек получает значимый выбор развития (бойцы).
     public bool Choice;
+
+    // Категория награды уровня (таблица наград Командира). Уровень с
+    // наградой тоже ждёт выбора игрока.
+    public LevelReward Reward;
 
     // Прибавка к характеристикам при достижении уровня (накопительно).
     public StatModifier Bonus;
@@ -35,17 +51,12 @@ public sealed class ProgressionLevel
         {
             ExperienceToNext = ExperienceToNext,
             Choice = Choice,
+            Reward = Reward,
             Bonus = Bonus,
             BattleExperience = BattleExperience,
             Note = Note ?? string.Empty
         };
     }
-}
-
-public sealed class CompetencyRank
-{
-    public string CompetencyId = string.Empty;
-    public int Rank;
 }
 
 // Профиль развития: Командир («hero») или тип персонажа из Базы существ
@@ -68,11 +79,11 @@ public sealed class ProgressionProfile
     public string MeleeCompetencyId = NarrativeCompetencyIds.ChoppingWeapons;
     public string RangedCompetencyId = NarrativeCompetencyIds.Shooting;
 
-    // Что человек этого типа уже умеет, придя в отряд.
-    public List<CompetencyRank> StartingCompetencies = new List<CompetencyRank>();
+    // Освоенные компетенции, с которыми приходит Командир (канон v1.77
+    // §27.12.2: компетенции есть только у Командира).
+    public List<string> StartingCompetencies = new List<string>();
 
-    // Из каких компетенций строятся варианты выбора; пусто — весь каталог
-    // для Командира и «каталог бойца» для остальных.
+    // Из каких компетенций строятся варианты освоения; пусто — весь каталог.
     public List<string> ChoiceCompetencies = new List<string>();
 
     public ProgressionLevel[] Levels = CreateDefaultLevels();
@@ -117,7 +128,37 @@ public sealed class ProgressionProfile
 
     public bool IsChoiceLevel(int level)
     {
-        return level >= 1 && level <= LevelCount && GetLevel(level).Choice;
+        if (level < 1 || level > LevelCount)
+            return false;
+        ProgressionLevel entry = GetLevel(level);
+        return entry.Choice || entry.Reward != LevelReward.None;
+    }
+
+    // Категория награды уровня; уровень выбора без категории — значимый
+    // выбор (особенность или крепость тела у бойцов).
+    public LevelReward RewardAt(int level)
+    {
+        if (level < 1 || level > LevelCount)
+            return LevelReward.None;
+        ProgressionLevel entry = GetLevel(level);
+        if (entry.Reward != LevelReward.None)
+            return entry.Reward;
+        return entry.Choice ? LevelReward.MajorFeature : LevelReward.None;
+    }
+
+    // N-й (с 1) уровень выбора после уровня fromExclusive; 0 — такого нет.
+    public int NthChoiceLevel(int fromExclusive, int n)
+    {
+        int found = 0;
+        for (int level = Math.Max(1, fromExclusive + 1); level <= LevelCount; level++)
+        {
+            if (!IsChoiceLevel(level))
+                continue;
+            found++;
+            if (found == n)
+                return level;
+        }
+        return 0;
     }
 
     // Сколько уровней выбора в промежутке (fromExclusive, toInclusive].
@@ -178,6 +219,67 @@ public sealed class ProgressionProfile
             levels[i] = DefaultLevel(i + 1);
         return levels;
     }
+
+    // Рабочий бюджет таблицы наград Командира на 99 повышений (канон v1.77
+    // §27.12.7): значимая особенность каждые 3 уровня (33); остальные 66
+    // уровней равномерно чередуют компетенцию (18), малую особенность (26),
+    // боевое улучшение (12) и характеристику (10).
+    public static readonly LevelReward[] HeroRewardBudgetKinds =
+        { LevelReward.Competency, LevelReward.MinorFeature, LevelReward.CombatStat, LevelReward.Quality };
+    public static readonly int[] HeroRewardBudgetCounts = { 18, 26, 12, 10 };
+
+    // Индекс — номер уровня (0 и 1 — None).
+    public static LevelReward[] DefaultHeroRewards()
+    {
+        LevelReward[] rewards = new LevelReward[LevelCount + 1];
+        List<int> plain = new List<int>();
+        for (int level = 2; level <= LevelCount; level++)
+        {
+            if (level % 3 == 0)
+                rewards[level] = LevelReward.MajorFeature;
+            else
+                plain.Add(level);
+        }
+        int total = 0;
+        foreach (int count in HeroRewardBudgetCounts)
+            total += count;
+        int[] assigned = new int[HeroRewardBudgetCounts.Length];
+        for (int i = 0; i < plain.Count; i++)
+        {
+            // Наибольший недобор к равномерной доле; при равенстве — порядок
+            // списка (компетенция первой).
+            int best = -1;
+            double bestDeficit = double.MinValue;
+            for (int kind = 0; kind < HeroRewardBudgetCounts.Length; kind++)
+            {
+                if (assigned[kind] >= HeroRewardBudgetCounts[kind])
+                    continue;
+                double deficit = (double)HeroRewardBudgetCounts[kind] * (i + 1) / Math.Max(1, total) - assigned[kind];
+                if (deficit > bestDeficit + 1e-9)
+                {
+                    bestDeficit = deficit;
+                    best = kind;
+                }
+            }
+            if (best < 0)
+                break;
+            assigned[best]++;
+            rewards[plain[i]] = HeroRewardBudgetKinds[best];
+        }
+        return rewards;
+    }
+
+    public static ProgressionLevel[] CreateDefaultHeroLevels()
+    {
+        ProgressionLevel[] levels = CreateDefaultLevels();
+        LevelReward[] rewards = DefaultHeroRewards();
+        for (int i = 0; i < LevelCount; i++)
+        {
+            levels[i].Reward = rewards[i + 1];
+            levels[i].Choice = levels[i].Reward == LevelReward.MajorFeature;
+        }
+        return levels;
+    }
 }
 
 public sealed class ProgressionRules
@@ -213,15 +315,29 @@ public sealed class ProgressionRules
     public int EnemyBaseRange = 1;
     public string[] EnemyCombatTagIds = { "combat.ranged", "role.defender", "trait.armored", "trait.human_slayer", "trait.beast_slayer" };
 
-    // Практика (§27.6).
-    public int PracticePerUse = 2;
-    public int[] RepeatPracticePoints = { 2, 2, 1, 1, 1, 1 };
-    public int[] PracticeToNextRank = { 3, 6, 10, 15, 20 };
-    public int PracticeCeiling = 3;
+    // Канон v1.77 §27.12.4: пассивная проверка без броска — база 7, при
+    // преимуществе 8, при помехе 5 (округлённые ожидания D12) [РАБОЧЕЕ].
+    public int PassiveBase = 7;
+    public int PassiveAdvantageBase = 8;
+    public int PassiveDisadvantageBase = 5;
 
-    // Владение оружием/щитом → +1 и +2 к атаке/защите.
-    public int CombatBonusFirstRank = 3;
-    public int CombatBonusSecondRank = 5;
+    // Канон v1.77 §27.12.6: освоенная боевая компетенция в своём контексте —
+    // +1 к атаке (оружие) или к защите (щит) [РАБОЧЕЕ].
+    public int CompetencyAttackBonus = 1;
+    public int CompetencyDefenseBonus = 1;
+
+    // Канон v1.77 §27.12.3: «Наставник» — прибавка к опыту бойцов в походе.
+    public int MentorExperiencePercent = 10;
+
+    // Канон v1.77 §27.12.7: потолки роста Командира от уровней [РАБОЧЕЕ].
+    public int LevelQualityCap = 3;
+    public int LevelHitPointStep = 2;
+    public int LevelHitPointCap = 10;
+    public int LevelAttackCap = 2;
+    public int LevelDefenseCap = 2;
+    public int LevelDamageCap = 1;
+    public int LevelInitiativeCap = 1;
+    public int LevelMovementCap = 1;
 
     // Источники общего опыта вне боя.
     public int ExplorationExperience = 30;
@@ -283,49 +399,22 @@ public sealed class ProgressionRules
         return rules;
     }
 
-    // Профиль по умолчанию: рабочая кривая и стартовое владение по роли
-    // (боец умеет то, что требует его роль, — ступень 1, чисел не меняет).
+    // Профиль по умолчанию: рабочая кривая. Командир получает таблицу наград
+    // по уровням; у бойцов компетенций нет (канон v1.77 §27.12.3) — выбор
+    // каждые 3 уровня (особенность или крепость тела).
     public static ProgressionProfile CreateDefaultProfile(string id)
     {
         ProgressionProfile profile = new ProgressionProfile { Id = id ?? string.Empty };
-        switch (id)
+        if (id == HeroProfileId)
         {
-            case HeroProfileId:
-                profile.DisplayName = "Командир";
-                break;
-            case "guard":
-                Add(profile, NarrativeCompetencyIds.ShieldAndLine);
-                Add(profile, NarrativeCompetencyIds.ChoppingWeapons);
-                break;
-            case "archer":
-                Add(profile, NarrativeCompetencyIds.Shooting);
-                break;
-            case "healer":
-                Add(profile, NarrativeCompetencyIds.Healing);
-                break;
-            case "spearman":
-                profile.MeleeCompetencyId = NarrativeCompetencyIds.Spearcraft;
-                Add(profile, NarrativeCompetencyIds.Spearcraft);
-                break;
-            case "scout":
-                Add(profile, NarrativeCompetencyIds.Fieldcraft);
-                Add(profile, NarrativeCompetencyIds.Stealth);
-                break;
-            default:
-                Add(profile, NarrativeCompetencyIds.ChoppingWeapons);
-                break;
+            profile.DisplayName = "Командир";
+            profile.Levels = ProgressionProfile.CreateDefaultHeroLevels();
+        }
+        else if (id == "spearman")
+        {
+            profile.MeleeCompetencyId = NarrativeCompetencyIds.Spearcraft;
         }
         return profile;
-    }
-
-    private static void Add(ProgressionProfile profile, string competencyId)
-    {
-        profile.StartingCompetencies.Add(new CompetencyRank { CompetencyId = competencyId, Rank = 1 });
-    }
-
-    public int PracticeToNext(int rank)
-    {
-        return PracticeToNextRank != null && rank >= 0 && rank < PracticeToNextRank.Length ? PracticeToNextRank[rank] : 0;
     }
 }
 
@@ -342,8 +431,11 @@ public sealed class CompetencyCatalogEntry
     public string Id = string.Empty;
     public string Name = string.Empty;
     public string Description = string.Empty;
-    // Входит в каталог постоянного бойца (бой и поход, §25.5).
-    public bool FighterCatalog;
+    // Чем помогает освоенная компетенция (показывается в карточке героя).
+    public string Effect = string.Empty;
+    // Связанная характеристика — для перевода старых требований ступени
+    // особенностей (канон v1.77 §27.12.8) и подсказок.
+    public HeroQuality Quality;
 }
 
 public sealed class ProgressionCatalog
@@ -405,30 +497,37 @@ public sealed class ProgressionCatalog
         ProgressionFeatureDefaults.AddTo(catalog.Traits);
 
         // Первый базовый каталог компетенций — канон v1.49 §27.11.
-        AddCompetency(catalog, NarrativeCompetencyIds.Fieldcraft, "Следопытство", "Читать следы и изменения местности.", true);
-        AddCompetency(catalog, NarrativeCompetencyIds.Stealth, "Скрытное движение", "Незаметно двигаться, наблюдать и выбирать подход.", true);
-        AddCompetency(catalog, NarrativeCompetencyIds.Hunting, "Охота", "Понимать зверя и добывать его.", true);
-        AddCompetency(catalog, NarrativeCompetencyIds.Craft, "Ремесло", "Разобраться, как сделана вещь или механизм, починить или обойти проблему.", false);
-        AddCompetency(catalog, NarrativeCompetencyIds.Healing, "Лечение", "Помощь раненым и больным.", true);
-        AddCompetency(catalog, NarrativeCompetencyIds.Household, "Хозяйство", "Практическое знание жизни поселения.", false);
-        AddCompetency(catalog, NarrativeCompetencyIds.Trade, "Торговое дело", "Понимать ценность, дефицит и движение вещей.", false);
-        AddCompetency(catalog, NarrativeCompetencyIds.Negotiation, "Переговоры", "Добиваться решения через разговор.", false);
-        AddCompetency(catalog, NarrativeCompetencyIds.CustomAndLaw, "Обычай и право", "Понимать человеческие правила, обязательства и принятый порядок.", false);
-        AddCompetency(catalog, NarrativeCompetencyIds.Lore, "Предания", "Работать с устной памятью людей.", false);
-        AddCompetency(catalog, NarrativeCompetencyIds.Rites, "Обрядовое знание", "Понимать устройство обрядовых действий и табу.", false);
-        AddCompetency(catalog, NarrativeCompetencyIds.ChoppingWeapons, "Рубящее оружие", "Владение топорами, мечами и близкими по принципу видами оружия.", true);
-        AddCompetency(catalog, NarrativeCompetencyIds.Shooting, "Стрельба", "Владение дистанционным оружием.", true);
-        AddCompetency(catalog, NarrativeCompetencyIds.ShieldAndLine, "Щит и строй", "Защищаться не только самому, но и как часть группы.", true);
-        AddCompetency(catalog, NarrativeCompetencyIds.Herbalism, "Травничество", "Понимать свойства растений, природных веществ и следы их воздействия.", false);
-        AddCompetency(catalog, NarrativeCompetencyIds.Spearcraft, "Копейное дело", "Владение копьями и родственными видами оружия.", true);
-        AddCompetency(catalog, NarrativeCompetencyIds.Observation, "Наблюдательность", "Замечать значимые детали в людях, предметах и обстановке.", true);
-        AddCompetency(catalog, NarrativeCompetencyIds.Insight, "Проницательность", "Понимать скрытый смысл, причины, связи и несоответствия.", false);
-        AddCompetency(catalog, NarrativeCompetencyIds.Fishing, "Рыбацкое дело", "Знать воду как источник промысла: рыбу, снасти, места лова, необычный улов.", false);
-        AddCompetency(catalog, NarrativeCompetencyIds.Forestry, "Лесное дело", "Понимать лес как место труда, ресурсов и опасностей.", false);
-        AddCompetency(catalog, NarrativeCompetencyIds.Livestock, "Скотное дело", "Понимать домашних животных, их состояние, поведение и роль в хозяйстве.", false);
-        AddCompetency(catalog, NarrativeCompetencyIds.Farming, "Земельное дело", "Понимать поля, почву, урожай и последствия изменений земли или воды.", false);
-        AddCompetency(catalog, NarrativeCompetencyIds.Building, "Строительное дело", "Разбираться в больших сооружениях, их повреждениях и восстановлении.", false);
-        AddCompetency(catalog, NarrativeCompetencyIds.Investigation, "Расследование", "Связывать отдельные факты в последовательность событий и проверяемую версию.", false);
+        AddCompetency(catalog, NarrativeCompetencyIds.Fieldcraft, "Следопытство", "Читать следы и изменения местности.", HeroQuality.Instinct);
+        AddCompetency(catalog, NarrativeCompetencyIds.Stealth, "Скрытное движение", "Незаметно двигаться, наблюдать и выбирать подход.", HeroQuality.Dexterity);
+        AddCompetency(catalog, NarrativeCompetencyIds.Hunting, "Охота", "Понимать зверя и добывать его.", HeroQuality.Instinct);
+        AddCompetency(catalog, NarrativeCompetencyIds.Craft, "Ремесло", "Разобраться, как сделана вещь или механизм, починить или обойти проблему.", HeroQuality.Judgment);
+        AddCompetency(catalog, NarrativeCompetencyIds.Healing, "Лечение", "Помощь раненым и больным.", HeroQuality.Judgment);
+        AddCompetency(catalog, NarrativeCompetencyIds.Household, "Хозяйство", "Практическое знание жизни поселения.", HeroQuality.Judgment);
+        AddCompetency(catalog, NarrativeCompetencyIds.Trade, "Торговое дело", "Понимать ценность, дефицит и движение вещей.", HeroQuality.Judgment);
+        AddCompetency(catalog, NarrativeCompetencyIds.Negotiation, "Переговоры", "Добиваться решения через разговор.", HeroQuality.Character);
+        AddCompetency(catalog, NarrativeCompetencyIds.CustomAndLaw, "Обычай и право", "Понимать человеческие правила, обязательства и принятый порядок.", HeroQuality.Judgment);
+        AddCompetency(catalog, NarrativeCompetencyIds.Lore, "Предания", "Работать с устной памятью людей.", HeroQuality.Judgment);
+        AddCompetency(catalog, NarrativeCompetencyIds.Rites, "Обрядовое знание", "Понимать устройство обрядовых действий и табу.", HeroQuality.Judgment);
+        AddCompetency(catalog, NarrativeCompetencyIds.ChoppingWeapons, "Рубящее оружие", "Владение топорами, мечами и близкими по принципу видами оружия.", HeroQuality.Strength);
+        AddCompetency(catalog, NarrativeCompetencyIds.Shooting, "Стрельба", "Владение дистанционным оружием.", HeroQuality.Dexterity);
+        AddCompetency(catalog, NarrativeCompetencyIds.ShieldAndLine, "Щит и строй", "Защищаться не только самому, но и как часть группы.", HeroQuality.Fortitude);
+        AddCompetency(catalog, NarrativeCompetencyIds.Herbalism, "Травничество", "Понимать свойства растений, природных веществ и следы их воздействия.", HeroQuality.Judgment);
+        AddCompetency(catalog, NarrativeCompetencyIds.Spearcraft, "Копейное дело", "Владение копьями и родственными видами оружия.", HeroQuality.Strength);
+        AddCompetency(catalog, NarrativeCompetencyIds.Observation, "Наблюдательность", "Замечать значимые детали в людях, предметах и обстановке.", HeroQuality.Instinct);
+        AddCompetency(catalog, NarrativeCompetencyIds.Insight, "Проницательность", "Понимать скрытый смысл, причины, связи и несоответствия.", HeroQuality.Judgment);
+        AddCompetency(catalog, NarrativeCompetencyIds.Fishing, "Рыбацкое дело", "Знать воду как источник промысла: рыбу, снасти, места лова, необычный улов.", HeroQuality.Instinct);
+        AddCompetency(catalog, NarrativeCompetencyIds.Forestry, "Лесное дело", "Понимать лес как место труда, ресурсов и опасностей.", HeroQuality.Fortitude);
+        AddCompetency(catalog, NarrativeCompetencyIds.Livestock, "Скотное дело", "Понимать домашних животных, их состояние, поведение и роль в хозяйстве.", HeroQuality.Instinct);
+        AddCompetency(catalog, NarrativeCompetencyIds.Farming, "Земельное дело", "Понимать поля, почву, урожай и последствия изменений земли или воды.", HeroQuality.Judgment);
+        AddCompetency(catalog, NarrativeCompetencyIds.Building, "Строительное дело", "Разбираться в больших сооружениях, их повреждениях и восстановлении.", HeroQuality.Judgment);
+        AddCompetency(catalog, NarrativeCompetencyIds.Investigation, "Расследование", "Связывать отдельные факты в последовательность событий и проверяемую версию.", HeroQuality.Judgment);
+
+        // Канон v1.77 §27.12.8: требования ступеней → освоенные компетенции.
+        foreach (TraitCatalogEntry trait in catalog.Traits)
+        {
+            FeatureRequirementMigration.Convert(trait, catalog);
+            trait.Major = FeatureRequirementMigration.DefaultMajor(trait);
+        }
         return catalog;
     }
 
@@ -437,8 +536,28 @@ public sealed class ProgressionCatalog
         catalog.Qualities.Add(new QualityCatalogEntry { Quality = quality, Name = name, Description = description });
     }
 
-    private static void AddCompetency(ProgressionCatalog catalog, string id, string name, string description, bool fighter)
+    private static void AddCompetency(ProgressionCatalog catalog, string id, string name, string description, HeroQuality quality)
     {
-        catalog.Competencies.Add(new CompetencyCatalogEntry { Id = id, Name = name, Description = description, FighterCatalog = fighter });
+        catalog.Competencies.Add(new CompetencyCatalogEntry
+        {
+            Id = id, Name = name, Description = description, Quality = quality, Effect = DefaultEffect(id)
+        });
+    }
+
+    // Эффект освоенной компетенции по канону v1.77 §27.12.4–27.12.6.
+    public static string DefaultEffect(string competencyId)
+    {
+        const string checks = "Преимущество в проверках, где она применима (больший из двух D12).";
+        switch (competencyId)
+        {
+            case NarrativeCompetencyIds.ChoppingWeapons:
+            case NarrativeCompetencyIds.Spearcraft:
+            case NarrativeCompetencyIds.Shooting:
+                return checks + " В бою +1 к атаке с подходящим оружием в руке.";
+            case NarrativeCompetencyIds.ShieldAndLine:
+                return checks + " В бою +1 к защите со щитом.";
+            default:
+                return checks;
+        }
     }
 }

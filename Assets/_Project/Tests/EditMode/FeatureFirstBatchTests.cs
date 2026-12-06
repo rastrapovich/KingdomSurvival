@@ -129,8 +129,6 @@ public sealed class FeatureFirstBatchTests
         GameState state = OnTheRoad("garrick");
         ProgressionRules.Current.FirstChoiceOptions = 35;
         CharacterProgressionService.AwardExperience(state, "garrick", "test.lvl", CharacterProgression.TotalExperienceForLevel(4));
-        CharacterProgressionService.SetCompetencyRank(state, "garrick", NarrativeCompetencyIds.Healing, 3);
-        CharacterProgressionService.SetCompetencyRank(state, "garrick", NarrativeCompetencyIds.Herbalism, 3);
         Give(state, "garrick", FeatureIds.FieldMedic);
         Assert.IsFalse(CharacterProgressionService.GetChoiceOptions(state, "garrick").Any(o => o.FeatureId == FeatureIds.FieldMedic),
             "Ранг II «Полевого лекаря» ещё без кода.");
@@ -303,40 +301,27 @@ public sealed class FeatureFirstBatchTests
         StringAssert.Contains("Полевой лекарь", messages.Single());
     }
 
+    // Канон v1.77 §27.12.3: «Наставник» — бойцу в отряде +10% опыта сверх
+    // доли; Командиру и вне отряда — ничего.
     [Test]
-    public void Mentor_SharedPracticeSinceLastCamp_GivesStudentOnePractice()
+    public void Mentor_GivesFightersInPartyExtraExperience()
     {
         GameState state = OnTheRoad("garrick");
         string hero = Hero(state);
         Give(state, hero, FeatureIds.Mentor);
-        CharacterProgressionService.SetCompetencyRank(state, hero, NarrativeCompetencyIds.ChoppingWeapons, 4);
-        CharacterProgressionService.SetCompetencyRank(state, "garrick", NarrativeCompetencyIds.ChoppingWeapons, 1);
-        CharacterProgressionService.AddPractice(state, hero, NarrativeCompetencyIds.ChoppingWeapons, 1);
-        CharacterProgressionService.AddPractice(state, "garrick", NarrativeCompetencyIds.ChoppingWeapons, 1);
-        int before = CharacterProgressionService.Get(state, "garrick").FindCompetency(NarrativeCompetencyIds.ChoppingWeapons).Practice;
 
-        List<string> messages = new List<string>();
-        CampRest.CompleteRest(state, messages);
-        Assert.AreEqual(before + 1, CharacterProgressionService.Get(state, "garrick").FindCompetency(NarrativeCompetencyIds.ChoppingWeapons).Practice);
-        StringAssert.Contains("Наставник", messages.Single());
+        ExperienceGain fighter = CharacterProgressionService.AwardExperience(state, "garrick", "test.mentor", 50);
+        ExperienceGain commander = CharacterProgressionService.AwardExperience(state, hero, "test.mentor", 50);
 
-        CampRest.CompleteRest(state, new List<string>());
-        Assert.AreEqual(before + 1, CharacterProgressionService.Get(state, "garrick").FindCompetency(NarrativeCompetencyIds.ChoppingWeapons).Practice,
-            "Без новой совместной практики — ничего; урок не считается применением.");
+        Assert.AreEqual(55, fighter.Amount);
+        Assert.AreEqual(50, commander.Amount);
     }
 
     [Test]
-    public void Mentor_NeedsRankFour()
+    public void Mentor_WithoutFeature_GivesNothingExtra()
     {
         GameState state = OnTheRoad("garrick");
-        string hero = Hero(state);
-        Give(state, hero, FeatureIds.Mentor);
-        CharacterProgressionService.SetCompetencyRank(state, hero, NarrativeCompetencyIds.ChoppingWeapons, 3);
-        CharacterProgressionService.SetCompetencyRank(state, "garrick", NarrativeCompetencyIds.ChoppingWeapons, 1);
-        CharacterProgressionService.AddPractice(state, hero, NarrativeCompetencyIds.ChoppingWeapons, 1);
-        CharacterProgressionService.AddPractice(state, "garrick", NarrativeCompetencyIds.ChoppingWeapons, 1);
-        int before = CharacterProgressionService.Get(state, "garrick").FindCompetency(NarrativeCompetencyIds.ChoppingWeapons).Practice;
-        CampRest.CompleteRest(state, new List<string>());
-        Assert.AreEqual(before, CharacterProgressionService.Get(state, "garrick").FindCompetency(NarrativeCompetencyIds.ChoppingWeapons).Practice);
+        ExperienceGain fighter = CharacterProgressionService.AwardExperience(state, "garrick", "test.mentor.none", 50);
+        Assert.AreEqual(50, fighter.Amount);
     }
 }

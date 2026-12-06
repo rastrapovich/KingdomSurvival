@@ -427,7 +427,7 @@ MonoBehaviour:
           Kind: 2
           Quality: 4
           CompetencyId: "building"
-          Difficulty: 11
+          Difficulty: 10
           ModifierRules: []
           OncePerExplorationPlace: 1
         successEffects:
@@ -792,7 +792,7 @@ MonoBehaviour:
           Kind: 2
           Quality: 4
           CompetencyId: "healing"
-          Difficulty: 11
+          Difficulty: 10
           ModifierRules: []
           OncePerExplorationPlace: 1
         successEffects: []
@@ -2269,7 +2269,7 @@ MonoBehaviour:
           Kind: 2
           Quality: 4
           CompetencyId: "investigation"
-          Difficulty: 11
+          Difficulty: 10
           ModifierRules: []
           OncePerExplorationPlace: 1
         successEffects: []
@@ -3038,7 +3038,7 @@ MonoBehaviour:
           Kind: 2
           Quality: 4
           CompetencyId: "observation"
-          Difficulty: 11
+          Difficulty: 10
           ModifierRules: []
           OncePerExplorationPlace: 1
         successEffects: []

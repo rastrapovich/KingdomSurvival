@@ -2,8 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-// Один совершённый бросок/расчёт проверки. У пассивной проверки кубики
-// отсутствуют (DieOne == DieTwo == 0). См. §5, §8 инструкции.
+// Один совершённый бросок/расчёт проверки. Кубик — D12 (канон v1.77
+// §27.12.4): DieOne — первый кубик, DieTwo — второй, если было преимущество
+// или помеха (иначе 0). У пассивной проверки кубиков нет (оба 0).
 [Serializable]
 public sealed class NarrativeCheckResult
 {
@@ -12,6 +13,7 @@ public sealed class NarrativeCheckResult
     public bool Success;
     public int DieOne;
     public int DieTwo;
+    public NarrativeCheckEdge Edge;
     public int QualityValue;
     public int CompetencyValue;
     public int RawContextModifier;
@@ -24,7 +26,7 @@ public sealed class NarrativeCheckResult
     public bool IsForcedByPreview;
 
     // Результат получен перебросом (12Е-4): чем перебросили и какой кубик
-    // был до переброса. Пусто — переброса не было.
+    // шёл в итог до переброса. Пусто — переброса не было.
     public string RerolledBy = string.Empty;
     public int RerolledDieBefore;
 
@@ -35,7 +37,13 @@ public sealed class NarrativeCheckResult
     // заново по изменившемуся состоянию мира.
     public List<NarrativeAppliedModifierSnapshot> AppliedModifiers = new List<NarrativeAppliedModifierSnapshot>();
 
-    public bool HasDice => DieOne > 0 && DieTwo > 0;
+    public bool HasDice => DieOne > 0;
+    public bool HasSecondDie => DieTwo > 0;
+
+    // Кубик, который пошёл в итог (больший/меньший при преимуществе/помехе).
+    public int KeptDie => HasDice ? NarrativeProbabilityTable.KeptDie(DieOne, HasSecondDie ? DieTwo : DieOne, Edge) : 0;
+    public bool IsNaturalSuccess => HasDice && !IsForcedByPreview && KeptDie == NarrativeCheckMath.NaturalSuccess;
+    public bool IsNaturalFailure => HasDice && !IsForcedByPreview && KeptDie == NarrativeCheckMath.NaturalFailure;
 
     public NarrativeCheckResult()
     {
@@ -54,8 +62,10 @@ public sealed class NarrativeCheckResult
         int total,
         int difficulty,
         bool isForcedByPreview = false,
-        IReadOnlyList<NarrativeAppliedModifierSnapshot> appliedModifiers = null)
+        IReadOnlyList<NarrativeAppliedModifierSnapshot> appliedModifiers = null,
+        NarrativeCheckEdge edge = NarrativeCheckEdge.None)
     {
+        Edge = edge;
         CheckId = checkId ?? string.Empty;
         AttemptNumber = attemptNumber;
         Success = success;

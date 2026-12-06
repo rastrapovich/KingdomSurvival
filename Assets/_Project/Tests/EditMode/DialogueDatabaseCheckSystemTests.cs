@@ -534,10 +534,10 @@ public sealed class DialogueDatabaseCheckSystemTests
         Object.DestroyImmediate(asset);
     }
 
-    // §20, пункт 11: для активной проверки presentation обязан правильно
-    // отражать оба кубика натурального (не Preview-принудительного) броска.
+    // §20, пункт 11 (D12, канон v1.77): presentation отражает кубик
+    // натурального броска; второй — только при преимуществе/помехе.
     [Test]
-    public void Active_Check_Presentation_Shows_Both_Dice_On_Natural_Roll()
+    public void Active_Check_Presentation_Shows_D12_On_Natural_Roll()
     {
         DialogueDatabaseAsset asset = BuildDemoDatabase();
         HeroProfileData hero = new HeroProfileData();
@@ -554,9 +554,9 @@ public sealed class DialogueDatabaseCheckSystemTests
         Assert.AreEqual(result.CheckResult.DieOne, result.CheckPresentation.DieOne);
         Assert.AreEqual(result.CheckResult.DieTwo, result.CheckPresentation.DieTwo);
         Assert.GreaterOrEqual(result.CheckPresentation.DieOne, 1);
-        Assert.LessOrEqual(result.CheckPresentation.DieOne, 6);
-        Assert.GreaterOrEqual(result.CheckPresentation.DieTwo, 1);
-        Assert.LessOrEqual(result.CheckPresentation.DieTwo, 6);
+        Assert.LessOrEqual(result.CheckPresentation.DieOne, 12);
+        Assert.AreEqual(result.CheckPresentation.Edge == NarrativeCheckEdge.None, result.CheckPresentation.DieTwo == 0);
+        Assert.AreEqual(result.CheckResult.KeptDie, result.CheckPresentation.KeptDie);
 
         Object.DestroyImmediate(asset);
     }

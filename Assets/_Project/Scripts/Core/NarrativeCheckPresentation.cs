@@ -27,9 +27,15 @@ public sealed class NarrativeCheckPresentationData
     public int Difficulty;
     public string DifficultyLabel;
 
+    // D12 (канон v1.77 §27.12.4): DieTwo > 0 только при преимуществе или
+    // помехе; KeptDie — кубик, который пошёл в итог.
     public int DieOne;
     public int DieTwo;
     public bool HasDice;
+    public NarrativeCheckEdge Edge;
+    public int KeptDie;
+    public bool NaturalSuccess;
+    public bool NaturalFailure;
 
     // Значим только для Kind == Passive.
     public int PassiveBase;
@@ -76,8 +82,12 @@ public static class NarrativeCheckPresentationBuilder
             DieOne = result.DieOne,
             DieTwo = result.DieTwo,
             HasDice = result.HasDice,
+            Edge = result.Edge,
+            KeptDie = result.KeptDie,
+            NaturalSuccess = result.IsNaturalSuccess,
+            NaturalFailure = result.IsNaturalFailure,
 
-            PassiveBase = spec.Kind == NarrativeCheckKind.Passive ? NarrativeCheckMath.PassiveBase : 0,
+            PassiveBase = spec.Kind == NarrativeCheckKind.Passive ? NarrativeCheckMath.PassiveBaseFor(result.Edge) : 0,
 
             AppliedModifiers = result.AppliedModifiers ?? new List<NarrativeAppliedModifierSnapshot>(),
             RawContextModifier = result.RawContextModifier,
@@ -107,6 +117,39 @@ public static class NarrativeCheckPresentationBuilder
 // NarrativeCheckPresentationData, не через этот форматтер.
 public static class NarrativeCheckPresentationText
 {
+    // "Кубик D12: 8" или "Кубики D12: 8 и 3, с преимуществом — 8" (+ натуральные).
+    public static string DescribeDice(NarrativeCheckPresentationData data)
+    {
+        if (data == null || !data.HasDice)
+            return string.Empty;
+        string text = data.DieTwo > 0
+            ? "Кубики D12: " + data.DieOne + " и " + data.DieTwo + ", " +
+              (data.Edge == NarrativeCheckEdge.Disadvantage ? "с помехой" : "с преимуществом") + " — " + data.KeptDie
+            : "Кубик D12: " + data.DieOne;
+        if (data.NaturalSuccess)
+            text += " (натуральная 12 — успех)";
+        else if (data.NaturalFailure)
+            text += " (натуральная 1 — провал)";
+        return text;
+    }
+
+    public static string DescribeCompetency(NarrativeCheckPresentationData data)
+    {
+        if (data == null || !data.HasCompetency)
+            return string.Empty;
+        return data.CompetencyValue > 0 ? "освоена — преимущество" : "не освоена";
+    }
+
+    public static string DescribeEdge(NarrativeCheckEdge edge)
+    {
+        switch (edge)
+        {
+            case NarrativeCheckEdge.Advantage: return "преимущество";
+            case NarrativeCheckEdge.Disadvantage: return "помеха";
+            default: return string.Empty;
+        }
+    }
+
     public static string BuildFullBreakdown(NarrativeCheckPresentationData data)
     {
         if (data == null)
@@ -122,13 +165,14 @@ public static class NarrativeCheckPresentationText
         }
         else
         {
-            text.Append("Кубики: ").Append(data.DieOne).Append(" + ").Append(data.DieTwo)
-                .Append(" = ").Append(data.DieOne + data.DieTwo).Append('\n');
+            text.Append(DescribeDice(data)).Append('\n');
         }
 
         text.Append(data.QualityLabel).Append(": ").Append(data.QualityValue.ToString(CultureInfo.InvariantCulture)).Append('\n');
         if (data.HasCompetency)
-            text.Append(data.CompetencyLabel).Append(": ").Append(data.CompetencyValue.ToString(CultureInfo.InvariantCulture)).Append('\n');
+            text.Append(data.CompetencyLabel).Append(": ").Append(DescribeCompetency(data)).Append('\n');
+        if (data.Edge != NarrativeCheckEdge.None)
+            text.Append("Итог по кубикам: ").Append(DescribeEdge(data.Edge)).Append('\n');
 
         if (data.AppliedModifiers != null && data.AppliedModifiers.Count > 0)
         {

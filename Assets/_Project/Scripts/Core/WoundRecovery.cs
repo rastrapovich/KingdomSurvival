@@ -14,9 +14,8 @@ public static class WoundRecovery
     public const int CampNightPoints = 1;
     public const int RoofNightPoints = 2;
     public const int HealerBonusPoints = 1;
-    // Лекарь в отряде: Марта (функция перевязки) или любой присутствующий с
-    // компетенцией «Врачевание» не ниже этого ранга.
-    public const int HealerCompetencyRank = 2;
+    // Лекарь в отряде: Марта (функция перевязки) или Командир с освоенным
+    // «Врачеванием» (канон v1.77 §27.12.2).
     public const string HealingCompetencyId = "healing";
 
     public static bool IsHeavilyWounded(ResidentState resident) =>
@@ -72,7 +71,7 @@ public static class WoundRecovery
             if (resident == null || !resident.IsAlive)
                 continue;
             if (id == CampRest.MartaId ||
-                CharacterProgressionService.GetCompetencyRank(state, id, HealingCompetencyId) >= HealerCompetencyRank)
+                CharacterProgressionService.IsCompetencyMastered(state, id, HealingCompetencyId))
                 return id;
         }
         return null;

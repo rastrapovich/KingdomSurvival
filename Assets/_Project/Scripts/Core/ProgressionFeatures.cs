@@ -100,11 +100,14 @@ public enum FeatureRequirementKind
 {
     Competency,
     Quality,
-    Feature
+    Feature,
+    Level,
+    WorldFact
 }
 
-// Требование: компетенция ≥ ступени, качество ≥ значения или другая
-// особенность ≥ ранга (для качества Id — имя HeroQuality).
+// Требование (канон v1.77 §27.12.8): компетенция освоена, характеристика ≥
+// значения (Id — имя HeroQuality), другая особенность ≥ ранга, уровень ≥
+// значения (Id не нужен) или факт мира (флаг повествования с Id) известен.
 public sealed class FeatureRequirement
 {
     public FeatureRequirementKind Kind;
@@ -150,6 +153,10 @@ public sealed class TraitCatalogEntry
     public FeatureImplementation Implementation;
     public FeatureSource Sources;
     public FeatureLimit Limit;
+
+    // Значимая особенность — для рубежей каждые 3 уровня; иначе малая
+    // (канон v1.77 §27.12.7).
+    public bool Major;
 
     // «Как открывается» словами — полный текст, включая ранговые условия.
     public string UnlockText = string.Empty;
@@ -210,6 +217,7 @@ public sealed class TraitCatalogEntry
             Implementation = Implementation,
             Sources = Sources,
             Limit = Limit,
+            Major = Major,
             UnlockText = UnlockText,
             RequirementsAnyOf = RequirementsAnyOf,
             Dependency = Dependency,

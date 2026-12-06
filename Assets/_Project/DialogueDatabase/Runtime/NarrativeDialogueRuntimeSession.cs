@@ -428,7 +428,7 @@ namespace KingdomSurvival.DialogueDatabase
                 : " + " + NarrativeCompetencyLabels.GetLabel(spec.CompetencyId);
             string kindLabel = kind == DialogueChoiceKind.ActiveDecisive ? "решающая" : "возвратная";
             int percent = (int)Math.Round(probability * 100.0, MidpointRounding.AwayFromZero);
-            return qualityLabel + competencyPart + " • " + percent + "% • " + kindLabel;
+            return qualityLabel + competencyPart + " • сложность " + spec.Difficulty + " • " + percent + "% • " + kindLabel;
         }
 
         private static DialogueNodeData FindNode(DialogueDefinitionData dialogueData, string nodeId)

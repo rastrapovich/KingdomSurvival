@@ -32,7 +32,7 @@ public sealed class DialogueDatabaseGraphPresentationTests
             Difficulty = NarrativeDifficulty.Simple
         };
 
-        Assert.AreEqual("ПАССИВНАЯ · СУЖДЕНИЕ · 11", BuildGraphPassiveCheckSummary(check));
+        Assert.AreEqual("ПАССИВНАЯ · СУЖДЕНИЕ · 10", BuildGraphPassiveCheckSummary(check));
     }
 
     [Test]

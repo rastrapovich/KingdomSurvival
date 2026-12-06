@@ -105,3 +105,7 @@ __pycache__/
 
 # Логи драйвера видеокарты (umdlogs) в корне проекта
 /NVIDIA Corporation/
+
+# Арт граней кубика D12 (растр, в Git не добавляется — правило CLAUDE.md)
+/Assets/_Project/UI/Resources/D12Dice/
+/Assets/_Project/UI/Resources/D12Dice.meta

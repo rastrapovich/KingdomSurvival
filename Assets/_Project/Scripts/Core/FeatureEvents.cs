@@ -418,11 +418,11 @@ public static class FeatureLimits
     }
 }
 
-// Переброс (каталог §0): перебросить один d6 из 2d6 активной проверки,
-// новый результат обязателен. Перебрасывается меньший кубик. Кубик
-// детерминирован от seed мира, ID проверки, номера попытки и источника
-// переброса — загрузка сохранения не даёт другого результата. Один
-// результат перебрасывается один раз; практику переброс не даёт.
+// Переброс (канон v1.77 §27.12.4): один новый бросок D12 (при преимуществе
+// или помехе — новая пара) из следующих значений того же потока попытки;
+// новый результат обязателен и окончателен. Не больше одного переброса на
+// проверку от любых источников — это не новое испытание. Загрузка
+// сохранения не даёт другого результата.
 public static class NarrativeCheckReroll
 {
     public static bool CanReroll(NarrativeStateData state, string checkId)
@@ -442,29 +442,28 @@ public static class NarrativeCheckReroll
 
         NarrativeCheckHistoryEntry history = state.FindHistory(checkId);
         NarrativeCheckResult previous = history.LatestResult;
-        NarrativeDeterministicRandom.RollTwoDice(worldSeed, checkId + "|reroll|" + sourceId, previous.AttemptNumber, out int newDie, out _);
+        NarrativeDeterministicRandom.RollD12Pair(worldSeed, checkId, previous.AttemptNumber, 1, out int dieOne, out int dieTwo);
 
-        bool rerollFirst = previous.DieOne <= previous.DieTwo;
-        int dieOne = rerollFirst ? newDie : previous.DieOne;
-        int dieTwo = rerollFirst ? previous.DieTwo : newDie;
-        int bonus = previous.Total - previous.DieOne - previous.DieTwo;
-        int total = dieOne + dieTwo + bonus;
+        NarrativeCheckEdge edge = previous.Edge;
+        int bonus = previous.Total - previous.KeptDie;
+        int kept = NarrativeProbabilityTable.KeptDie(dieOne, dieTwo, edge);
         NarrativeCheckResult result = new NarrativeCheckResult(
             previous.CheckId,
             previous.AttemptNumber,
-            total >= previous.Difficulty,
+            NarrativeProbabilityTable.IsSuccessfulFace(kept, previous.Difficulty - bonus),
             dieOne,
-            dieTwo,
+            edge == NarrativeCheckEdge.None ? 0 : dieTwo,
             previous.QualityValue,
             previous.CompetencyValue,
             previous.RawContextModifier,
             previous.AppliedContextModifier,
-            total,
+            kept + bonus,
             previous.Difficulty,
-            appliedModifiers: previous.AppliedModifiers)
+            appliedModifiers: previous.AppliedModifiers,
+            edge: edge)
         {
             RerolledBy = sourceId,
-            RerolledDieBefore = rerollFirst ? previous.DieOne : previous.DieTwo
+            RerolledDieBefore = previous.KeptDie
         };
 
         history.Attempts[history.Attempts.Count - 1] = result;

@@ -190,129 +190,146 @@ public sealed class ProgressionCanon27Tests
     }
 
     // ------------------------------------------------------------------
-    // Практика
+    // Компетенции (канон v1.77 §27.12.2): только у Командира, освоена/нет
 
     [Test]
-    public void Battle_PracticeWeaponAndShield_SeparateFromLevel()
+    public void Battle_DoesNotMasterCompetencies()
     {
         GameState state = OnTheRoad("torvin", "garrick");
-        CampaignBattleResult result = Battle(state, "test.practice", CampaignBattleOutcome.Victory, new[]
+        string hero = Hero(state);
+        CampaignBattleResult result = Battle(state, "test.no_practice", CampaignBattleOutcome.Victory, new[]
         {
-            new CampaignBattleContribution { PersonId = "torvin", DamageDealt = 8, UsedMeleeAttack = true },
+            new CampaignBattleContribution { PersonId = hero, DamageDealt = 8, UsedMeleeAttack = true },
             new CampaignBattleContribution { PersonId = "garrick", DamagePrevented = 3 }
         }, Beast());
         CampaignBattleBridge.ApplyResult(state, result, new List<string>());
 
-        Assert.AreEqual(CharacterProgression.PracticePerUse,
-            CharacterProgressionService.Get(state, "torvin").FindCompetency(NarrativeCompetencyIds.Spearcraft).Practice,
-            "Копейщик практикует копейное дело.");
-        Assert.AreEqual(CharacterProgression.PracticePerUse,
-            CharacterProgressionService.Get(state, "garrick").FindCompetency(NarrativeCompetencyIds.ShieldAndLine).Practice,
-            "Стойка, не пропустившая урон, — практика щита и строя.");
+        Assert.IsFalse(CharacterProgressionService.IsCompetencyMastered(state, hero, NarrativeCompetencyIds.ChoppingWeapons),
+            "От применения компетенция сама не осваивается.");
+        Assert.IsEmpty(CharacterProgressionService.KnownCompetencies(state, "garrick"), "У бойцов компетенций нет.");
     }
 
     [Test]
-    public void Practice_GrowsToCeiling_ThenNeedsMentor()
+    public void MasterCompetency_OnlyHero_OnlyOnce()
     {
-        GameState state = OnTheRoad();
+        GameState state = OnTheRoad("garrick");
         string hero = Hero(state);
         string id = NarrativeCompetencyIds.Observation;
 
-        PracticeGain gain = CharacterProgressionService.AddPractice(state, hero, id, 3);
-        Assert.AreEqual(1, gain.NewRank);
-        Assert.AreEqual(1, state.GetSelectedCommander().HeroProfile.GetCompetency(id), "Ступень героя — в HeroProfile, её читают проверки.");
-
-        CharacterProgressionService.AddPractice(state, hero, id, 100);
-        Assert.AreEqual(CharacterProgression.PracticeCeiling, CharacterProgressionService.GetCompetencyRank(state, hero, id),
-            "Собственной практикой — только до средней ступени.");
-        Assert.IsTrue(CharacterProgressionService.AddPractice(state, hero, id, 50).ReachedCeiling);
-        Assert.AreEqual(CharacterProgression.PracticeCeiling, CharacterProgressionService.GetCompetencyRank(state, hero, id));
-
-        Assert.IsTrue(CharacterProgressionService.Teach(state, hero, id, 5));
-        Assert.AreEqual(CharacterProgression.PracticeCeiling, CharacterProgressionService.GetCompetencyRank(state, hero, id),
-            "Наставник даёт принцип, но ступень ещё нужно освоить.");
-        CharacterProgressionService.AddPractice(state, hero, id, CharacterProgression.PracticeToNextRank(3));
-        Assert.AreEqual(4, CharacterProgressionService.GetCompetencyRank(state, hero, id));
+        Assert.IsTrue(CharacterProgressionService.MasterCompetency(state, hero, id));
+        Assert.IsFalse(CharacterProgressionService.MasterCompetency(state, hero, id), "Второй раз не выдаётся.");
+        Assert.AreEqual(1, state.GetSelectedCommander().HeroProfile.GetCompetency(id), "Освоение — в HeroProfile, его читают проверки.");
+        Assert.IsFalse(CharacterProgressionService.MasterCompetency(state, "garrick", id), "Бойцу компетенцию не освоить.");
+        Assert.IsFalse(CharacterProgressionService.MasterCompetency(state, hero, "unknown_competency"));
     }
 
     [Test]
-    public void Practice_RepeatedSameContent_FadesToNothing()
-    {
-        GameState state = OnTheRoad();
-        string hero = Hero(state);
-        int total = 0;
-        for (int i = 0; i < 20; i++)
-        {
-            PracticeGain gain = CharacterProgressionService.AddPractice(state, hero, NarrativeCompetencyIds.Hunting,
-                CharacterProgression.PracticePerUse, "same_wolves");
-            total += gain != null ? gain.Points : 0;
-        }
-        Assert.Less(total, 20 * CharacterProgression.PracticePerUse);
-        Assert.IsNull(CharacterProgressionService.AddPractice(state, hero, NarrativeCompetencyIds.Hunting,
-            CharacterProgression.PracticePerUse, "same_wolves"), "Сотый безопасный повтор почти ничему не учит.");
-    }
-
-    [Test]
-    public void ActiveCheck_FirstAttemptGivesPractice_EvenOnFailure()
+    public void ActiveCheck_DoesNotMasterCompetency()
     {
         GameState state = OnTheRoad();
         CommanderData hero = state.GetSelectedCommander();
         NarrativeEvaluationContext context = new NarrativeEvaluationContext(hero.HeroProfile, state.Narrative, gameState: state);
         NarrativeCheckSpec spec = new NarrativeCheckSpec
         {
-            CheckId = "test.practice_check",
+            CheckId = "test.no_practice_check",
             Kind = NarrativeCheckKind.ActiveReturnable,
             Quality = HeroQuality.Instinct,
             CompetencyId = NarrativeCompetencyIds.Investigation,
-            Difficulty = NarrativeDifficulty.Legendary + 8
+            Difficulty = NarrativeDifficulty.Hard
         };
 
-        NarrativeCheckAttempt attempt = NarrativeCheckResolver.TryResolveActive(spec, context, 1);
-        Assert.IsFalse(attempt.Result.Success);
-        Assert.AreEqual(CharacterProgression.PracticePerUse,
-            CharacterProgressionService.Get(state, hero.Id).FindCompetency(NarrativeCompetencyIds.Investigation).Practice);
+        NarrativeCheckResolver.TryResolveActive(spec, context, 1);
+        Assert.IsFalse(CharacterProgressionService.IsCompetencyMastered(state, hero.Id, NarrativeCompetencyIds.Investigation));
+    }
+
+    [Test]
+    public void NarrativeEffect_TeachCompetency_MastersForHero()
+    {
+        GameState state = OnTheRoad();
+        CommanderData hero = state.GetSelectedCommander();
+        NarrativeEvaluationContext context = new NarrativeEvaluationContext(hero.HeroProfile, state.Narrative, gameState: state);
+        new NarrativeEffect { EffectExecutionId = "test.teach", Type = NarrativeEffectType.TeachCompetency, StringParam = NarrativeCompetencyIds.Herbalism }
+            .Apply(context);
+        Assert.IsTrue(CharacterProgressionService.IsCompetencyMastered(state, hero.Id, NarrativeCompetencyIds.Herbalism));
     }
 
     // ------------------------------------------------------------------
-    // Значимый выбор каждые 3 уровня
+    // Награды уровней Командира (канон v1.77 §27.12.7)
 
     [Test]
-    public void Choice_EveryThreeLevels_PersonalAndNeutral()
+    public void HeroRewardTable_MajorEveryThird_AndBudget()
+    {
+        LevelReward[] rewards = ProgressionProfile.DefaultHeroRewards();
+        Dictionary<LevelReward, int> counts = new Dictionary<LevelReward, int>();
+        for (int level = 2; level <= ProgressionProfile.LevelCount; level++)
+        {
+            Assert.AreEqual(level % 3 == 0, rewards[level] == LevelReward.MajorFeature, "уровень " + level);
+            counts[rewards[level]] = counts.TryGetValue(rewards[level], out int value) ? value + 1 : 1;
+        }
+        Assert.AreEqual(LevelReward.None, rewards[1]);
+        Assert.AreEqual(33, counts[LevelReward.MajorFeature]);
+        Assert.AreEqual(18, counts[LevelReward.Competency]);
+        Assert.AreEqual(26, counts[LevelReward.MinorFeature]);
+        Assert.AreEqual(12, counts[LevelReward.CombatStat]);
+        Assert.AreEqual(10, counts[LevelReward.Quality]);
+    }
+
+    [Test]
+    public void HeroLevelUp_CompetencyReward_MastersChosenCompetency()
+    {
+        GameState state = OnTheRoad();
+        string hero = Hero(state);
+        ProgressionProfile profile = CharacterProgressionService.ProfileFor(state, hero);
+        int level = 2;
+        while (profile.RewardAt(level) != LevelReward.Competency)
+            level++;
+        CharacterProgressionService.AwardExperience(state, hero, "test.lvl", CharacterProgression.TotalExperienceForLevel(level));
+        // Предыдущие награды — тем, что доступно.
+        while (CharacterProgressionService.PendingChoiceLevel(state, hero) < level)
+        {
+            DevelopmentOption any = CharacterProgressionService.GetChoiceOptions(state, hero).First();
+            Assert.IsTrue(CharacterProgressionService.TryApplyChoice(state, hero, any.Id, out string skipped), skipped);
+        }
+
+        Assert.AreEqual(LevelReward.Competency, CharacterProgressionService.PendingReward(state, hero));
+        DevelopmentOption learn = CharacterProgressionService.GetChoiceOptions(state, hero).First(o => o.Kind == DevelopmentOptionKind.Learn);
+        Assert.IsTrue(CharacterProgressionService.TryApplyChoice(state, hero, learn.Id, out string message), message);
+        Assert.IsTrue(CharacterProgressionService.IsCompetencyMastered(state, hero, learn.CompetencyId));
+        Assert.IsFalse(CharacterProgressionService.GetChoicePresentation(state, hero)
+            .Any(o => o.Kind == DevelopmentOptionKind.Learn && o.CompetencyId == learn.CompetencyId), "Освоенная больше не предлагается.");
+    }
+
+    [Test]
+    public void FighterChoice_EveryThreeLevels_ToughnessOrFeature_NoCompetencies()
     {
         GameState state = OnTheRoad("torvin");
         Assert.AreEqual(0, CharacterProgressionService.PendingChoices(state, "torvin"));
-        CharacterProgressionService.AddPractice(state, "torvin", NarrativeCompetencyIds.Spearcraft, 2);
         CharacterProgressionService.AwardExperience(state, "torvin", "test.level3", CharacterProgression.TotalExperienceForLevel(3));
         Assert.AreEqual(3, CharacterProgressionService.Get(state, "torvin").Level);
         Assert.AreEqual(1, CharacterProgressionService.PendingChoices(state, "torvin"));
 
         List<DevelopmentOption> options = CharacterProgressionService.GetChoiceOptions(state, "torvin");
-        Assert.IsTrue(options.Any(o => o.IsPersonal && o.CompetencyId == NarrativeCompetencyIds.Spearcraft), "Из того, что делал.");
-        Assert.IsTrue(options.Any(o => !o.IsPersonal && o.Kind == DevelopmentOptionKind.Learn), "Нейтральное новое дело.");
         Assert.IsTrue(options.Any(o => o.Kind == DevelopmentOptionKind.Toughness));
-        Assert.IsTrue(options.Where(o => o.CompetencyId != null).All(o => NarrativeCompetencyIds.FighterCatalog.Contains(o.CompetencyId)),
-            "Каталог бойца уже каталога Командира.");
+        Assert.IsFalse(options.Any(o => o.Kind == DevelopmentOptionKind.Learn), "У бойцов компетенций нет.");
 
-        Assert.IsTrue(CharacterProgressionService.TryApplyChoice(state, "torvin", "deepen:" + NarrativeCompetencyIds.Spearcraft, out string message), message);
-        Assert.AreEqual(2, CharacterProgressionService.GetCompetencyRank(state, "torvin", NarrativeCompetencyIds.Spearcraft));
+        Assert.IsTrue(CharacterProgressionService.TryApplyChoice(state, "torvin", "toughness", out string message), message);
         Assert.AreEqual(0, CharacterProgressionService.PendingChoices(state, "torvin"));
         Assert.IsFalse(CharacterProgressionService.TryApplyChoice(state, "torvin", "toughness", out _), "Второй выбор — только через 3 уровня.");
     }
 
     [Test]
-    public void Choice_Toughness_RaisesMaxHitPoints_Limited()
+    public void FighterToughness_RaisesMaxHitPoints_Limited()
     {
-        GameState state = OnTheRoad();
-        string hero = Hero(state);
-        int before = CombatStatsAssembler.Compute(state, hero).Final.MaxHitPoints;
-        CharacterProgressionService.AwardExperience(state, hero, "test.lvl", CharacterProgression.TotalExperienceForLevel(12));
-        Assert.AreEqual(4, CharacterProgressionService.PendingChoices(state, hero));
+        GameState state = OnTheRoad("torvin");
+        int before = CombatStatsAssembler.Compute(state, "torvin").Final.MaxHitPoints;
+        CharacterProgressionService.AwardExperience(state, "torvin", "test.lvl", CharacterProgression.TotalExperienceForLevel(12));
+        Assert.AreEqual(4, CharacterProgressionService.PendingChoices(state, "torvin"));
 
         for (int i = 0; i < CharacterProgression.MaxToughnessChoices; i++)
-            Assert.IsTrue(CharacterProgressionService.TryApplyChoice(state, hero, "toughness", out string message), message);
+            Assert.IsTrue(CharacterProgressionService.TryApplyChoice(state, "torvin", "toughness", out string message), message);
         Assert.AreEqual(before + CharacterProgression.MaxToughnessChoices * CharacterProgression.ToughnessHitPoints,
-            CombatStatsAssembler.Compute(state, hero).Final.MaxHitPoints);
-        Assert.IsFalse(CharacterProgressionService.GetChoiceOptions(state, hero).Any(o => o.Kind == DevelopmentOptionKind.Toughness),
+            CombatStatsAssembler.Compute(state, "torvin").Final.MaxHitPoints);
+        Assert.IsFalse(CharacterProgressionService.GetChoiceOptions(state, "torvin").Any(o => o.Kind == DevelopmentOptionKind.Toughness),
             "Здоровье растёт очень ограниченно.");
     }
 
@@ -325,22 +342,23 @@ public sealed class ProgressionCanon27Tests
         PersonProgressionData record = CharacterProgressionService.Get(state, "veteran");
         Assert.AreEqual(7, record.Level);
         Assert.AreEqual(0, CharacterProgressionService.PendingChoices(state, "veteran"), "Прошлые выборы — часть биографии.");
-        Assert.AreEqual(1, CharacterProgressionService.GetCompetencyRank(state, "veteran", NarrativeCompetencyIds.ShieldAndLine));
+        Assert.IsEmpty(CharacterProgressionService.KnownCompetencies(state, "veteran"));
     }
 
     // ------------------------------------------------------------------
     // Боевые числа растут от владения, а не от уровня
 
     [Test]
-    public void CombatStats_FromCompetencyNotFromLevel()
+    public void CombatStats_FromMasteredWeaponCompetency_NotFromLevel()
     {
-        GameState state = OnTheRoad("torvin");
-        int attack = CombatStatsAssembler.Compute(state, "torvin").Final.Attack;
-        CharacterProgressionService.AwardExperience(state, "torvin", "test.big", 50000);
-        Assert.AreEqual(attack, CombatStatsAssembler.Compute(state, "torvin").Final.Attack, "Уровень не раздувает числа.");
+        GameState state = OnTheRoad();
+        string hero = Hero(state);
+        int attack = CombatStatsAssembler.Compute(state, hero).Final.Attack;
+        CharacterProgressionService.AwardExperience(state, hero, "test.big", 50000);
+        Assert.AreEqual(attack, CombatStatsAssembler.Compute(state, hero).Final.Attack, "Уровень не раздувает числа.");
 
-        CharacterProgressionService.SetCompetencyRank(state, "torvin", NarrativeCompetencyIds.Spearcraft, 3);
-        Assert.AreEqual(attack + 1, CombatStatsAssembler.Compute(state, "torvin").Final.Attack);
+        CharacterProgressionService.MasterCompetency(state, hero, CharacterProgressionService.WeaponCompetencyFor(state, hero, false));
+        Assert.AreEqual(attack + ProgressionRules.Current.CompetencyAttackBonus, CombatStatsAssembler.Compute(state, hero).Final.Attack);
     }
 
     // ------------------------------------------------------------------
@@ -366,14 +384,14 @@ public sealed class ProgressionCanon27Tests
         GameState state = OnTheRoad("garrick");
         string hero = Hero(state);
         CharacterProgressionService.AwardExperience(state, hero, "test.saved", 250);
-        CharacterProgressionService.AddPractice(state, "garrick", NarrativeCompetencyIds.ShieldAndLine, 1);
+        CharacterProgressionService.MasterCompetency(state, hero, NarrativeCompetencyIds.ShieldAndLine);
 
         GameState restored = CampaignSaveService.RestoreCampaign(
             JsonUtility.FromJson<CampaignSaveData>(JsonUtility.ToJson(CampaignSaveService.ExportCampaign(state))));
 
         Assert.AreEqual(3, CharacterProgressionService.Get(restored, hero).Level);
-        Assert.AreEqual(1, CharacterProgressionService.PendingChoices(restored, hero));
-        Assert.AreEqual(1, CharacterProgressionService.Get(restored, "garrick").FindCompetency(NarrativeCompetencyIds.ShieldAndLine).Practice);
+        Assert.AreEqual(CharacterProgressionService.PendingChoices(state, hero), CharacterProgressionService.PendingChoices(restored, hero));
+        Assert.IsTrue(CharacterProgressionService.IsCompetencyMastered(restored, hero, NarrativeCompetencyIds.ShieldAndLine));
         Assert.IsNull(CharacterProgressionService.AwardExperience(restored, hero, "test.saved", 250), "Загрузка не открывает источник заново.");
     }
 
@@ -454,16 +472,17 @@ public sealed class ProgressionCanon27Tests
     }
 
     [Test]
-    public void Profile_StartingCompetencies_AndWeapon_FromMap()
+    public void Profile_StartingCompetencies_OnlyForHero_AndWeapon_FromMap()
     {
         ProgressionProfile archer = EditProfile("archer");
         archer.StartingCompetencies.Clear();
-        archer.StartingCompetencies.Add(new CompetencyRank { CompetencyId = NarrativeCompetencyIds.Hunting, Rank = 2 });
+        archer.StartingCompetencies.Add(NarrativeCompetencyIds.Hunting);
         archer.RangedCompetencyId = NarrativeCompetencyIds.Hunting;
+        EditProfile(ProgressionRules.HeroProfileId).StartingCompetencies.Add(NarrativeCompetencyIds.Herbalism);
 
         GameState state = OnTheRoad("edric");
-        Assert.AreEqual(2, CharacterProgressionService.GetCompetencyRank(state, "edric", NarrativeCompetencyIds.Hunting));
-        Assert.AreEqual(0, CharacterProgressionService.GetCompetencyRank(state, "edric", NarrativeCompetencyIds.Shooting));
+        Assert.IsEmpty(CharacterProgressionService.KnownCompetencies(state, "edric"), "Бойцу стартовые компетенции не выдаются.");
+        Assert.IsTrue(CharacterProgressionService.IsCompetencyMastered(state, Hero(state), NarrativeCompetencyIds.Herbalism));
         Assert.AreEqual(NarrativeCompetencyIds.Hunting, CharacterProgressionService.WeaponCompetencyFor(state, "edric", true));
     }
 

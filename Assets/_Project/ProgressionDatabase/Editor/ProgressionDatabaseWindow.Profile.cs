@@ -90,10 +90,16 @@ namespace KingdomSurvival.ProgressionDatabase.Editor
                     "С каким уровнем приходит новый человек этого типа (§27.8).");
                 AddCompetencyPopup(left, property.FindPropertyRelative("meleeCompetencyId"), "Удар вблизи развивает");
                 AddCompetencyPopup(left, property.FindPropertyRelative("rangedCompetencyId"), "Удар издалека развивает");
-                BuildStartingCompetencies(left, property);
+                // Канон v1.77 §27.12.2–27.12.3: компетенции только у Командира.
+                if (isHero)
+                    BuildStartingCompetencies(left, property);
+                else
+                    AddNote(left, "У бойцов и существ компетенций нет (канон v1.77 §27.12.3); их развитие — уровни и особенности.");
 
                 AddSection(right, "ВЫБОР РАЗВИТИЯ");
-                BuildChoiceCatalog(right, property, isHero);
+                AddNote(right, isHero
+                    ? "Награда каждого уровня — колонка «Награда» в карте: значимая особенность на каждом 3-м, остальные — компетенция, малая особенность, боевое улучшение или характеристика (канон v1.77 §27.12.7)."
+                    : "Боец выбирает на уровнях выбора: «Крепость тела» или особенность.");
             }
             else
             {
@@ -196,76 +202,30 @@ namespace KingdomSurvival.ProgressionDatabase.Editor
             parent.Add(popup);
         }
 
+        // Стартовые компетенции Командира — отметками «освоена» (канон v1.77).
         private void BuildStartingCompetencies(VisualElement parent, SerializedProperty profile)
         {
             AddSection(parent, "СТАРТОВЫЕ КОМПЕТЕНЦИИ");
-            AddNote(parent, "Что умеет новый человек этого типа (ступень 0–5). Ступень 1 боевых чисел не меняет.");
-            SerializedProperty list = profile.FindPropertyRelative("startingCompetencies");
-            for (int i = 0; i < list.arraySize; i++)
-            {
-                int index = i;
-                SerializedProperty entry = list.GetArrayElementAtIndex(i);
-                VisualElement row = new VisualElement();
-                row.style.flexDirection = FlexDirection.Row;
-                row.style.alignItems = Align.Center;
-                AddCompetencyPopup(row, entry.FindPropertyRelative("competencyId"), string.Empty);
-                row[0].style.flexGrow = 1f;
-                IntegerField rank = new IntegerField("ступень") { bindingPath = entry.FindPropertyRelative("rank").propertyPath };
-                rank.style.width = 130f;
-                row.Add(rank);
-                Button remove = new Button(() => ModifyProfile("Убрать стартовую компетенцию", record => record.startingCompetencies.RemoveAt(index))) { text = "×" };
-                row.Add(remove);
-                parent.Add(row);
-            }
-            parent.Add(new Button(() => ModifyProfile("Добавить стартовую компетенцию", record =>
-                record.startingCompetencies.Add(new CompetencyRankRecord { competencyId = NarrativeCompetencyIds.ChoppingWeapons, rank = 1 })))
-            {
-                text = "+ КОМПЕТЕНЦИЯ"
-            });
-        }
-
-        private void BuildChoiceCatalog(VisualElement parent, SerializedProperty profile, bool isHero)
-        {
+            AddNote(parent, "С чем Командир начинает партию: компетенция освоена или нет.");
             ProgressionProfileRecord record = CurrentProfile;
-            bool usesDefault = record.choiceCompetencies.Count == 0;
-            AddNote(parent, "Из каких компетенций строятся варианты «Углубить» и «Новое дело». " +
-                            (usesDefault
-                                ? "Сейчас — по умолчанию: " + (isHero ? "весь каталог компетенций." : "каталог бойца (отмечен в перечне компетенций).")
-                                : "Задан свой список."));
-            Foldout foldout = new Foldout { text = "Компетенции для выбора (" + (usesDefault ? "по умолчанию" : record.choiceCompetencies.Count.ToString()) + ")", value = false };
             VisualElement grid = new VisualElement();
             grid.style.flexDirection = FlexDirection.Row;
             grid.style.flexWrap = Wrap.Wrap;
             foreach (string id in CompetencyIds())
             {
                 string competencyId = id;
-                bool enabled = usesDefault ? DefaultChoice(competencyId, isHero) : record.choiceCompetencies.Contains(competencyId);
-                Toggle toggle = new Toggle(CompetencyName(competencyId)) { value = enabled };
+                bool mastered = record.startingCompetencies.Exists(entry => entry != null && entry.rank > 0 && entry.competencyId == competencyId);
+                Toggle toggle = new Toggle(CompetencyName(competencyId)) { value = mastered };
                 toggle.style.width = 210f;
-                toggle.RegisterValueChangedCallback(evt => ModifyProfile("Каталог выбора", target =>
+                toggle.RegisterValueChangedCallback(evt => ModifyProfile("Стартовая компетенция", target =>
                 {
-                    if (target.choiceCompetencies.Count == 0)
-                        target.choiceCompetencies.AddRange(CompetencyIds().Where(candidate => DefaultChoice(candidate, isHero)));
-                    target.choiceCompetencies.Remove(competencyId);
+                    target.startingCompetencies.RemoveAll(entry => entry == null || entry.competencyId == competencyId);
                     if (evt.newValue)
-                        target.choiceCompetencies.Add(competencyId);
+                        target.startingCompetencies.Add(new CompetencyRankRecord { competencyId = competencyId, rank = 1 });
                 }, rebuild: false));
                 grid.Add(toggle);
             }
-            foldout.Add(grid);
-            foldout.Add(new Button(() => ModifyProfile("Каталог выбора по умолчанию", target => target.choiceCompetencies.Clear()))
-            {
-                text = "ВЕРНУТЬ ПО УМОЛЧАНИЮ"
-            });
-            parent.Add(foldout);
-        }
-
-        private bool DefaultChoice(string competencyId, bool isHero)
-        {
-            if (isHero)
-                return true;
-            CompetencyRecord entry = database.competencies.Find(candidate => candidate != null && candidate.id == competencyId);
-            return entry != null && entry.fighterCatalog;
+            parent.Add(grid);
         }
 
         // ------------------------------------------------------------------
@@ -304,7 +264,20 @@ namespace KingdomSurvival.ProgressionDatabase.Editor
 
         private void BuildRestTools(VisualElement parent, bool isHero)
         {
-            if (CurrentProfile.progresses)
+            if (CurrentProfile.progresses && isHero)
+            {
+                VisualElement rewards = ToolRow(parent);
+                rewards.Add(new Button(() => ModifyProfile("Награды уровней по канону", record =>
+                {
+                    LevelReward[] canon = ProgressionProfile.DefaultHeroRewards();
+                    for (int level = 1; level <= ProgressionProfile.LevelCount && level < canon.Length; level++)
+                    {
+                        record.levels[level - 1].reward = canon[level];
+                        record.levels[level - 1].choice = canon[level] == LevelReward.MajorFeature;
+                    }
+                })) { text = "НАГРАДЫ УРОВНЕЙ ПО КАНОНУ v1.77", tooltip = "Значимая особенность на каждом 3-м уровне; 18 компетенций, 26 малых особенностей, 12 боевых улучшений, 10 характеристик вперемешку." });
+            }
+            if (CurrentProfile.progresses && !isHero)
             {
                 VisualElement choices = ToolRow(parent);
                 IntegerField every = new IntegerField("Выбор каждые") { value = 3 };
@@ -656,8 +629,16 @@ namespace KingdomSurvival.ProgressionDatabase.Editor
             table.columns.Add(LabelColumn("Всего опыта", 95f, index => totalExperience[index].ToString("N0"), _ => false,
                 "Накопленный опыт, нужный, чтобы достичь этого уровня."));
             }
-            if (CurrentProfile.progresses)
+            if (CurrentProfile.progresses && !isHero)
                 table.columns.Add(ToggleColumn("Выбор", 55f, "choice", "На этом уровне — значимый выбор развития (канон: каждые 3)."));
+            if (CurrentProfile.progresses && isHero)
+                table.columns.Add(LabelColumn("Награда", 150f, index =>
+                {
+                    ProgressionLevelRecord level = index < CurrentProfile.levels.Count ? CurrentProfile.levels[index] : null;
+                    return level == null || level.reward == LevelReward.None ? "—" : CharacterProgressionService.RewardLabel(level.reward);
+                }, index => index < CurrentProfile.levels.Count && CurrentProfile.levels[index] != null &&
+                            CurrentProfile.levels[index].reward == LevelReward.MajorFeature,
+                    "Награда уровня Командира (канон v1.77 §27.12.7). Расстановка — кнопкой в инструментах карты."));
             for (int i = 0; i < BonusFields.Length; i++)
                 table.columns.Add(IntColumn(BonusTitles[i], 62f, BonusFields[i], "Прибавка при достижении уровня, накопительно.", _ => true));
             table.columns.Add(LabelColumn("Итог на уровне", 250f, index =>
@@ -665,7 +646,7 @@ namespace KingdomSurvival.ProgressionDatabase.Editor
                 UnitCombatStats stats = statsAtLevel[index];
                 return "HP " + stats.MaxHitPoints + " · А " + stats.Attack + " · З " + stats.Defense + " · У " + stats.Damage +
                        " · Х " + stats.Movement + " · И " + stats.Initiative;
-            }, _ => false, "База типа + накопленные прибавки. Вещи, качества, владение и состояния добавляются в игре."));
+            }, _ => false, "База типа + накопленные прибавки. Вещи, характеристики, владение и состояния добавляются в игре."));
             // Командир — не противник: цена в бою ему не нужна.
             if (!isHero)
             {

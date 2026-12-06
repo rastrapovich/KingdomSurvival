@@ -223,8 +223,11 @@ namespace KingdomSurvival.ProgressionDatabase.Editor
             AddSection(card, "КАК ОТКРЫВАЕТСЯ");
             AddProperty(card, entry.FindPropertyRelative("unlockText"), "Словами");
             AddProperty(card, entry.FindPropertyRelative("requirements"), "Требования",
-                "Компетенция — ID и ступень; качество — Strength/Dexterity/Fortitude/Instinct/Judgment/Character и значение; особенность — ID и ранг.");
+                "Компетенция — ID (освоена); характеристика — Strength/Dexterity/Fortitude/Instinct/Judgment/Character и значение; " +
+                "особенность — ID и ранг; уровень — значение (ID не нужен); факт мира — ID флага повествования (канон v1.77 §27.12.8).");
             AddProperty(card, entry.FindPropertyRelative("requirementsAnyOf"), "Достаточно одного требования");
+            AddProperty(card, entry.FindPropertyRelative("major"), "Значимая особенность",
+                "Предлагается Командиру наградой каждого 3-го уровня; остальные — малые (канон v1.77 §27.12.7).");
             AddProperty(card, entry.FindPropertyRelative("excludesIds"), "Взаимоисключения (ID)");
             AddProperty(card, entry.FindPropertyRelative("opensIds"), "Открывает приём или приказ (ID)");
 

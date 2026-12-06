@@ -272,7 +272,7 @@ public sealed class FeatureEventsTests
     }
 
     [Test]
-    public void Reroll_ChangesLowerDie_IsDeterministic_AndOnlyOnce()
+    public void Reroll_ReplacesKeptDie_IsDeterministic_AndOnlyOnce()
     {
         NarrativeStateData narrative = StateWithFailedCheck("test.reroll", NarrativeCheckKind.ActiveReturnable, 77, out NarrativeCheckResult first);
         Assert.IsTrue(NarrativeCheckReroll.CanReroll(narrative, "test.reroll"));
@@ -280,10 +280,10 @@ public sealed class FeatureEventsTests
         NarrativeCheckResult rerolled = NarrativeCheckReroll.Reroll(narrative, 77, "test.reroll", "feature:schastlivchik");
         Assert.IsNotNull(rerolled);
         Assert.AreEqual("feature:schastlivchik", rerolled.RerolledBy);
-        Assert.AreEqual(Mathf.Min(first.DieOne, first.DieTwo), rerolled.RerolledDieBefore, "Перебрасывается меньший кубик.");
-        Assert.AreEqual(Mathf.Max(first.DieOne, first.DieTwo), first.DieOne <= first.DieTwo ? rerolled.DieTwo : rerolled.DieOne);
-        Assert.AreEqual(rerolled.DieOne + rerolled.DieTwo + (first.Total - first.DieOne - first.DieTwo), rerolled.Total);
-        Assert.AreEqual(rerolled.Total >= rerolled.Difficulty, rerolled.Success);
+        // D12 (канон v1.77 §27.12.4): перебрасывается весь бросок, итог окончательный.
+        Assert.AreEqual(first.KeptDie, rerolled.RerolledDieBefore);
+        Assert.AreEqual(rerolled.KeptDie + (first.Total - first.KeptDie), rerolled.Total);
+        Assert.AreEqual(NarrativeProbabilityTable.IsSuccessfulFace(rerolled.KeptDie, rerolled.Difficulty - (rerolled.Total - rerolled.KeptDie)), rerolled.Success);
         Assert.AreSame(rerolled, narrative.FindHistory("test.reroll").LatestResult, "Переброс заменяет результат, а не добавляет попытку.");
         Assert.AreEqual(1, narrative.FindHistory("test.reroll").Attempts.Count);
         Assert.IsFalse(NarrativeCheckReroll.CanReroll(narrative, "test.reroll"), "Второй раз тот же результат не перебрасывается.");

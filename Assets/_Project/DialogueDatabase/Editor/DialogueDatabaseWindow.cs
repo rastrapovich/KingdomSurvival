@@ -1323,7 +1323,7 @@ namespace KingdomSurvival.DialogueDatabase.Editor
                 case NarrativeConditionType.RelationAtMost: return "Отношение не выше";
                 case NarrativeConditionType.CompanionPresent: return "Спутник рядом";
                 case NarrativeConditionType.ItemPresent: return "Предмет есть у героя";
-                case NarrativeConditionType.QualityAtLeast: return "Качество не ниже";
+                case NarrativeConditionType.QualityAtLeast: return "Характеристика не ниже";
                 case NarrativeConditionType.CompetencyAtLeast: return "Компетенция не ниже";
                 case NarrativeConditionType.CheckSucceeded: return "Проверка была успешной";
                 case NarrativeConditionType.CheckFailed: return "Проверка была провалена";
@@ -1428,7 +1428,7 @@ namespace KingdomSurvival.DialogueDatabase.Editor
             switch (kind)
             {
                 case NarrativeConditionType.QualityAtLeast:
-                    DrawHeroQualityPopup(qualityParam, "Качество");
+                    DrawHeroQualityPopup(qualityParam, "Характеристика");
                     EditorGUILayout.PropertyField(intParam, new GUIContent("Минимум"));
                     break;
 
@@ -1554,7 +1554,7 @@ namespace KingdomSurvival.DialogueDatabase.Editor
 
             DrawLongIdField(check.FindPropertyRelative("CheckId"), "ID проверки");
             DrawCheckKindPopup(check.FindPropertyRelative("Kind"));
-            DrawHeroQualityPopup(check.FindPropertyRelative("Quality"), "Качество");
+            DrawHeroQualityPopup(check.FindPropertyRelative("Quality"), "Характеристика");
             DrawLongIdField(check.FindPropertyRelative("CompetencyId"), "ID компетенции (пусто — не участвует)");
             SerializedProperty difficultyProperty = check.FindPropertyRelative("Difficulty");
             EditorGUILayout.PropertyField(difficultyProperty, new GUIContent("Сложность (9-23)"));

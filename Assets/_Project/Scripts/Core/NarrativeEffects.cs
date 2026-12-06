@@ -173,12 +173,13 @@ public sealed class NarrativeEffect
                 }
                 break;
             case NarrativeEffectType.GrantCompetencyPractice:
-                if (context.GameState?.GetSelectedCommander() != null)
-                    CharacterProgressionService.AddPractice(context.GameState, context.GameState.GetSelectedCommander().Id, StringParam, IntParam);
+                // Канон v1.77: шкалы практики нет — старый эффект ничего не делает.
                 break;
             case NarrativeEffectType.TeachCompetency:
-                if (context.GameState?.GetSelectedCommander() != null)
-                    CharacterProgressionService.Teach(context.GameState, context.GameState.GetSelectedCommander().Id, StringParam, IntParam);
+                // Канон v1.77 §27.12.2: авторская награда осваивает компетенцию Командира.
+                if (context.GameState?.GetSelectedCommander() != null &&
+                    CharacterProgressionService.MasterCompetency(context.GameState, context.GameState.GetSelectedCommander().Id, StringParam))
+                    actualAmount = 1;
                 break;
             case NarrativeEffectType.ChangeArmyGold:
                 if (context.GameState != null)

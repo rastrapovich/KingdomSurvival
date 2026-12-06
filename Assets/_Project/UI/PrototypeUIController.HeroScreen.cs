@@ -568,7 +568,7 @@ public partial class PrototypeUIController
         if (value <= 4) return "ниже среднего";
         if (value <= 6) return "нормальное развитие";
         if (value <= 8) return "выраженный талант";
-        return "исключительное качество";
+        return "исключительная";
     }
 
     private VisualElement AddHeroScreenStatRow(VisualElement parent, string title, string value, string explanation)

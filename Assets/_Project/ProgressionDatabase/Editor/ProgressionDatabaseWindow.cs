@@ -177,7 +177,7 @@ namespace KingdomSurvival.ProgressionDatabase.Editor
             }
 
             AddNavHeader("ПЕРЕЧНИ");
-            AddNavItem("Качества", QualitiesPage);
+            AddNavItem("Характеристики", QualitiesPage);
             AddNavItem("Особенности, приёмы, приказы", TraitsPage);
             AddNavItem("Компетенции", CompetenciesPage);
             AddNavItem("Теги (База существ)", TagsPage);
@@ -373,14 +373,26 @@ namespace KingdomSurvival.ProgressionDatabase.Editor
             AddProperty(page, Rules("encounterComplexExperience"), "Встреча: сложная");
             AddProperty(page, Rules("encounterQuestSeedExperience"), "Встреча: завязка истории");
 
-            AddSection(page, "ПРАКТИКА КОМПЕТЕНЦИЙ");
-            AddNote(page, "Практика — отдельно от уровня: реальные применения конкретного умения. Одинаковое содержание учит всё меньше.");
-            AddProperty(page, Rules("practicePerUse"), "Практика за применение");
-            AddProperty(page, Rules("repeatPracticePoints"), "Практика при повторе того же боя", "1-й раз, 2-й… после списка — 0.");
-            AddProperty(page, Rules("practiceToNextRank"), "Практика до ступени (0→1 … 4→5)");
-            AddProperty(page, Rules("practiceCeiling"), "Потолок собственной практики", "Выше — только после наставника или нового знания.");
-            AddProperty(page, Rules("combatBonusFirstRank"), "Ступень владения: +1 к атаке/защите");
-            AddProperty(page, Rules("combatBonusSecondRank"), "Ступень владения: +2 к атаке/защите");
+            AddSection(page, "ПРОВЕРКИ D12 И КОМПЕТЕНЦИИ");
+            AddNote(page, "Канон v1.77 §27.12: компетенции только у Командира, освоена или нет. Освоенная даёт преимущество в проверке " +
+                          "(больший из двух D12); пассивная проверка — база + характеристика.");
+            AddProperty(page, Rules("passiveBase"), "Пассивная база");
+            AddProperty(page, Rules("passiveAdvantageBase"), "Пассивная база с преимуществом");
+            AddProperty(page, Rules("passiveDisadvantageBase"), "Пассивная база с помехой");
+            AddProperty(page, Rules("competencyAttackBonus"), "Освоенное оружие: + к атаке");
+            AddProperty(page, Rules("competencyDefenseBonus"), "«Щит и строй» со щитом: + к защите");
+            AddProperty(page, Rules("mentorExperiencePercent"), "«Наставник»: + опыта бойцам, %");
+
+            AddSection(page, "НАГРАДЫ УРОВНЕЙ КОМАНДИРА");
+            AddNote(page, "Пределы для наград «Характеристика» и «Боевое улучшение» за всю игру.");
+            AddProperty(page, Rules("levelQualityCap"), "Характеристики: не больше прибавок всего");
+            AddProperty(page, Rules("levelHitPointStep"), "Здоровье: + за выбор");
+            AddProperty(page, Rules("levelHitPointCap"), "Здоровье: не больше всего");
+            AddProperty(page, Rules("levelAttackCap"), "Атака: не больше");
+            AddProperty(page, Rules("levelDefenseCap"), "Защита: не больше");
+            AddProperty(page, Rules("levelDamageCap"), "Урон: не больше");
+            AddProperty(page, Rules("levelInitiativeCap"), "Инициатива: не больше");
+            AddProperty(page, Rules("levelMovementCap"), "Ход: не больше");
 
             AddSection(page, "ВЫБОР РАЗВИТИЯ");
             AddProperty(page, Rules("toughnessHitPoints"), "«Крепость тела»: +HP");
@@ -406,8 +418,8 @@ namespace KingdomSurvival.ProgressionDatabase.Editor
 
         private void BuildQualitiesPage(VisualElement page)
         {
-            AddTitle(page, "Качества");
-            AddNote(page, "Шесть качеств есть только у Командира (1–10). Растут редко — через сюжетный рубеж или значимый выбор. " +
+            AddTitle(page, "Характеристики");
+            AddNote(page, "Шесть характеристик есть только у Командира (1–10). Растут редко — через сюжетный рубеж или значимый выбор. " +
                           "Название и описание видны на экране героя и в проверках диалогов.");
             SerializedProperty list = serializedDatabase.FindProperty("qualities");
             for (int i = 0; i < list.arraySize; i++)
@@ -426,8 +438,8 @@ namespace KingdomSurvival.ProgressionDatabase.Editor
         {
             AddTitle(page, "Компетенции");
             AddNote(page, "Первый базовый каталог — 24 компетенции канона v1.49 §27.11; их ID закреплены в игре и диалогах. " +
-                          "Новую компетенцию добавляют, только если у неё несколько разных применений. «Каталог бойца» — из чего строятся " +
-                          "выборы постоянного бойца (бой и поход), если в его карте развития не задан свой список.");
+                          "Новую компетенцию добавляют, только если у неё несколько разных применений. С v1.77 компетенции есть только " +
+                          "у Командира: освоена или нет; «Эффект» — чем помогает освоенная (видно на экране героя).");
             HashSet<string> canonical = new HashSet<string>(ProgressionCatalog.CreateDefault().Competencies.Select(entry => entry.Id));
             SerializedProperty list = serializedDatabase.FindProperty("competencies");
             for (int i = 0; i < list.arraySize; i++)
@@ -448,7 +460,8 @@ namespace KingdomSurvival.ProgressionDatabase.Editor
                 }
                 AddProperty(card, entry.FindPropertyRelative("displayName"), "Название");
                 AddProperty(card, entry.FindPropertyRelative("description"), "Базовая функция");
-                AddProperty(card, entry.FindPropertyRelative("fighterCatalog"), "Каталог бойца");
+                AddProperty(card, entry.FindPropertyRelative("quality"), "Характеристика");
+                AddProperty(card, entry.FindPropertyRelative("effect"), "Эффект освоенной");
                 if (!canonical.Contains(id))
                     AddRemoveButton(card, "Удалить компетенцию", () => RemoveArrayElement("competencies", index, CompetenciesPage));
             }
@@ -457,7 +470,7 @@ namespace KingdomSurvival.ProgressionDatabase.Editor
                 element.FindPropertyRelative("id").stringValue = "competency_" + Guid.NewGuid().ToString("N").Substring(0, 6);
                 element.FindPropertyRelative("displayName").stringValue = "Новая компетенция";
                 element.FindPropertyRelative("description").stringValue = string.Empty;
-                element.FindPropertyRelative("fighterCatalog").boolValue = false;
+                element.FindPropertyRelative("effect").stringValue = string.Empty;
             })) { text = "+ КОМПЕТЕНЦИЯ" });
         }
 

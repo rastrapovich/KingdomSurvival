@@ -1204,7 +1204,14 @@ public partial class PrototypeUIController
             RefreshTextNodes();
             return;
         }
-        FinishTextAction(ExplorationService.CompletePending(gameState));
+        ExplorationOutcome outcome = ExplorationService.CompletePending(gameState);
+        // Канон v1.77 §27.12.5: проверка точки — бросок D12, затем итог.
+        if (outcome?.CheckPresentation != null && outcome.CheckPresentation.HasDice)
+        {
+            D12DiceRollOverlay.Play(interfaceRoot, outcome.CheckPresentation, () => FinishTextAction(outcome));
+            return;
+        }
+        FinishTextAction(outcome);
     }
 
     private void OnTextSkipClicked(string stageId)

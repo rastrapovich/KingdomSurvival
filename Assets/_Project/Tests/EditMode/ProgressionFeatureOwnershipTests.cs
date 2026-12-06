@@ -146,12 +146,12 @@ public sealed class ProgressionFeatureOwnershipTests
     [Test]
     public void Toughness_IsShownAsFeatureWithRank()
     {
-        GameState state = OnTheRoad();
-        string hero = Hero(state);
-        ReachChoice(state, hero, 6);
-        Assert.IsTrue(CharacterProgressionService.TryApplyChoice(state, hero, "toughness", out string message), message);
-        Assert.IsTrue(CharacterProgressionService.TryApplyChoice(state, hero, "toughness", out message), message);
-        Assert.AreEqual(2, CharacterFeatureService.GetRank(state, hero, CharacterFeatureService.ToughnessId));
+        // Канон v1.77: «Крепость тела» — выбор бойца; у Командира — боевое улучшение «здоровье».
+        GameState state = OnTheRoad("garrick");
+        ReachChoice(state, "garrick", 6);
+        Assert.IsTrue(CharacterProgressionService.TryApplyChoice(state, "garrick", "toughness", out string message), message);
+        Assert.IsTrue(CharacterProgressionService.TryApplyChoice(state, "garrick", "toughness", out message), message);
+        Assert.AreEqual(2, CharacterFeatureService.GetRank(state, "garrick", CharacterFeatureService.ToughnessId));
     }
 
     [Test]
@@ -181,22 +181,17 @@ public sealed class ProgressionFeatureOwnershipTests
     }
 
     [Test]
-    public void Choice_ShowsThreeThenFour_MixingPersonalNewAndNeutral()
+    public void Choice_ShowsThreeThenFour()
     {
-        GameState state = OnTheRoad();
-        string hero = Hero(state);
-        CharacterProgressionService.SetCompetencyRank(state, hero, NarrativeCompetencyIds.Rites, 0);
-        CharacterProgressionService.AddPractice(state, hero, NarrativeCompetencyIds.Rites, 2);
-        ReachChoice(state, hero, 6);
+        GameState state = OnTheRoad("garrick");
+        ReachChoice(state, "garrick", 6);
 
-        List<DevelopmentOption> first = CharacterProgressionService.GetChoiceOptions(state, hero);
+        List<DevelopmentOption> first = CharacterProgressionService.GetChoiceOptions(state, "garrick");
         Assert.AreEqual(3, first.Count);
-        Assert.AreEqual(DevelopmentOptionKind.Deepen, first[0].Kind);
-        Assert.AreEqual(DevelopmentOptionKind.Learn, first[1].Kind);
-        Assert.AreEqual(DevelopmentOptionKind.Toughness, first[2].Kind);
+        Assert.IsFalse(first.Any(o => o.Kind == DevelopmentOptionKind.Learn), "У бойца компетенций нет (канон v1.77).");
 
-        Assert.IsTrue(CharacterProgressionService.TryApplyChoice(state, hero, first[0].Id, out string message), message);
-        Assert.AreEqual(4, CharacterProgressionService.GetChoiceOptions(state, hero).Count);
+        Assert.IsTrue(CharacterProgressionService.TryApplyChoice(state, "garrick", first[0].Id, out string message), message);
+        Assert.AreEqual(4, CharacterProgressionService.GetChoiceOptions(state, "garrick").Count);
     }
 
     [Test]
@@ -213,11 +208,13 @@ public sealed class ProgressionFeatureOwnershipTests
                                         ProgressionCatalog.Current.FindTrait(o.FeatureId).Status != FeatureStatus.Active),
             "Кандидаты и заглушки не предлагаются.");
 
-        TraitCatalogEntry needsSpear = ActivateTestFeature("test_spear", FeatureOwner.Both,
-            new FeatureRequirement { Kind = FeatureRequirementKind.Competency, Id = NarrativeCompetencyIds.Spearcraft, Value = 2 });
-        Assert.IsFalse(CharacterProgressionService.GetChoiceOptions(state, "garrick").Any(o => o.FeatureId == needsSpear.Id));
-        CharacterProgressionService.SetCompetencyRank(state, "garrick", NarrativeCompetencyIds.Spearcraft, 2);
-        DevelopmentOption offered = CharacterProgressionService.GetChoiceOptions(state, "garrick").Single(o => o.FeatureId == needsSpear.Id);
+        TraitCatalogEntry needsLevel = ActivateTestFeature("test_level", FeatureOwner.Both,
+            new FeatureRequirement { Kind = FeatureRequirementKind.Level, Id = "level", Value = 5 });
+        Assert.IsFalse(CharacterProgressionService.GetChoiceOptions(state, "garrick").Any(o => o.FeatureId == needsLevel.Id));
+        Assert.IsTrue(CharacterProgressionService.GetChoicePresentation(state, "garrick")
+            .Any(o => o.FeatureId == needsLevel.Id && o.Locked && o.BlockReason.Contains("5")), "Закрытая — с причиной и числом.");
+        CharacterProgressionService.AwardExperience(state, "garrick", "test.lvl5", CharacterProgression.TotalExperienceForLevel(5));
+        DevelopmentOption offered = CharacterProgressionService.GetChoiceOptions(state, "garrick").Single(o => o.FeatureId == needsLevel.Id);
         Assert.IsTrue(offered.IsPersonal, "Выполненные требования — личный вариант.");
     }
 

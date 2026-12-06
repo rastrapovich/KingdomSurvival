@@ -697,7 +697,7 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
             float labelWidth = EditorGUIUtility.labelWidth;
             EditorGUIUtility.labelWidth = 151f;
             Field(property.FindPropertyRelative("Enabled"), "Используется в игре",
-                "Разрешает появление этой точки в обычной партии.");
+                "Разрешает появление этой точки в обычной партии. Для проверки выключенной точки используйте «▶ Проверить в игре».");
             EditorGUILayout.Space(4f);
             EditorGUILayout.LabelField("Цепочка событий", EditorStyles.boldLabel);
             using (new EditorGUI.DisabledScope(attachedBattle))
@@ -725,6 +725,8 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
         // Кадр рассказчика и порядок событий видны рядом.
         private void DrawCardSummary(SerializedProperty property, ExplorationSituationDefinition row, PointChains chains, int index)
         {
+            if (GUILayout.Button(new GUIContent("▶ Проверить в игре", "Открыть ветку этой точки на полигоне вместе с необходимыми предшественниками и продолжениями."), GUILayout.Height(26f)))
+                PlayPointTest(row);
             Texture2D picture = database.PictureOf(row.Id);
             ExplorationPictureEntry entry = database.PictureEntry(row.Id);
             Vector2 frameSize = NarratorFrameSize();
@@ -1128,6 +1130,29 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
             EditorUtility.SetDirty(database);
             serialized.Update();
             Repaint();
+        }
+
+        // Ключ читает полигон (PrototypeUIController.ExplorationTestRowKey).
+        private const string TestRowKey = "KingdomSurvival.ExplorationTestRow";
+        private const string SandboxScenePath = "Assets/_Project/Scenes/ExplorationSandbox.unity";
+
+        // Проверка ветки: сохранить базу и запустить игру в сцене полигона.
+        private void PlayPointTest(ExplorationSituationDefinition row)
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode)
+            {
+                EditorUtility.DisplayDialog("Проверка точки", "Сначала остановите игру (Play Mode), затем нажмите кнопку снова.", "Понятно");
+                return;
+            }
+            serialized.ApplyModifiedProperties();
+            EditorUtility.SetDirty(database);
+            AssetDatabase.SaveAssetIfDirty(database);
+            if (!UnityEditor.SceneManagement.EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+                return;
+            PlayerPrefs.SetString(TestRowKey, row.Id);
+            PlayerPrefs.Save();
+            UnityEditor.SceneManagement.EditorSceneManager.OpenScene(SandboxScenePath);
+            EditorApplication.EnterPlaymode();
         }
 
         // Картинка перетаскиванием: из окна проекта (текстура или спрайт) или

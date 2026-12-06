@@ -318,3 +318,24 @@
 .narrative-dialogue-overlay--skin .narrative-dialogue-choice.exploration-choice--danger,
 .narrative-dialogue-overlay--skin .narrative-dialogue-choice.exploration-choice--danger:hover { border-left-color: rgb(214, 140, 104); }
 
+
+/* ---------------- Полигон исследования ---------------- */
+.exploration-sandbox-screen {
+    position: absolute;
+    left: 0px; right: 0px; top: 0px; bottom: 0px;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background-color: rgb(12, 14, 16);
+}
+.exploration-sandbox-panel { width: 560px; padding: 24px; border-radius: 4px; background-color: rgb(20, 23, 27); }
+.exploration-sandbox-title { font-size: 22px; -unity-font-style: bold; }
+.exploration-sandbox-hint { margin-top: 8px; font-size: 13px; white-space: normal; }
+.exploration-sandbox-list { margin-top: 14px; max-height: 420px; }
+.exploration-sandbox-row { flex-direction: row; justify-content: space-between; min-height: 38px; margin-bottom: 6px; padding-left: 12px; padding-right: 12px; }
+.exploration-sandbox-row--selected { border-left-color: rgb(222, 178, 96); border-right-color: rgb(222, 178, 96); border-top-color: rgb(222, 178, 96); border-bottom-color: rgb(222, 178, 96); background-color: rgb(48, 41, 28); }
+.exploration-sandbox-row-name { font-size: 14px; color: rgb(236, 226, 200); }
+.exploration-sandbox-row-state { font-size: 12px; color: rgb(170, 160, 136); }
+.exploration-sandbox-status { margin-top: 10px; font-size: 12px; color: rgb(214, 196, 158); white-space: normal; }
+.exploration-sandbox-buttons { flex-direction: row; margin-top: 14px; }
+.exploration-sandbox-button { flex-grow: 1; min-height: 38px; margin-right: 8px; font-size: 13px; }

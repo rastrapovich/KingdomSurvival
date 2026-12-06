@@ -164,6 +164,7 @@ public partial class PrototypeUIController
 
     private void TickTextExploration()
     {
+        TickExplorationSandbox();
         BindTextExplorationUi();
         if (!textUiBound)
             return;
@@ -175,7 +176,7 @@ public partial class PrototypeUIController
         {
             // Загрузка или возврат: место могло исчезнуть, прерванная сцена
             // не засчитывается, незавершённый бой возвращает на схему.
-            ExplorationService.NormalizeAfterLoad(gameState);
+            ExplorationService.NormalizeAfterLoad(gameState, IsExplorationSandbox);
             if (!string.IsNullOrEmpty(gameState.LocalExploration.PendingNotice))
             {
                 AddReport(gameState.LocalExploration.PendingNotice);
@@ -1275,6 +1276,8 @@ public partial class PrototypeUIController
         AddReport("Отряд вышел: " + name + ".");
         RefreshInterface();
         Autosave();
+        if (IsExplorationSandbox)
+            ShowExplorationSandbox();
     }
 
     private void OnTextSecondaryExitClicked(string stageId)

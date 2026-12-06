@@ -28,11 +28,6 @@ namespace KingdomSurvival.ArtAssets.Editor
     {
         public static readonly List<Func<IEnumerable<ArtAssetUsage>>> Providers = new List<Func<IEnumerable<ArtAssetUsage>>> { LocationUsages };
 
-        // Переход к месту в Базе локаций; окно подписывается само (без
-        // зависимости модуля ассетов от модуля окна мест).
-        public static event Action<string, string> LocationRequested;
-        public static string PendingLocationId, PendingObjectId;
-
         public static List<ArtAssetUsage> All()
         {
             List<ArtAssetUsage> result = new List<ArtAssetUsage>();
@@ -82,9 +77,8 @@ namespace KingdomSurvival.ArtAssets.Editor
                         string locationId = visual.LocationId, objectId = item.Id;
                         yield return new ArtAssetUsage
                         {
-                            AssetId = item.AssetId, Database = "База локаций", Owner = name, OwnerId = locationId,
-                            Element = item.Name + " · " + ArtAssetLabels.ViewTitle(item.View), ElementId = objectId,
-                            Open = () => OpenLocation(locationId, objectId)
+                            AssetId = item.AssetId, Database = "Места", Owner = name, OwnerId = locationId,
+                            Element = item.Name + " · " + ArtAssetLabels.ViewTitle(item.View), ElementId = objectId
                         };
                     }
                     // ПР-12Р: раскидка — одна строка на ассет слоя (кисть или экземпляры).
@@ -99,21 +93,12 @@ namespace KingdomSurvival.ArtAssets.Editor
                         foreach (KeyValuePair<string, int> pair in counts)
                             yield return new ArtAssetUsage
                             {
-                                AssetId = pair.Key, Database = "База локаций", Owner = name, OwnerId = locationId,
-                                Element = "раскидка «" + layerName + "» · " + pair.Value + " шт.", ElementId = null,
-                                Open = () => OpenLocation(locationId, null)
+                                AssetId = pair.Key, Database = "Места", Owner = name, OwnerId = locationId,
+                                Element = "раскидка «" + layerName + "» · " + pair.Value + " шт.", ElementId = null
                             };
                     }
                 }
             }
-        }
-
-        public static void OpenLocation(string locationId, string objectId)
-        {
-            PendingLocationId = locationId;
-            PendingObjectId = objectId;
-            EditorApplication.ExecuteMenuItem("Kingdom Survival/База локаций");
-            LocationRequested?.Invoke(locationId, objectId);
         }
 
         // Перевести все экземпляры с одного ассета на другой: ID экземпляров,

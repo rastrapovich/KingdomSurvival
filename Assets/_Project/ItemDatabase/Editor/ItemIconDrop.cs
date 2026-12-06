@@ -13,6 +13,7 @@ namespace KingdomSurvival.ItemDatabase.Editor
     // текстура перенастраивается в спрайт иконки (как при импорте каталога).
     public static class ItemIconDrop
     {
+        public const string IconFolder = "Assets/_Project/ItemDatabase/Icons/Catalog";
         private static readonly string[] ImageExtensions = { ".png", ".jpg", ".jpeg", ".tga", ".psd" };
 
         public static bool IsImageFile(string path) =>
@@ -78,10 +79,10 @@ namespace KingdomSurvival.ItemDatabase.Editor
                 error = "Файл не найден: " + full;
                 return null;
             }
-            Directory.CreateDirectory(ItemCatalogImport.IconFolder);
+            Directory.CreateDirectory(ItemIconDrop.IconFolder);
             string baseName = string.IsNullOrEmpty(itemId) ? Path.GetFileNameWithoutExtension(full) : itemId;
             string asset = AssetDatabase.GenerateUniqueAssetPath(
-                ItemCatalogImport.IconFolder + "/" + baseName + Path.GetExtension(full).ToLowerInvariant());
+                ItemIconDrop.IconFolder + "/" + baseName + Path.GetExtension(full).ToLowerInvariant());
             File.Copy(full, asset);
             AssetDatabase.ImportAsset(asset, ImportAssetOptions.ForceSynchronousImport);
             return FromAsset(asset, out error);
@@ -118,7 +119,7 @@ namespace KingdomSurvival.ItemDatabase.Editor
                                   importer.spriteImportMode == SpriteImportMode.Single;
             if (isSingleSprite)
                 return false;
-            bool ownIcon = assetPath.StartsWith(ItemCatalogImport.IconFolder + "/", StringComparison.Ordinal);
+            bool ownIcon = assetPath.StartsWith(ItemIconDrop.IconFolder + "/", StringComparison.Ordinal);
             return ownIcon || AssetDatabase.LoadAssetAtPath<Sprite>(assetPath) == null;
         }
 
@@ -135,7 +136,7 @@ namespace KingdomSurvival.ItemDatabase.Editor
                 if (entry?.Icon == null)
                     continue;
                 string path = AssetDatabase.GetAssetPath(entry.Icon);
-                if (!path.StartsWith(ItemCatalogImport.IconFolder + "/", StringComparison.Ordinal))
+                if (!path.StartsWith(ItemIconDrop.IconFolder + "/", StringComparison.Ordinal))
                     continue;
                 if (!(AssetImporter.GetAtPath(path) is TextureImporter importer) || !NeedsIconImport(path, importer))
                     continue;

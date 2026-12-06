@@ -43,9 +43,6 @@ public sealed class GeneratedMapAnchor
 
 public static class AuthoredWorldMapStories
 {
-    // Якорь тайника пилота «Тайник у старого русла» (FreePlayCacheStory).
-    public const string CacheAnchorId = "old-riverbed-cache";
-
     public static bool IsValidId(string id)
     {
         if (string.IsNullOrWhiteSpace(id))

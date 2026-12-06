@@ -347,38 +347,10 @@ public sealed class SettlementScreenPlayModeTests
         yield return Click(root.Q<Button>("trade-back-button"));
         Assert.AreEqual(DisplayStyle.None, trade.resolvedStyle.display);
 
-        // Корчма: платные сведения, сцена рассказа, возвращение в корчму.
+        // Корчма: страница корчмы открывается из точки поселения.
         yield return Click(FindPoint(root, "Корчма у торга"));
         Assert.AreEqual("Корчма у торга", root.Q<Label>("settlement-title").text);
         yield return CaptureBoth(main, "settlement_03_tavern");
-        int beforeInfo = campaign.ArmyGold;
-        minutes = Minutes(campaign);
-        yield return Click(FindButton(root.Q("narrative-dialogue-choices"), "Где дед прятал"));
-        Assert.AreEqual(DisplayStyle.None, root.Q("settlement-confirm").resolvedStyle.display, "Вопрос — в окне диалога, не прежним окном.");
-        yield return Click(FindButton(root.Q("narrative-dialogue-choices"), "Да"));
-        yield return Frames(3);
-        Assert.AreEqual(beforeInfo - 12, campaign.ArmyGold);
-        Assert.IsTrue(campaign.Narrative.HasKnowledge(ItemCatalog.OldBedCacheKnowledge));
-        Assert.IsTrue(Get<bool>(main, "IsNarrativeDialogueActive"), "Сцена рассказа открыта.");
-        Assert.IsFalse(Get<bool>(main, "IsSettlementScreenOpen"), "Под разговором экран не принимает действий.");
-        Assert.AreEqual(DisplayStyle.Flex, screen.resolvedStyle.display, "Разговор — поверх экрана поселения.");
-        // Город виден (экран непрозрачен), но клик по его кнопке забирает
-        // слой разговора.
-        Assert.AreEqual(1f, screen.resolvedStyle.opacity, 0.001f, "Экран поселения под разговором непрозрачен.");
-        Button underDialogue = screen.Q("settlement-actions").Query<Button>().First();
-        VisualElement picked = screen.panel.Pick(underDialogue.worldBound.center);
-        Assert.IsFalse(picked == underDialogue || underDialogue.Contains(picked), "Кнопка поселения под разговором не нажимается.");
-        yield return CaptureBoth(main, "settlement_06_dialogue_over_city");
-        Assert.IsTrue(ContinuousSimulationSystem.IsPaused(campaign));
-        Invoke(main, "CloseNarrativeDialogue");
-        yield return Frames(4);
-        Assert.IsTrue(Get<bool>(main, "IsSettlementScreenOpen"), "После сцены — снова корчма.");
-        Assert.AreEqual("Корчма у торга", root.Q<Label>("settlement-title").text);
-        Assert.IsTrue(ContinuousSimulationSystem.IsPaused(campaign), "Между сценой и корчмой время не пошло.");
-        Assert.AreEqual(minutes + SettlementCatalog.Current.ActionMinutes, Minutes(campaign), 0.01, "Завершённый разговор — один шаг часов.");
-        yield return Frames(20);
-        Assert.AreEqual(minutes + SettlementCatalog.Current.ActionMinutes, Minutes(campaign), 0.01, "После шага часы снова стоят.");
-
 
         // Люди поселения: полный список, возврат на главную страницу.
         yield return Click(FindButton(root.Q("narrative-dialogue-choices"), "Вернуться в поселение"));

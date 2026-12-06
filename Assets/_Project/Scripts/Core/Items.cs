@@ -295,13 +295,6 @@ public static class ItemCatalog
     public const string BoarSpear = "item.boar_spear";
     public const string ScaleVest = "item.scale_vest";
     public const string AurochsHorn = "item.artifact.aurochs_horn";
-    public const string BirchBarkScheme = "item.birch_bark_scheme";
-    // Находка тайника у старого русла: вещь-знак деда возчика.
-    public const string CarterTokenKnife = "item.carter_token_knife";
-
-    // Знание тайника у старого русла — его даёт и рассказ возчика, и береста.
-    public const string OldBedCacheKnowledge = "freeplay.cache.knowledge.old_bed";
-    public const string OldBedCacheStageFlag = "freeplay.cache.stage.area";
 
     private static readonly string[] Archers = { "archer", "scout" };
 
@@ -395,29 +388,6 @@ public static class ItemCatalog
                 Origin = "Купцы говорят, что рог снят со стены сгоревшего двора. Чьего — не говорят.",
                 Modifier = new StatModifier { Initiative = 2 }
             },
-            new ItemDefinition
-            {
-                Id = BirchBarkScheme, Name = "Береста с рисунком русла", Kind = ItemKind.Consumable, Uses = 1, Price = 14,
-                Unique = true, UseVerb = "Изучить",
-                Description = "Кусок бересты, на нём ножом процарапаны изгиб воды, ива и три черты.",
-                UseEffects = new List<ItemUseEffect>
-                {
-                    new ItemUseEffect
-                    {
-                        Type = ItemUseEffectType.GrantKnowledge,
-                        KnowledgeId = OldBedCacheKnowledge,
-                        StageFlagId = OldBedCacheStageFlag,
-                        KnowledgeText = "Изгиб старого русла к восходу от торгового села, у расколотой ивы — три черты: там прятали."
-                    }
-                }
-            },
-            new ItemDefinition
-            {
-                Id = CarterTokenKnife, Name = "Нож с медной насечкой", Kind = ItemKind.Special, Price = 8,
-                Description = "Короткий нож, рукоять обмотана медной проволокой в три витка. Чей-то знак.",
-                Modifier = new StatModifier { Initiative = 1 },
-                Tags = new[] { "carter_token" }
-            }
         };
     }
 

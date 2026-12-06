@@ -776,22 +776,6 @@
             </ui:VisualElement>
         </ui:VisualElement>
 
-        <!-- «Полигон исследования» (отдельная сцена ExplorationSandbox): выбор
-             места из базы, «Исследовать» и «Начать заново». Видим только в этой
-             сцене. Код: PrototypeUIController.ExplorationSandbox.cs. -->
-        <ui:VisualElement name="exploration-sandbox-screen" class="exploration-sandbox-screen">
-            <ui:VisualElement class="exploration-sandbox-panel ks-panel-deep">
-                <ui:Label text="ПОЛИГОН ИССЛЕДОВАНИЯ" class="exploration-sandbox-title ks-gold-text" />
-                <ui:Label name="exploration-sandbox-hint" text="" class="exploration-sandbox-hint ks-muted-text" />
-                <ui:ScrollView name="exploration-sandbox-list" class="exploration-sandbox-list" />
-                <ui:Label name="exploration-sandbox-status" text="" class="exploration-sandbox-status" />
-                <ui:VisualElement class="exploration-sandbox-buttons">
-                    <ui:Button name="exploration-sandbox-explore-button" text="ИССЛЕДОВАТЬ" class="ks-button exploration-sandbox-button" />
-                    <ui:Button name="exploration-sandbox-reset-button" text="НАЧАТЬ ЗАНОВО" class="ks-button exploration-sandbox-button" />
-                </ui:VisualElement>
-            </ui:VisualElement>
-        </ui:VisualElement>
-
         <!-- 12Т: экран поселения (SETTLEMENTS_TRADE_TAVERN_SPEC.md §7). Постоянная
              структура: большая иллюстрация, левая панель ~31% ширины, полоса
              людей, строка отряда и выхода. Корчма — тот же экран в режиме

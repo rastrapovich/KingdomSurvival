@@ -165,8 +165,6 @@ namespace KingdomSurvival.ArtAssets.Editor
             toolbar.Add(new ToolbarButton(ValidateAll) { text = "Проверить" });
             toolbar.Add(new ToolbarButton(() => { SaveAll(); status.text = "Сохранено."; }) { text = "Сохранить" });
             ToolbarMenu more = new ToolbarMenu { text = "Ещё" };
-            more.menu.AppendAction("Создать технический набор (заглушки)", _ => { ArtAssetTechnicalSet.Ensure(catalog); visibleDirty = true; BuildCategories(); status.text = "Технический набор готов."; });
-            more.menu.AppendAction("Открыть Базу локаций", _ => EditorApplication.ExecuteMenuItem("Kingdom Survival/База локаций"));
             more.menu.AppendAction("Собрать листы кадров у всех ассетов", _ =>
             {
                 List<string> warnings = new List<string>();

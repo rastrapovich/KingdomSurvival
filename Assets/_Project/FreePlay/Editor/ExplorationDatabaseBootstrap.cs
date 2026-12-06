@@ -6,7 +6,7 @@ using UnityEngine;
 namespace KingdomSurvival.FreePlay.Editor
 {
     // Текстовое исследование: база видов мест, пулов и строк заводится из
-    // значений модуля содержания (Старая шахта, Брошенный лагерь, пулы шахт,
+    // значений модуля содержания (Брошенный лагерь, пулы
     // пещер и стоянок). Дальше она правится в окне «Исследование места»;
     // засев только добавляет недостающее и никогда не перезаписывает правленое.
     [InitializeOnLoad]
@@ -28,7 +28,6 @@ namespace KingdomSurvival.FreePlay.Editor
             if (created)
                 asset = ScriptableObject.CreateInstance<ExplorationDatabaseAsset>();
 
-            AddScheme(asset, FreePlayMineExploration.CreateScheme(), added);
             AddScheme(asset, FreePlayCampExploration.CreateScheme(), added);
             foreach (ExplorationSchemeDefinition kind in FreePlayPlaceKinds.CreateKinds())
                 AddScheme(asset, kind, added);
@@ -41,7 +40,6 @@ namespace KingdomSurvival.FreePlay.Editor
                 }
             }
             List<ExplorationSituationDefinition> rows = new List<ExplorationSituationDefinition>();
-            rows.AddRange(FreePlayExplorationPools.Mine());
             rows.AddRange(FreePlayExplorationPools.Cave());
             rows.AddRange(FreePlayCampExploration.CreateSituations());
             rows.AddRange(FreePlayExplorationPools.Camp());

@@ -34,7 +34,7 @@ public sealed class ItemIconDropTests
 
         Assert.IsNull(error, error);
         Assert.IsNotNull(sprite);
-        StringAssert.StartsWith(ItemCatalogImport.IconFolder + "/" + ItemId, createdAsset);
+        StringAssert.StartsWith(ItemIconDrop.IconFolder + "/" + ItemId, createdAsset);
         TextureImporter importer = (TextureImporter)AssetImporter.GetAtPath(createdAsset);
         Assert.AreEqual(TextureImporterType.Sprite, importer.textureType);
         Assert.IsTrue(importer.alphaIsTransparency);
@@ -44,7 +44,7 @@ public sealed class ItemIconDropTests
     public void IconSlicedIntoPiecesByImport_BecomesOneWholeSprite()
     {
         Texture2D texture = new Texture2D(64, 32, TextureFormat.RGBA32, false);
-        createdAsset = ItemCatalogImport.IconFolder + "/" + ItemId + "_sliced.png";
+        createdAsset = ItemIconDrop.IconFolder + "/" + ItemId + "_sliced.png";
         File.WriteAllBytes(createdAsset, texture.EncodeToPNG());
         Object.DestroyImmediate(texture);
         AssetDatabase.ImportAsset(createdAsset, ImportAssetOptions.ForceSynchronousImport);

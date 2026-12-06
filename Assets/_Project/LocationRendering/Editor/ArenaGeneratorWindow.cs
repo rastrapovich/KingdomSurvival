@@ -170,7 +170,6 @@ namespace KingdomSurvival.LocationRendering.Editor
             toolbar.Add(new ToolbarSpacer { flex = true });
             toolbar.Add(new ToolbarButton(() => RequestRebuild(0)) { text = "Пересобрать", tooltip = "Собрать арену заново с нынешними настройками" });
             toolbar.Add(new ToolbarButton(() => FrameStyleWindow.Open(null)) { text = "Обработка кадра мест ↗" });
-            toolbar.Add(new ToolbarButton(() => EditorApplication.ExecuteMenuItem("Kingdom Survival/База локаций")) { text = "База локаций ↗" });
             rootVisualElement.Add(toolbar);
 
             TwoPaneSplitView split = new TwoPaneSplitView(0, 430, TwoPaneSplitViewOrientation.Horizontal);

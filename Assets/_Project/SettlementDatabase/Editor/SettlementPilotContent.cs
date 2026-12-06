@@ -12,12 +12,6 @@ namespace KingdomSurvival.SettlementDatabase.Editor
         public const string VillageId = "settlement.village.road";
         public const string TradingPostId = "settlement.trading.post";
         public const string TownId = "settlement.town.fort";
-        public const string CarterErrandId = "settlement.errand.carter_knife";
-        public const string TownErrandId = "settlement.errand.town_message";
-
-        // A-04: весть о гибели седого волка («Последний волк») дошла до поселений —
-        // рассказом героя или сообщением углежогов (FreePlayLastWolfStory).
-        private const string LeaderKilled = "last_wolf.news_local";
 
         // Говорящие пилота (ID, имя, роль) — добавляются в Базу диалогов.
         public static readonly (string Id, string Name, string Role)[] Speakers =
@@ -25,7 +19,6 @@ namespace KingdomSurvival.SettlementDatabase.Editor
             ("village_elder", "Вышата", "Староста деревни у дороги"),
             ("village_hostess", "Мокрина", "Хозяйка избы у дороги"),
             ("trade_keeper", "Стоян", "Корчмарь у торга"),
-            ("carter", "Ждан", "Возчик"),
             ("peddler", "Гостята", "Проезжий торговец"),
             ("town_hostess", "Ярина", "Хозяйка корчмы у ворот"),
             ("town_milana", "Милана", "Жена сторожа")
@@ -40,53 +33,6 @@ namespace KingdomSurvival.SettlementDatabase.Editor
         {
             return new List<ErrandDefinition>
             {
-                new ErrandDefinition
-                {
-                    Id = CarterErrandId,
-                    Title = "Нож деда",
-                    Summary = "Возчик Ждан из торгового села просит найти тайник деда у старого русла и принести нож с медной насечкой.",
-                    GiverName = "возчик Ждан",
-                    AcceptedFlag = "freeplay.cache.errand.accepted",
-                    CompletedFlag = "freeplay.cache.errand.done",
-                    AcceptedStepText = "Узнать у Ждана, где ива, найти тайник у старого русла и принести нож.",
-                    Stages = new List<ErrandStageDefinition>
-                    {
-                        new ErrandStageDefinition
-                        {
-                            Flag = ItemCatalog.OldBedCacheStageFlag,
-                            Text = "Ива — у старого русла: область поиска отмечена на карте. Найти расколотую иву с тремя зарубками."
-                        },
-                        new ErrandStageDefinition
-                        {
-                            Flag = "freeplay.cache.found",
-                            Text = "Тайник найден. Отнести нож Ждану в корчму торгового села."
-                        }
-                    },
-                    CompletedText = "Ждан получил дедов нож и заплатил от себя.",
-                    RewardText = "серебро из тайника и благодарность Ждана"
-                },
-                new ErrandDefinition
-                {
-                    Id = TownErrandId,
-                    Title = "Весть старосте",
-                    Summary = "Милана, жена сторожа городка, просит передать старосте деревни у дороги весть о сыне.",
-                    GiverName = "Милана, жена сторожа",
-                    AcceptedFlag = "settlement.town.message.accepted",
-                    CompletedFlag = "settlement.town.message.done",
-                    FailedFlag = "settlement.town.message.failed",
-                    AcceptedStepText = "Дойти до деревни у дороги и передать весть старосте Вышате.",
-                    Stages = new List<ErrandStageDefinition>
-                    {
-                        new ErrandStageDefinition
-                        {
-                            Flag = "settlement.town.message.delivered",
-                            Text = "Весть передана. Вернуться к Милане в корчму городка за платой."
-                        }
-                    },
-                    CompletionLimitHours = 168,
-                    CompletedText = "Милана заплатила за весть, как обещала.",
-                    RewardText = "8 зол. по возвращении"
-                }
             };
         }
 
@@ -106,13 +52,6 @@ namespace KingdomSurvival.SettlementDatabase.Editor
                 GenerationWeight = 3,
                 GuaranteeInGenerated = true
             };
-            p.Variants.Add(new SettlementVariantDefinition
-            {
-                Id = "village.wolf_gone",
-                Priority = 10,
-                Conditions = Flag(LeaderKilled),
-                Description = "Возчики снова ночуют у околицы, и собаки лают уже не на лес, а на них."
-            });
             p.People.Add(Person("village_elder", "village_elder", "Вышата", "староста", "settlement_village_elder", "Чинит хомут на завалинке"));
 
             MerchantDefinition shop = new MerchantDefinition
@@ -140,47 +79,6 @@ namespace KingdomSurvival.SettlementDatabase.Editor
                 }
             };
             // «Последний волк»: слух до встречи, рассказ очевидца и позднее эхо.
-            p.Tavern.Offers.Add(new TavernOfferDefinition
-            {
-                Id = "offer.last_wolf.rumor", Label = "Расспросить о седом волке", PersonId = "village_hostess",
-                Description = "Мокрина пересказывает, что говорят возчики про волка у лесной дороги.",
-                Conditions = new NarrativeConditionGroup
-                {
-                    Conditions = new List<NarrativeCondition>
-                    {
-                        new NarrativeCondition { Type = NarrativeConditionType.FlagSet, StringParam = "last_wolf.seen", Negate = true },
-                        new NarrativeCondition { Type = NarrativeConditionType.FlagSet, StringParam = "last_wolf.rumor_heard", Negate = true }
-                    }
-                },
-                DialogueId = "freeplay_last_wolf#lw_inn_before"
-            });
-            p.Tavern.Offers.Add(new TavernOfferDefinition
-            {
-                Id = "offer.last_wolf.report", Label = "Рассказать о мёртвом волке", PersonId = "village_hostess",
-                Description = "Вы видели седого волка мёртвым — хозяйке избы стоит это знать.",
-                Conditions = new NarrativeConditionGroup
-                {
-                    Conditions = new List<NarrativeCondition>
-                    {
-                        new NarrativeCondition { Type = NarrativeConditionType.FlagSet, StringParam = "last_wolf.dead_seen", Negate = false },
-                        new NarrativeCondition { Type = NarrativeConditionType.FlagSet, StringParam = "last_wolf.rumor_shared", Negate = true }
-                    }
-                },
-                DialogueId = "freeplay_last_wolf#lw_inn_report"
-            });
-            p.Tavern.Offers.Add(new TavernOfferDefinition
-            {
-                Id = "offer.last_wolf.after", Label = "Спросить, что теперь говорят про волка", PersonId = "village_hostess",
-                Description = "Весть о седом волке дошла до избы — Мокрина слышала, что говорят возчики.",
-                Conditions = new NarrativeConditionGroup
-                {
-                    Conditions = new List<NarrativeCondition>
-                    {
-                        new NarrativeCondition { Type = NarrativeConditionType.FlagSet, StringParam = "last_wolf.news_local", Negate = false }
-                    }
-                },
-                DialogueId = "freeplay_last_wolf#lw_inn_after"
-            });
 
             p.Board = new NoticeBoardDefinition
             {
@@ -197,24 +95,6 @@ namespace KingdomSurvival.SettlementDatabase.Editor
                 AuthorName = "староста Вышата", ContactName = "староста Вышата", ContactPersonId = "village_elder",
                 KnowledgeId = "settlement.knowledge.ford_mud",
                 KnowledgeText = "Брод через старое русло после дождя вязкий: телеги объезжают выше, по камням."
-            });
-            p.Board.Notices.Add(new NoticeDefinition
-            {
-                Id = "notice.village.wolf", Type = NoticeType.Warning, Medium = NoticeMedium.BirchBark,
-                Title = "Волк у дороги",
-                Text = "На бересте нацарапан волк и три овцы, две из них перечёркнуты. Пастух просит: по темноте к лесу скот не гонять и детей не пускать.",
-                AuthorName = "пастух",
-                KnowledgeId = "settlement.knowledge.wolf_road",
-                KnowledgeText = "У лесной дороги ходит старый волк: режет овец и не боится огня.",
-                HideConditions = Flag(LeaderKilled)
-            });
-            p.Board.Notices.Add(new NoticeDefinition
-            {
-                Id = "notice.village.wolf_gone", Type = NoticeType.LocalNews, Medium = NoticeMedium.Spoken,
-                Title = "Волка больше нет",
-                Text = "Вышата, не дожидаясь вопроса: «Седого волка у дороги уложил старый Савва — углежоги сами тушу видели. Возчики теперь ночуют у нас, а не в лесу. И торг бойчее пошёл».",
-                AuthorName = "староста Вышата",
-                ShowConditions = Flag(LeaderKilled)
             });
 
             p.Actions.Add(Action("village.trade", SettlementActionType.Trade, "Лавка Мокрины", "Припасы, сухари, отвар.", "village.shop"));
@@ -241,13 +121,6 @@ namespace KingdomSurvival.SettlementDatabase.Editor
                 GenerationWeight = 2,
                 GuaranteeInGenerated = true
             };
-            p.Variants.Add(new SettlementVariantDefinition
-            {
-                Id = "trade.busy",
-                Priority = 10,
-                Conditions = Flag(LeaderKilled),
-                Description = "Возы стоят до самой дороги: обозы снова ходят без опаски, и торг шумит с рассвета."
-            });
             p.People.Add(Person("store_keeper", string.Empty, "Ратша", "лавочник", string.Empty, "Считает связки воска", "trade.store"));
 
             MerchantDefinition store = new MerchantDefinition
@@ -272,7 +145,6 @@ namespace KingdomSurvival.SettlementDatabase.Editor
                 BuyPercent = 120, SellPercent = 55, StartMoney = 80, MoneyTarget = 80, RefreshHours = 120
             };
             peddler.Stock.Add(new MerchantStockDefinition { ItemId = ItemCatalog.AurochsHorn, TargetCount = 1, Unique = true });
-            peddler.Stock.Add(new MerchantStockDefinition { ItemId = ItemCatalog.BirchBarkScheme, TargetCount = 1, Unique = true });
             peddler.Stock.Add(Stock(ItemCatalog.BoarSpear, 1));
             peddler.Stock.Add(Stock(ItemCatalog.ScaleVest, 1));
             p.Merchants.Add(peddler);
@@ -290,28 +162,7 @@ namespace KingdomSurvival.SettlementDatabase.Editor
                     Description = "Полати над печью, каша с салом. Шумно до полуночи, потом — храп."
                 }
             };
-            p.Tavern.Visitors.Add(Person("carter", "carter", "Ждан", "возчик", "freeplay_carter", "Сидит боком к столу, бережёт спину"));
             p.Tavern.Visitors.Add(Person("peddler", "peddler", "Гостята", "проезжий торговец", "settlement_trade_peddler", "Перебирает короб", "peddler"));
-            p.Tavern.Offers.Add(new TavernOfferDefinition
-            {
-                Id = "offer.carter.where",
-                Label = "Где дед прятал",
-                Description = "Ждан расскажет, где у старого русла ива с тремя зарубками.",
-                PersonId = "carter",
-                Price = 12,
-                KnowledgeId = ItemCatalog.OldBedCacheKnowledge,
-                StageFlagId = ItemCatalog.OldBedCacheStageFlag,
-                KnowledgeText = "Тайник у старого русла, в полудне пути от торгового села: расколотая ива с тремя зарубками.",
-                DialogueId = "freeplay_carter_tells"
-            });
-            p.Tavern.Offers.Add(new TavernOfferDefinition
-            {
-                Id = "offer.carter.errand",
-                Label = "Взяться за поручение Ждана",
-                Description = "Найти тайник и принести Ждану дедов нож.",
-                PersonId = "carter",
-                ErrandId = CarterErrandId
-            });
 
             p.Board = new NoticeBoardDefinition
             {
@@ -322,16 +173,6 @@ namespace KingdomSurvival.SettlementDatabase.Editor
             };
             p.Board.Notices.Add(new NoticeDefinition
             {
-                Id = "notice.trade.carter", Type = NoticeType.Request, Medium = NoticeMedium.WoodenTablet,
-                Title = "Ищу дедов нож",
-                Text = "На дощечке выжжены нож с тремя витками на рукояти и ива. Дьячок читает: «Кто найдёт под ивой у старого русла дедово добро — серебро себе, нож мне. Спросить Ждана-возчика в корчме».",
-                AuthorName = "возчик Ждан", ContactName = "Ждан, в корчме у торга", ContactPersonId = "carter",
-                ErrandId = CarterErrandId,
-                RewardText = "серебро из тайника; от Ждана — благодарность",
-                HideConditions = Flag("freeplay.cache.errand.done")
-            });
-            p.Board.Notices.Add(new NoticeDefinition
-            {
                 Id = "notice.trade.peddler", Type = NoticeType.TradeOffer, Medium = NoticeMedium.BirchBark,
                 Title = "Вещи с историей",
                 Text = "«Гостята, вещи с историей. Сижу в корчме до…» — дальше береста оторвана. Дьячок предполагает, что до холодов.",
@@ -339,13 +180,6 @@ namespace KingdomSurvival.SettlementDatabase.Editor
                 MerchantId = "peddler",
                 LifetimeHours = 120,
                 RepostAfterHours = 72
-            });
-            p.Board.Notices.Add(new NoticeDefinition
-            {
-                Id = "notice.trade.road_open", Type = NoticeType.LocalNews, Medium = NoticeMedium.Sign,
-                Title = "Обозы пошли",
-                Text = "На воротах торга снова висит связка колокольцев — знак, что обозы ходят. Говорят, волка у лесной дороги больше нет.",
-                ShowConditions = Flag(LeaderKilled)
             });
 
             p.Actions.Add(Action("trade.store", SettlementActionType.Trade, "Лавка у торга", "Ратша: припасы, мазь, простое снаряжение.", "trade.store"));
@@ -399,14 +233,6 @@ namespace KingdomSurvival.SettlementDatabase.Editor
                 }
             };
             p.Tavern.Visitors.Add(Person("milana", "town_milana", "Милана", "жена сторожа", "settlement_town_milana", "Сидит у окна с нетронутой кружкой"));
-            p.Tavern.Offers.Add(new TavernOfferDefinition
-            {
-                Id = "offer.milana.errand",
-                Label = "Взяться передать весть",
-                Description = "Отнести весть старосте деревни у дороги. Плата — по возвращении.",
-                PersonId = "milana",
-                ErrandId = TownErrandId
-            });
 
             p.Board = new NoticeBoardDefinition
             {
@@ -415,16 +241,6 @@ namespace KingdomSurvival.SettlementDatabase.Editor
                 Description = "Под воротной башней — доска с табличками. Углём, ножом, а одна — гвоздём: видно, писали в спешке.",
                 ReaderNote = "Сторож читает вслух, кашляя на знаках препинания."
             };
-            p.Board.Notices.Add(new NoticeDefinition
-            {
-                Id = "notice.town.message", Type = NoticeType.Order, Medium = NoticeMedium.WoodenTablet,
-                Title = "Весть в деревню у дороги",
-                Text = "Углём на табличке: «Нужен человек до деревни у дороги — весть старосте. Плата по возвращении. Спросить Милану в корчме». Сторож добавляет от себя: «Жена моя. Не обижайте».",
-                AuthorName = "сторож у ворот", ContactName = "Милана, в корчме у ворот", ContactPersonId = "milana",
-                ErrandId = TownErrandId,
-                RewardText = "8 зол. по возвращении",
-                HideConditions = Flag("settlement.town.message.done")
-            });
             p.Board.Notices.Add(new NoticeDefinition
             {
                 Id = "notice.town.wanted", Type = NoticeType.Wanted, Medium = NoticeMedium.WoodenTablet,

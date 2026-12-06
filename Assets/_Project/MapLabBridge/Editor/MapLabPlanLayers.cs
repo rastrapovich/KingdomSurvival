@@ -151,44 +151,7 @@ namespace KingdomSurvival.MapLabBridge.Editor
             }, "MapLabPlanDiscoverability");
         }
 
-        // Истории: роль пилота «Тайник у старого русла» на этом плане —
-        // опора у ближайшей к старту деревни (в игре — торговое село).
-        public static List<string> Stories(GeneratedWorldMap plan)
-        {
-            List<string> lines = new List<string>();
-            GeneratedMapSite anchor = null;
-            double best = double.MaxValue;
-            if (plan.Villages != null)
-                foreach (GeneratedMapSite v in plan.Villages)
-                {
-                    if (v == null || v.IsStart)
-                        continue;
-                    double d = (v.XPercent - plan.StartXPercent) * (v.XPercent - plan.StartXPercent) + (v.YPercent - plan.StartYPercent) * (v.YPercent - plan.StartYPercent);
-                    if (d < best)
-                    {
-                        best = d;
-                        anchor = v;
-                    }
-                }
-            if (anchor == null)
-            {
-                lines.Add("«Тайник у старого русла»: нет деревни-опоры, кроме стартовой — роль не привязывается (история пропущена честно).");
-                return lines;
-            }
-            try
-            {
-                WorldMapNavigation.ConfigureFromDefinition(plan.ToDefinitionData());
-                StoryRoleBindingData b = WorldMapStoryBinder.Choose(plan, plan.Seed, FreePlayCacheStory.CacheRole, anchor.XPercent, anchor.YPercent);
-                lines.Add(b.Bound
-                    ? $"«Тайник у старого русла»: опора — деревня ({anchor.XPercent:0.#}%, {anchor.YPercent:0.#}%); тайник ({b.XPercent:0.#}%, {b.YPercent:0.#}%), путь {b.TravelHours:0.#} ч. {b.Reason}"
-                    : $"«Тайник у старого русла»: не привязан — {b.Reason}");
-            }
-            finally
-            {
-                WorldMapNavigation.ConfigureDefaultTerrain();
-            }
-            lines.Add("Опора в игре — торговое село партии; здесь — ближайшая к старту деревня (профили поселений назначаются при старте партии).");
-            return lines;
-        }
+        // Истории на плане: сюжетов пока нет (06.12.2026, чистый лист).
+        public static List<string> Stories(GeneratedWorldMap plan) => new List<string>();
     }
 }

@@ -119,9 +119,6 @@ public partial class PrototypeUIController
 
     private void StartOrResumeSession()
     {
-        // «Полигон исследования»: своя тестовая сессия вместо главного меню.
-        if (TryStartExplorationSandbox())
-            return;
         if (CampaignSession.HasActive)
         {
             AdoptCampaign(CampaignSession.Current);

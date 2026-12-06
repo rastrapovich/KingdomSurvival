@@ -649,8 +649,6 @@ namespace KingdomSurvival.QuestWorkshopBridge.Editor
                     detailView.Add(label);
                 }
             }
-            if (location.LocalEnabled)
-                detailView.Add(new Button(() => EditorApplication.ExecuteMenuItem("Kingdom Survival/База локаций")) { text = "Открыть Базу локаций", style = { marginTop = 10, alignSelf = Align.FlexStart } });
         }
 
         private static string StateText(WorkshopSceneReport report)

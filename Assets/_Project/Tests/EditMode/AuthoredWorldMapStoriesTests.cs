@@ -5,12 +5,13 @@ using NUnit.Framework;
 // группы автора и заселение генератором поверх авторской карты.
 public sealed class AuthoredWorldMapStoriesTests
 {
-    // Как роль тайника пилота (FreePlayCacheStory.CacheRole).
+    private const string TestAnchorId = "test-anchor";
+    // Тестовая роль истории, привязанная к якорю.
     private static readonly StoryRoleSpec CacheRole = new StoryRoleSpec
     {
         StoryId = "freeplay.cache",
         RoleId = "cache",
-        AnchorId = AuthoredWorldMapStories.CacheAnchorId,
+        AnchorId = TestAnchorId,
         MinTravelHours = 0.0,
         MaxTravelHours = 40.0,
         Terrains = new List<WorldMapGameplayTerrainType> { WorldMapGameplayTerrainType.OpenGround }
@@ -27,19 +28,19 @@ public sealed class AuthoredWorldMapStoriesTests
     {
         AuthoredWorldMapData data = AuthoredWorldMapData.CreateDefault(50, 30);
         AuthoredPoint at = At(data, 8, 24);
-        data.Anchors.Add(new AuthoredAnchor { Id = AuthoredWorldMapStories.CacheAnchorId, Name = "Тайник", At = at, RadiusHexes = 1.5f });
+        data.Anchors.Add(new AuthoredAnchor { Id = TestAnchorId, Name = "Тайник", At = at, RadiusHexes = 1.5f });
         GeneratedWorldMap map = AuthoredWorldMapBuilder.Build(data, 5);
-        Assert.IsNotNull(map.FindAnchor(AuthoredWorldMapStories.CacheAnchorId));
+        Assert.IsNotNull(map.FindAnchor(TestAnchorId));
 
         GameState state = new CampaignSetup { WorldSeed = 5, MapHexesAcross = map.HexesAcross }.CreateCampaign(generatedMap: map);
         StoryRoleBindingData binding = WorldMapStoryBinder.Bind(state, CacheRole, 50f, 50f);
         Assert.IsTrue(binding.Bound);
         WorldMapHexGrid g = map.CreateGrid();
         Assert.AreEqual(g.PixelToPercentX(at.X), binding.XPercent, 0.01f, "Тайник — на якоре автора.");
-        StringAssert.Contains(AuthoredWorldMapStories.CacheAnchorId, binding.Reason);
+        StringAssert.Contains(TestAnchorId, binding.Reason);
 
         GeneratedWorldMap loaded = UnityEngine.JsonUtility.FromJson<GeneratedWorldMap>(UnityEngine.JsonUtility.ToJson(map));
-        Assert.AreEqual(1.5f, loaded.FindAnchor(AuthoredWorldMapStories.CacheAnchorId).RadiusHexes, 1e-4f, "Якорь переживает сохранение.");
+        Assert.AreEqual(1.5f, loaded.FindAnchor(TestAnchorId).RadiusHexes, 1e-4f, "Якорь переживает сохранение.");
     }
 
     [Test]

@@ -865,8 +865,6 @@ namespace KingdomSurvival.SettlementDatabase.Editor
             }
             if (profile.AllowGenerated)
                 result.Add("шаблон деревень генератора (вес " + profile.GenerationWeight + (profile.GuaranteeInGenerated ? ", в каждой партии" : string.Empty) + ")");
-            if (profile.Id == SettlementPilotContent.TradingPostId || profile.Kind == SettlementKind.TradingPost)
-                result.Add("история «Тайник у старого русла» ищет торговое село (FreePlayCacheStory)");
             if (result.Count == 0)
                 result.Add("не используется: нет привязки к местам и не шаблон генератора");
             return result;

@@ -236,43 +236,6 @@ namespace KingdomSurvival.ArtAssets.Tests
         }
 
         [Test]
-        public void Migration_KeepsTheLook_IsRepeatable_AndReusesTheSameArt()
-        {
-            Sprite sprite = Sprite(100, 200);
-            LocationVisualObject first = new LocationVisualObject
-            {
-                Name = "Палатка", Sprite = sprite, Height = 2, Pivot = new Vector2(.5f, .1f), BlocksMovement = true, Footprint = new Vector2(1.4f, .6f),
-                CastsShadow = true, Band = LocationVisualBand.World, Position = new Vector2(.3f, .4f)
-            };
-            first.Variants.Add(new LocationVisualVariant { Id = "burned", Name = "Сгоревшая", Sprite = Sprite(100, 150) });
-            LocationVisualObject second = JsonUtility.FromJson<LocationVisualObject>(JsonUtility.ToJson(first));
-            second.Id = "second"; second.Height = 3; second.Position = new Vector2(.7f, .4f);
-            second.Footprint = new Vector2(2.1f, .9f);
-            LocationVisualObject light = new LocationVisualObject { Name = "Свет", LightOnly = true };
-            List<LocationVisualObject> items = new List<LocationVisualObject> { first, second, light };
-            LocationResolvedVisual before = LocationVisualResolver.Resolve(second);
-
-            ArtAssetMigrationReport preview = ArtAssetMigration.Preview(items, catalog);
-            Assert.That(preview.Created, Is.EqualTo(1));
-            Assert.That(preview.Reused, Is.EqualTo(1));
-            Assert.That(preview.Skipped, Is.EqualTo(1));
-
-            ArtAssetMigrationReport report = ArtAssetMigration.Migrate(items, catalog, null);
-            Assert.That(report.Failed, Is.EqualTo(0), string.Join("; ", report.Problems));
-            Assert.That(catalog.assets.Count, Is.EqualTo(1), "Одинаковые рисунки — одна запись.");
-            Assert.That(first.AssetId, Is.EqualTo(catalog.assets[0].Id));
-            Assert.That(second.AssetId, Is.EqualTo(first.AssetId), "Десять экземпляров ссылаются на одну запись — здесь два.");
-            Assert.That(second.Scale, Is.EqualTo(1.5f).Within(1e-4f));
-            Assert.That(ArtAssetMigration.Difference(before, LocationVisualResolver.Resolve(second)), Is.Null, "Вид после перевода совпадает.");
-            Assert.That(first.Variants.Count, Is.EqualTo(1), "Состояния рисунка не удаляются.");
-            Assert.That(LocationVisualResolver.Resolve(first, "burned").Main.Sprite, Is.SameAs(first.Variants[0].Sprite), "Состояние работает и после перевода.");
-
-            ArtAssetMigrationReport again = ArtAssetMigration.Migrate(items, catalog, null);
-            Assert.That(again.Created + again.Reused, Is.EqualTo(0), "Повторный перевод — без дубликатов.");
-            Assert.That(catalog.assets.Count, Is.EqualTo(1));
-        }
-
-        [Test]
         public void UsedAsset_CannotBeDeleted_UntilReferencesAreReplaced()
         {
             ArtAssetDefinition used = Asset("Используемый");

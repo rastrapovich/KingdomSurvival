@@ -260,23 +260,6 @@ public sealed class SettlementsTradeTavernTests
     }
 
     [Test]
-    public void KnowledgeItem_GrantsOnce_WithStageFlagAndOneChronicleEntry()
-    {
-        GameState state = InsidePost();
-        ItemInstanceData bark = Give(state, ItemCatalog.BirchBarkScheme);
-        ItemInstanceData second = Give(state, ItemCatalog.BirchBarkScheme);
-        Assert.IsTrue(ItemService.TryUse(state, bark.InstanceId, null, out string message), message);
-        Assert.IsTrue(state.Narrative.HasKnowledge(ItemCatalog.OldBedCacheKnowledge));
-        Assert.IsTrue(state.Narrative.HasFlag(ItemCatalog.OldBedCacheStageFlag));
-        Assert.IsNull(ItemService.Find(state, bark.InstanceId), "Береста изучена и израсходована.");
-        int chronicle = Chronicle.Get(state).Entries.Count;
-
-        Assert.IsFalse(ItemService.TryUse(state, second.InstanceId, null, out message), "Уже известно — второй экземпляр не тратится.");
-        Assert.AreEqual(1, second.UsesLeft);
-        Assert.AreEqual(chronicle, Chronicle.Get(state).Entries.Count);
-    }
-
-    [Test]
     public void EquipAndUnequip_DoNotHealInfinitely()
     {
         GameState state = InsidePost();

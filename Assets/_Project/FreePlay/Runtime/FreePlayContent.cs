@@ -26,28 +26,19 @@ namespace KingdomSurvival.FreePlay
                 LocationEntry = LocationEntry,
                 BattleAfterDialogue = BattleAfterDialogue,
                 BattleApplied = BattleApplied,
-                Refresh = RefreshWithReports,
-                HoursAfterDialogue = FreePlayLastWolfStory.HoursAfterDialogue
+                Refresh = RefreshWithReports
             });
             // Текстовое исследование: виды мест и общие пулы точек.
-            ExplorationCatalog.RegisterDefault(FreePlayMineExploration.CreateScheme());
             ExplorationCatalog.RegisterDefault(FreePlayCampExploration.CreateScheme(), FreePlayCampExploration.CreateSituations());
             foreach (ExplorationSchemeDefinition kind in FreePlayPlaceKinds.CreateKinds())
                 ExplorationCatalog.RegisterDefault(kind);
-            ExplorationCatalog.RegisterDefaultSituations(FreePlayExplorationPools.Mine());
             ExplorationCatalog.RegisterDefaultSituations(FreePlayExplorationPools.Cave());
             ExplorationCatalog.RegisterDefaultSituations(FreePlayExplorationPools.Camp());
-            // 12Т: область поиска тайника у старого русла.
-            WorldMapSearchAreas.Register(FreePlayCacheStory.SearchAreas);
-            // «Озеро двух огней»: названия сведений (сюжет — данные исследования).
-            FreePlayLakeStory.Register();
         }
 
-        public static LocationEntryView LocationEntry(GameState state, string locationId)
-        {
-            return FreePlayLastWolfStory.LocationEntry(state, locationId) ??
-                   FreePlayCacheStory.LocationEntry(state, locationId);
-        }
+        // Истории свободной игры удалены (06.12.2026, чистый лист): входа в
+        // место через историю пока нет.
+        public static LocationEntryView LocationEntry(GameState state, string locationId) => null;
 
         public static CampaignBattleRequest BattleAfterDialogue(GameState state, string dialogueId)
         {
@@ -65,9 +56,7 @@ namespace KingdomSurvival.FreePlay
             if (state == null)
                 return new List<string>();
             List<string> reports = new List<string>();
-            reports.AddRange(FreePlayLastWolfStory.Refresh(state));
-            // 12Т: поручения поселений и тайник у старого русла.
-            reports.AddRange(FreePlayCacheStory.Refresh(state));
+            // 12Т: поручения поселений.
             reports.AddRange(ErrandService.Refresh(state));
             return reports;
         }
@@ -156,12 +145,6 @@ namespace KingdomSurvival.FreePlay
             if (state == null)
                 return goals;
 
-            JournalGoalViewData wolf = FreePlayLastWolfStory.BuildGoal(state);
-            if (wolf != null)
-                goals.Add(wolf);
-            JournalGoalViewData lake = FreePlayLakeStory.BuildGoal(state);
-            if (lake != null)
-                goals.Add(lake);
             // 12Т: принятые поручения поселений — одно «Дело» на поручение,
             // откуда бы его ни взяли (доска, корчма, разговор).
             goals.AddRange(ErrandService.BuildGoals(state));

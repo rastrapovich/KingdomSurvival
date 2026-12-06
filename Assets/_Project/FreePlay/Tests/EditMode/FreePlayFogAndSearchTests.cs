@@ -107,37 +107,6 @@ public sealed class FreePlayFogAndSearchTests
     }
 
     [Test]
-    public void SearchArea_ShownOnlyForSelectedJournalGoal_DataKept()
-    {
-        const string errandId = "settlement.errand.carter_knife";
-        SettlementCatalog.Current = new SettlementCatalogData(new SettlementProfileDefinition[0], new[]
-        {
-            new ErrandDefinition
-            {
-                Id = errandId, Title = "Нож деда", AcceptedFlag = FreePlayCacheStory.Flags.ErrandAccepted,
-                CompletedFlag = FreePlayCacheStory.Flags.ErrandDone,
-                Stages = new List<ErrandStageDefinition>
-                {
-                    new ErrandStageDefinition { Flag = ItemCatalog.OldBedCacheStageFlag, Text = "Область отмечена." }
-                }
-            }
-        });
-        GameState state = new CampaignSetup { WorldSeed = 20261029 }.CreateCampaign();
-        state.Narrative ??= new NarrativeStateData();
-        state.Narrative.AddKnowledge(ItemCatalog.OldBedCacheKnowledge);
-        FreePlayContent.RefreshWithReports(state);
-        state.Narrative.SetFlag(ItemCatalog.OldBedCacheStageFlag);
-        Assert.AreEqual(1, WorldMapSearchAreas.Active(state).Count, "Область существует.");
-
-        string goalId = ErrandService.GoalIdPrefix + errandId;
-        CollectionAssert.IsEmpty(WorldMapSearchAreas.ForGoal(state, null), "Ничего не выбрано — области нет.");
-        CollectionAssert.IsEmpty(WorldMapSearchAreas.ForGoal(state, "freeplay.goal.mine"), "У другой цели области нет.");
-        Assert.AreEqual(1, WorldMapSearchAreas.ForGoal(state, goalId).Count, "Выбрана цель — её область.");
-        Assert.AreEqual(1, WorldMapSearchAreas.Active(state).Count, "Смена выбора данных не трогает.");
-        Assert.IsTrue(state.Narrative.HasFlag(ItemCatalog.OldBedCacheStageFlag));
-    }
-
-    [Test]
     public void Errand_AcceptedInDialogue_SharesStateWithTavern_NoDoubleAccept()
     {
         const string errandId = "test.errand";

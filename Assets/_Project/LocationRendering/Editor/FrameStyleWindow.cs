@@ -179,12 +179,10 @@ namespace KingdomSurvival.LocationRendering.Editor
             source.RegisterValueChangedCallback(evt => { compareSource = (CompareSource)source.index; EditorPrefs.SetInt(PrefsKey + "CompareSource", source.index); });
             toolbar.Add(source);
             toolbar.Add(new ToolbarButton(() => { zoom = 1; center = Vector2.zero; }) { text = "Вписать", tooltip = "Всё место целиком (колесо — масштаб, перетаскивание — сдвиг)" });
-            toolbar.Add(new ToolbarButton(OpenDatabase) { text = "База локаций", tooltip = "Открыть это место в Базе локаций" });
             toolbar.Add(new ToolbarButton(() => ArenaGeneratorWindow.OpenFrame()) { text = "Арены боя ↗", tooltip = "Обработка кадра генерируемых арен боя: общая (окно «Генератор арен»)" });
             return toolbar;
         }
 
-        private void OpenDatabase() => KingdomSurvival.ArtAssets.Editor.ArtAssetUsages.OpenLocation(selectedId, null);
 
         private void BuildPanel()
         {

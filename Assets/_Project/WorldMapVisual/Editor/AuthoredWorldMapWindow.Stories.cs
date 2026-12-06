@@ -113,14 +113,12 @@ namespace KingdomSurvival.WorldMapVisual.Editor
                     CenterOnCanvas(a.At.X, a.At.Y);
                 }
             }
-            if (!Data.Anchors.Exists(a => a.Id == AuthoredWorldMapStories.CacheAnchorId) && GUILayout.Button("+ Якорь тайника пилота (" + AuthoredWorldMapStories.CacheAnchorId + ")"))
-                pendingAnchorId = AuthoredWorldMapStories.CacheAnchorId;
             if (!string.IsNullOrEmpty(pendingAnchorId))
                 EditorGUILayout.HelpBox("Кликните по карте — якорь «" + pendingAnchorId + "» встанет туда.", MessageType.Info);
 
             if (selectedAnchor < 0 || selectedAnchor >= Data.Anchors.Count)
             {
-                EditorGUILayout.HelpBox("Клик по карте — новый якорь. История находит своё место по ID якоря: тайник пилота — «" + AuthoredWorldMapStories.CacheAnchorId + "». Без якоря история, как раньше, выбирает место сама.", MessageType.None);
+                EditorGUILayout.HelpBox("Клик по карте — новый якорь. История находит своё место по ID якоря; без якоря она выбирает место сама.", MessageType.None);
                 return;
             }
             AuthoredAnchor anchor = Data.Anchors[selectedAnchor];
@@ -252,7 +250,7 @@ namespace KingdomSurvival.WorldMapVisual.Editor
                 Data.Anchors.Add(new AuthoredAnchor
                 {
                     Id = string.IsNullOrEmpty(pendingAnchorId) ? AuthoredWorldMapStories.NewId(Data) : pendingAnchorId,
-                    Name = pendingAnchorId == AuthoredWorldMapStories.CacheAnchorId ? "Тайник у старого русла" : string.Empty,
+                    Name = string.Empty,
                     At = new AuthoredPoint(px, py)
                 });
                 pendingAnchorId = null;

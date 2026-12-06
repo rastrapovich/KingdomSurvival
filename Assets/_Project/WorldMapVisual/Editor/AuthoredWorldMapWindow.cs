@@ -25,7 +25,7 @@ namespace KingdomSurvival.WorldMapVisual.Editor
             Size
         }
 
-        private static readonly string[] ToolTitles = { "⛰ Рельеф", "💧 Вода", "═ Дороги", "🌲 Местность", "🗺 Зоны", "✦ Места", "📜 Истории", "🏠 Деревни", "⚑ Лагерь", "⬚ Размер" };
+        private static readonly string[] ToolTitles = { "⛰ Рельеф", "💧 Вода", "═ Дороги", "🌲 Местность", "🗺 Зоны", "✦ Места", "📜 Истории", "🏠 Деревни", "⚑ Старт героя", "⬚ Размер" };
         private static readonly string[] ToolHints =
         {
             "ЛКМ — поднять, Ctrl+ЛКМ — опустить (в режиме «Поднять»). Alt+клик — взять высоту для «Выровнять». [ ] — размер кисти. Режим «Уступ» — обрыв линией по точкам.",
@@ -347,11 +347,13 @@ namespace KingdomSurvival.WorldMapVisual.Editor
 
         private void DrawStartInspector()
         {
-            Header("Лагерь отряда");
+            Header("Старт героя (лагерь)");
             EditorGUILayout.LabelField($"Клетка {Data.StartColumn}:{Data.StartRow}");
             if (GUILayout.Button("Показать"))
                 CenterOn(Data.StartColumn, Data.StartRow);
-            EditorGUILayout.HelpBox("Новая партия начинается здесь, в лагере у дороги.", MessageType.None);
+            EditorGUILayout.HelpBox("Новая партия начинается здесь: лагерь героя, первый поход и возврат на стоянку. Ставится только на проходимую клетку.", MessageType.None);
+            if (!string.IsNullOrEmpty(startWarning))
+                EditorGUILayout.HelpBox(startWarning, MessageType.Warning);
         }
 
         private void DrawSizeInspector()
@@ -560,7 +562,7 @@ namespace KingdomSurvival.WorldMapVisual.Editor
             float sr = Mathf.Max(6f, hexPx * 0.6f);
             Disc(s, sr, new Color(0.1f, 0.1f, 0.1f, 0.9f));
             Disc(s, sr * 0.7f, new Color(0.85f, 0.25f, 0.2f));
-            GUI.Label(new Rect(s.x - 80f, s.y + sr + 1f, 160f, 16f), "Лагерь", label);
+            GUI.Label(new Rect(s.x - 80f, s.y + sr + 1f, 160f, 16f), "Старт героя", label);
         }
 
         private void DrawBrushCursor()
@@ -910,11 +912,24 @@ namespace KingdomSurvival.WorldMapVisual.Editor
             MarkChanged(true);
         }
 
+        private string startWarning = string.Empty;
+
         private void MoveStart(WorldMapHexCell cell)
         {
             if (Data.StartColumn == cell.Column && Data.StartRow == cell.Row)
                 return;
-            Undo.RecordObject(asset, "Редактор карты: лагерь");
+            layout ??= AuthoredWorldMapLayout.Compute(Data);
+            WorldMapHexGrid grid = Data.Grid;
+            int index = grid.IsInside(cell) ? grid.IndexOf(cell) : -1;
+            if (index < 0 || index >= layout.Terrain.Length ||
+                !WorldMapMovementRules.Current.IsTraversable((WorldMapGameplayTerrainType)layout.Terrain[index]))
+            {
+                startWarning = "Клетка " + cell.Column + ":" + cell.Row + " непроходима — старт героя туда не ставится.";
+                Repaint();
+                return;
+            }
+            startWarning = string.Empty;
+            Undo.RecordObject(asset, "Редактор карты: старт героя");
             Data.StartColumn = cell.Column;
             Data.StartRow = cell.Row;
             MarkChanged(true);

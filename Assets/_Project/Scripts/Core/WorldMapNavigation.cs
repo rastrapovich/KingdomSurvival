@@ -21,8 +21,14 @@ public class MapPointData
 // ломаная от фактической позиции героя; игроку она не показывается.
 public static class WorldMapNavigation
 {
-    public const float CapitalXPercent = 50f;
-    public const float CapitalYPercent = 81f;
+    // Запасная точка стоянки — без активного мира (тесты, старые данные).
+    public const float DefaultCapitalXPercent = 50f;
+    public const float DefaultCapitalYPercent = 81f;
+
+    // 06.12.2026: стоянка героя — точка старта активного мира (на авторской
+    // карте — маркер «Старт героя (лагерь)»), а не зашитые 50/81.
+    public static float CapitalXPercent => activeDefinition != null ? activeDefinition.HomeXPercent : DefaultCapitalXPercent;
+    public static float CapitalYPercent => activeDefinition != null ? activeDefinition.HomeYPercent : DefaultCapitalYPercent;
 
     // Шаг оценки времени и сдвига по пути: местность меняется не чаще клетки.
     private const double SampleStepHexes = 0.25;

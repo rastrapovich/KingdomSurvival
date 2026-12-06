@@ -22,8 +22,8 @@ namespace KingdomSurvival.WorldMapVisual
         [SerializeField] private int geographyVersion = 1;
 
         [SerializeField] private string homeLocationId = "home";
-        [SerializeField] private float homeXPercent = WorldMapNavigation.CapitalXPercent;
-        [SerializeField] private float homeYPercent = WorldMapNavigation.CapitalYPercent;
+        [SerializeField] private float homeXPercent = WorldMapNavigation.DefaultCapitalXPercent;
+        [SerializeField] private float homeYPercent = WorldMapNavigation.DefaultCapitalYPercent;
 
         // Задача "Global Map Aspect" (WM-T04.9): полотно карты в пикселях.
         // Gameplay-координаты остаются 0..100; сетка и разметка считаются в

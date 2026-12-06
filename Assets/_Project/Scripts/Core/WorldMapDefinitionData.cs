@@ -19,8 +19,8 @@ public sealed class WorldMapDefinitionData
     public int GeographyVersion = 1;
 
     public string HomeLocationId = "home";
-    public float HomeXPercent = WorldMapNavigation.CapitalXPercent;
-    public float HomeYPercent = WorldMapNavigation.CapitalYPercent;
+    public float HomeXPercent = WorldMapNavigation.DefaultCapitalXPercent;
+    public float HomeYPercent = WorldMapNavigation.DefaultCapitalYPercent;
 
     // Полотно карты в пикселях и размер сетки — клеток по ширине полотна.
     public float CanvasWidth = WorldMapHexGrid.DefaultCanvasWidth;

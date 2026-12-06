@@ -7,8 +7,11 @@ using UnityEngine.UIElements;
 // Бросок D12 для активной проверки (канон v1.77 §27.12.5): сверху —
 // сложность числом; кубик кувыркается ~1,5 с и ложится заранее известной
 // гранью (результат уже решён детерминированно — анимация его не меняет);
-// при преимуществе/помехе — два кубика, отброшенный тускнеет; затем
-// расшифровка и крупно «Успех/Провал», натуральные 12/1 — вспышкой.
+// при преимуществе/помехе — два кубика, отброшенный тускнеет. Лёгший
+// засчитанный кубик коротко подпрыгивает, в верхней точке за ним вспыхивает
+// ореол (успех — светлое золото, провал — красный; натуральные 12/1 — ярче
+// и шире) и остаётся слабым свечением; после приземления — «Успех/Провал»,
+// пояснение и галочка (решения пользователя 07.12.2026).
 // Клик пропускает анимацию; после броска окно закрывает только сам игрок
 // кнопкой-галочкой (решение пользователя 07.12.2026).
 // Кубик рисуется сеткой UI Toolkit (generateVisualContent) — без камеры и
@@ -19,15 +22,22 @@ public sealed class D12DiceRollOverlay : MonoBehaviour
 {
     private const float TumbleSeconds = 1.5f;
     private const float ViewWidth = 576f;
-    private const float ViewHeight = 288f;
+    private const float ViewHeight = 200f;
+    // Кубик ниже центра блока: сверху место под подскоки и ореол.
+    private const float DieCenterY = 122f;
+    private const float TumbleBounce = 0.3f;
+    private const float HopDelay = 0.15f;
+    private const float HopSeconds = 0.35f;
+    private const float HopHeight = 0.25f;
+    private const float GlowRadiusPixels = 92f;
     // Перспектива как у прежней камеры: кубик на расстоянии 4,2, ~148 px на единицу.
     private const float CameraDistance = 4.2f;
     private const float PixelsPerUnit = 148f;
     private static readonly Color BoneColor = new Color(0.91f, 0.86f, 0.74f);
-    private static readonly Color SuccessColor = new Color(0.62f, 0.80f, 0.45f);
-    private static readonly Color FailureColor = new Color(0.86f, 0.40f, 0.33f);
-    private static readonly Color NaturalSuccessFlash = new Color(0.95f, 0.78f, 0.30f, 0.55f);
-    private static readonly Color NaturalFailureFlash = new Color(0.75f, 0.15f, 0.12f, 0.55f);
+    private static readonly Color SuccessColor = new Color(0.98f, 0.84f, 0.48f);
+    private static readonly Color FailureColor = new Color(0.92f, 0.30f, 0.24f);
+    private static readonly Color SuccessGlow = new Color(1.00f, 0.86f, 0.50f);
+    private static readonly Color FailureGlow = new Color(0.88f, 0.16f, 0.10f);
 
     private NarrativeCheckPresentationData data;
     private Action onDone;
@@ -41,7 +51,9 @@ public sealed class D12DiceRollOverlay : MonoBehaviour
     private readonly List<Die> dice = new List<Die>();
     private float elapsed;
     private bool revealed;
+    private bool textShown;
     private bool finished;
+    private float glow;
 
     private sealed class Die
     {
@@ -131,7 +143,7 @@ public sealed class D12DiceRollOverlay : MonoBehaviour
     {
         float eased = 1f - Mathf.Pow(1f - Mathf.Clamp01(time01), 3f);
         die.Rotation = die.Target * Quaternion.AngleAxis(die.SpinDegrees * (1f - eased), die.SpinAxis);
-        die.Lift = Mathf.Abs(Mathf.Sin(time01 * Mathf.PI * 3.2f)) * 0.55f * (1f - eased);
+        die.Lift = Mathf.Abs(Mathf.Sin(time01 * Mathf.PI * 3.2f)) * TumbleBounce * (1f - eased);
         die.Scale = time01 >= 1f ? 1f : 1f + 0.06f * Mathf.Sin(Mathf.Clamp01((time01 - 0.85f) / 0.15f) * Mathf.PI);
         diceView?.MarkDirtyRepaint();
     }
@@ -162,11 +174,13 @@ public sealed class D12DiceRollOverlay : MonoBehaviour
         D12Geometry geometry = D12Geometry.Instance;
         Texture2D[] textures = FaceTextures();
         Vector3 light = new Vector3(-0.45f, 0.65f, -0.62f).normalized;
-        Vector2 viewCenter = new Vector2(diceView.contentRect.width * 0.5f, diceView.contentRect.height * 0.5f);
+        Vector2 viewCenter = new Vector2(diceView.contentRect.width * 0.5f, DieCenterY);
         Vertex[] vertices = new Vertex[6];
         ushort[] indices = new ushort[30];
         foreach (Die die in dice)
         {
+            if (glow > 0.001f && !die.Discarded)
+                DrawGlow(context, Project(new Vector3(die.RestX, die.Lift, 0f), viewCenter));
             Vector3 center = new Vector3(die.RestX, die.Lift, 0f);
             bool dim = revealed && die.Discarded;
             for (int face = 0; face < 12; face++)
@@ -206,6 +220,44 @@ public sealed class D12DiceRollOverlay : MonoBehaviour
         }
     }
 
+    // Ореол: веер с прозрачным краем, обход по часовой (ось y вниз).
+    private void DrawGlow(MeshGenerationContext context, Vector2 center)
+    {
+        const int segments = 32;
+        bool natural = data.NaturalSuccess || data.NaturalFailure;
+        Color color = data.Success ? SuccessGlow : FailureGlow;
+        float radius = GlowRadiusPixels * (natural ? 1.3f : 1f) * (0.85f + 0.15f * glow);
+        float alpha = Mathf.Clamp01(glow * (natural ? 1f : 0.8f));
+        Vertex[] vertices = new Vertex[1 + segments * 2];
+        vertices[0] = MakeVertex(center, Tint(color, alpha), Vector2.zero);
+        for (int i = 0; i < segments; i++)
+        {
+            float angle = i * Mathf.PI * 2f / segments;
+            Vector2 direction = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
+            vertices[1 + i] = MakeVertex(center + direction * radius * 0.45f, Tint(color, alpha * 0.6f), Vector2.zero);
+            vertices[1 + segments + i] = MakeVertex(center + direction * radius, Tint(color, 0f), Vector2.zero);
+        }
+        ushort[] indices = new ushort[segments * 9];
+        for (int i = 0; i < segments; i++)
+        {
+            ushort inner = (ushort)(1 + i), innerNext = (ushort)(1 + (i + 1) % segments);
+            ushort outer = (ushort)(1 + segments + i), outerNext = (ushort)(1 + segments + (i + 1) % segments);
+            int k = i * 9;
+            indices[k] = 0; indices[k + 1] = inner; indices[k + 2] = innerNext;
+            indices[k + 3] = inner; indices[k + 4] = outer; indices[k + 5] = outerNext;
+            indices[k + 6] = inner; indices[k + 7] = outerNext; indices[k + 8] = innerNext;
+        }
+        MeshWriteData mesh = context.Allocate(vertices.Length, indices.Length);
+        mesh.SetAllVertices(vertices);
+        mesh.SetAllIndices(indices);
+    }
+
+    private static Color32 Tint(Color color, float alpha)
+    {
+        color.a = alpha;
+        return color;
+    }
+
     private static Vector2 Project(Vector3 point, Vector2 viewCenter)
     {
         float perspective = CameraDistance / (CameraDistance + point.z);
@@ -240,7 +292,7 @@ public sealed class D12DiceRollOverlay : MonoBehaviour
 
         panel = new VisualElement();
         panel.style.width = 620f;
-        panel.style.paddingTop = panel.style.paddingBottom = 18f;
+        panel.style.paddingTop = panel.style.paddingBottom = 14f;
         panel.style.paddingLeft = panel.style.paddingRight = 22f;
         panel.style.backgroundColor = new Color(0.10f, 0.08f, 0.06f, 0.94f);
         panel.style.borderTopWidth = panel.style.borderBottomWidth = panel.style.borderLeftWidth = panel.style.borderRightWidth = 1f;
@@ -269,17 +321,28 @@ public sealed class D12DiceRollOverlay : MonoBehaviour
                 die.ValueLabel.style.position = Position.Absolute;
                 die.ValueLabel.style.width = 120f;
                 die.ValueLabel.style.left = ViewWidth * 0.5f + die.RestX * PixelsPerUnit - 60f;
-                die.ValueLabel.style.top = ViewHeight * 0.5f - 34f;
+                die.ValueLabel.style.top = DieCenterY - 34f;
                 diceView.Add(die.ValueLabel);
             }
         }
 
-        resultLabel = MakeLabel(string.Empty, 34f, BoneColor, true);
+        // Место под текст отведено заранее — строки не прыгают при появлении.
+        resultLabel = MakeLabel(string.Empty, 34f, data.Success ? SuccessColor : FailureColor, true);
+        resultLabel.style.marginTop = 0f;
+        resultLabel.style.height = 42f;
+        Color textGlow = data.Success ? SuccessGlow : FailureGlow;
+        textGlow.a = 0.75f;
+        resultLabel.style.textShadow = new TextShadow { offset = Vector2.zero, blurRadius = 10f, color = textGlow };
         panel.Add(resultLabel);
         breakdownLabel = MakeLabel(string.Empty, 15f, new Color(0.86f, 0.80f, 0.68f), false);
+        breakdownLabel.style.minHeight = 20f;
         panel.Add(breakdownLabel);
-        naturalLabel = MakeLabel(string.Empty, 15f, NaturalSuccessFlash, true);
-        panel.Add(naturalLabel);
+        if (data.NaturalSuccess || data.NaturalFailure)
+        {
+            naturalLabel = MakeLabel(string.Empty, 14f, data.NaturalSuccess ? SuccessColor : FailureColor, true);
+            naturalLabel.style.minHeight = 18f;
+            panel.Add(naturalLabel);
+        }
         confirmButton = BuildConfirmButton();
         panel.Add(confirmButton);
 
@@ -304,11 +367,13 @@ public sealed class D12DiceRollOverlay : MonoBehaviour
     private void OnClick(PointerDownEvent evt)
     {
         evt.StopPropagation();
-        if (!revealed)
-        {
-            elapsed = TumbleSeconds;
-            Reveal();
-        }
+        if (textShown)
+            return;
+        // Пропуск: сразу итог — кубик лежит, ореол уже спокойный, текст виден.
+        Reveal();
+        elapsed = TumbleSeconds + HopDelay + HopSeconds + 2f;
+        ShowText();
+        UpdateLanded();
     }
 
     // Кнопка-галочка: появляется, когда кубик лёг; рисуется Painter2D,
@@ -318,7 +383,7 @@ public sealed class D12DiceRollOverlay : MonoBehaviour
         Button button = new Button(Finish) { name = "d12-roll-confirm", tooltip = "Закрыть" };
         button.style.width = 64f;
         button.style.height = 52f;
-        button.style.marginTop = 10f;
+        button.style.marginTop = 8f;
         button.style.backgroundColor = new Color(0.18f, 0.15f, 0.11f, 1f);
         Color edge = new Color(0.72f, 0.60f, 0.38f, 1f);
         button.style.borderTopWidth = button.style.borderBottomWidth = button.style.borderLeftWidth = button.style.borderRightWidth = 2f;
@@ -355,6 +420,15 @@ public sealed class D12DiceRollOverlay : MonoBehaviour
                 die.ValueLabel.text = die.Value.ToString(CultureInfo.InvariantCulture);
         }
 
+        diceView.MarkDirtyRepaint();
+    }
+
+    // После приземления подскока: итог, пояснение, галочка.
+    private void ShowText()
+    {
+        if (textShown)
+            return;
+        textShown = true;
         string dicePart = data.DieTwo > 0
             ? "D12: " + data.DieOne + " и " + data.DieTwo + " → " + data.KeptDie
             : "D12: " + data.DieOne;
@@ -362,17 +436,28 @@ public sealed class D12DiceRollOverlay : MonoBehaviour
             : (data.AppliedContextModifier > 0 ? " + " : " − ") + Math.Abs(data.AppliedContextModifier) + " обстоятельства";
         breakdownLabel.text = dicePart + " + " + data.QualityLabel + " " + data.QualityValue + context +
                               " = " + data.Total + " против " + data.Difficulty;
-        if (data.NaturalSuccess || data.NaturalFailure)
-        {
+        if (naturalLabel != null)
             naturalLabel.text = data.NaturalSuccess ? "НАТУРАЛЬНАЯ 12 — успех при любом итоге" : "НАТУРАЛЬНАЯ 1 — провал при любом итоге";
-            naturalLabel.style.color = data.NaturalSuccess ? NaturalSuccessFlash : NaturalFailureFlash;
-            Color flash = data.NaturalSuccess ? NaturalSuccessFlash : NaturalFailureFlash;
-            panel.style.backgroundColor = flash;
-            panel.schedule.Execute(() => panel.style.backgroundColor = new Color(0.10f, 0.08f, 0.06f, 0.94f)).StartingIn(380);
-        }
         resultLabel.text = data.Success ? "УСПЕХ" : "ПРОВАЛ";
-        resultLabel.style.color = data.Success ? SuccessColor : FailureColor;
         confirmButton.style.visibility = Visibility.Visible;
+    }
+
+    // Кубик лёг: подскок засчитанного, ореол (вспышка в верхней точке, затем
+    // слабое остаточное свечение), после приземления — текст.
+    private void UpdateLanded()
+    {
+        float since = elapsed - TumbleSeconds - HopDelay;
+        float hop = Mathf.Clamp01(since / HopSeconds);
+        foreach (Die die in dice)
+            die.Lift = die.Discarded || since <= 0f ? 0f : 4f * HopHeight * hop * (1f - hop);
+        float apex = HopSeconds * 0.5f;
+        float residual = data.NaturalSuccess || data.NaturalFailure ? 0.5f : 0.35f;
+        glow = since <= 0f ? 0f
+             : since < apex ? since / apex
+             : residual + (1f - residual) * Mathf.Exp(-(since - apex) / 0.35f);
+        if (since >= HopSeconds)
+            ShowText();
+        diceView.MarkDirtyRepaint();
     }
 
 
@@ -388,6 +473,10 @@ public sealed class D12DiceRollOverlay : MonoBehaviour
                 ApplyPose(die, time01);
             if (time01 >= 1f)
                 Reveal();
+        }
+        else if (elapsed < TumbleSeconds + HopDelay + HopSeconds + 3f)
+        {
+            UpdateLanded();
         }
     }
 

@@ -262,7 +262,7 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
         public static void Build(Builder b)
         {
             // 01 · Берестовый Усть — пристань Ульяны.
-            b.Scheme("pier", "Пристань Берестового Устья", Bg + "river", "place-crafts", "ford", "Пристань",
+            b.Scheme("pier", "Пристань Берестового Устья", Bg + "river", "place-swamp", "ford", "Пристань",
                 "Мостки над ручьём, вытащенные на берег долблёнки. Одна лодка перевёрнута, у неё возится женщина с паклей.");
             b.Row("ulyana", "Ульяна у пустой лодки",
                 "Женщина конопатит лодку, которая никуда не плывёт. На борту — две свежие зарубки, одна над другой.",
@@ -297,7 +297,7 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
                 "return").Chronicle().Minutes(5);
 
             // 02 · Жерново — свидетель первого изменения огня.
-            b.Scheme("coal", "Угольные ямы Жернова", Bg + "yard", "place-crafts", "dry_glade", "Ямы",
+            b.Scheme("coal", "Угольные ямы Жернова", Bg + "fields", "place-crafts", "dry_glade", "Ямы",
                 "Дымные ямы у околицы. Углежог сидит на чурбаке спиной к озеру — так ему виднее мыс в отражении.");
             b.Row("witness", "Углежог у ямы", "Старик щурится на озеро и не торопится говорить с чужими.", "Спросить про огни на мысу",
                 "— Месяц назад огонь на мысу мигнул и раздвоился, — углежог сплёвывает в золу. — Один остался где был, на городище. " +
@@ -368,7 +368,7 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
                 .Know(K.SecondEntry).Minutes(15);
 
             // 07 · Рыбьи сушила.
-            b.Scheme("drying", "Рыбьи сушила", Bg + "river", "place-crafts", "forest_edge", "Сушила",
+            b.Scheme("drying", "Рыбьи сушила", Bg + "river", "place-swamp", "forest_edge", "Сушила",
                 "Жерди с вяленой рыбой, мухи, запах соли. Сушила пусты, но сети развешаны так, будто хозяин отлучился на минуту.");
             b.Row("net", "Чужая сеть",
                 "Одна сеть висит не на своём шесте, а на столбе, где привязывают лодку. На столбе вырезаны зарубки.", "Разобрать зарубки",
@@ -411,7 +411,7 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
                 .Minutes(15);
 
             // 11 · Запасной фонарь.
-            b.Scheme("lantern", "Запасной фонарь", Bg + "fields", "place-crafts", "dry_glade", "Сарайка",
+            b.Scheme("lantern", "Запасной фонарь", Bg + "fields", "place-tower", "dry_glade", "Сарайка",
                 "Сарайка у тропы. На полке — дозорный фонарь, тяжёлый, с двумя светильнями.");
             b.Row("lantern", "Фонарь с двумя фитилями",
                 "Фитили разведены в разные стороны, между ними — железная заслонка с прорезью. В пазу заслонки — две стёртые отметины.",
@@ -556,7 +556,7 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
                 .Know(K.SecondEntry).Minutes(10);
 
             // 17 · Первый рейс — последствия.
-            b.Scheme("first_run", "Первый рейс", Bg + "river", "place-road", "ford", "Площадка",
+            b.Scheme("first_run", "Первый рейс", Bg + "river", "place-ford", "ford", "Площадка",
                 "Причальная площадка у дороги к Нижнему мосту.");
             b.Row("empty", "Пустая площадка", "Колья для чалки, весло без лодки.", "Осмотреть",
                 "Лодок нет. Пока не ясно, кто будет ходить через озеро, здесь никто не ждёт.").Minutes(5);

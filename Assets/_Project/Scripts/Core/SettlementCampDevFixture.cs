@@ -88,4 +88,34 @@ public static class SettlementCampDevFixture
         expedition.FighterIds.Add(id);
         added.Add(name);
     }
+    // 06.12.2026: отладка — добавить в отряд похода бойца типа Базы существ
+    // (ополченец, лучник). Сверх лимита бойцов не добавляет.
+    public static bool CanAddDebugFighter(GameState state, out string reason)
+    {
+        if (state == null || !state.HasActiveExpedition)
+        {
+            reason = "Боец добавляется в отряд похода — похода нет.";
+            return false;
+        }
+        if (state.ActiveExpedition.FighterIds.Count >= GameState.ExpeditionFighterSlots)
+        {
+            reason = "Отряд полон.";
+            return false;
+        }
+        reason = string.Empty;
+        return true;
+    }
+
+    public static bool TryAddDebugFighter(GameState state, string unitTypeId, string name, out string message)
+    {
+        if (!CanAddDebugFighter(state, out message))
+            return false;
+        int n = 1;
+        while (state.FindFighter("debug." + unitTypeId + "." + n) != null || PeopleService.Find(state, "debug." + unitTypeId + "." + n) != null)
+            n++;
+        List<string> added = new List<string>();
+        AddExternal(state, "debug." + unitTypeId + "." + n, name + " " + n, unitTypeId, CampaignParticipantOrigin.Mercenary, string.Empty, added);
+        message = added.Count > 0 ? "В отряд добавлен: " + added[0] + "." : "Бойца добавить не удалось.";
+        return added.Count > 0;
+    }
 }

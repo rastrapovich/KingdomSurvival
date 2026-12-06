@@ -135,23 +135,28 @@ public partial class PrototypeUIController
         if (scroll == null)
             yield break;
 
-        AddDebugSectionTitle(scroll, "НАРРАТИВ");
+        // 06.12.2026: раздел скрыт по просьбе пользователя; код оставлен.
+        VisualElement section = new VisualElement { name = "debug-narrative-section" };
+        section.style.display = DisplayStyle.None;
+        scroll.Add(section);
+
+        AddDebugSectionTitle(section, "НАРРАТИВ");
 
         narrativeDebugDialogueDropdown = new DropdownField("Диалог");
         narrativeDebugDialogueDropdown.AddToClassList("debug-dialogue-dropdown");
         narrativeDebugDialogueDropdown.RegisterValueChangedCallback(_ => RefreshNarrativeDebugDialogueInfo());
-        scroll.Add(narrativeDebugDialogueDropdown);
+        section.Add(narrativeDebugDialogueDropdown);
 
         narrativeDebugDialogueInfo = new Label();
         narrativeDebugDialogueInfo.AddToClassList("debug-state-label");
-        scroll.Add(narrativeDebugDialogueInfo);
+        section.Add(narrativeDebugDialogueInfo);
 
         narrativeDebugOpenButton = CreateDebugActionButton(
             "ЗАПУСТИТЬ ДИАЛОГ",
             DebugOpenSelectedNarrativeDialogue);
-        scroll.Add(narrativeDebugOpenButton);
+        section.Add(narrativeDebugOpenButton);
 
-        scroll.Add(CreateDebugActionButton(
+        section.Add(CreateDebugActionButton(
             "ОБНОВИТЬ СПИСОК ДИАЛОГОВ",
             RefreshNarrativeDebugDialogues));
 

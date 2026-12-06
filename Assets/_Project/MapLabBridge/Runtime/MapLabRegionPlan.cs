@@ -95,6 +95,7 @@ namespace KingdomSurvival.MapLabBridge
                 case "place-crafts": return "Place_Crafts_A|Charcoal_Mound_A";
                 case "place-tower": return "Place_Tower_A|Watch_Tower_A";
                 case "place-watchyard": return "Place_Watchyard_A|Ruined_Wall_A";
+                case "lake2-cave": return "Cave_Entrance_A";
                 default: return string.Empty;
             }
         }

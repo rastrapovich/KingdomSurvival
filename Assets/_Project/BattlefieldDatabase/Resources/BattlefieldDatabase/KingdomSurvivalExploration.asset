@@ -521,7 +521,7 @@ MonoBehaviour:
     ModeId: freeplay.home_region
     WorldLocationIds: []
     SandboxOnly: 0
-    BackgroundResource: BattlefieldDatabase/ExplorationLocations/fields
+    BackgroundResource: BattlefieldDatabase/ExplorationLocations/yard
     ImageAspect: 1.5
     EntryTitle: "\u041F\u043E\u0434\u0445\u043E\u0434"
     EntryDescription: "\u0423 \u043B\u0435\u0441\u0430 \u0434\u044B\u043C\u044F\u0442
@@ -641,7 +641,7 @@ MonoBehaviour:
     PoolPointsMin: 5
     PoolPointsMax: 5
     MapKinds: []
-    MapArtKind: place-crafts
+    MapArtKind: place-swamp
     ArenaTheme: ford
     SecondaryExitColumns: 0
     SecondaryExitRows: 0
@@ -658,7 +658,7 @@ MonoBehaviour:
     ModeId: freeplay.home_region
     WorldLocationIds: []
     SandboxOnly: 0
-    BackgroundResource: BattlefieldDatabase/ExplorationLocations/yard
+    BackgroundResource: BattlefieldDatabase/ExplorationLocations/fields
     ImageAspect: 1.5
     EntryTitle: "\u042F\u043C\u044B"
     EntryDescription: "\u0414\u044B\u043C\u043D\u044B\u0435 \u044F\u043C\u044B \u0443
@@ -836,7 +836,7 @@ MonoBehaviour:
     PoolPointsMin: 2
     PoolPointsMax: 2
     MapKinds: []
-    MapArtKind: place-crafts
+    MapArtKind: place-swamp
     ArenaTheme: forest_edge
     SecondaryExitColumns: 0
     SecondaryExitRows: 0
@@ -929,7 +929,7 @@ MonoBehaviour:
     PoolPointsMin: 1
     PoolPointsMax: 1
     MapKinds: []
-    MapArtKind: place-crafts
+    MapArtKind: place-tower
     ArenaTheme: dry_glade
     SecondaryExitColumns: 0
     SecondaryExitRows: 0
@@ -1113,7 +1113,7 @@ MonoBehaviour:
     PoolPointsMin: 2
     PoolPointsMax: 2
     MapKinds: []
-    MapArtKind: place-road
+    MapArtKind: place-ford
     ArenaTheme: ford
     SecondaryExitColumns: 0
     SecondaryExitRows: 0

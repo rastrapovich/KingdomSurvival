@@ -147,7 +147,7 @@ public static partial class WorldPopulationService
             if (c.Status != PopulationConflictState.Open)
                 continue;
             if (ctx.HeroOnMap && !c.HeroOffered && PendingContact(state) == null &&
-                ctx.Grid.DistanceHexes(ctx.HeroX, ctx.HeroY, c.X, c.Y) <= 2.5)
+                TouchesPoint(ctx, c.X, c.Y, ctx.Grid.DistanceHexes(ctx.HeroX, ctx.HeroY, c.X, c.Y)))
             {
                 c.HeroOffered = true;
                 PopulationContactState contact = new PopulationContactState
@@ -336,6 +336,37 @@ public static partial class WorldPopulationService
 
     // Ближайшее сближение двух точек, равномерно идущих по своим отрезкам
     // за такт (клетки).
+    // 06.12.2026: место (лагерь, стычка) встречает героя только вплотную —
+    // фигура касается точки (ContactHexes, не больше «Подхода к лагерю») или
+    // края рисунка-препятствия, на котором стоит точка.
+    private static bool TouchesPoint(TickContext ctx, float x, float y, double d)
+    {
+        double touch = Math.Min(ctx.Settings.ContactHexes, ctx.Settings.CampApproachHexes);
+        if (d <= touch)
+            return true;
+        int obstacle = WorldMapObstacles.At(x, y);
+        if (obstacle < 0)
+            return false;
+        WorldMapObstacle o = WorldMapObstacles.Items[obstacle];
+        float nx = Math.Max(o.XMin, Math.Min(o.XMax, ctx.HeroX));
+        float ny = Math.Max(o.YMin, Math.Min(o.YMax, ctx.HeroY));
+        return ctx.Grid.DistanceHexes(ctx.HeroX, ctx.HeroY, nx, ny) <= touch;
+    }
+
+    // Ставит группу на расстояние касания от героя (ContactHexes — сумма
+    // радиусов силуэтов на карте), если она дальше. Пиксели карты линейны по
+    // процентам, поэтому масштаб вектора в процентах сохраняет направление.
+    private static void TouchHero(TickContext ctx, PopulationGroupState g)
+    {
+        double d = ctx.Grid.DistanceHexes(ctx.HeroX, ctx.HeroY, g.X, g.Y);
+        double touch = ctx.Settings.ContactHexes;
+        if (d <= touch || d < 1e-6)
+            return;
+        float f = (float)(touch / d);
+        g.X = ctx.HeroX + (g.X - ctx.HeroX) * f;
+        g.Y = ctx.HeroY + (g.Y - ctx.HeroY) * f;
+    }
+
     private static double ClosestApproach(WorldMapHexGrid grid, float a0x, float a0y, float a1x, float a1y, float b0x, float b0y, float b1x, float b1y)
     {
         double rx = grid.PercentToPixelX(a0x) - grid.PercentToPixelX(b0x);
@@ -368,7 +399,7 @@ public static partial class WorldPopulationService
                 ctx.Messages?.Add("Следы: " + source.Signs);
             }
             if (source.Kind == GeneratedPopulationSource.BandCamp && source.Status != PopulationSourceState.Eliminated &&
-                d <= ctx.Settings.CampApproachHexes && t >= source.CampCooldownUntil)
+                TouchesPoint(ctx, source.X, source.Y, d) && t >= source.CampCooldownUntil)
             {
                 source.CampCooldownUntil = t + ctx.Settings.RepeatContactHours;
                 source.Knowledge = 2;
@@ -500,6 +531,10 @@ public static partial class WorldPopulationService
 
     private static void Raise(TickContext ctx, PopulationGroupState g, string kind, double t)
     {
+        // 06.12.2026: встреча начинается только при видимом касании. Пути
+        // героя и группы могли сблизиться в середине шага и разойтись к его
+        // концу — тогда группа подтягивается к герою на расстояние касания.
+        TouchHero(ctx, g);
         PopulationContactState contact = new PopulationContactState
         {
             Kind = kind, GroupId = g.GroupId, SourceId = g.SourceId, Hour = t, X = g.X, Y = g.Y

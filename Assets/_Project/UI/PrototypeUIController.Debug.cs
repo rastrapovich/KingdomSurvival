@@ -22,6 +22,8 @@ public partial class PrototypeUIController
     private Button debugBackgroundIncidentButton;
     private Button debugSignificantDecisionButton;
     private Button debugForceEncounterButton;
+    private Button debugAddMilitiaButton;
+    private Button debugAddArcherButton;
     private Button debugResetGameButton;
     private Button debugSaveCampaignButton;
     private Button debugLoadCampaignButton;
@@ -141,27 +143,40 @@ public partial class PrototypeUIController
             debugArmySupplyValueLabel,
             debugArmySupplyPlus10Button));
 
-        AddDebugSectionTitle(scroll, "ЭКСПЕДИЦИЯ");
+        // 06.12.2026: боец в отряд похода — ополченец и лучник Базы существ.
+        debugAddMilitiaButton = CreateDebugActionButton("+ ОПОЛЧЕНЕЦ", () => DebugAddFighter("militia", "Ополченец"));
+        scroll.Add(debugAddMilitiaButton);
+        debugAddArcherButton = CreateDebugActionButton("+ ЛУЧНИК", () => DebugAddFighter("archer", "Лучник"));
+        scroll.Add(debugAddArcherButton);
+
+        // 06.12.2026: разделы «Экспедиция» и «Нарратив» скрыты по просьбе
+        // пользователя; код оставлен — вернуть можно снятием display: none.
+        VisualElement expeditionSection = new VisualElement { name = "debug-expedition-section" };
+        expeditionSection.style.display = DisplayStyle.None;
+        scroll.Add(expeditionSection);
+        VisualElement section = expeditionSection;
+
+        AddDebugSectionTitle(section, "ЭКСПЕДИЦИЯ");
 
         debugExpeditionStateLabel = new Label();
         debugExpeditionStateLabel.AddToClassList("debug-state-label");
-        scroll.Add(debugExpeditionStateLabel);
+        section.Add(debugExpeditionStateLabel);
 
         debugCapitalCrisisButton = CreateDebugActionButton(
             "ЗАЩИТА ДОМА — НЕ УТВЕРЖДЕНА",
             () => AddReport("[DEBUG] Старая система кризиса/автобоя удалена. Модель защиты поселения требует отдельного решения."));
         debugCapitalCrisisButton.SetEnabled(false);
-        scroll.Add(debugCapitalCrisisButton);
+        section.Add(debugCapitalCrisisButton);
 
         debugBackgroundIncidentButton = CreateDebugActionButton(
             "ВЫЗВАТЬ ФОНОВОЕ ПРОИСШЕСТВИЕ",
             DebugTriggerBackgroundIncident);
-        scroll.Add(debugBackgroundIncidentButton);
+        section.Add(debugBackgroundIncidentButton);
 
         debugSignificantDecisionButton = CreateDebugActionButton(
             "ВЫЗВАТЬ ЗНАЧИМОЕ СОБЫТИЕ",
             DebugTriggerSignificantDecision);
-        scroll.Add(debugSignificantDecisionButton);
+        section.Add(debugSignificantDecisionButton);
 
         // P14-T01 «Принудительный запуск для тестирования»: гоняет тот же
         // runtime-путь, что и настоящий дорожный Encounter
@@ -171,23 +186,23 @@ public partial class PrototypeUIController
         debugForceEncounterButton = CreateDebugActionButton(
             "ВЫЗВАТЬ ДОРОЖНЫЙ ENCOUNTER",
             DebugTriggerAuthoredEncounter);
-        scroll.Add(debugForceEncounterButton);
+        section.Add(debugForceEncounterButton);
 
         // ПР-12К: техническое поселение у отряда, наёмник и существо-союзник
         // (существо в поселение не пускают) — проверка лагеря и присутствия.
-        scroll.Add(CreateDebugActionButton(
+        section.Add(CreateDebugActionButton(
             "ТЕХНИЧЕСКОЕ ПОСЕЛЕНИЕ И ЛАГЕРЬ (ПР-12К)",
             DebugSettlementCamp));
 
         // 12Т: то же техническое поселение с профилем торгового села из Базы
         // поселений и 60 зол. похода — проверка торговли, корчмы и доски.
-        scroll.Add(CreateDebugActionButton(
+        section.Add(CreateDebugActionButton(
             "ТОРГОВОЕ СЕЛО ДЛЯ ПРОВЕРКИ (12Т)",
             DebugSettlementTrade));
 
         // ПР-03: черновой вход в бой реальным отрядом похода. Сюжетного боя
         // в главе пока нет — настоящий вход появится в ПР-10.
-        scroll.Add(CreateDebugActionButton(
+        section.Add(CreateDebugActionButton(
             "БОЙ ЗДЕСЬ (ЧЕРНОВИК ПР-03)",
             DebugStartCampaignBattle));
 
@@ -307,6 +322,11 @@ public partial class PrototypeUIController
         debugArmySupplyMinus10Button.SetEnabled(available && gameState.ArmySupply > 0);
         debugArmySupplyPlus10Button.SetEnabled(available);
         debugCapitalCrisisButton.SetEnabled(false);
+        bool canAddFighter = SettlementCampDevFixture.CanAddDebugFighter(gameState, out string addReason);
+        debugAddMilitiaButton.SetEnabled(available && canAddFighter);
+        debugAddArcherButton.SetEnabled(available && canAddFighter);
+        debugAddMilitiaButton.tooltip = canAddFighter ? "Добавить ополченца в отряд похода" : addReason;
+        debugAddArcherButton.tooltip = canAddFighter ? "Добавить лучника в отряд похода" : addReason;
 
         bool hasExpedition = gameState.HasActiveExpedition;
         bool hasDecision = gameState.HasPendingExpeditionDecision;
@@ -407,6 +427,15 @@ public partial class PrototypeUIController
         if (isGameOver)
             return;
         gameState.ArmyGold = Math.Max(0, gameState.ArmyGold + delta);
+        RefreshInterface();
+    }
+
+    private void DebugAddFighter(string unitTypeId, string name)
+    {
+        if (isGameOver)
+            return;
+        SettlementCampDevFixture.TryAddDebugFighter(gameState, unitTypeId, name, out string message);
+        AddReport("[DEBUG] " + message);
         RefreshInterface();
     }
 

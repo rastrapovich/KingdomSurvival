@@ -494,6 +494,43 @@ public partial class PrototypeUIController
         SortWorldMapTargetsByDepth();
     }
 
+    // Сдвинуть цели зданий по новым прямоугольникам (смена наклона), не
+    // пересоздавая их; при несовпадении набора — прежняя пересборка.
+    private readonly Dictionary<string, VisualElement> worldMapBuildingTargetIndex = new Dictionary<string, VisualElement>();
+
+    private void RepositionWorldMapBuildingTargets()
+    {
+        if (worldMapMapLab == null || string.IsNullOrEmpty(worldMapBuildingsShownFor))
+            return;
+        worldMapBuildingTargetIndex.Clear();
+        foreach (VisualElement child in worldMapBuildingLayer.Children())
+            if (child.name != null && child.name.StartsWith("world-map-building-") && child.userData is string sid)
+                worldMapBuildingTargetIndex[GlowKey(sid, child.name.Substring("world-map-building-".Length))] = child;
+        foreach ((string id, string role, Rect rect) in worldMapMapLab.Buildings)
+        {
+            string key = GlowKey(id, role);
+            if (!worldMapBuildingGlows.TryGetValue(key, out (VisualElement Glow, Label Label) shown))
+                continue;
+            if (!worldMapBuildingTargetIndex.TryGetValue(key, out VisualElement target))
+            {
+                BuildWorldMapBuildingTargets(worldMapBuildingsShownFor);
+                return;
+            }
+            SetWorldMapTargetRect(target, rect);
+            for (int i = 0; i < worldMapBuildingLabels.Count; i++)
+                if (ReferenceEquals(worldMapBuildingLabels[i].Item1, shown.Label))
+                    worldMapBuildingLabels[i] = (shown.Label, rect);
+        }
+    }
+
+    private static void SetWorldMapTargetRect(VisualElement target, Rect rect)
+    {
+        target.style.left = Length.Percent(rect.x);
+        target.style.top = Length.Percent(rect.y);
+        target.style.width = Length.Percent(rect.width);
+        target.style.height = Length.Percent(rect.height);
+    }
+
     // Убрать цели одного вида (здания или детали) из общего слоя.
     private void RemoveWorldMapTargets(string prefix)
     {
@@ -514,6 +551,21 @@ public partial class PrototypeUIController
         if (worldMapBuildingLayer == null)
             return;
         float Bottom(VisualElement e) => e.style.top.value.value + e.style.height.value.value;
+        // Уже по порядку (обычно при смене наклона) — без пересортировки слоя.
+        float previous = float.MinValue;
+        bool sorted = true;
+        foreach (VisualElement child in worldMapBuildingLayer.Children())
+        {
+            float bottom = Bottom(child);
+            if (bottom < previous)
+            {
+                sorted = false;
+                break;
+            }
+            previous = bottom;
+        }
+        if (sorted)
+            return;
         worldMapBuildingLayer.Sort((a, b) => Bottom(a).CompareTo(Bottom(b)));
     }
 

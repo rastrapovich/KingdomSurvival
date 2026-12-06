@@ -108,14 +108,21 @@ public partial class PrototypeUIController
 
     // Смена наклона камеры: скрытые места, нарисованные значком, встают на землю заново
     // (сдвиг по высоте и высота полотна зависят от наклона).
+    private readonly Dictionary<string, VisualElement> worldMapPlacePictureIndex = new Dictionary<string, VisualElement>();
+
     private void RepositionWorldMapPlacePictures()
     {
         MapLabGameLive.World world = MapLabGameLive.Current;
         if (world == null || !world.Ready || worldMapMarkers == null)
             return;
+        // Один проход по значкам вместо поиска Q<> на каждую картинку.
+        worldMapPlacePictureIndex.Clear();
+        foreach (VisualElement child in worldMapMarkers.Children())
+            if (child.name != null && child.name.StartsWith("world-map-place-"))
+                worldMapPlacePictureIndex[child.name] = child;
         foreach ((Label _, LocationData location, float height) in worldMapPlacePictures)
         {
-            VisualElement picture = worldMapMarkers.Q<VisualElement>("world-map-place-" + location.Id);
+            worldMapPlacePictureIndex.TryGetValue("world-map-place-" + location.Id, out VisualElement picture);
             if (picture == null || !MapLabGameMap.PlaceArt(location.PlaceKind, out Texture2D _, out float _, out float _, out Vector2 pivot))
                 continue;
             float shift = MapLabGameLive.ElevationShiftPercent(world, location.MapXPercent, location.MapYPercent);
@@ -182,6 +189,29 @@ public partial class PrototypeUIController
             float width = float.IsNaN(label.resolvedStyle.width) ? 0f : label.resolvedStyle.width;
             float height = float.IsNaN(label.resolvedStyle.height) ? 0f : label.resolvedStyle.height;
             label.style.translate = new Translate(top.x - width * 0.5f, top.y - height - 4f);
+        }
+    }
+
+    // Сдвинуть цели деталей мест по новым прямоугольникам (смена наклона).
+    private void RepositionWorldMapFeatureTargets(MapLabGameLive.World world)
+    {
+        if (!ReferenceEquals(world, worldMapFeaturesWorld) || world.Features.Count != worldMapFeatureTargets.Count)
+        {
+            BuildWorldMapFeatureTargets(world);
+            return;
+        }
+        for (int i = 0; i < world.Features.Count; i++)
+        {
+            (GeneratedMapSite site, Rect union, List<(Rect Rect, string ArtId)> parts) = world.Features[i];
+            (GeneratedMapSite shownSite, List<VisualElement> targets, Label label, Rect _) = worldMapFeatureTargets[i];
+            if (!ReferenceEquals(site, shownSite) || parts.Count != targets.Count)
+            {
+                BuildWorldMapFeatureTargets(world);
+                return;
+            }
+            for (int j = 0; j < parts.Count; j++)
+                SetWorldMapTargetRect(targets[j], parts[j].Rect);
+            worldMapFeatureTargets[i] = (shownSite, targets, label, union);
         }
     }
 

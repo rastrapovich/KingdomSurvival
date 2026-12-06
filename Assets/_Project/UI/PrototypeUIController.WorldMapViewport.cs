@@ -490,10 +490,13 @@ public partial class PrototypeUIController
         for (int i = 0; i < world.Buildings.Count && i < worldMapMapLab.Buildings.Count; i++)
             worldMapMapLab.Buildings[i] = (world.Buildings[i].SettlementId, world.Buildings[i].Role, world.Buildings[i].Percent);
         // Цели зданий и деталей мест — по новым процентам в этот же кадр (иначе один кадр они стоят по-старому).
+        // 06.12.2026: при смене наклона цели не пересоздаются (это давало
+        // ~1 МБ выделений за кадр масштаба), а только сдвигаются.
         if (worldMapBuildingLayer != null && worldMapBuildingsShownFor != null)
-            BuildWorldMapBuildingTargets(worldMapBuildingsShownFor);
+            RepositionWorldMapBuildingTargets();
         if (worldMapFeaturesWorld != null)
-            BuildWorldMapFeatureTargets(world);
+            RepositionWorldMapFeatureTargets(world);
+        SortWorldMapTargetsByDepth();
         float screenPercent = groundY + KingdomSurvival.MapLabBridge.MapLabGameLive.ElevationShiftPercent(world, xPercent, groundY);
         worldMapPanOffsetY = anchor.y - screenPercent / 100f * worldMapCanvasHeight * zoom;
         RepositionWorldMapPlacePictures();

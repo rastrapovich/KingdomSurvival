@@ -116,6 +116,19 @@ public sealed class WorldMapPerformancePlayModeTests
             Sample(pan, mainThread, gc, recorders);
         }
 
+        // 06.12.2026: масштаб колесом — шаги приближения, затем отдаления,
+        // тем же путём, что кнопки масштаба (плавная анимация и наклон).
+        Phase zoom = new Phase { Name = "Масштаб колесом" };
+        phases.Add(zoom);
+        MethodInfo zoomStep = main.GetType().GetMethod("ZoomWorldMapAroundViewportCenter", AnyInstance);
+        for (int i = 0; i < FramesPerPhase; i++)
+        {
+            if (i % 8 == 0)
+                zoomStep.Invoke(main, new object[] { i < FramesPerPhase / 2 ? 1.15f : 1f / 1.15f });
+            yield return null;
+            Sample(zoom, mainThread, gc, recorders);
+        }
+
         // Бег героя к дальнему месту (камера следует).
         Phase run = new Phase { Name = "Бег героя" };
         phases.Add(run);

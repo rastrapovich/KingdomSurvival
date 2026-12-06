@@ -40,6 +40,9 @@ namespace KingdomSurvival.MapLabBridge
             // — параллельно Buildings, части мест — параллельно Features.
             public readonly List<CardSource> BuildingSources = new List<CardSource>();
             public readonly List<List<CardSource>> FeatureSources = new List<List<CardSource>>();
+            // 06.12.2026: где встаёт герой у места (проценты карты) — вплотную перед
+            // входом главного рисунка (MapLabPlaceEntrance); параллельно Features.
+            public readonly List<Vector2> FeatureApproach = new List<Vector2>();
             // Наибольший сдвиг рисунка по высоте, % полотна (с запасом): окно
             // поиска точки земли под курсором.
             public float MaxShiftPercent = 12f;
@@ -343,6 +346,9 @@ namespace KingdomSurvival.MapLabBridge
                     }
                     w.Features.Add((pair.Key, UnionOf(rects), rects));
                     w.FeatureSources.Add(sources);
+                    (CardSource main, string mainArt) = pair.Value[0];
+                    Vector2 stand = MapLabPlaceEntrance.StandOffset(MapLabGameMap.ArtEntry(mainArt), main.Width, main.Height);
+                    w.FeatureApproach.Add(NavPercent(w, main.Base.x + stand.x, main.Base.z + stand.y));
                 }
                 WorldMapObstacles.Set(Obstacles(w, data));
                 WorldMapBridges.Set(BridgeSpans(w, data));

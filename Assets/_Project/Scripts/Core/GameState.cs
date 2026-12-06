@@ -600,6 +600,8 @@ public class GameState
             location = GetOrCreateRouteWaypoint(targetXPercent, targetYPercent);
             isScoutingTarget = false;
         }
+        else
+            WorldMapPlaceApproach.Apply(location, ref targetXPercent, ref targetYPercent);
 
         List<MapPointData> route = WorldMapNavigation.FindHeroPath(
             WorldMapNavigation.CapitalXPercent,
@@ -700,6 +702,8 @@ public class GameState
         LocationData location = FindLocation(locationId);
         if (location == null)
             location = GetOrCreateRouteWaypoint(targetXPercent, targetYPercent);
+        else
+            WorldMapPlaceApproach.Apply(location, ref targetXPercent, ref targetYPercent);
 
         List<MapPointData> route = WorldMapNavigation.FindHeroPath(
             ActiveExpedition.CurrentMapXPercent,

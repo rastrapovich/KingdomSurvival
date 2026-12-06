@@ -217,6 +217,7 @@ public partial class PrototypeUIController
 
     private void BuildWorldMapFeatureTargets(MapLabGameLive.World world)
     {
+        WorldMapPlaceApproach.Resolver = ResolveWorldMapPlaceApproach;
         foreach ((GeneratedMapSite _, List<VisualElement> _, Label label, Rect _) in worldMapFeatureTargets)
             label.RemoveFromHierarchy();
         worldMapFeatureTargets.Clear();
@@ -386,6 +387,19 @@ public partial class PrototypeUIController
     // Место игры, созданное из места плана; null — деталь. Сначала — по ID
     // места (локация стоит в ближайшей проходимой клетке и может отстоять от
     // рисунка), иначе — по виду и близости.
+    // 06.12.2026: точка, где герой встаёт у места, — вплотную перед входом
+    // главного рисунка места (MapLabGameLive.FeatureApproach).
+    private (bool Found, float X, float Y) ResolveWorldMapPlaceApproach(LocationData location)
+    {
+        MapLabGameLive.World world = MapLabGameLive.Current;
+        if (world == null || !world.Ready || gameState == null || !ReferenceEquals(world.Plan, gameState.GeneratedMap))
+            return (false, 0f, 0f);
+        for (int i = 0; i < world.Features.Count && i < world.FeatureApproach.Count; i++)
+            if (SiteIsLocation(world.Features[i].Site, location))
+                return (true, world.FeatureApproach[i].x, world.FeatureApproach[i].y);
+        return (false, 0f, 0f);
+    }
+
     private LocationData PlaceLocationFor(GeneratedMapSite site)
     {
         if (gameState?.Locations == null || site == null)

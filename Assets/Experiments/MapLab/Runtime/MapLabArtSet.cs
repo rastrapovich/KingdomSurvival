@@ -58,6 +58,9 @@ namespace KingdomSurvival.MapLab
         [Min(0.1f)] public float WorldHeight = 4f;
         [Tooltip("Точка опоры на холсте: 0..1 от левого нижнего угла.")]
         public Vector2 Pivot = new Vector2(0.5f, 0.1f);
+        [Tooltip("Точка входа рисунка (дверь, устье, ворота): 0..1 от левого нижнего угла, как опора. x < 0 — не задана: вход — перед опорой. Сюда приходит дорога и встаёт герой.")]
+        public Vector2 Entrance = new Vector2(-1f, -1f);
+        public bool HasEntrance => Entrance.x >= 0f && Entrance.y >= 0f;
         [Tooltip("Пятно основания в мире (ширина × глубина), для посадки и дворов.")]
         public Vector2 Footprint = new Vector2(1.5f, 1.5f);
         [Tooltip("Наибольший уклон под опорой, градусов; круче — объект уменьшается или не ставится.")]

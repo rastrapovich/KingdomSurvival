@@ -339,6 +339,7 @@ namespace KingdomSurvival.WorldMapVisual.Editor
                 MarkChanged(true);
             }
             DrawVillageProfile(selected);
+            DrawEntranceInspector(VillageVisualOf(selected, selectedVillage));
             DrawVillageLayout(selected);
             EditorGUILayout.HelpBox("Название — ваше; новые факты мира — сначала в LORE.", MessageType.None);
             if (GUILayout.Button("Удалить деревню (Del)"))
@@ -547,10 +548,14 @@ namespace KingdomSurvival.WorldMapVisual.Editor
         private void DrawMarkers(Rect local)
         {
             float hexPx = local.width / Mathf.Max(1, Data.Columns);
-            GUIStyle label = new GUIStyle(EditorStyles.whiteMiniLabel) { alignment = TextAnchor.UpperCenter, fontStyle = FontStyle.Bold };
+            GUIStyle label = PropLabelBold;
             for (int i = 0; i < Data.Villages.Count; i++)
             {
                 AuthoredVillage v = Data.Villages[i];
+                string villageTitle = string.IsNullOrWhiteSpace(v.Name) ? "Деревня " + (i + 1) : v.Name;
+                Data.Grid.CellCenter(new WorldMapHexCell(v.Column, v.Row), out double vcx, out double vcy);
+                if (DrawProp(local, Data.Grid, (float)vcx, (float)vcy, VillageVisualOf(v, i), selectedVillage == i, villageTitle, "v" + i))
+                    continue;
                 Vector2 p = CellToLocal(local, v.Column, v.Row);
                 float r = Mathf.Max(5f, hexPx * (0.45f + 0.2f * v.Size));
                 Disc(p, r, new Color(0.15f, 0.1f, 0.05f, 0.9f));
@@ -569,12 +574,15 @@ namespace KingdomSurvival.WorldMapVisual.Editor
         {
             if (!(tool == Tool.Relief && !reliefLedgeMode && !reliefRandomMode) && !(tool == Tool.Terrain && !fillMode) && !(tool == Tool.Zones && zoneBrush != ZoneBrush.Fill) && !(tool == Tool.Places && placeMode == PlaceMode.Decor && scatterBrush))
                 return;
+            // Внутри GUI.BeginClip(canvasRect) координаты мыши уже локальные:
+            // прежнее вычитание canvasRect.position сдвигало кольцо кисти на
+            // ширину левой панели и высоту полосы инструментов.
             Vector2 mouse = Event.current.mousePosition;
-            if (!canvasRect.Contains(mouse) || texture == null)
+            if (!new Rect(Vector2.zero, canvasRect.size).Contains(mouse) || texture == null)
                 return;
             float k = zoom * texture.width / Data.Grid.CanvasWidth;
             float r = brushRadius * (float)Data.Grid.HexWidth * k;
-            Vector2 at = mouse - canvasRect.position;
+            Vector2 at = mouse;
             Ring(at, r, new Color(1f, 1f, 1f, 0.85f));
             if (tool == Tool.Relief && brushSoftness > 0.01f)
                 Ring(at, r * (1f - brushSoftness), new Color(1f, 1f, 1f, 0.35f));
@@ -643,6 +651,12 @@ namespace KingdomSurvival.WorldMapVisual.Editor
             }
             if (e.type == EventType.MouseDown && e.button == 0 && inside && ScreenToCanvas(mouse, out double px, out double py))
             {
+                // Режим правки входа рисунка: клик ставит точку входа.
+                if (TrySetEntrance(px, py))
+                {
+                    e.Use();
+                    return;
+                }
                 GUIUtility.hotControl = control;
                 Undo.IncrementCurrentGroup();
                 strokeGroup = Undo.GetCurrentGroup();
@@ -992,6 +1006,25 @@ namespace KingdomSurvival.WorldMapVisual.Editor
             heavyAt = EditorApplication.timeSinceStartup;
             NotifyPaintingChanged();
             problems = AuthoredWorldMapValidation.Check(Data, null, layout);
+            RecheckEntrances();
+        }
+
+        // 06.12.2026: перемещение места, детали или украшения — без
+        // кодирования местности, пересборки раскладки и текстуры схемы;
+        // проверка и рисунок — с прежним ограничением частоты.
+        private void MarkObjectsMoved()
+        {
+            EditorUtility.SetDirty(asset);
+            travelHours = null;
+            if (PointerBusy && EditorApplication.timeSinceStartup - heavyAt < HeavyInterval)
+            {
+                paintDirty = true;
+                paintChangedAt = EditorApplication.timeSinceStartup;
+                heavyPending = true;
+            }
+            else
+                RunHeavy();
+            Repaint();
         }
 
         private void FlushHeavy()

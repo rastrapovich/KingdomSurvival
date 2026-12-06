@@ -17,6 +17,7 @@ namespace KingdomSurvival.WorldMapVisual.Editor
 
         private void DrawRoadsInspector()
         {
+            DrawEntranceProblems();
             Header("Новая дорога");
             newRoadTrail = GUILayout.Toolbar(newRoadTrail ? 1 : 0, new[] { "Дорога", "Тропа" }) == 1;
             newRoadStraightness = StraightnessSlider(newRoadStraightness);
@@ -101,8 +102,12 @@ namespace KingdomSurvival.WorldMapVisual.Editor
                 bool trail = info.Source.Trail;
                 Color color = info.Broken ? new Color(0.85f, 0.2f, 0.2f, 0.95f)
                     : trail ? new Color(0.55f, 0.42f, 0.28f, 0.9f) : new Color(0.42f, 0.28f, 0.15f, 0.95f);
-                float width = Mathf.Max(trail ? 1.2f : 2f, hexPx * (trail ? 0.1f : 0.2f));
-                DrawPolyline(local, g, info.Smoothed, width, color);
+                // 06.12.2026: ширина — как в игре (ширина дороги MapLab 3,2 ед.
+                // мира при 9 ед. на клетку; тропа — вдвое уже), с тёмной кромкой.
+                float width = Mathf.Max(trail ? 1.2f : 2f, hexPx * (trail ? 0.18f : 0.36f));
+                if (!info.Broken)
+                    DrawPolyline(local, g, info.Smoothed, width + Mathf.Max(1f, width * 0.25f), new Color(0.22f, 0.15f, 0.08f, 0.6f));
+                DrawPolyline(local, g, info.Smoothed, width, info.Broken ? color : trail ? new Color(0.72f, 0.6f, 0.42f, 0.95f) : new Color(0.66f, 0.52f, 0.34f, 0.97f));
                 foreach (AuthoredWorldMapLayout.CrossingInfo crossing in info.Crossings)
                 {
                     g.CellCenter(g.CellAt(crossing.Entry), out double ax, out double ay);

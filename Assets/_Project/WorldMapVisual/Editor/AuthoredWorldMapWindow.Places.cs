@@ -178,7 +178,13 @@ namespace KingdomSurvival.WorldMapVisual.Editor
                 }
             }
 
+            schemeMarkers = EditorGUILayout.ToggleLeft(new GUIContent("Схема (кружки вместо рисунков)", "Места, детали и деревни — кружками, как раньше; иначе — рисунками пропсов в масштабе игры"), schemeMarkers);
             DrawSelectedObject();
+            if (placeMode == PlaceMode.Places && selectedObject >= 0 && selectedObject < Data.Places.Count)
+                DrawEntranceInspector(PlaceVisual(Data.Places[selectedObject]));
+            else if (placeMode == PlaceMode.Features && selectedObject >= 0 && selectedObject < Data.Features.Count)
+                DrawEntranceInspector(Data.Features[selectedObject].Visual);
+            DrawEntranceProblems();
 
             Header("Палитра");
             paletteSearch = EditorGUILayout.TextField(paletteSearch, EditorStyles.toolbarSearchField);
@@ -371,6 +377,24 @@ namespace KingdomSurvival.WorldMapVisual.Editor
         {
             double pick = PickPixels * 1.4 * CanvasPerScreenPixel;
             int best = -1;
+            // Рисунки: попадание по самому рисунку (ближний к зрителю — поверх).
+            if (placeMode != PlaceMode.Decor && !schemeMarkers)
+            {
+                int top = -1;
+                float topY = float.MinValue;
+                for (int i = 0; i < ObjectCount; i++)
+                {
+                    AuthoredPoint p = ObjectPoint(i);
+                    string visual = placeMode == PlaceMode.Features ? Data.Features[i].Visual : PlaceVisual(Data.Places[i]);
+                    if (HitProp(px, py, p.X, p.Y, visual) && p.Y > topY)
+                    {
+                        top = i;
+                        topY = p.Y;
+                    }
+                }
+                if (top >= 0)
+                    return top;
+            }
             for (int i = 0; i < ObjectCount; i++)
             {
                 AuthoredPoint p = ObjectPoint(i);
@@ -384,8 +408,12 @@ namespace KingdomSurvival.WorldMapVisual.Editor
             return best;
         }
 
+        private bool dragUndoRecorded;
+        private Vector2 dragGrab;
+
         private void PlacePointerDown(double px, double py)
         {
+            dragGrab = Vector2.zero;
             if (placeMode == PlaceMode.Decor && scatterBrush)
             {
                 PlacePointerDrag(px, py);
@@ -396,6 +424,8 @@ namespace KingdomSurvival.WorldMapVisual.Editor
             {
                 selectedObject = hit;
                 draggingObject = true;
+                dragUndoRecorded = false;
+                dragGrab = new Vector2((float)px - ObjectPoint(hit).X, (float)py - ObjectPoint(hit).Y);
                 Repaint();
                 return;
             }
@@ -432,11 +462,17 @@ namespace KingdomSurvival.WorldMapVisual.Editor
             }
             if (!draggingObject || selectedObject < 0 || selectedObject >= ObjectCount)
                 return;
-            Undo.RecordObject(asset, "Редактор карты: двигать");
+            // 06.12.2026: одна запись отмены на перетаскивание и лёгкая правка:
+            // положение объекта не меняет местность — без пересборки схемы.
+            if (!dragUndoRecorded)
+            {
+                Undo.RecordObject(asset, "Редактор карты: двигать");
+                dragUndoRecorded = true;
+            }
             AuthoredPoint p = ObjectPoint(selectedObject);
-            p.X = (float)px;
-            p.Y = (float)py;
-            MarkChanged(true);
+            p.X = (float)px - dragGrab.x;
+            p.Y = (float)py - dragGrab.y;
+            MarkObjectsMoved();
         }
 
         private void AddFromPalette(PlaceMode mode, string key, double px, double py)
@@ -529,10 +565,13 @@ namespace KingdomSurvival.WorldMapVisual.Editor
                         Ring(p, size * 0.6f, new Color(1f, 0.85f, 0.3f));
                 }
 
-            GUIStyle label = new GUIStyle(EditorStyles.whiteMiniLabel) { alignment = TextAnchor.UpperCenter };
+            GUIStyle label = PropLabel;
             for (int i = 0; i < Data.Features.Count; i++)
             {
                 AuthoredFeature f = Data.Features[i];
+                bool featureSelected = mine && placeMode == PlaceMode.Features && selectedObject == i;
+                if (DrawProp(local, g, f.At.X, f.At.Y, f.Visual, featureSelected, hexPx > 10f ? f.Name : null, "f" + i))
+                    continue;
                 Vector2 p = CanvasToLocal(local, g, f.At.X, f.At.Y);
                 float r = Mathf.Max(4f, hexPx * 0.25f);
                 Disc(p, r + 1.5f, new Color(0f, 0f, 0f, 0.8f));
@@ -545,6 +584,9 @@ namespace KingdomSurvival.WorldMapVisual.Editor
             for (int i = 0; i < Data.Places.Count; i++)
             {
                 AuthoredPlace place = Data.Places[i];
+                bool placeSelected = mine && placeMode == PlaceMode.Places && selectedObject == i;
+                if (DrawProp(local, g, place.At.X, place.At.Y, PlaceVisual(place), placeSelected, AuthoredWorldMapPlaces.DisplayName(place, i), "p" + i))
+                    continue;
                 Vector2 p = CanvasToLocal(local, g, place.At.X, place.At.Y);
                 float r = Mathf.Max(6f, hexPx * 0.45f);
                 Disc(p, r + 2f, new Color(0f, 0f, 0f, 0.85f));
@@ -553,6 +595,8 @@ namespace KingdomSurvival.WorldMapVisual.Editor
                     Ring(p, r * 1.6f, new Color(1f, 0.85f, 0.3f));
                 GUI.Label(new Rect(p.x - 80f, p.y + r + 1f, 160f, 16f), AuthoredWorldMapPlaces.DisplayName(place, i), label);
             }
+            if (mine && draggingObject && placeMode != PlaceMode.Decor && selectedObject >= 0 && selectedObject < ObjectCount)
+                DrawDragCell(local, ObjectPoint(selectedObject).X, ObjectPoint(selectedObject).Y);
         }
     }
 }

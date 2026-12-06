@@ -24,8 +24,18 @@ public sealed class DialogueAnimationSettings : ScriptableObject
     [Tooltip("Сила «приземления» портрета: перелёт пружинки (0 — без пружинки).")]
     [Range(0f, 3f)] public float PortraitBounce = 1.4f;
 
-    [Tooltip("Вспышка «!» над героем перед чрезвычайным событием на карте, секунд (0 — без вспышки).")]
-    [Range(0f, 4f)] public float AlertSeconds = 1.5f;
+    [Tooltip("Знак «!» над героем перед чрезвычайным событием на карте, секунд (0 — без вспышки).")]
+    [Range(0f, 4f)] public float AlertSeconds = 0.9f;
+
+    [Header("Начало новой партии")]
+    [Tooltip("Пауза над всей картой перед наездом на героя, секунд.")]
+    [Range(0f, 3f)] public float NewGameIntroDelaySeconds = 0.6f;
+
+    [Tooltip("Наезд камеры на героя в начале новой партии, секунд (0 — без заставки).")]
+    [Range(0f, 6f)] public float NewGameIntroSeconds = 2.2f;
+
+    [Tooltip("Приближение в конце наезда: 0 — вся карта, 1 — наибольшее приближение.")]
+    [Range(0f, 1f)] public float NewGameIntroZoom = 0.75f;
 
     private static DialogueAnimationSettings cached;
     private static bool loaded;

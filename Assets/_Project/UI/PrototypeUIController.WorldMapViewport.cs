@@ -128,10 +128,7 @@ public partial class PrototypeUIController
         // верхний угол карты — центрируем явно.
         if (!worldMapInitialFocusApplied)
         {
-            CancelWorldMapZoomAnimation();
-            worldMapZoom = Mathf.Sqrt(worldMapMinZoom * worldMapMaxZoom);
-            CenterWorldMapOn(GetWorldMapHomeXPercent(), GetWorldMapHomeYPercent());
-            worldMapInitialFocusApplied = true;
+            ApplyWorldMapInitialFocus();
         }
         else
         {
@@ -181,6 +178,107 @@ public partial class PrototypeUIController
     // управления камерой ("К Дому", стартовый фокус). Не заменяет
     // WorldMapNavigation.CapitalXPercent/YPercent там, где эти константы уже
     // читают существующие 16 файлов (см. AM-01) — только новый код здесь.
+    // Старт камеры — над стартом героя («Старт героя (лагерь)» в редакторе
+    // карты), средний масштаб. Вызывается на первом размере viewport и в
+    // каждой новой партии (раньше вторая новая партия за запуск оставляла
+    // камеру там, где она была).
+    private void ApplyWorldMapInitialFocus()
+    {
+        CancelWorldMapZoomAnimation();
+        worldMapZoom = Mathf.Sqrt(worldMapMinZoom * worldMapMaxZoom);
+        CenterWorldMapOn(GetWorldMapHomeXPercent(), GetWorldMapHomeYPercent());
+        worldMapInitialFocusApplied = true;
+        // Новая партия ждёт заставку — начать её с этого (первого готового) кадра.
+        if (worldMapIntroPending && !worldMapIntroActive)
+        {
+            worldMapZoom = worldMapMinZoom;
+            WorldMapIntroHero(out float x, out float y);
+            CenterWorldMapOn(x, y);
+            worldMapIntroTime = 0f;
+            worldMapIntroActive = true;
+        }
+    }
+
+    // Новая партия: камера показывает карту целиком над стартом героя, затем
+    // плавно наезжает на героя (заставка начала игры). Viewport может быть
+    // ещё не размечен — заставка стартует с первого готового кадра.
+    private bool worldMapIntroPending;
+    private bool worldMapIntroActive;
+    private float worldMapIntroTime;
+
+    private void FocusWorldMapOnNewGame()
+    {
+        worldMapInitialFocusApplied = false;
+        worldMapIntroActive = false;
+        worldMapIntroPending = DialogueAnimationSettings.Current.NewGameIntroSeconds > 0f;
+        if (worldMapViewport == null)
+            return;
+
+        TryApplyWorldMapNewGameFocus();
+        worldMapViewport.schedule.Execute(TryApplyWorldMapNewGameFocus);
+    }
+
+    private void TryApplyWorldMapNewGameFocus()
+    {
+        if (worldMapViewport == null
+            || worldMapViewport.layout.width <= 0f
+            || worldMapViewport.layout.height <= 0f)
+            return;
+
+        RecalculateWorldMapMinZoom();
+        RecalculateWorldMapMaxZoom();
+        if (worldMapIntroActive)
+            return;
+        ApplyWorldMapInitialFocus();
+        ClampWorldMapPan();
+        ApplyWorldMapViewportTransform();
+    }
+
+    // Где герой сейчас: позиция похода или старт героя.
+    private void WorldMapIntroHero(out float x, out float y)
+    {
+        if (gameState != null && gameState.HasActiveExpedition)
+        {
+            x = gameState.ActiveExpedition.CurrentMapXPercent;
+            y = gameState.ActiveExpedition.CurrentMapYPercent;
+            return;
+        }
+        x = GetWorldMapHomeXPercent();
+        y = GetWorldMapHomeYPercent();
+    }
+
+    // Кадр заставки: пауза над картой, затем наезд (плавный в логарифме
+    // масштаба) с героем в центре. Ручная панорама или колесо прерывают её.
+    private void TickWorldMapNewGameIntro(float dt)
+    {
+        if (!worldMapIntroActive)
+            return;
+        if (isPanningWorldMap || worldMapZoomAnimating)
+        {
+            worldMapIntroActive = false;
+            worldMapIntroPending = false;
+            return;
+        }
+        // Карта ещё не открыта (меню, экран поверх) — заставка ждёт.
+        if (!IsWorldMapScreenOpen)
+            return;
+        DialogueAnimationSettings s = DialogueAnimationSettings.Current;
+        worldMapIntroTime += dt;
+        float t = Mathf.Clamp01((worldMapIntroTime - s.NewGameIntroDelaySeconds) / Mathf.Max(0.05f, s.NewGameIntroSeconds));
+        float eased = t * t * (3f - 2f * t);
+        float target = Mathf.Exp(Mathf.Lerp(Mathf.Log(worldMapMinZoom), Mathf.Log(worldMapMaxZoom), s.NewGameIntroZoom));
+        worldMapZoom = Mathf.Exp(Mathf.Lerp(Mathf.Log(worldMapMinZoom), Mathf.Log(target), eased));
+        WorldMapIntroHero(out float x, out float y);
+        CenterWorldMapOn(x, y);
+        ClampWorldMapPan();
+        ApplyWorldMapViewportTransform();
+        if (t >= 1f)
+        {
+            worldMapIntroActive = false;
+            worldMapIntroPending = false;
+        }
+    }
+
     private float GetWorldMapHomeXPercent()
     {
         WorldMapDatabaseAsset database = WorldMapVisualRuntime.LoadDatabase();

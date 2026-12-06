@@ -20,7 +20,7 @@ public partial class PrototypeUIController
         {
             HireCandidateData captured = candidate;
             AddSettlementAction(candidate.Name + " — " + candidate.RoleLabel,
-                candidate.Benefit + " · найм " + HireService.PriceOf(candidate) + " зол.", true, () => OpenHireDialogue(captured), false);
+                candidate.Benefit + " · найм " + HireService.PriceOf(candidate) + " серебра", true, () => OpenHireDialogue(captured), false);
         }
     }
 
@@ -35,12 +35,12 @@ public partial class PrototypeUIController
             new List<(string, bool)>
             {
                 ("— Возьмёте с собой — пойду. Я " + candidate.RoleLabel + ": " + candidate.Benefit + ".", false),
-                ("Плата — " + HireService.PriceOf(candidate) + " зол. один раз, при найме; дальше жалованья нет. Свободных мест в отряде: " +
+                ("Плата — " + HireService.PriceOf(candidate) + " серебра один раз, при найме; дальше жалованья нет. Свободных мест в отряде: " +
                  System.Math.Max(0, free) + "." + (canHire ? string.Empty : " " + reason), true)
             },
             new List<(string, string, bool, System.Action)>
             {
-                ("hire-dialogue-accept", "Нанять — " + HireService.PriceOf(candidate) + " зол.", canHire, () => ConfirmHire(candidateId)),
+                ("hire-dialogue-accept", "Нанять — " + HireService.PriceOf(candidate) + " серебра", canHire, () => ConfirmHire(candidateId)),
                 ("hire-dialogue-decline", "Не сейчас", true, CloseHireDialogue)
             });
         hireDialogueOpen = true;
@@ -84,7 +84,7 @@ public partial class PrototypeUIController
         }
         HireContractData contract = HireService.Contract(gameState, personId);
         if (contract != null)
-            text += contract.PaidPrice > 0 ? "\n\nНанят за " + contract.PaidPrice + " зол. (один раз, жалованья нет)." : "\n\nНаёмник (жалованья нет).";
+            text += contract.PaidPrice > 0 ? "\n\nНанят за " + contract.PaidPrice + " серебра (один раз, жалованья нет)." : "\n\nНаёмник (жалованья нет).";
         if (!string.IsNullOrWhiteSpace(resident.ShortDescription))
             text = resident.ShortDescription + "\n\n" + text;
         ShowHeroInfoPopup(resident.DisplayName, resident.RoleLabel, text);

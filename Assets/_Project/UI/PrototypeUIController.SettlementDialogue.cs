@@ -22,6 +22,11 @@ public partial class PrototypeUIController
         narrativeChoicesContainer != null && !IsNarrativeDialogueActive && !IsSettlementTalkOpen &&
         !IsSettlementTradeOpen && !IsSettlementBoardOpen && !IsSettlementConfirmOpen;
 
+    // Окно диалога сейчас поверх деревни (её окно или разговор, на время
+    // которого экран поселения приостановлен) — без затемнения.
+    private bool IsNarrativeOverVillage =>
+        IsSettlementScreenOpen || !string.IsNullOrEmpty(settlementSuspendedLocationId);
+
     // Вызывается в конце RenderSettlement и при смене страниц.
     private void RefreshSettlementPanel()
     {
@@ -71,8 +76,34 @@ public partial class PrototypeUIController
         content.Add(header);
         AddPanelText(content, "settlement-dialogue-description", settlementDescription?.text, null);
 
-        // Дела страницы — из той же колонки (её кнопки собраны RenderSettlement).
+        // Вопрос «Да/Нет» (платные сведения корчмы и т. п.) — тем же окном.
         narrativeChoicesContainer.Clear();
+        if (settlementInlineConfirmAction != null)
+        {
+            AddPanelText(content, "settlement-dialogue-confirm", settlementInlineConfirmText, null);
+            AddTextChoice("settlement-inline-confirm-yes", "Да", null, () =>
+            {
+                System.Action yes = settlementInlineConfirmAction;
+                settlementInlineConfirmText = null;
+                settlementInlineConfirmAction = null;
+                if (!IsSettlementScreenOpen)
+                    return;
+                yes?.Invoke();
+                if (CanShowSettlementPanel)
+                    RefreshSettlementPanel();
+            });
+            AddTextChoice("settlement-inline-confirm-no", "Нет", null, () =>
+            {
+                settlementInlineConfirmText = null;
+                settlementInlineConfirmAction = null;
+                if (IsSettlementScreenOpen)
+                    RefreshSettlementPanel();
+            }, "text-exploration-choice--exit");
+            FinishSettlementPanel(content);
+            return;
+        }
+
+        // Дела страницы — из той же колонки (её кнопки собраны RenderSettlement).
         List<VisualElement> items = new List<VisualElement>(settlementActions.Children());
         for (int i = 0; i < items.Count; i++)
         {
@@ -137,6 +168,11 @@ public partial class PrototypeUIController
             leave.tooltip = resting ? "Отряд спит — уйти до утра нельзя." : SettlementCampService.HasCamp(gameState) ? "К лагерю у поселения." : "Отряд выйдет на карту.";
         }
 
+        FinishSettlementPanel(content);
+    }
+
+    private void FinishSettlementPanel(VisualElement content)
+    {
         VisualElement entry = new VisualElement();
         entry.AddToClassList("narrative-dialogue-history-entry");
         entry.Add(content);
@@ -184,6 +220,9 @@ public partial class PrototypeUIController
     // Окно уходит (страница торговли/доски, разговор, выход): экран снова целиком.
     private void HideSettlementPanel()
     {
+        // Незаданный вопрос окна не переживает его закрытия.
+        settlementInlineConfirmText = null;
+        settlementInlineConfirmAction = null;
         settlementScreen?.RemoveFromClassList(SettlementDialogueClass);
         if (settlementArt != null)
             settlementArt.style.right = StyleKeyword.Null;

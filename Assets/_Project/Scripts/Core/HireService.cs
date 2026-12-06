@@ -148,7 +148,7 @@ public static class HireService
         int price = PriceOf(candidate);
         if (state.ArmyGold < price)
         {
-            reason = "Не хватает золота: нужно " + price + " зол., есть " + state.ArmyGold + ".";
+            reason = "Не хватает серебра: нужно " + price + " серебра, есть " + state.ArmyGold + ".";
             return false;
         }
         reason = string.Empty;
@@ -191,8 +191,8 @@ public static class HireService
             LastPaidDay = state.Day
         });
         Chronicle.Record(state, "hire." + personId, "Нанят: " + candidate.Name,
-            candidate.Name + ", " + candidate.RoleLabel + ", идёт с отрядом. Заплачено при найме " + price + " зол., жалованья нет.");
-        message = candidate.Name + " идёт с отрядом. Заплачено " + price + " зол. — один раз.";
+            candidate.Name + ", " + candidate.RoleLabel + ", идёт с отрядом. Заплачено при найме " + price + " серебра, жалованья нет.");
+        message = candidate.Name + " идёт с отрядом. Заплачено " + price + " серебра — один раз.";
         return true;
     }
 

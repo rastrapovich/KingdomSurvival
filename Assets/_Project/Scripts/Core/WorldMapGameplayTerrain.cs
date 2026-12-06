@@ -93,6 +93,23 @@ public sealed class WorldMapTerrainLayer
     public WorldMapGameplayTerrainType GetAtPercent(float xPercent, float yPercent) =>
         Get(Grid.CellAtPercent(xPercent, yPercent));
 
+    // Есть ли местность этого вида в пределах radius клеток (сама клетка
+    // не считается) — например, лес рядом с открытым местом.
+    public bool HasNear(float xPercent, float yPercent, WorldMapGameplayTerrainType terrain, int radius)
+    {
+        WorldMapHexCell center = Grid.CellAtPercent(xPercent, yPercent);
+        for (int row = center.Row - radius; row <= center.Row + radius; row++)
+            for (int column = center.Column - radius - 1; column <= center.Column + radius + 1; column++)
+            {
+                WorldMapHexCell cell = new WorldMapHexCell(column, row);
+                if (cell.Equals(center) || !Grid.IsInside(cell) || center.DistanceTo(cell) > radius)
+                    continue;
+                if (Get(cell) == terrain)
+                    return true;
+            }
+        return false;
+    }
+
     public bool IsEmpty
     {
         get

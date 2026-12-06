@@ -197,6 +197,7 @@ public partial class PrototypeUIController
         TickWorldMapZoom(dt);
         TickWorldMapKeyboardPan(dt);
         TickWorldMapCameraFollow(dt, settings);
+        TickWorldMapNewGameIntro(dt);
         TickWorldMapClickMarker(now, settings);
         // Шаг фигуры — в темпе карты (п. 18): ноги не отстают от пути.
         TickWorldMapHeroFigure(dt * MapTempo, settings);

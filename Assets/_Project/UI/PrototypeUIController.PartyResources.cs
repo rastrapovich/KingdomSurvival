@@ -19,7 +19,7 @@ public partial class PrototypeUIController
         partyResourcesLabel.EnableInClassList("shell-resources-label--short", shortOnSupply);
         // Бриф правок (19 пунктов) п. 13: ноль припасов — красным.
         partyResourcesLabel.EnableInClassList("shell-resources-label--empty", gameState.ArmySupply <= 0);
-        partyResourcesLabel.tooltip = "Золото и припасы. Расход: " + gameState.ExpeditionSupplyConsumption +
+        partyResourcesLabel.tooltip = "Серебро и припасы. Расход: " + gameState.ExpeditionSupplyConsumption +
                                       " в день" + (gameState.HasActiveExpedition ? "." : " (на полный состав похода).");
     }
 
@@ -37,7 +37,7 @@ public partial class PrototypeUIController
             days = full <= 0 ? "хватит меньше чем на день" : "хватит на " + full + " " + DaysWord(full);
         }
         shortOnSupply = consumption > 0 && state.ArmySupply < consumption * 2;
-        return "Золото: " + state.ArmyGold + "   ·   " + ItemCatalog.SuppliesDefinition.Name + ": " + state.ArmySupply + " (" + days + ")";
+        return "Серебро: " + state.ArmyGold + "   ·   " + ItemCatalog.SuppliesDefinition.Name + ": " + state.ArmySupply + " (" + days + ")";
     }
 
     private static string DaysWord(int count)

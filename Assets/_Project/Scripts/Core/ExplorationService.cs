@@ -1443,7 +1443,7 @@ public static class ExplorationService
     }
 
     // Валюта — как в интерфейсе партии («Золото: N», «+N зол.»).
-    public const string CurrencyShort = "зол.";
+    public const string CurrencyShort = "серебра";
 
     public static string CurrencyLine(int amount) => (amount > 0 ? "+" : string.Empty) + amount + " " + CurrencyShort;
 

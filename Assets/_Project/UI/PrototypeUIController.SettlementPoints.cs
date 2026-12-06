@@ -73,7 +73,7 @@ public partial class PrototypeUIController
             }
             string hint = enabled ? action.Hint : reason;
             if (action.Type == SettlementActionType.Healer && action.Price > 0)
-                hint = (string.IsNullOrEmpty(hint) ? string.Empty : hint + " ") + "Цена: " + action.Price + " зол. за раненого.";
+                hint = (string.IsNullOrEmpty(hint) ? string.Empty : hint + " ") + "Цена: " + action.Price + " серебра за раненого.";
             if (action.Type == SettlementActionType.NoticeBoard && enabled)
             {
                 int unread = NoticeBoardService.UnreadCount(gameState, settlementLocationId);

@@ -172,7 +172,7 @@ public static partial class ContinuousSimulationSystem
         state.ArmySupply += Math.Max(0, activity.RewardArmySupply);
         // Бриф исправлений п. 9: найденное — зелёным уведомлением.
         if (activity.RewardArmyGold > 0)
-            RewardFeed.Add(state, "Золото +" + activity.RewardArmyGold);
+            RewardFeed.Add(state, "Серебро +" + activity.RewardArmyGold);
         if (activity.RewardArmySupply > 0)
             RewardFeed.Add(state, "Припасы +" + activity.RewardArmySupply);
 
@@ -216,7 +216,7 @@ public static partial class ContinuousSimulationSystem
         List<string> rewards = new List<string>();
 
         if (activity.RewardArmyGold > 0)
-            rewards.Add("золото +" + activity.RewardArmyGold);
+            rewards.Add("серебро +" + activity.RewardArmyGold);
         if (activity.RewardArmySupply > 0)
             rewards.Add("припасы +" + activity.RewardArmySupply);
 

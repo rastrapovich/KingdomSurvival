@@ -57,6 +57,9 @@ public partial class PrototypeUIController
     private bool settlementLongText;
     private string settlementMessageText = string.Empty;
     private System.Action settlementConfirmAction;
+    // Вопрос «Да/Нет» внутри окна поселения (страницы площади и корчмы).
+    private string settlementInlineConfirmText;
+    private System.Action settlementInlineConfirmAction;
     // Экран ушёл на время разговора: вернуть его в том же режиме.
     private string settlementSuspendedLocationId;
     private SettlementMode settlementSuspendedMode;
@@ -556,7 +559,7 @@ public partial class PrototypeUIController
             }
             string hint = enabled ? action.Hint : reason;
             if (action.Type == SettlementActionType.Healer && action.Price > 0)
-                hint = (string.IsNullOrEmpty(hint) ? string.Empty : hint + " ") + "Цена: " + action.Price + " зол. за раненого.";
+                hint = (string.IsNullOrEmpty(hint) ? string.Empty : hint + " ") + "Цена: " + action.Price + " серебра за раненого.";
             if (action.Type == SettlementActionType.NoticeBoard && enabled)
             {
                 int unread = NoticeBoardService.UnreadCount(gameState, settlementLocationId);
@@ -564,7 +567,8 @@ public partial class PrototypeUIController
                     hint = (string.IsNullOrEmpty(hint) ? string.Empty : hint + " ") + "Новых: " + unread + ".";
             }
             SettlementActionDefinition captured = action;
-            AddSettlementAction(action.Label, hint, enabled, () => RunSettlementAction(captured), action.Type == SettlementActionType.Tavern);
+            string label = action.Type == SettlementActionType.Rest ? LodgingChoiceLabel(action.Label) : action.Label;
+            AddSettlementAction(label, hint, enabled, () => RunSettlementAction(captured), action.Type == SettlementActionType.Tavern);
         }
     }
 
@@ -659,7 +663,7 @@ public partial class PrototypeUIController
         foreach (TavernOfferView view in offers)
         {
             TavernOfferView captured = view;
-            string price = view.Offer.Price > 0 ? " — " + view.Offer.Price + " зол." : string.Empty;
+            string price = view.Offer.Price > 0 ? " — " + view.Offer.Price + " серебра" : string.Empty;
             string hint = view.Enabled
                 ? (string.IsNullOrEmpty(view.SourceName) ? string.Empty : view.SourceName + ": ") + view.Offer.Description + ErrandLimitSuffix(view.Offer.ErrandId)
                 : view.Reason;
@@ -673,7 +677,7 @@ public partial class PrototypeUIController
         {
             AddSettlementSection("Ночлег");
             bool canLodge = TavernService.CanLodge(gameState, settlementLocationId, out string reason);
-            AddSettlementAction("Поесть и переночевать", canLodge ? TavernService.DescribeLodging(gameState, settlementLocationId) : reason,
+            AddSettlementAction(LodgingChoiceLabel("Поесть и переночевать"), canLodge ? TavernService.DescribeLodging(gameState, settlementLocationId) : reason,
                 canLodge, AskLodging, false);
         }
 
@@ -704,7 +708,7 @@ public partial class PrototypeUIController
         }
         string hint = enabled ? string.Empty : reason;
         if (action.Type == SettlementActionType.Healer && action.Price > 0)
-            hint = (string.IsNullOrEmpty(hint) ? string.Empty : hint + " ") + "Цена: " + action.Price + " зол. за раненого.";
+            hint = (string.IsNullOrEmpty(hint) ? string.Empty : hint + " ") + "Цена: " + action.Price + " серебра за раненого.";
         AddSettlementAction(action.Label, hint, enabled, () => RunSettlementAction(action), true);
         AddSettlementSection(string.Empty);
         AddSettlementAction("Выйти", null, true, OnSettlementExitClicked, false);
@@ -721,7 +725,7 @@ public partial class PrototypeUIController
     {
         string limit = ErrandLimitSuffix(offer.ErrandId);
         string question = offer.Price > 0
-            ? "«" + offer.Label + "» за " + offer.Price + " зол. " + offer.Description + limit + " Заплатить?"
+            ? "«" + offer.Label + "» за " + offer.Price + " серебра " + offer.Description + limit + " Заплатить?"
             : "«" + offer.Label + "». " + offer.Description + limit + " Согласиться?";
         AskSettlementConfirm(question, () =>
         {
@@ -746,22 +750,33 @@ public partial class PrototypeUIController
             ShowSettlementMessage(reason);
             return;
         }
-        AskSettlementConfirm("Ночлег: " + TavernService.DescribeLodging(gameState, settlementLocationId) + ". Остаться на ночь?", () =>
+        // 06.12.2026: цена уже названа в строке ответа («… — N серебра»),
+        // выбор сразу оплачивает ночлег; итог — репликой в окне поселения.
+        if (!TavernService.TryStartLodging(gameState, settlementLocationId, out string message))
         {
-            if (!TavernService.TryStartLodging(gameState, settlementLocationId, out string message))
-            {
-                ShowSettlementMessage(message);
-                return;
-            }
-            AddReport(message);
-            Autosave();
-            // Ночь идёт общим временем, экран поселения остаётся (п. 13
-            // брифа исправлений); утром часы снова стоят.
-            settlementWasResting = true;
-            RenderSettlement();
-            RefreshInterface();
-            RefreshContinuousTimeUi(true);
-        });
+            ShowSettlementMessage(message);
+            return;
+        }
+        AddReport(message);
+        Autosave();
+        // Ночь идёт общим временем, экран поселения остаётся (п. 13
+        // брифа исправлений); утром часы снова стоят.
+        settlementWasResting = true;
+        settlementMessageText = message ?? string.Empty;
+        if (settlementMessage != null)
+            settlementMessage.text = settlementMessageText;
+        RenderSettlement();
+        RefreshInterface();
+        RefreshContinuousTimeUi(true);
+    }
+
+    // Строка ответа ночлега с ценой: «Переночевать в избе — 5 серебра».
+    private string LodgingChoiceLabel(string label)
+    {
+        TavernLodgingDefinition lodging = TavernService.Tavern(gameState, settlementLocationId)?.Lodging;
+        if (lodging == null || !lodging.Enabled)
+            return label;
+        return label + " — " + (lodging.Price > 0 ? CurrencyText.Amount(lodging.Price) : "бесплатно");
     }
 
     // «Прогуляться»: назначенная локальная карта поселения.
@@ -922,7 +937,7 @@ public partial class PrototypeUIController
                 waiting.Add(PersonName(id));
             line += "   ·   В лагере у входа: " + string.Join(", ", waiting);
         }
-        return line + "   ·   Золото: " + gameState.ArmyGold + "   ·   Припасы: " + gameState.ArmySupply;
+        return line + "   ·   Серебро: " + gameState.ArmyGold + "   ·   Припасы: " + gameState.ArmySupply;
     }
 
     private void AddSettlementAction(string text, string hint, bool enabled, System.Action onClick, bool primary)
@@ -1039,6 +1054,16 @@ public partial class PrototypeUIController
 
     private void AskSettlementConfirm(string text, System.Action onYes)
     {
+        // 06.12.2026: на страницах поселения (площадь, корчма) вопрос задаёт
+        // само окно диалога — «Да»/«Нет» вариантами, старый интерфейс не
+        // возвращается. Торговля и доска — прежнее окно подтверждения.
+        if (!IsSettlementTradeOpen && !IsSettlementBoardOpen && CanShowSettlementPanel)
+        {
+            settlementInlineConfirmText = text;
+            settlementInlineConfirmAction = onYes;
+            RefreshSettlementPanel();
+            return;
+        }
         settlementConfirmAction = onYes;
         settlementConfirmText.text = text;
         settlementConfirm.style.display = DisplayStyle.Flex;
@@ -1050,6 +1075,8 @@ public partial class PrototypeUIController
     {
         bool wasOpen = IsSettlementConfirmOpen;
         settlementConfirmAction = null;
+        settlementInlineConfirmText = null;
+        settlementInlineConfirmAction = null;
         if (settlementConfirm != null)
             settlementConfirm.style.display = DisplayStyle.None;
         if (wasOpen)

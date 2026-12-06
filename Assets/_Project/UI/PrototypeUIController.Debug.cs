@@ -129,7 +129,7 @@ public partial class PrototypeUIController
         debugArmyGoldPlus10Button = CreateDebugStepButton("+10", () => AdjustDebugArmyGold(10));
         debugArmyGoldValueLabel = CreateDebugValueLabel();
         scroll.Add(CreateDebugResourceRow(
-            "Золото отряда",
+            "Серебро отряда",
             debugArmyGoldMinus10Button,
             debugArmyGoldValueLabel,
             debugArmyGoldPlus10Button));

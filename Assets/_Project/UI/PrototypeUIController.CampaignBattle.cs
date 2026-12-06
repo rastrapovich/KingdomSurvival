@@ -60,10 +60,15 @@ public partial class PrototypeUIController
     // Бриф «Поверхности арены», этап 4: тема дорожной арены по месту.
     private void SelectRoadArenaTheme(CampaignBattleRequest request)
     {
-        WorldMapGameplayTerrainType terrain = gameState != null && gameState.HasActiveExpedition
-            ? WorldMapNavigation.GetTerrainAtPercent(gameState.ActiveExpedition.CurrentMapXPercent, gameState.ActiveExpedition.CurrentMapYPercent)
+        bool located = gameState != null && gameState.HasActiveExpedition;
+        float x = located ? gameState.ActiveExpedition.CurrentMapXPercent : 0f;
+        float y = located ? gameState.ActiveExpedition.CurrentMapYPercent : 0f;
+        WorldMapGameplayTerrainType terrain = located
+            ? WorldMapNavigation.GetTerrainAtPercent(x, y)
             : WorldMapGameplayTerrainType.OpenGround;
-        request.ArenaTheme = RoadArenaTheme.For(terrain, request.ArenaBiomeHint, request.Seed, out string source);
+        bool forestNear = located && terrain == WorldMapGameplayTerrainType.OpenGround &&
+                          WorldMapNavigation.ActiveLayer.HasNear(x, y, WorldMapGameplayTerrainType.Forest, RoadArenaTheme.ForestEdgeRadius);
+        request.ArenaTheme = RoadArenaTheme.For(terrain, forestNear, request.ArenaBiomeHint, request.Seed, out string source);
         request.ArenaThemeSource = gameState != null && gameState.HasActiveExpedition ? source : "нет данных о месте — обычный пресет";
     }
 

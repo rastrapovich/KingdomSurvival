@@ -35,6 +35,7 @@ public partial class PrototypeUIController
     private void TickDialogueMotion()
     {
         TickDialogueExitWatch();
+        TickDialogueChoicesScroll();
         float now = Time.realtimeSinceStartup;
         float dt = Mathf.Clamp(now - dialogueMotionLast, 0f, 0.1f);
         dialogueMotionLast = now;
@@ -53,28 +54,44 @@ public partial class PrototypeUIController
 
         if (dialogueMotionPanel != null)
             dialogueMotionPanel.style.translate = new Translate(Length.Percent(0f), Length.Percent(-130f * (1f - EaseOutCubic(panelT))));
-        float drop = -140f * (1f - EaseOutBack(portraitT, s.PortraitBounce));
+        // Портрет падает одним блоком со своей рамкой, вышивкой, тенью и
+        // подложкой подписи (слои оформления — соседи портрета, раскладка их
+        // не сдвигает): общий сдвиг в пикселях от высоты портрета.
+        float portraitHeight = narrativePortrait != null && !float.IsNaN(narrativePortrait.layout.height)
+            ? narrativePortrait.layout.height
+            : 0f;
+        if (portraitHeight < 1f)
+            portraitHeight = 300f;
+        float drop = -1.4f * portraitHeight * (1f - EaseOutBack(portraitT, s.PortraitBounce));
         float fade = Mathf.Clamp01(portraitT * 4f);
-        ApplyDialogueMotionPortrait(narrativePortrait, drop, fade);
-        ApplyDialogueMotionPortrait(narrativeSpeakerLabel, drop, fade);
-        ApplyDialogueMotionPortrait(narrativeRoleLabel, drop, fade);
+        foreach (VisualElement element in DialogueMotionPortraitBlock())
+            ApplyDialogueMotionPortrait(element, drop, fade);
 
         if (panelT >= 1f && portraitT >= 1f)
         {
             dialogueMotionTime = -1f;
             if (dialogueMotionPanel != null)
                 dialogueMotionPanel.style.translate = StyleKeyword.Null;
-            ClearDialogueMotionPortrait(narrativePortrait);
-            ClearDialogueMotionPortrait(narrativeSpeakerLabel);
-            ClearDialogueMotionPortrait(narrativeRoleLabel);
+            foreach (VisualElement element in DialogueMotionPortraitBlock())
+                ClearDialogueMotionPortrait(element);
         }
     }
 
-    private static void ApplyDialogueMotionPortrait(VisualElement element, float dropPercent, float opacity)
+    private System.Collections.Generic.IEnumerable<VisualElement> DialogueMotionPortraitBlock()
+    {
+        yield return narrativePortrait;
+        yield return narrativeSpeakerLabel;
+        yield return narrativeRoleLabel;
+        yield return skinPortrait;
+        yield return skinPortraitShadow;
+        yield return skinSpeakerHalo;
+    }
+
+    private static void ApplyDialogueMotionPortrait(VisualElement element, float dropPixels, float opacity)
     {
         if (element == null)
             return;
-        element.style.translate = new Translate(Length.Percent(0f), Length.Percent(dropPercent));
+        element.style.translate = new Translate(Length.Pixels(0f), Length.Pixels(dropPixels));
         element.style.opacity = opacity;
     }
 

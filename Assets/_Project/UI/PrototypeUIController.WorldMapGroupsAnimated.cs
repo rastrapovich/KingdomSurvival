@@ -19,7 +19,53 @@ public partial class PrototypeUIController
         public Vector2 LastPercent;
         public bool HasLast;
         public float LastTime = -1f;
+        public float LastMoveTime = -1f;
         public Image Image;
+    }
+
+    // 06.12.2026: группа вне маршрута (погоня, обход, уход, возврат) меняет
+    // точку раз в такт симуляции мира — между тактами она стояла, на такте
+    // прыгала. Показ ведёт её от прежней точки к новой за время между
+    // тактами (на такт позади симуляции), поэтому фигура идёт ровно.
+    private sealed class WorldMapGroupSmoothing
+    {
+        public Vector2 From;
+        public Vector2 To;
+        public float Start;
+        public float Duration = 0.2f;
+        public float LastChange = -1f;
+    }
+
+    private readonly Dictionary<string, WorldMapGroupSmoothing> worldMapGroupSmoothing =
+        new Dictionary<string, WorldMapGroupSmoothing>();
+
+    private MapPointData SmoothWorldMapGroupPosition(string id, MapPointData target, bool steppedMotion, WorldMapHexGrid grid)
+    {
+        Vector2 to = new Vector2(target.XPercent, target.YPercent);
+        float now = Time.realtimeSinceStartup;
+        if (!worldMapGroupSmoothing.TryGetValue(id, out WorldMapGroupSmoothing s))
+        {
+            s = new WorldMapGroupSmoothing { From = to, To = to, Start = now, LastChange = now };
+            worldMapGroupSmoothing[id] = s;
+        }
+        Vector2 shown = Vector2.Lerp(s.From, s.To, s.Duration > 0f ? Mathf.Clamp01((now - s.Start) / s.Duration) : 1f);
+        if ((to - s.To).sqrMagnitude > 1e-10f)
+        {
+            bool teleport = !steppedMotion ||
+                            grid.DistanceHexes(shown.x, shown.y, to.x, to.y) > 2.0;
+            s.From = teleport ? to : shown;
+            s.To = to;
+            s.Duration = Mathf.Clamp(now - s.LastChange, 0.05f, 1.5f);
+            s.Start = now;
+            s.LastChange = now;
+            shown = s.From;
+        }
+        else if (!steppedMotion)
+        {
+            s.From = s.To = to;
+            shown = to;
+        }
+        return new MapPointData(shown.x, shown.y);
     }
 
     private readonly Dictionary<string, WorldMapGroupFigureState> worldMapGroupFigures =
@@ -75,7 +121,11 @@ public partial class PrototypeUIController
         // Перенос (новая карта, загрузка) — не шаг.
         if (stepHexes > 2f)
             stepHexes = 0f;
-        bool running = stepHexes > 1e-4f;
+        // Короткая остановка между перерисовками — ещё шаг, а не «стоит»:
+        // иначе «Ходьба» каждый раз начиналась бы с первого кадра (подскок).
+        if (stepHexes > 1e-4f)
+            state.LastMoveTime = now;
+        bool running = state.LastMoveTime >= 0f && now - state.LastMoveTime < 0.35f;
 
         CreatureAnimationDirection direction = WorldMapAnimationDatabaseAsset.BattleDirection(state.Facing);
         Sprite sprite = state.Animator.Tick(set, direction, running, dt, stepHexes, set.SyncCadenceToSpeed);

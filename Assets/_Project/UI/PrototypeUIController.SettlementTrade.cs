@@ -223,8 +223,8 @@ public partial class PrototypeUIController
         tradeTitle.text = definition.DisplayName;
         tradeSubtitle.text = string.IsNullOrEmpty(definition.Role) ? string.Empty : definition.Role;
         ApplyTradePortraits(definition);
-        tradeMerchantMoney.text = "Золото торговца: " + merchant.Money;
-        tradePartyMoney.text = "Ваше золото: " + gameState.ArmyGold;
+        tradeMerchantMoney.text = "Серебро торговца: " + merchant.Money;
+        tradePartyMoney.text = "Ваше серебро: " + gameState.ArmyGold;
 
         List<TradeOfferView> offers = TradeService.Offers(gameState, definition, merchant);
         List<TradeSellView> sellables = TradeService.Sellables(gameState, definition);
@@ -299,7 +299,7 @@ public partial class PrototypeUIController
         }
         if (tradeBuyOffer.childCount == 0)
             tradeBuyOffer.Add(CreateTradeOfferEmpty("Перетащите сюда товар торговца слева или дважды щёлкните по нему."));
-        tradeBuyTotal.text = "Покупки: " + total + " зол.";
+        tradeBuyTotal.text = "Покупки: " + total + " серебра";
         return total;
     }
 
@@ -329,7 +329,7 @@ public partial class PrototypeUIController
         }
         if (tradeSellOffer.childCount == 0)
             tradeSellOffer.Add(CreateTradeOfferEmpty("Перетащите сюда свою вещь справа или дважды щёлкните по ней."));
-        tradeSellTotal.text = "Продажи: " + total + " зол.";
+        tradeSellTotal.text = "Продажи: " + total + " серебра";
         return total;
     }
 
@@ -344,15 +344,15 @@ public partial class PrototypeUIController
         if (tradeCart.IsEmpty)
         {
             tradeNet.text = "Сделка пуста";
-            tradeMoney.text = "Ваше золото: " + gameState.ArmyGold;
+            tradeMoney.text = "Ваше серебро: " + gameState.ArmyGold;
             tradeTotals.text = "Заполнение сумки: " + pack + " / " + ItemService.HeroPackSize;
         }
         else
         {
-            tradeNet.text = net > 0 ? "Доплатить " + net + " золота"
-                : net < 0 ? "Получить " + (-net) + " золота"
+            tradeNet.text = net > 0 ? "Доплатить " + net + " серебра"
+                : net < 0 ? "Получить " + (-net) + " серебра"
                 : "Без доплаты";
-            tradeMoney.text = "Покупки " + buyTotal + " · продажи " + sellTotal + " · ваше золото: " +
+            tradeMoney.text = "Покупки " + buyTotal + " · продажи " + sellTotal + " · ваше серебро: " +
                               gameState.ArmyGold + " → " + (gameState.ArmyGold - net);
             int packAfter = quote.Valid ? quote.PackAfter : pack;
             tradeTotals.text = "Заполнение сумки: " + pack + " / " + ItemService.HeroPackSize +
@@ -379,7 +379,7 @@ public partial class PrototypeUIController
             detail += " · " + offer.Reason;
         string key = "buy:" + offer.Kind + ":" + offer.Key;
         TradeOfferView captured = offer;
-        VisualElement row = CreateTradeRow(offer.Item?.Id, offer.Name, detail, offer.UnitPrice + " зол.",
+        VisualElement row = CreateTradeRow(offer.Item?.Id, offer.Name, detail, offer.UnitPrice + " серебра",
             inCart > 0 ? "в сделке ×" + inCart : string.Empty, tradeHighlightKey == key, inCart > 0, !offer.Enabled);
         WireTradeRow(row, key, () => ChangeTradeBuy(captured, 1), () => ShowTradePopupForOffer(captured),
             TradeDragSource.Merchant, offer.Name);
@@ -393,7 +393,7 @@ public partial class PrototypeUIController
                         (sell.Enabled ? string.Empty : " · " + sell.Reason);
         string key = "sell:" + sell.Instance.InstanceId;
         TradeSellView captured = sell;
-        VisualElement row = CreateTradeRow(sell.Item.Id, sell.Item.Name, detail, sell.Enabled ? sell.UnitPrice + " зол." : "—",
+        VisualElement row = CreateTradeRow(sell.Item.Id, sell.Item.Name, detail, sell.Enabled ? sell.UnitPrice + " серебра" : "—",
             inCart ? "в сделке" : string.Empty, tradeHighlightKey == key, inCart, !sell.Enabled);
         WireTradeRow(row, key, () => AddTradeSell(captured), () => ShowTradePopupForSell(captured),
             TradeDragSource.Hero, sell.Item.Name);
@@ -406,7 +406,7 @@ public partial class PrototypeUIController
         int left = gameState.ArmySupply - tradeCart.SellSupplies;
         string name = ItemCatalog.SuppliesDefinition.Name;
         VisualElement row = CreateTradeRow(ItemCatalog.Supplies, name, "есть: " + left,
-            TradeService.SupplySellPrice(definition) + " зол.", tradeCart.SellSupplies > 0 ? "в сделке ×" + tradeCart.SellSupplies : string.Empty,
+            TradeService.SupplySellPrice(definition) + " серебра", tradeCart.SellSupplies > 0 ? "в сделке ×" + tradeCart.SellSupplies : string.Empty,
             tradeHighlightKey == "sell:supplies", tradeCart.SellSupplies > 0, false);
         row.AddToClassList("trade-row--supplies");
         WireTradeRow(row, "sell:supplies", () => ChangeTradeSupplySale(1), () => ShowTradeSuppliesPopup(definition),
@@ -444,7 +444,7 @@ public partial class PrototypeUIController
     private VisualElement CreateTradeOfferLine(string itemId, string name, int quantity, int sum, bool stepper,
         System.Action onLess, System.Action onMore, System.Action onDetails, TradeDragSource source, System.Action onRemoveAll)
     {
-        VisualElement row = CreateTradeRow(itemId, quantity > 1 ? name + " ×" + quantity : name, string.Empty, sum + " зол.",
+        VisualElement row = CreateTradeRow(itemId, quantity > 1 ? name + " ×" + quantity : name, string.Empty, sum + " серебра",
             string.Empty, false, true, false);
         row.AddToClassList("trade-row--offer");
         if (stepper)
@@ -553,22 +553,22 @@ public partial class PrototypeUIController
     {
         if (offer.Kind == TradeLineKind.Supplies)
         {
-            ShowTradeSuppliesPopup("Цена: " + offer.UnitPrice + " зол. за единицу · есть: " + offer.Available);
+            ShowTradeSuppliesPopup("Цена: " + offer.UnitPrice + " серебра за единицу · есть: " + offer.Available);
             return;
         }
-        ShowTradeItemPopup(offer.Item, offer.Instance, "Цена: " + offer.UnitPrice + " зол." +
+        ShowTradeItemPopup(offer.Item, offer.Instance, "Цена: " + offer.UnitPrice + " серебра" +
                                                        (offer.Kind == TradeLineKind.Buyback ? " (выкуп)" : " · есть: " + offer.Available) +
                                                        (offer.Enabled ? string.Empty : "\n" + offer.Reason));
     }
 
     private void ShowTradePopupForSell(TradeSellView sell)
     {
-        ShowTradeItemPopup(sell.Item, sell.Instance, sell.Enabled ? "Торговец даст: " + sell.UnitPrice + " зол." : sell.Reason);
+        ShowTradeItemPopup(sell.Item, sell.Instance, sell.Enabled ? "Торговец даст: " + sell.UnitPrice + " серебра" : sell.Reason);
     }
 
     private void ShowTradeSuppliesPopup(MerchantDefinition definition)
     {
-        ShowTradeSuppliesPopup("Торговец даст: " + TradeService.SupplySellPrice(definition) + " зол. за единицу");
+        ShowTradeSuppliesPopup("Торговец даст: " + TradeService.SupplySellPrice(definition) + " серебра за единицу");
     }
 
     private void ShowTradeSuppliesPopup(string price)

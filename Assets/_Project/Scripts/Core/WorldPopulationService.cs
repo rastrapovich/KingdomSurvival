@@ -373,7 +373,7 @@ public static partial class WorldPopulationService
                                 " Их " + group.Members.Count(m => m.Alive) + ".";
                 if (state.ArmyGold >= demand)
                 {
-                    d.OptionA.Label = "Заплатить " + demand + " золота";
+                    d.OptionA.Label = "Заплатить " + demand + " серебра";
                     d.OptionA.ConsequencePreview = "Ватага пропустит отряд и уйдёт к себе.";
                 }
                 else
@@ -533,7 +533,7 @@ public static partial class WorldPopulationService
                     if (contact.DemandAmount > 0)
                     {
                         state.ArmyGold = Math.Max(0, state.ArmyGold - contact.DemandAmount);
-                        message = "Отряд заплатил " + contact.DemandAmount + " золота. " + group.Name + " отходит к своему лагерю.";
+                        message = "Отряд заплатил " + contact.DemandAmount + " серебра. " + group.Name + " отходит к своему лагерю.";
                     }
                     else
                     {

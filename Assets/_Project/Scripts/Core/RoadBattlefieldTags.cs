@@ -41,8 +41,21 @@ public static class RoadArenaTheme
     public const string RockySlope = "rocky_slope";
     public const string RuinedHillfort = "ruined_hillfort";
 
-    public static string For(WorldMapGameplayTerrainType terrain, string biomeHint, int seed, out string source)
+    // Сколько клеток вокруг открытого места смотреть в поисках леса (опушка).
+    public const int ForestEdgeRadius = 2;
+
+    public static string For(WorldMapGameplayTerrainType terrain, string biomeHint, int seed, out string source) =>
+        For(terrain, false, biomeHint, seed, out source);
+
+    // forestNear — лес в пределах ForestEdgeRadius клеток от отряда: открытая
+    // земля у леса даёт опушку (поле остаётся поляной).
+    public static string For(WorldMapGameplayTerrainType terrain, bool forestNear, string biomeHint, int seed, out string source)
     {
+        if (terrain == WorldMapGameplayTerrainType.OpenGround && forestNear)
+        {
+            source = "местность под отрядом: открытая земля у леса";
+            return ForestEdge;
+        }
         switch (terrain)
         {
             case WorldMapGameplayTerrainType.Forest:

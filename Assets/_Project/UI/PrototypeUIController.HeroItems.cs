@@ -502,7 +502,7 @@ public partial class PrototypeUIController
                                      definition.IsWearable ? " · " + SlotCaption(definition) : string.Empty) +
                                  (definition.Unique ? " · одна на мир" : string.Empty);
         heroItemPopupText.text = string.Join("\n\n", ItemInfoLines(definition, item,
-            definition.Price > 0 ? "Цена: " + definition.Price + " зол. (торговцы платят меньше)." : "Цены нет."));
+            definition.Price > 0 ? "Цена: " + definition.Price + " серебра (торговцы платят меньше)." : "Цены нет."));
         if (equippedHeroSlot == ItemSlot.Weapon2)
             heroItemPopupText.text = "В этой ячейке вещь не даёт боевых чисел. В бою действует «Оружие 1».\n\n" + heroItemPopupText.text;
         heroItemPopup.style.display = DisplayStyle.Flex;

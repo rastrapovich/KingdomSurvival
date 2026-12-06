@@ -947,10 +947,10 @@
              сюда не переносится и не трогается. -->
         <ui:VisualElement name="narrative-dialogue-overlay" class="narrative-dialogue-overlay">
             <ui:VisualElement name="narrative-dialogue-panel" class="narrative-dialogue-panel">
-                <ui:ScrollView name="narrative-dialogue-text" class="narrative-dialogue-text-scroll">
+                <ui:ScrollView name="narrative-dialogue-text" class="narrative-dialogue-text-scroll" mode="Vertical" horizontal-scroller-visibility="Hidden">
                     <ui:VisualElement name="narrative-dialogue-history" class="narrative-dialogue-history" />
                 </ui:ScrollView>
-                <ui:VisualElement name="narrative-dialogue-choices" class="narrative-dialogue-choices" />
+                <ui:ScrollView name="narrative-dialogue-choices" class="narrative-dialogue-choices" mode="Vertical" horizontal-scroller-visibility="Hidden" />
             </ui:VisualElement>
             <ui:VisualElement name="narrative-dialogue-portrait" class="narrative-dialogue-portrait">
                 <ui:Label name="narrative-dialogue-portrait-placeholder" text="ПОРТРЕТ&#10;ПЕРСОНАЖА" class="narrative-dialogue-portrait-placeholder" />

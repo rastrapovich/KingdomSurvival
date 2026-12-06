@@ -31,7 +31,7 @@ public partial class PrototypeUIController
     {
         worldMapGroupTimer += Time.unscaledDeltaTime;
         // Время идёт само — группы движутся плавно (часто, но не каждый кадр).
-        if (worldMapGroupTimer < 0.05f)
+        if (worldMapGroupTimer < 0.033f)
             return;
         worldMapGroupTimer = 0f;
         if (worldMap == null)
@@ -114,6 +114,8 @@ public partial class PrototypeUIController
             MapPointData at = drawable
                 ? WorldPopulationService.GroupPosition(gameState, group, hour, grid, out dx, out dy, out waiting)
                 : new MapPointData(0f, 0f);
+            if (drawable)
+                at = SmoothWorldMapGroupPosition(id, at, group.Activity != PopulationGroupState.Route && !waiting, grid);
             double distance = grid.DistanceHexes(heroX, heroY, at.XPercent, at.YPercent);
             bool visible = drawable && distance <= sight && WorldMapFog.IsExploredAtPercent(gameState, at.XPercent, at.YPercent);
             if (!visible)

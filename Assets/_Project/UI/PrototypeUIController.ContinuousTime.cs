@@ -1,3 +1,4 @@
+using KingdomSurvival.WorldMapVisual;
 using System;
 using Unity.Profiling;
 using UnityEngine;
@@ -52,6 +53,25 @@ public partial class PrototypeUIController
 
     // Одиночный долгий кадр (загрузка сцены, подвисание) отбрасывается, а не
     // размазывается на следующие кадры: учитывается не больше двух обычных.
+    // 06.12.2026: пока отряд спит (корчма или лагерь), вся ночь проходит за
+    // «Ночлег, секунд» из настроек перемещения. Время идёт тем же циклом
+    // мелких шагов, только быстрее: события лагеря, припасы, полночь и группы
+    // мира срабатывают по порядку, контакт с группой останавливает время.
+    private float RestOrMapTempo()
+    {
+        if (gameState == null || !CampRest.IsResting(gameState))
+            return MapTempo;
+        WorldMapMovementSettingsAsset settings = WorldMapVisualRuntime.LoadMovementSettings();
+        float seconds = settings != null ? settings.RestRealSeconds : 1.5f;
+        if (seconds <= 0f)
+            return MapTempo;
+        double night = gameState.ActiveExpedition?.ActiveActivity?.TotalHours ?? CampRest.RestHours;
+        double pace = WorldMapMovementRules.Current.SafeWorldGameHoursPerRealSecond;
+        if (night <= 0.0 || pace <= 0.0)
+            return MapTempo;
+        return Mathf.Max(MapTempo, (float)(night / (seconds * pace)));
+    }
+
     private float NextFrameSeconds()
     {
         float raw = Mathf.Min(Time.unscaledDeltaTime, MaxSimulationFrameSeconds);
@@ -246,7 +266,7 @@ public partial class PrototypeUIController
             // дела идут быстрее в реальных секундах при той же цене в часах.
             ContinuousSimulationBatch batch;
             using (AdvanceMarker.Auto())
-                batch = ContinuousSimulationSystem.Advance(gameState, frameSeconds * MapTempo);
+                batch = ContinuousSimulationSystem.Advance(gameState, frameSeconds * RestOrMapTempo());
 
             if (batch.HasReportableContent)
             {

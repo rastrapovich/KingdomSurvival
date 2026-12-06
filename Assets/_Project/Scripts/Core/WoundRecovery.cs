@@ -140,7 +140,7 @@ public static class WoundRecovery
         int total = wounded.Count * System.Math.Max(0, pricePerPerson);
         if (state.ArmyGold < total)
         {
-            reason = "Не хватает " + (total - state.ArmyGold) + " зол.: лечение " + total + " зол.";
+            reason = "Не хватает " + (total - state.ArmyGold) + " серебра: лечение " + total + " серебра";
             return false;
         }
         return true;
@@ -159,7 +159,7 @@ public static class WoundRecovery
             Heal(resident);
             names.Add(resident.DisplayName);
         }
-        message = "Знахарка вправила и перевязала: " + string.Join(", ", names) + (total > 0 ? " (−" + total + " зол.)." : ".");
+        message = "Знахарка вправила и перевязала: " + string.Join(", ", names) + (total > 0 ? " (−" + total + " серебра)." : ".");
         return true;
     }
 

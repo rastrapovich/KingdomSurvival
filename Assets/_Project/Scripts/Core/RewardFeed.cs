@@ -85,7 +85,7 @@ public static class RewardFeed
                 break;
             case NarrativeEffectType.ChangeArmyGold:
                 if (actualAmount > 0)
-                    Add(state, "Золото +" + actualAmount, context.SceneId);
+                    Add(state, "Серебро +" + actualAmount, context.SceneId);
                 break;
             case NarrativeEffectType.ChangeSupplies:
                 if (actualAmount > 0)

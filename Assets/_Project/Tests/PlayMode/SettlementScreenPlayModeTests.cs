@@ -302,7 +302,7 @@ public sealed class SettlementScreenPlayModeTests
         yield return Click(confirm);
         int change = campaign.ArmyGold - goldMixed;
         Assert.AreEqual(supplyMixed - 1, campaign.ArmySupply, "Продана единица припасов.");
-        Assert.AreEqual(change < 0 ? "Доплатить " + (-change) + " золота" : change > 0 ? "Получить " + change + " золота" : "Без доплаты", net,
+        Assert.AreEqual(change < 0 ? "Доплатить " + (-change) + " серебра" : change > 0 ? "Получить " + change + " серебра" : "Без доплаты", net,
             "Итог на экране совпал с применённым.");
         Assert.AreEqual(minutes + SettlementCatalog.Current.ActionMinutes, Minutes(campaign), 0.01, "Смешанная сделка — один шаг часов.");
         minutes = Minutes(campaign);
@@ -354,7 +354,8 @@ public sealed class SettlementScreenPlayModeTests
         int beforeInfo = campaign.ArmyGold;
         minutes = Minutes(campaign);
         yield return Click(FindButton(root.Q("narrative-dialogue-choices"), "Где дед прятал"));
-        yield return Click(root.Q<Button>("settlement-confirm-yes"));
+        Assert.AreEqual(DisplayStyle.None, root.Q("settlement-confirm").resolvedStyle.display, "Вопрос — в окне диалога, не прежним окном.");
+        yield return Click(FindButton(root.Q("narrative-dialogue-choices"), "Да"));
         yield return Frames(3);
         Assert.AreEqual(beforeInfo - 12, campaign.ArmyGold);
         Assert.IsTrue(campaign.Narrative.HasKnowledge(ItemCatalog.OldBedCacheKnowledge));

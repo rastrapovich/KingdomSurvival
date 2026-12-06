@@ -125,7 +125,7 @@ public static class TavernService
         }
         if (offer.Price > 0 && state.ArmyGold < offer.Price)
         {
-            reason = "Не хватает " + (offer.Price - state.ArmyGold) + " зол.";
+            reason = "Не хватает " + (offer.Price - state.ArmyGold) + " серебра";
             return false;
         }
         reason = string.Empty;
@@ -193,7 +193,7 @@ public static class TavernService
             parts.Add(errandMessage);
 
         dialogueId = offer.DialogueId ?? string.Empty;
-        message = offer.Label + (offer.Price > 0 ? " (−" + offer.Price + " зол.)" : string.Empty) +
+        message = offer.Label + (offer.Price > 0 ? " (−" + offer.Price + " серебра)" : string.Empty) +
                   (parts.Count > 0 ? ": " + string.Join(" ", parts) : ".");
         return true;
     }
@@ -220,7 +220,7 @@ public static class TavernService
             return false;
         if (tavern.Lodging.Price > 0 && state.ArmyGold < tavern.Lodging.Price)
         {
-            reason = "Не хватает " + (tavern.Lodging.Price - state.ArmyGold) + " зол.";
+            reason = "Не хватает " + (tavern.Lodging.Price - state.ArmyGold) + " серебра";
             return false;
         }
         reason = string.Empty;
@@ -237,7 +237,7 @@ public static class TavernService
         List<string> parts = new List<string>
         {
             ContinuousExpeditionCommands.FormatHours(lodging.Hours),
-            lodging.Price > 0 ? lodging.Price + " зол." : "бесплатно",
+            lodging.Price > 0 ? lodging.Price + " серебра" : "бесплатно",
             "вошедшие отоспятся" + (lodging.HealHitPoints > 0 ? " и вернут до " + lodging.HealHitPoints + " HP" : string.Empty)
         };
         if (SettlementCampService.HasCamp(state))
@@ -263,7 +263,7 @@ public static class TavernService
         data.LodgingHealHitPoints = Math.Max(0, tavern.Lodging.HealHitPoints);
         data.LodgingServedIds = PartyPresence.PresentIds(state);
         message = "Ночлег в «" + tavern.Name + "» на " + ContinuousExpeditionCommands.FormatHours(tavern.Lodging.Hours) +
-                  (tavern.Lodging.Price > 0 ? " (−" + tavern.Lodging.Price + " зол.)." : ".");
+                  (tavern.Lodging.Price > 0 ? " (−" + tavern.Lodging.Price + " серебра)." : ".");
         return true;
     }
 

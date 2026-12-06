@@ -266,6 +266,7 @@ public partial class PrototypeUIController
         narrativeHistoryContainer = BindRequiredElement<VisualElement>(interfaceRoot, NarrativeDialogueScreenName, "narrative-dialogue-history");
         narrativeChoicesContainer = BindRequiredElement<VisualElement>(interfaceRoot, NarrativeDialogueScreenName, "narrative-dialogue-choices");
         narrativeCheckTooltip = BindRequiredElement<VisualElement>(interfaceRoot, NarrativeDialogueScreenName, "narrative-check-tooltip");
+        ConfigureDialogueScrolling();
 
         if (narrativeDialogueOverlay == null ||
             narrativePortrait == null ||

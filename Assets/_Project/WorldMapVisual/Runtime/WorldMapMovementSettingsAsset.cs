@@ -23,6 +23,8 @@ namespace KingdomSurvival.WorldMapVisual
         [SerializeField] private bool independentTime = true;
         [Tooltip("Скорость времени: игровых часов за секунду реального времени (0,3 — сутки за 80 секунд). Часы на клетку пути = скорость времени / скорость передвижения.")]
         [SerializeField, Range(0.02f, 4f)] private float worldGameHoursPerRealSecond = WorldMapMovementRules.DefaultWorldGameHoursPerRealSecond;
+        [Tooltip("Ночлег (в корчме или в лагере): за сколько секунд реального времени проходит вся ночь. Время мотается быстро, но по шагам — события, припасы и группы мира идут обычным порядком. 0 — ночь идёт обычной скоростью времени.")]
+        [SerializeField, Range(0f, 10f)] private float restRealSeconds = 1.5f;
         [Tooltip("Сколько игровых часов занимает одна клетка открытой местности. Пока отряд бежит, часы идут со скоростью бега.")]
         [SerializeField, Range(0.05f, 24f)] private float travelHoursPerHex = 1.5f;
         [Tooltip("На каком расстоянии (в клетках) от фактического пути замечается скрытое место.")]
@@ -122,6 +124,7 @@ namespace KingdomSurvival.WorldMapVisual
         public float HeroRunSpeedHexesPerSecond => heroRunSpeedHexesPerSecond;
         public bool IndependentTime => independentTime;
         public float WorldGameHoursPerRealSecond => worldGameHoursPerRealSecond;
+        public float RestRealSeconds => restRealSeconds;
 
         // Общие настройки (окно «Генератор карты» → «Время и движение»).
         public void SetPace(float mapSpeedHexesPerSecond, bool independent, float gameHoursPerRealSecond)

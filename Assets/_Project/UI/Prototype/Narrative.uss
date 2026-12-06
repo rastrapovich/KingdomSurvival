@@ -377,3 +377,37 @@
 
 /* Бриф правок п. 15: последствие события — второй, приглушённой репликой. */
 .event-dialogue-consequence { color: rgb(170, 158, 132); }
+
+/* 06.12.2026: прокрутка окна диалога — только вертикальная; длинные строки
+   переносятся, а не растягивают список вбок. Полоса — тонкая, тёплая. */
+.narrative-dialogue-scroll .unity-scroll-view__content-container {
+    min-width: 0;
+}
+
+.narrative-dialogue-scroll Label,
+.narrative-dialogue-scroll Button {
+    white-space: normal;
+    flex-shrink: 1;
+    max-width: 100%;
+}
+
+.narrative-dialogue-scroll .unity-scroller--vertical {
+    width: 8px;
+    margin-left: 4px;
+}
+
+.narrative-dialogue-scroll .unity-scroller--vertical .unity-base-slider__tracker {
+    background-color: rgba(40, 28, 18, 0.25);
+    border-width: 0;
+    border-radius: 4px;
+}
+
+.narrative-dialogue-scroll .unity-scroller--vertical .unity-base-slider__dragger {
+    background-color: rgba(176, 132, 82, 0.75);
+    border-width: 0;
+    border-radius: 4px;
+}
+
+.narrative-dialogue-scroll .unity-scroller--vertical .unity-repeat-button {
+    display: none;
+}

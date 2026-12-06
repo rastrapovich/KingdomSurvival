@@ -34,7 +34,7 @@ public static class SettlementTradeDevFixture
         }
         if (state.ArmyGold < DevMoney)
             state.ArmyGold = DevMoney;
-        report += " Профиль: «" + profile.Name + "», золото похода: " + state.ArmyGold + ".";
+        report += " Профиль: «" + profile.Name + "», серебро похода: " + state.ArmyGold + ".";
         return true;
     }
 }

@@ -40,10 +40,14 @@ public partial class PrototypeUIController
 
     private void ApplyNarrativeLayoutPresentation()
     {
+        // Над схемой исследования и над деревней (её окно, разговоры с
+        // жителями) затемнения нет: рисунок места виден.
+        bool overVillage = IsNarrativeOverVillage;
         NarrativeDialogueRendering.ApplyLayoutPresentation(
-            // Над схемой исследования затемнения нет: рисунок места виден.
-            IsNarrativeOverExploration ? null : narrativeDialogueOverlay, narrativeSpeakerLabel, narrativeRoleLabel,
+            IsNarrativeOverExploration || overVillage ? null : narrativeDialogueOverlay, narrativeSpeakerLabel, narrativeRoleLabel,
             narrativeHistoryContainer, narrativeChoicesContainer, GetNarrativeScreenSize());
+        if (overVillage && narrativeDialogueOverlay != null)
+            narrativeDialogueOverlay.style.backgroundColor = Color.clear;
         // Тема окна исследования: вид имени рассказчика поверх раскладки.
         ApplyExplorationSpeakerStyle();
     }

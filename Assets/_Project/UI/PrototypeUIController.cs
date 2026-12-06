@@ -311,6 +311,7 @@ public partial class PrototypeUIController : MonoBehaviour
 
         CloseMainScreen();
         RefreshInterface();
+        FocusWorldMapOnNewGame();
     }
 
     // Канон v1.58–v1.59: под картой нет другого главного экрана — карта

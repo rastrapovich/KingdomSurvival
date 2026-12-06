@@ -432,7 +432,7 @@ public static class TradeService
             parts.Add("куплено: " + string.Join(", ", boughtNames));
         if (soldNames.Count > 0)
             parts.Add("продано: " + string.Join(", ", soldNames));
-        string money = quote.Net > 0 ? "отдано " + quote.Net + " зол." : quote.Net < 0 ? "получено " + (-quote.Net) + " зол." : "без доплаты";
+        string money = quote.Net > 0 ? "отдано " + quote.Net + " серебра" : quote.Net < 0 ? "получено " + (-quote.Net) + " серебра" : "без доплаты";
         message = "Сделка: " + string.Join("; ", parts) + " (" + money + ").";
         return true;
     }
@@ -638,12 +638,12 @@ public static class TradeService
         }
         if (quote.PlayerMoneyAfter < 0)
         {
-            quote.Reason = "Не хватает " + (-quote.PlayerMoneyAfter) + " зол.";
+            quote.Reason = "Не хватает " + (-quote.PlayerMoneyAfter) + " серебра";
             return false;
         }
         if (quote.MerchantMoneyAfter < 0)
         {
-            quote.Reason = "У торговца не хватает " + (-quote.MerchantMoneyAfter) + " зол., чтобы расплатиться.";
+            quote.Reason = "У торговца не хватает " + (-quote.MerchantMoneyAfter) + " серебра, чтобы расплатиться.";
             return false;
         }
         if (quote.PackAfter > ItemService.HeroPackSize)

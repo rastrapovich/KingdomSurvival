@@ -277,7 +277,7 @@ namespace KingdomSurvival.FreePlay
             {
                 Set(state, Flags.RewardPaid);
                 state.ArmyGold += SilverShare;
-                reports.Add("Доля за вынесенного волка — рубленое серебро: +" + SilverShare + " зол.");
+                reports.Add("Доля за вынесенного волка — рубленое серебро, +" + SilverShare + ".");
             }
         }
 

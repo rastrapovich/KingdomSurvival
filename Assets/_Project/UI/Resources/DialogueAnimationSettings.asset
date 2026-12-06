@@ -17,4 +17,7 @@ MonoBehaviour:
   PortraitDelaySeconds: 0.1
   PortraitDropSeconds: 0.3
   PortraitBounce: 1.4
-  AlertSeconds: 1.5
+  AlertSeconds: 0.9
+  NewGameIntroDelaySeconds: 0.6
+  NewGameIntroSeconds: 2.2
+  NewGameIntroZoom: 0.75

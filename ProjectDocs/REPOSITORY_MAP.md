@@ -1,6 +1,6 @@
 # Kingdom Survival — карта репозитория
 
-Сюжетная основа 04.11.2026 — [актуальный канон v1.76](../KINGDOM_SURVIVAL_GAME_CONCEPT_CANON_RU_v1_76.md) §6, [NARRATIVE.md](NARRATIVE.md) §26.4 и [LORE.md](LORE.md) §17.2. Дом — [архивное направление под вопросом](Archive/HOME_DESIGN_ON_HOLD_2026-11-04.md); его старый лор и прежняя обязательная тема отменены.
+Сюжетная основа 04.11.2026 — [актуальный канон v1.77](../KINGDOM_SURVIVAL_GAME_CONCEPT_CANON_RU_v1_77.md) §6, [NARRATIVE.md](NARRATIVE.md) §26.4 и [LORE.md](LORE.md) §17.2. Дом — [архивное направление под вопросом](Archive/HOME_DESIGN_ON_HOLD_2026-11-04.md); его старый лор и прежняя обязательная тема отменены.
 
 Дополнительные виды карты (sepia/gloom) отменены 22.11.2026; прежний канон — [Archive/MAP_VIEWS_STYLE_CANON.md](Archive/MAP_VIEWS_STYLE_CANON.md).
 

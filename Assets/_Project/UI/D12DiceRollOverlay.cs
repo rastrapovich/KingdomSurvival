@@ -9,7 +9,8 @@ using UnityEngine.UIElements;
 // гранью (результат уже решён детерминированно — анимация его не меняет);
 // при преимуществе/помехе — два кубика, отброшенный тускнеет; затем
 // расшифровка и крупно «Успех/Провал», натуральные 12/1 — вспышкой.
-// Клик пропускает анимацию, второй клик закрывает.
+// Клик пропускает анимацию; после броска окно закрывает только сам игрок
+// кнопкой-галочкой (решение пользователя 07.12.2026).
 // Кубик рисуется сеткой UI Toolkit (generateVisualContent) — без камеры и
 // RenderTexture, поэтому не зависит от рендерера карты. Грани — рисунки
 // Resources/D12Dice/D12_Bone_Face_01…12 (бриф ProjectDocs/D12_DICE_ART_BRIEF_RU.md;
@@ -17,7 +18,6 @@ using UnityEngine.UIElements;
 public sealed class D12DiceRollOverlay : MonoBehaviour
 {
     private const float TumbleSeconds = 1.5f;
-    private const float HoldSeconds = 1.8f;
     private const float ViewWidth = 576f;
     private const float ViewHeight = 288f;
     // Перспектива как у прежней камеры: кубик на расстоянии 4,2, ~148 px на единицу.
@@ -37,6 +37,8 @@ public sealed class D12DiceRollOverlay : MonoBehaviour
     private Label resultLabel;
     private Label breakdownLabel;
     private Label naturalLabel;
+    private Label hintLabel;
+    private Button confirmButton;
     private readonly List<Die> dice = new List<Die>();
     private float elapsed;
     private bool revealed;
@@ -283,8 +285,10 @@ public sealed class D12DiceRollOverlay : MonoBehaviour
         panel.Add(naturalLabel);
         resultLabel = MakeLabel(string.Empty, 34f, BoneColor, true);
         panel.Add(resultLabel);
-        Label hint = MakeLabel("клик — пропустить", 11f, new Color(0.6f, 0.55f, 0.45f), false);
-        panel.Add(hint);
+        confirmButton = BuildConfirmButton();
+        panel.Add(confirmButton);
+        hintLabel = MakeLabel("клик — пропустить", 11f, new Color(0.6f, 0.55f, 0.45f), false);
+        panel.Add(hintLabel);
 
         root.Add(overlay);
         overlay.BringToFront();
@@ -312,10 +316,38 @@ public sealed class D12DiceRollOverlay : MonoBehaviour
             elapsed = TumbleSeconds;
             Reveal();
         }
-        else
+    }
+
+    // Кнопка-галочка: появляется, когда кубик лёг; рисуется Painter2D,
+    // чтобы не зависеть от наличия символа ✓ в шрифте.
+    private Button BuildConfirmButton()
+    {
+        Button button = new Button(Finish) { name = "d12-roll-confirm", tooltip = "Закрыть" };
+        button.style.width = 64f;
+        button.style.height = 52f;
+        button.style.marginTop = 10f;
+        button.style.backgroundColor = new Color(0.18f, 0.15f, 0.11f, 1f);
+        Color edge = new Color(0.72f, 0.60f, 0.38f, 1f);
+        button.style.borderTopWidth = button.style.borderBottomWidth = button.style.borderLeftWidth = button.style.borderRightWidth = 2f;
+        button.style.borderTopColor = button.style.borderBottomColor = button.style.borderLeftColor = button.style.borderRightColor = edge;
+        button.style.borderTopLeftRadius = button.style.borderTopRightRadius = button.style.borderBottomLeftRadius = button.style.borderBottomRightRadius = 4f;
+        button.style.visibility = Visibility.Hidden;
+        button.generateVisualContent += context =>
         {
-            Finish();
-        }
+            Rect rect = button.contentRect;
+            Painter2D painter = context.painter2D;
+            painter.strokeColor = BoneColor;
+            painter.lineWidth = 5f;
+            painter.lineCap = LineCap.Round;
+            painter.lineJoin = LineJoin.Round;
+            painter.BeginPath();
+            painter.MoveTo(new Vector2(rect.x + rect.width * 0.24f, rect.y + rect.height * 0.52f));
+            painter.LineTo(new Vector2(rect.x + rect.width * 0.43f, rect.y + rect.height * 0.74f));
+            painter.LineTo(new Vector2(rect.x + rect.width * 0.78f, rect.y + rect.height * 0.28f));
+            painter.Stroke();
+        };
+        button.RegisterCallback<PointerDownEvent>(evt => evt.StopPropagation());
+        return button;
     }
 
     private void Reveal()
@@ -347,6 +379,8 @@ public sealed class D12DiceRollOverlay : MonoBehaviour
         }
         resultLabel.text = data.Success ? "УСПЕХ" : "ПРОВАЛ";
         resultLabel.style.color = data.Success ? SuccessColor : FailureColor;
+        confirmButton.style.visibility = Visibility.Visible;
+        hintLabel.text = "нажмите галочку, чтобы закрыть";
     }
 
 
@@ -362,10 +396,6 @@ public sealed class D12DiceRollOverlay : MonoBehaviour
                 ApplyPose(die, time01);
             if (time01 >= 1f)
                 Reveal();
-        }
-        else if (elapsed >= TumbleSeconds + HoldSeconds)
-        {
-            Finish();
         }
     }
 

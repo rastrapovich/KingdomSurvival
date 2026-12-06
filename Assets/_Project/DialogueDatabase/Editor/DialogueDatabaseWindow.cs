@@ -985,8 +985,8 @@ namespace KingdomSurvival.DialogueDatabase.Editor
                 competency.stringValue = nextCompetency == 0 ? string.Empty : known[nextCompetency - 1];
 
             SerializedProperty difficulty = check.FindPropertyRelative("Difficulty");
-            GUILayout.Label(new GUIContent("слож.", "Сложность проверки (9–23)"), EditorStyles.miniLabel, GUILayout.ExpandWidth(false));
-            difficulty.intValue = Mathf.Clamp(EditorGUILayout.IntField(difficulty.intValue, GUILayout.Width(28f)), 1, 40);
+            GUILayout.Label(new GUIContent("слож.", "Сложность проверки (" + NarrativeDifficulty.MinDifficulty + "–" + NarrativeDifficulty.MaxDifficulty + ", шаг 1)"), EditorStyles.miniLabel, GUILayout.ExpandWidth(false));
+            difficulty.intValue = NarrativeDifficulty.Clamp(EditorGUILayout.IntField(difficulty.intValue, GUILayout.Width(28f)));
 
             if (removable && GUILayout.Button(new GUIContent("×", "Убрать проверку"), EditorStyles.miniButton, GUILayout.Width(22f)))
                 remove = true;
@@ -1557,7 +1557,8 @@ namespace KingdomSurvival.DialogueDatabase.Editor
             DrawHeroQualityPopup(check.FindPropertyRelative("Quality"), "Характеристика");
             DrawLongIdField(check.FindPropertyRelative("CompetencyId"), "ID компетенции (пусто — не участвует)");
             SerializedProperty difficultyProperty = check.FindPropertyRelative("Difficulty");
-            EditorGUILayout.PropertyField(difficultyProperty, new GUIContent("Сложность (9-23)"));
+            difficultyProperty.intValue = EditorGUILayout.IntSlider(new GUIContent("Сложность (" + NarrativeDifficulty.MinDifficulty + "–" + NarrativeDifficulty.MaxDifficulty + ")"),
+                NarrativeDifficulty.Clamp(difficultyProperty.intValue), NarrativeDifficulty.MinDifficulty, NarrativeDifficulty.MaxDifficulty);
             EditorGUILayout.LabelField("→ " + NarrativeDifficultyLabels.Describe(difficultyProperty.intValue), EditorStyles.miniLabel);
 
             SerializedProperty modifierRules = check.FindPropertyRelative("ModifierRules");

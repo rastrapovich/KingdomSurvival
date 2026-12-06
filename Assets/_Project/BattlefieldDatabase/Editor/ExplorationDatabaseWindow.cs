@@ -1215,13 +1215,14 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
             return null;
         }
 
-        private static readonly int[] DifficultyValues = { 9, 11, 13, 15, 17, 19, 21, 23 };
-        private static readonly string[] DifficultyNames = { "очевидно", "просто", "обычно", "требовательно", "трудно", "очень трудно", "исключительно", "легендарно" };
+        // Сложность — любое целое 5–23 (NarrativeDifficulty), шаг 1.
+        private static readonly int[] DifficultyValues = Enumerable.Range(NarrativeDifficulty.MinDifficulty,
+            NarrativeDifficulty.MaxDifficulty - NarrativeDifficulty.MinDifficulty + 1).ToArray();
 
         private static string DifficultyName(int value)
         {
-            int index = System.Array.IndexOf(DifficultyValues, value);
-            return index >= 0 ? DifficultyNames[index] : "своя";
+            string label = NarrativeDifficultyLabels.GetLabel(value);
+            return string.IsNullOrEmpty(label) ? "промежуточная" : label.ToLowerInvariant();
         }
 
         private static List<(string Id, string Name)> CompetencyChoices()
@@ -1276,11 +1277,12 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
             competency.stringValue = competencies[EditorGUILayout.Popup("Компетенция", competencyIndex, competencies.Select(item => item.Name).ToArray())].Id;
 
             SerializedProperty difficulty = property.FindPropertyRelative("CheckDifficulty");
-            int difficultyIndex = System.Array.IndexOf(DifficultyValues, difficulty.intValue);
-            if (difficultyIndex < 0)
-                difficultyIndex = 2;
-            difficulty.intValue = DifficultyValues[EditorGUILayout.Popup("Сложность", difficultyIndex,
-                DifficultyValues.Select((value, i) => value + " — " + DifficultyNames[i]).ToArray())];
+            int difficultyIndex = System.Array.IndexOf(DifficultyValues, NarrativeDifficulty.Clamp(difficulty.intValue));
+            int chosen = DifficultyValues[EditorGUILayout.Popup("Сложность", difficultyIndex,
+                DifficultyValues.Select(value => string.IsNullOrEmpty(NarrativeDifficultyLabels.GetLabel(value))
+                    ? value.ToString() : value + " — " + DifficultyName(value)).ToArray())];
+            if (chosen != difficulty.intValue)
+                difficulty.intValue = chosen;
             EditorGUILayout.LabelField("После «Исследовать» игрок видит описание и выбирает: «" + ExplorationService.ActionLabel(row) +
                 "» (проверка, на кнопке — шанс) или отказ. Успех: итог и последствие точки (и варианты итога). " +
                 "Провал: свой итог и, по галочке, своё последствие.", EditorStyles.wordWrappedMiniLabel);

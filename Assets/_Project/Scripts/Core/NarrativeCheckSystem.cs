@@ -24,8 +24,14 @@ public static class NarrativeDifficulty
     public const int Exceptional = 21;
     public const int Legendary = 23;
 
-    public const int MinDifficulty = Obvious;
+    // Любое целое от 5 до 23, шаг 1 (решение пользователя 07.12.2026).
+    public const int MinDifficulty = 5;
     public const int MaxDifficulty = Legendary;
+
+    public static int Clamp(int difficulty)
+    {
+        return difficulty < MinDifficulty ? MinDifficulty : difficulty > MaxDifficulty ? MaxDifficulty : difficulty;
+    }
 
     public static bool IsInValidRange(int difficulty)
     {

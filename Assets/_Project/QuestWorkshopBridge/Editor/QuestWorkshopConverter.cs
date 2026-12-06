@@ -274,7 +274,7 @@ namespace KingdomSurvival.QuestWorkshopBridge.Editor
                 CheckId = Strip("unity_check_", check.Id),
                 Kind = kind,
                 CompetencyId = check.CompetencyId ?? string.Empty,
-                Difficulty = Mathf.Clamp(check.Difficulty, 1, 40)
+                Difficulty = NarrativeDifficulty.Clamp(check.Difficulty)
             };
             if (TryEnum(check.Quality, out HeroQuality quality))
                 spec.Quality = quality;

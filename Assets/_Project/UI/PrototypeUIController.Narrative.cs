@@ -282,6 +282,8 @@ public partial class PrototypeUIController
         narrativeDialogueOverlay.style.display = DisplayStyle.None;
         // Оформление окна (набор «Старая шахта») — у всех окон диалога.
         EnsureExplorationSkin();
+        // Появление окна сверху и падение портрета — для всех окон слоя.
+        EnsureDialogueMotion();
     }
 
     // Единственная точка входа игрового кода в диалог. Активные проверки

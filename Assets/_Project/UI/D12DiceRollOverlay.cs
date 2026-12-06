@@ -9,17 +9,21 @@ using UnityEngine.UIElements;
 // гранью (результат уже решён детерминированно — анимация его не меняет);
 // при преимуществе/помехе — два кубика, отброшенный тускнеет; затем
 // расшифровка и крупно «Успех/Провал», натуральные 12/1 — вспышкой.
-// Клик пропускает анимацию, второй клик закрывает. Грани — рисунки
+// Клик пропускает анимацию, второй клик закрывает.
+// Кубик рисуется сеткой UI Toolkit (generateVisualContent) — без камеры и
+// RenderTexture, поэтому не зависит от рендерера карты. Грани — рисунки
 // Resources/D12Dice/D12_Bone_Face_01…12 (бриф ProjectDocs/D12_DICE_ART_BRIEF_RU.md;
-// растр не в Git); без них — процедурная заглушка с цифрами.
+// растр не в Git); без них — однотонные грани и число поверх кубика.
 public sealed class D12DiceRollOverlay : MonoBehaviour
 {
     private const float TumbleSeconds = 1.5f;
     private const float HoldSeconds = 1.8f;
-    private const int RenderLayer = 31;
-    private static readonly Vector3 RigOrigin = new Vector3(0f, -5000f, 0f);
+    private const float ViewWidth = 576f;
+    private const float ViewHeight = 288f;
+    // Перспектива как у прежней камеры: кубик на расстоянии 4,2, ~148 px на единицу.
+    private const float CameraDistance = 4.2f;
+    private const float PixelsPerUnit = 148f;
     private static readonly Color BoneColor = new Color(0.91f, 0.86f, 0.74f);
-    private static readonly Color InkColor = new Color(0.20f, 0.13f, 0.08f);
     private static readonly Color SuccessColor = new Color(0.62f, 0.80f, 0.45f);
     private static readonly Color FailureColor = new Color(0.86f, 0.40f, 0.33f);
     private static readonly Color NaturalSuccessFlash = new Color(0.95f, 0.78f, 0.30f, 0.55f);
@@ -29,11 +33,10 @@ public sealed class D12DiceRollOverlay : MonoBehaviour
     private Action onDone;
     private VisualElement overlay;
     private VisualElement panel;
+    private VisualElement diceView;
     private Label resultLabel;
     private Label breakdownLabel;
     private Label naturalLabel;
-    private Camera diceCamera;
-    private RenderTexture renderTexture;
     private readonly List<Die> dice = new List<Die>();
     private float elapsed;
     private bool revealed;
@@ -41,18 +44,16 @@ public sealed class D12DiceRollOverlay : MonoBehaviour
 
     private sealed class Die
     {
-        public GameObject Root;
-        public Mesh Mesh;
-        public Color[] Colors;
-        public Vector3[] FaceNormals;
-        public int[] FaceVertexStart;
-        public TextMesh[] Digits;
-        public bool Textured;
+        public int Value;
         public Quaternion Target;
         public Vector3 SpinAxis;
         public float SpinDegrees;
-        public Vector3 RestPosition;
+        public float RestX;
         public bool Discarded;
+        public Quaternion Rotation;
+        public float Lift;
+        public float Scale = 1f;
+        public Label ValueLabel;
     }
 
     // Показать бросок. root — корень интерфейса; onDone — после закрытия.
@@ -80,104 +81,36 @@ public sealed class D12DiceRollOverlay : MonoBehaviour
     {
         data = presentation;
         onDone = done;
-        BuildScene();
+        BuildDice();
         BuildInterface(root);
+        foreach (Die die in dice)
+            ApplyPose(die, 0f);
     }
 
     // ------------------------------------------------------------------
-    // Сцена кубиков
+    // Кубики
     // ------------------------------------------------------------------
 
-    private void BuildScene()
+    private void BuildDice()
     {
-        renderTexture = new RenderTexture(640, 320, 24, RenderTextureFormat.ARGB32) { name = "D12 Dice", antiAliasing = 4 };
-        GameObject cameraObject = new GameObject("D12 Dice Camera");
-        cameraObject.transform.SetParent(transform, false);
-        cameraObject.transform.position = RigOrigin;
-        cameraObject.layer = RenderLayer;
-        diceCamera = cameraObject.AddComponent<Camera>();
-        diceCamera.clearFlags = CameraClearFlags.SolidColor;
-        diceCamera.backgroundColor = new Color(0f, 0f, 0f, 0f);
-        diceCamera.cullingMask = 1 << RenderLayer;
-        diceCamera.fieldOfView = 26f;
-        diceCamera.nearClipPlane = 0.1f;
-        diceCamera.farClipPlane = 20f;
-        diceCamera.allowHDR = false;
-        diceCamera.targetTexture = renderTexture;
-
-        bool two = data.DieTwo > 0;
-        int keptFace = data.KeptDie;
-        if (two)
+        if (data.DieTwo > 0)
         {
-            bool firstKept = data.DieOne == keptFace;
-            dice.Add(CreateDie(data.DieOne, new Vector3(-0.75f, 0f, 4.2f), 0, !firstKept));
-            dice.Add(CreateDie(data.DieTwo, new Vector3(0.75f, 0f, 4.2f), 1, firstKept));
+            bool firstKept = data.DieOne == data.KeptDie;
+            dice.Add(CreateDie(data.DieOne, -0.75f, 0, !firstKept));
+            dice.Add(CreateDie(data.DieTwo, 0.75f, 1, firstKept));
         }
         else
         {
-            dice.Add(CreateDie(data.DieOne, new Vector3(0f, 0f, 4.2f), 0, false));
+            dice.Add(CreateDie(data.DieOne, 0f, 0, false));
         }
     }
 
-    private Die CreateDie(int value, Vector3 offset, int index, bool discarded)
+    private Die CreateDie(int value, float restX, int index, bool discarded)
     {
         D12Geometry geometry = D12Geometry.Instance;
-        Die die = new Die
-        {
-            Root = new GameObject("D12 " + value),
-            FaceNormals = geometry.FaceNormals,
-            FaceVertexStart = geometry.FaceVertexStart,
-            RestPosition = RigOrigin + offset,
-            Discarded = discarded
-        };
-        die.Root.transform.SetParent(transform, false);
-        die.Root.layer = RenderLayer;
-        die.Mesh = geometry.CreateMesh();
-        die.Colors = new Color[die.Mesh.vertexCount];
-        die.Root.AddComponent<MeshFilter>().sharedMesh = die.Mesh;
-        Material[] artMaterials = FaceMaterials(geometry);
-        die.Textured = artMaterials != null;
-        Material[] materials = new Material[12];
-        for (int face = 0; face < 12; face++)
-            materials[face] = die.Textured ? artMaterials[face] : DiceMaterial();
-        die.Root.AddComponent<MeshRenderer>().sharedMaterials = materials;
-        if (die.Textured)
-        {
-            ApplyPoseTarget(die, geometry, value, index);
-            return die;
-        }
+        Die die = new Die { Value = value, RestX = restX, Discarded = discarded };
 
-        Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        die.Digits = new TextMesh[12];
-        for (int face = 0; face < 12; face++)
-        {
-            GameObject digit = new GameObject("Face " + geometry.FaceValues[face]);
-            digit.layer = RenderLayer;
-            digit.transform.SetParent(die.Root.transform, false);
-            Vector3 normal = geometry.FaceNormals[face];
-            digit.transform.localPosition = normal * (geometry.Inradius + 0.004f);
-            digit.transform.localRotation = Quaternion.LookRotation(-normal, geometry.FaceUps[face]);
-            TextMesh text = digit.AddComponent<TextMesh>();
-            int faceValue = geometry.FaceValues[face];
-            text.text = faceValue == 6 || faceValue == 9 ? faceValue + "." : faceValue.ToString(CultureInfo.InvariantCulture);
-            text.font = font;
-            text.fontSize = 64;
-            text.characterSize = 0.0105f;
-            text.anchor = TextAnchor.MiddleCenter;
-            text.alignment = TextAlignment.Center;
-            text.color = InkColor;
-            if (font != null)
-                digit.GetComponent<MeshRenderer>().sharedMaterial = font.material;
-            die.Digits[face] = text;
-        }
-
-        ApplyPoseTarget(die, geometry, value, index);
-        return die;
-    }
-
-    // Конечный поворот: грань value смотрит в камеру чуть снизу, цифра стоит прямо.
-    private void ApplyPoseTarget(Die die, D12Geometry geometry, int value, int index)
-    {
+        // Конечный поворот: грань value смотрит в камеру чуть снизу, цифра стоит прямо.
         int targetFace = Array.IndexOf(geometry.FaceValues, value);
         Vector3 view = new Vector3(0f, 0.28f, -1f).normalized;
         Quaternion align = Quaternion.FromToRotation(geometry.FaceNormals[targetFace], view);
@@ -187,90 +120,107 @@ public sealed class D12DiceRollOverlay : MonoBehaviour
         die.Target = Quaternion.AngleAxis(twist, view) * align;
 
         System.Random random = new System.Random(value * 31 + index * 7 + data.Total);
-        die.SpinAxis = new Vector3((float)random.NextDouble() - 0.5f, (float)random.NextDouble() - 0.5f, (float)random.NextDouble() - 0.5f).normalized;
-        if (die.SpinAxis.sqrMagnitude < 0.01f)
-            die.SpinAxis = Vector3.right;
+        die.SpinAxis = new Vector3((float)random.NextDouble() - 0.5f, (float)random.NextDouble() - 0.5f, (float)random.NextDouble() - 0.5f);
+        die.SpinAxis = die.SpinAxis.sqrMagnitude < 0.01f ? Vector3.right : die.SpinAxis.normalized;
         die.SpinDegrees = 900f + (float)random.NextDouble() * 540f;
-        ApplyPose(die, 0f);
-    }
-
-    private static Material diceMaterial;
-    private static Material[] faceMaterials;
-    private static bool faceMaterialsLoaded;
-
-    // Материалы граней по рисункам; null — рисунков нет (не все 12).
-    private static Material[] FaceMaterials(D12Geometry geometry)
-    {
-        if (faceMaterialsLoaded)
-            return faceMaterials;
-        faceMaterialsLoaded = true;
-        Shader shader = Shader.Find("Universal Render Pipeline/Particles/Unlit") ?? Shader.Find("Sprites/Default");
-        Material[] result = new Material[12];
-        for (int face = 0; face < 12; face++)
-        {
-            int faceValue = geometry.FaceValues[face];
-            Texture2D texture = Resources.Load<Texture2D>("D12Dice/D12_Bone_Face_" + faceValue.ToString("00", CultureInfo.InvariantCulture));
-            if (texture == null)
-                return faceMaterials = null;
-            Material material = new Material(shader) { name = "D12 Face " + faceValue };
-            if (material.HasProperty("_BaseMap"))
-                material.SetTexture("_BaseMap", texture);
-            if (material.HasProperty("_MainTex"))
-                material.SetTexture("_MainTex", texture);
-            if (material.HasProperty("_BaseColor"))
-                material.SetColor("_BaseColor", Color.white);
-            result[face] = material;
-        }
-        return faceMaterials = result;
-    }
-
-    private static Material DiceMaterial()
-    {
-        if (diceMaterial != null)
-            return diceMaterial;
-        Shader shader = Shader.Find("Universal Render Pipeline/Particles/Unlit") ?? Shader.Find("Sprites/Default");
-        diceMaterial = new Material(shader) { name = "D12 Dice (placeholder)" };
-        if (diceMaterial.HasProperty("_BaseColor"))
-            diceMaterial.SetColor("_BaseColor", Color.white);
-        return diceMaterial;
+        return die;
     }
 
     private void ApplyPose(Die die, float time01)
     {
         float eased = 1f - Mathf.Pow(1f - Mathf.Clamp01(time01), 3f);
-        Quaternion rotation = die.Target * Quaternion.AngleAxis(die.SpinDegrees * (1f - eased), die.SpinAxis);
-        float bounce = Mathf.Abs(Mathf.Sin(time01 * Mathf.PI * 3.2f)) * 0.55f * (1f - eased);
-        die.Root.transform.SetPositionAndRotation(die.RestPosition + Vector3.up * bounce, rotation);
-        float pop = time01 >= 1f ? 1f : 1f + 0.06f * Mathf.Sin(Mathf.Clamp01((time01 - 0.85f) / 0.15f) * Mathf.PI);
-        die.Root.transform.localScale = Vector3.one * pop;
-        Shade(die, rotation, revealed && die.Discarded);
+        die.Rotation = die.Target * Quaternion.AngleAxis(die.SpinDegrees * (1f - eased), die.SpinAxis);
+        die.Lift = Mathf.Abs(Mathf.Sin(time01 * Mathf.PI * 3.2f)) * 0.55f * (1f - eased);
+        die.Scale = time01 >= 1f ? 1f : 1f + 0.06f * Mathf.Sin(Mathf.Clamp01((time01 - 0.85f) / 0.15f) * Mathf.PI);
+        diceView?.MarkDirtyRepaint();
     }
 
-    // Простое освещение цветом вершин: грань к свету светлее, кромка темнее.
-    private static void Shade(Die die, Quaternion rotation, bool dim)
+    private static Texture2D[] faceTextures;
+    private static bool faceTexturesLoaded;
+
+    // Рисунки граней по значению (индекс = значение − 1); null — не все 12.
+    private static Texture2D[] FaceTextures()
     {
-        Vector3 light = new Vector3(-0.45f, 0.65f, -0.62f).normalized;
-        float dimFactor = dim ? 0.42f : 1f;
-        for (int face = 0; face < 12; face++)
+        if (faceTexturesLoaded)
+            return faceTextures;
+        faceTexturesLoaded = true;
+        Texture2D[] result = new Texture2D[12];
+        for (int value = 1; value <= 12; value++)
         {
-            Vector3 world = rotation * die.FaceNormals[face];
-            float shade = (0.48f + 0.52f * Mathf.Max(0f, Vector3.Dot(world, light))) * dimFactor;
-            // С рисунком цвет кости — в текстуре, вершины только освещают.
-            Color tint = die.Textured ? Color.white : BoneColor;
-            Color center = tint * Mathf.Min(1f, shade * (die.Textured ? 1.08f : 1f));
-            Color rim = tint * (shade * (die.Textured ? 0.92f : 0.80f));
-            center.a = rim.a = 1f;
-            int start = die.FaceVertexStart[face];
-            die.Colors[start] = center;
-            for (int i = 1; i <= 5; i++)
-                die.Colors[start + i] = rim;
-            if (die.Digits == null)
-                continue;
-            Color ink = InkColor;
-            ink.a = dim ? 0.45f : 1f;
-            die.Digits[face].color = ink;
+            result[value - 1] = Resources.Load<Texture2D>("D12Dice/D12_Bone_Face_" + value.ToString("00", CultureInfo.InvariantCulture));
+            if (result[value - 1] == null)
+                return faceTextures = null;
         }
-        die.Mesh.colors = die.Colors;
+        return faceTextures = result;
+    }
+
+    // Отрисовка: перспективная проекция, видимы только грани к зрителю
+    // (додекаэдр выпуклый — сортировка не нужна), освещение — оттенком вершин.
+    private void DrawDice(MeshGenerationContext context)
+    {
+        D12Geometry geometry = D12Geometry.Instance;
+        Texture2D[] textures = FaceTextures();
+        Vector3 light = new Vector3(-0.45f, 0.65f, -0.62f).normalized;
+        Vector2 viewCenter = new Vector2(diceView.contentRect.width * 0.5f, diceView.contentRect.height * 0.5f);
+        Vertex[] vertices = new Vertex[6];
+        ushort[] indices = new ushort[30];
+        foreach (Die die in dice)
+        {
+            Vector3 center = new Vector3(die.RestX, die.Lift, 0f);
+            bool dim = revealed && die.Discarded;
+            for (int face = 0; face < 12; face++)
+            {
+                Vector3 normal = die.Rotation * geometry.FaceNormals[face];
+                Vector3 faceCenter = center + die.Rotation * (geometry.FaceNormals[face] * geometry.Inradius * die.Scale);
+                // Камера в (0, 0, −CameraDistance), смотрит вдоль +z.
+                if (Vector3.Dot(normal, faceCenter - new Vector3(0f, 0f, -CameraDistance)) >= 0f)
+                    continue;
+
+                float shade = (0.55f + 0.45f * Mathf.Max(0f, Vector3.Dot(normal, light))) * (dim ? 0.45f : 1f);
+                Color tint = textures != null ? Color.white : BoneColor;
+                Color32 centerTint = WithAlpha(tint * Mathf.Min(1f, shade * 1.06f));
+                Color32 rimTint = WithAlpha(tint * (shade * 0.9f));
+
+                vertices[0] = MakeVertex(Project(faceCenter, viewCenter), centerTint, geometry.FaceArtCenterUV);
+                Vector3[] corners = geometry.FaceCorners(face);
+                for (int i = 0; i < 5; i++)
+                {
+                    Vector3 corner = center + die.Rotation * (corners[i] * die.Scale);
+                    vertices[i + 1] = MakeVertex(Project(corner, viewCenter), rimTint, geometry.FaceCornerUV(face, i));
+                }
+                // Оба обхода — треугольник виден при любом правиле отсечения.
+                for (int i = 0; i < 5; i++)
+                {
+                    ushort a = (ushort)(1 + i);
+                    ushort b = (ushort)(1 + (i + 1) % 5);
+                    indices[i * 6 + 0] = 0; indices[i * 6 + 1] = a; indices[i * 6 + 2] = b;
+                    indices[i * 6 + 3] = 0; indices[i * 6 + 4] = b; indices[i * 6 + 5] = a;
+                }
+                MeshWriteData mesh = textures != null
+                    ? context.Allocate(6, 30, textures[geometry.FaceValues[face] - 1])
+                    : context.Allocate(6, 30);
+                mesh.SetAllVertices(vertices);
+                mesh.SetAllIndices(indices);
+            }
+        }
+    }
+
+    private static Vector2 Project(Vector3 point, Vector2 viewCenter)
+    {
+        float perspective = CameraDistance / (CameraDistance + point.z);
+        return new Vector2(viewCenter.x + point.x * PixelsPerUnit * perspective,
+                           viewCenter.y - point.y * PixelsPerUnit * perspective);
+    }
+
+    private static Vertex MakeVertex(Vector2 position, Color32 tint, Vector2 uv)
+    {
+        return new Vertex { position = new Vector3(position.x, position.y, Vertex.nearZ), tint = tint, uv = uv };
+    }
+
+    private static Color32 WithAlpha(Color color)
+    {
+        color.a = 1f;
+        return color;
     }
 
     // ------------------------------------------------------------------
@@ -307,11 +257,25 @@ public sealed class D12DiceRollOverlay : MonoBehaviour
                                (string.IsNullOrEmpty(edge) ? string.Empty : "  ·  " + edge + " (два D12)"), 14f, new Color(0.80f, 0.74f, 0.62f), false);
         panel.Add(info);
 
-        VisualElement diceView = new VisualElement();
-        diceView.style.width = 576f;
-        diceView.style.height = 288f;
-        diceView.style.backgroundImage = Background.FromRenderTexture(renderTexture);
+        diceView = new VisualElement { name = "d12-dice-view", pickingMode = PickingMode.Ignore };
+        diceView.style.width = ViewWidth;
+        diceView.style.height = ViewHeight;
+        diceView.generateVisualContent += DrawDice;
         panel.Add(diceView);
+
+        // Без рисунков граней — число выпавшей грани поверх кубика после броска.
+        if (FaceTextures() == null)
+        {
+            foreach (Die die in dice)
+            {
+                die.ValueLabel = MakeLabel(string.Empty, 44f, new Color(0.20f, 0.13f, 0.08f), true);
+                die.ValueLabel.style.position = Position.Absolute;
+                die.ValueLabel.style.width = 120f;
+                die.ValueLabel.style.left = ViewWidth * 0.5f + die.RestX * PixelsPerUnit - 60f;
+                die.ValueLabel.style.top = ViewHeight * 0.5f - 34f;
+                diceView.Add(die.ValueLabel);
+            }
+        }
 
         breakdownLabel = MakeLabel(string.Empty, 15f, new Color(0.86f, 0.80f, 0.68f), false);
         panel.Add(breakdownLabel);
@@ -339,6 +303,7 @@ public sealed class D12DiceRollOverlay : MonoBehaviour
         return label;
     }
 
+
     private void OnClick(PointerDownEvent evt)
     {
         evt.StopPropagation();
@@ -359,7 +324,11 @@ public sealed class D12DiceRollOverlay : MonoBehaviour
             return;
         revealed = true;
         foreach (Die die in dice)
+        {
             ApplyPose(die, 1f);
+            if (die.ValueLabel != null)
+                die.ValueLabel.text = die.Value.ToString(CultureInfo.InvariantCulture);
+        }
 
         string dicePart = data.DieTwo > 0
             ? "D12: " + data.DieOne + " и " + data.DieTwo + " → " + data.KeptDie
@@ -379,6 +348,7 @@ public sealed class D12DiceRollOverlay : MonoBehaviour
         resultLabel.text = data.Success ? "УСПЕХ" : "ПРОВАЛ";
         resultLabel.style.color = data.Success ? SuccessColor : FailureColor;
     }
+
 
     private void Update()
     {
@@ -413,18 +383,6 @@ public sealed class D12DiceRollOverlay : MonoBehaviour
 
     private void OnDestroy()
     {
-        if (diceCamera != null)
-            diceCamera.targetTexture = null;
-        if (renderTexture != null)
-        {
-            renderTexture.Release();
-            Destroy(renderTexture);
-        }
-        foreach (Die die in dice)
-        {
-            if (die.Mesh != null)
-                Destroy(die.Mesh);
-        }
         overlay?.RemoveFromHierarchy();
     }
 }
@@ -521,61 +479,18 @@ public sealed class D12Geometry
 
     // Пятиугольник на рисунке грани (1024×1024): центр и радиус до вершины
     // по внешнему краю рамки, в долях UV; вершина пятиугольника — вверху.
-    private static readonly Vector2 FaceArtCenter = new Vector2(0.5f, 1f - 554f / 1024f);
+    public readonly Vector2 FaceArtCenterUV = new Vector2(0.5f, 1f - 554f / 1024f);
     private const float FaceArtRadius = 448f / 1024f;
 
-    // Меш: на грань центр + 5 вершин (свои, чтобы цвет грани был ровным);
-    // каждая грань — отдельный сабмеш под свой рисунок.
-    public Mesh CreateMesh()
+    public Vector3[] FaceCorners(int face) => faceCorners[face];
+
+    // UV вершины грани: направление от центра грани в осях (вправо, вверх).
+    public Vector2 FaceCornerUV(int face, int corner)
     {
-        List<Vector3> vertices = new List<Vector3>();
-        List<Vector2> uvs = new List<Vector2>();
-        List<int>[] faceTriangles = new List<int>[12];
-        for (int face = 0; face < 12; face++)
-        {
-            List<int> triangles = faceTriangles[face] = new List<int>();
-            FaceVertexStart[face] = vertices.Count;
-            Vector3[] five = faceCorners[face];
-            Vector3 center = FaceNormals[face] * Inradius;
-            Vector3 up = FaceUps[face];
-            Vector3 right = Vector3.Cross(FaceNormals[face], up);
-            int start = vertices.Count;
-            vertices.Add(center);
-            uvs.Add(FaceArtCenter);
-            foreach (Vector3 corner in five)
-            {
-                Vector3 radial = (corner - center).normalized;
-                vertices.Add(corner);
-                uvs.Add(FaceArtCenter + FaceArtRadius * new Vector2(Vector3.Dot(radial, right), Vector3.Dot(radial, up)));
-            }
-            for (int i = 0; i < 5; i++)
-            {
-                int a = start + 1 + i;
-                int b = start + 1 + (i + 1) % 5;
-                // Лицевая сторона Unity — та, куда смотрит Cross(b − a, c − a) треугольника (a, b, c).
-                Vector3 cross = Vector3.Cross(vertices[a] - center, vertices[b] - center);
-                if (Vector3.Dot(cross, FaceNormals[face]) < 0f)
-                {
-                    triangles.Add(start);
-                    triangles.Add(b);
-                    triangles.Add(a);
-                }
-                else
-                {
-                    triangles.Add(start);
-                    triangles.Add(a);
-                    triangles.Add(b);
-                }
-            }
-        }
-        Mesh mesh = new Mesh { name = "D12" };
-        mesh.SetVertices(vertices);
-        mesh.SetUVs(0, uvs);
-        mesh.subMeshCount = 12;
-        for (int face = 0; face < 12; face++)
-            mesh.SetTriangles(faceTriangles[face], face);
-        mesh.RecalculateNormals();
-        mesh.RecalculateBounds();
-        return mesh;
+        Vector3 center = FaceNormals[face] * Inradius;
+        Vector3 radial = (faceCorners[face][corner] - center).normalized;
+        Vector3 up = FaceUps[face];
+        Vector3 right = Vector3.Cross(FaceNormals[face], up);
+        return FaceArtCenterUV + FaceArtRadius * new Vector2(Vector3.Dot(radial, right), Vector3.Dot(radial, up));
     }
 }

@@ -18,6 +18,7 @@ public partial class PrototypeUIController
     {
         if (narrativeDialogueOverlay == null || IsNarrativeDialogueActive)
             return;
+        ReleaseSettlementPanelForTalk();
         settlementTalkOpen = true;
         if (narrativePortrait != null)
             narrativePortrait.style.display = DisplayStyle.None;
@@ -74,6 +75,8 @@ public partial class PrototypeUIController
         narrativeHistoryContainer?.Clear();
         if (narrativePortrait != null)
             narrativePortrait.style.display = DisplayStyle.Flex;
+        // Разговор кончился на экране поселения — снова его окно.
+        RefreshSettlementPanel();
     }
 
     // ------------------------------------------------------------------

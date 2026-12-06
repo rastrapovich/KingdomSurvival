@@ -77,6 +77,15 @@ public sealed class SettlementScreenPlayModeTests
         return button;
     }
 
+    // 12Х: здания — точками на рисунке деревни (подпись точки).
+    private static Button FindPoint(VisualElement root, string label)
+    {
+        Button button = root.Q("settlement-points")?.Query<Button>().ToList()
+            .FirstOrDefault(b => b.Q<Label>("exploration-node-name")?.text?.StartsWith(label) == true);
+        Assert.IsNotNull(button, "Нет точки «" + label + "»");
+        return button;
+    }
+
     private static IEnumerator Click(Button button)
     {
         Assert.IsTrue(button.enabledInHierarchy, "Кнопка «" + button.text + "» недоступна.");
@@ -230,7 +239,7 @@ public sealed class SettlementScreenPlayModeTests
         double minutes = Minutes(campaign);
         yield return Frames(30);
         Assert.AreEqual(minutes, Minutes(campaign), 0.01, "Стоя на экране поселения, время не идёт.");
-        yield return Click(FindButton(screen.Q("settlement-actions"), "Лавка у торга"));
+        yield return Click(FindPoint(root, "Лавка у торга"));
         VisualElement trade = root.Q("settlement-trade-page");
         Assert.AreEqual(DisplayStyle.Flex, trade.resolvedStyle.display);
         VisualElement merchantSupplies = TradeRow(root, "trade-merchant-list", "Припасы");
@@ -339,12 +348,12 @@ public sealed class SettlementScreenPlayModeTests
         Assert.AreEqual(DisplayStyle.None, trade.resolvedStyle.display);
 
         // Корчма: платные сведения, сцена рассказа, возвращение в корчму.
-        yield return Click(FindButton(screen.Q("settlement-actions"), "Корчма у торга"));
+        yield return Click(FindPoint(root, "Корчма у торга"));
         Assert.AreEqual("Корчма у торга", root.Q<Label>("settlement-title").text);
         yield return CaptureBoth(main, "settlement_03_tavern");
         int beforeInfo = campaign.ArmyGold;
         minutes = Minutes(campaign);
-        yield return Click(FindButton(screen.Q("settlement-actions"), "Где дед прятал"));
+        yield return Click(FindButton(root.Q("narrative-dialogue-choices"), "Где дед прятал"));
         yield return Click(root.Q<Button>("settlement-confirm-yes"));
         yield return Frames(3);
         Assert.AreEqual(beforeInfo - 12, campaign.ArmyGold);
@@ -371,16 +380,17 @@ public sealed class SettlementScreenPlayModeTests
 
 
         // Люди поселения: полный список, возврат на главную страницу.
-        yield return Click(FindButton(screen.Q("settlement-actions"), "Вернуться в поселение"));
-        yield return Click(FindButton(screen.Q("settlement-actions"), "Люди поселения"));
+        yield return Click(FindButton(root.Q("narrative-dialogue-choices"), "Вернуться в поселение"));
+        yield return Click(FindButton(root.Q("narrative-dialogue-choices"), "Люди поселения"));
         Assert.AreEqual("Люди поселения", root.Q<Label>("settlement-title").text);
         // Бриф правок п. 2: люди — плашками в основной области, в левом
         // столбце только «Назад»; разговор из списка возвращает в список.
         VisualElement gallery = root.Q("settlement-people-gallery");
         Assert.AreEqual(DisplayStyle.Flex, gallery.resolvedStyle.display);
         Assert.Greater(gallery.childCount, 0, "В основной области есть люди.");
-        Assert.AreEqual(1, screen.Q("settlement-actions").Query<Button>().ToList().Count, "В столбце — только «Назад».");
-        Assert.Greater(gallery.worldBound.xMin, root.Q("settlement-panel").worldBound.xMax - 1f, "Плашки — справа от панели, над городом.");
+        // 06.12.2026: дела страницы — в общем окне диалога: «Назад» и «Уйти».
+        CollectionAssert.AreEqual(new[] { "Назад", "Уйти" }, root.Q("narrative-dialogue-choices").Query<Button>().ToList().Select(b => b.text).ToArray(), "В окне — только «Назад» и «Уйти».");
+        Assert.LessOrEqual(gallery.worldBound.xMax, root.Q("narrative-dialogue-panel").worldBound.xMin + 1f, "Плашки — левее окна, над городом.");
         yield return CaptureBoth(main, "settlement_05_people");
         // Бриф правок (19 пунктов) п. 3: компактные строки по вертикали у
         // левого края — портрет слева, имя справа, описание под именем.
@@ -422,10 +432,10 @@ public sealed class SettlementScreenPlayModeTests
         Invoke(main, "CloseNarrativeDialogue");
         yield return Frames(4);
         Assert.AreEqual("Люди поселения", root.Q<Label>("settlement-title").text, "После разговора — снова список людей.");
-        yield return Click(FindButton(screen.Q("settlement-actions"), "Назад"));
+        yield return Click(FindButton(root.Q("narrative-dialogue-choices"), "Назад"));
 
         // Доска: чтение ничего не принимает.
-        yield return Click(FindButton(screen.Q("settlement-actions"), "Доска у торга"));
+        yield return Click(FindPoint(root, "Доска у торга"));
         VisualElement firstNotice = root.Q<ScrollView>("board-list").Query(className: "board-row").First();
         Assert.IsNotNull(firstNotice, "На доске есть объявления.");
         yield return ClickElement(firstNotice);
@@ -434,9 +444,10 @@ public sealed class SettlementScreenPlayModeTests
         yield return Click(root.Q<Button>("board-back-button"));
 
         // Выход без лагеря: отряд стоит у поселения, окна места нет.
-        yield return Click(root.Q<Button>("settlement-exit-button"));
-        yield return Frames(2);
-        Assert.IsFalse(SettlementCampService.IsCommanderInside(campaign));
+        Assert.AreEqual(DisplayStyle.None, root.Q<Button>("settlement-exit-button").resolvedStyle.display, "Старой кнопки выхода нет — выход окном.");
+        yield return Click(root.Q<Button>("settlement-choice-leave"));
+        yield return Frames(4);
+        Assert.IsFalse(SettlementCampService.IsCommanderInside(campaign), "«Уйти» вывел отряд из поселения.");
         Assert.IsFalse(Get<bool>(main, "IsSettlementScreenOpen"));
         Assert.IsFalse(Get<bool>(main, "IsLocationInteractionActive"), "Без лагеря окна места нет.");
 

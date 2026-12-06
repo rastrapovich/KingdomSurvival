@@ -245,6 +245,7 @@ public partial class PrototypeUIController
     {
         HideSettlementPages();
         CloseSettlementConfirm();
+        HideSettlementPanel();
         narrativeDialogueOverlay?.RemoveFromClassList(DialogueOverPlaceClass);
         if (settlementScreen == null)
             return;
@@ -262,6 +263,7 @@ public partial class PrototypeUIController
         settlementLocationId = null;
         settlementBuildingRole = null;
         settlementBuildingAction = null;
+        HideSettlementPanel();
         ClearSettlementPoints();
         settlementScreen.style.display = DisplayStyle.None;
         RefreshInterface();
@@ -280,6 +282,7 @@ public partial class PrototypeUIController
         settlementSuspendedLocationId = settlementLocationId;
         settlementSuspendedMode = settlementMode;
         CloseSettlementConfirm();
+        ReleaseSettlementPanelForTalk();
         settlementLocationId = null;
         // Бриф правок п. 2: экран — непрозрачный фон под разговором.
         // SetEnabled(false) делал его полупрозрачным (состояние :disabled),
@@ -426,6 +429,7 @@ public partial class PrototypeUIController
             settlementMessage.text = "Отряд спит. До утра: " + ContinuousExpeditionCommands.FormatHours(left) + ".";
         }
         ApplySettlementImage();
+        RefreshSettlementPanel();
     }
 
     private static List<SettlementPersonDefinition> TavernPeople(TavernDefinition tavern)
@@ -932,6 +936,8 @@ public partial class PrototypeUIController
         button.AddToClassList("settlement-action");
         button.EnableInClassList("settlement-action--primary", primary);
         button.SetEnabled(enabled);
+        // Окно поселения (SettlementDialogue) повторяет кнопку вариантом.
+        button.userData = onClick;
         settlementActions.Add(button);
         if (!string.IsNullOrWhiteSpace(hint))
             AddSettlementHint(hint, !enabled);
@@ -1028,13 +1034,17 @@ public partial class PrototypeUIController
         settlementConfirmText.text = text;
         settlementConfirm.style.display = DisplayStyle.Flex;
         settlementConfirm.BringToFront();
+        RefreshSettlementPanel();
     }
 
     private void CloseSettlementConfirm()
     {
+        bool wasOpen = IsSettlementConfirmOpen;
         settlementConfirmAction = null;
         if (settlementConfirm != null)
             settlementConfirm.style.display = DisplayStyle.None;
+        if (wasOpen)
+            RefreshSettlementPanel();
     }
 
     private bool IsSettlementConfirmOpen => settlementConfirm != null && settlementConfirm.style.display == DisplayStyle.Flex;
@@ -1088,6 +1098,7 @@ public partial class PrototypeUIController
     private void SyncSettlementPageClass()
     {
         settlementScreen?.EnableInClassList("settlement-screen--page", IsSettlementTradeOpen || IsSettlementBoardOpen);
+        RefreshSettlementPanel();
         PlaceSettlementPoints();
     }
 

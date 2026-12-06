@@ -702,3 +702,14 @@
 .trade-item-popup-close { width: 34px; height: 32px; font-size: 18px; }
 /* Бриф правок (19 пунктов) п. 13: припасов нет — красным. */
 .shell-resources-label--empty { color: rgb(232, 112, 96); -unity-font-style: bold; }
+
+/* 06.12.2026: поселение — общим окном диалога (как исследуемое место):
+   левая колонка и кнопка выхода скрыты, выход — вариантом «Уйти». */
+.settlement-screen--dialogue .settlement-panel,
+.settlement-screen--dialogue #settlement-exit-button {
+    display: none;
+}
+
+.settlement-screen--dialogue .settlement-people-gallery {
+    left: 32px;
+}

@@ -147,8 +147,9 @@ public sealed class SettlementCampPlayModeTests
         Assert.IsFalse((bool)main.GetType().GetProperty("IsLocationInteractionActive", AnyInstance).GetValue(main));
         yield return Capture(main, "camp_02_inside");
 
-        Button exit = root.Q<Button>("settlement-exit-button");
-        StringAssert.StartsWith("ВЕРНУТЬСЯ К ЛАГЕРЮ", exit.text);
+        // 06.12.2026: выход — вариантом «Уйти» общего окна диалога.
+        Button exit = root.Q<Button>("settlement-choice-leave");
+        Assert.AreEqual("Уйти", exit.text);
         yield return Click(exit);
         Assert.IsFalse(SettlementCampService.IsCommanderInside(campaign));
         Assert.IsTrue(PartyPresence.IsPresent(campaign, SettlementCampDevFixture.CreatureId), "У лагеря все рядом.");

@@ -18,7 +18,7 @@ using UnityEngine.UIElements;
 // RenderTexture, поэтому не зависит от рендерера карты. Грани — рисунки
 // Resources/D12Dice/D12_Bone_Face_01…12 (бриф ProjectDocs/D12_DICE_ART_BRIEF_RU.md;
 // растр не в Git); без них — однотонные грани и число поверх кубика.
-public sealed class D12DiceRollOverlay : MonoBehaviour
+public sealed partial class D12DiceRollOverlay : MonoBehaviour
 {
     private const float TumbleSeconds = 1.5f;
     private const float ViewWidth = 576f;
@@ -29,7 +29,6 @@ public sealed class D12DiceRollOverlay : MonoBehaviour
     private const float HopDelay = 0.15f;
     private const float HopSeconds = 0.35f;
     private const float HopHeight = 0.25f;
-    private const float GlowRadiusPixels = 92f;
     // Перспектива как у прежней камеры: кубик на расстоянии 4,2, ~148 px на единицу.
     private const float CameraDistance = 4.2f;
     private const float PixelsPerUnit = 148f;
@@ -180,7 +179,7 @@ public sealed class D12DiceRollOverlay : MonoBehaviour
         foreach (Die die in dice)
         {
             if (glow > 0.001f && !die.Discarded)
-                DrawGlow(context, Project(new Vector3(die.RestX, die.Lift, 0f), viewCenter));
+                DrawBackFx(context, Project(new Vector3(die.RestX, die.Lift, 0f), viewCenter));
             Vector3 center = new Vector3(die.RestX, die.Lift, 0f);
             bool dim = revealed && die.Discarded;
             for (int face = 0; face < 12; face++)
@@ -218,38 +217,6 @@ public sealed class D12DiceRollOverlay : MonoBehaviour
                 mesh.SetAllIndices(indices);
             }
         }
-    }
-
-    // Ореол: веер с прозрачным краем, обход по часовой (ось y вниз).
-    private void DrawGlow(MeshGenerationContext context, Vector2 center)
-    {
-        const int segments = 32;
-        bool natural = data.NaturalSuccess || data.NaturalFailure;
-        Color color = data.Success ? SuccessGlow : FailureGlow;
-        float radius = GlowRadiusPixels * (natural ? 1.3f : 1f) * (0.85f + 0.15f * glow);
-        float alpha = Mathf.Clamp01(glow * (natural ? 1f : 0.8f));
-        Vertex[] vertices = new Vertex[1 + segments * 2];
-        vertices[0] = MakeVertex(center, Tint(color, alpha), Vector2.zero);
-        for (int i = 0; i < segments; i++)
-        {
-            float angle = i * Mathf.PI * 2f / segments;
-            Vector2 direction = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
-            vertices[1 + i] = MakeVertex(center + direction * radius * 0.45f, Tint(color, alpha * 0.6f), Vector2.zero);
-            vertices[1 + segments + i] = MakeVertex(center + direction * radius, Tint(color, 0f), Vector2.zero);
-        }
-        ushort[] indices = new ushort[segments * 9];
-        for (int i = 0; i < segments; i++)
-        {
-            ushort inner = (ushort)(1 + i), innerNext = (ushort)(1 + (i + 1) % segments);
-            ushort outer = (ushort)(1 + segments + i), outerNext = (ushort)(1 + segments + (i + 1) % segments);
-            int k = i * 9;
-            indices[k] = 0; indices[k + 1] = inner; indices[k + 2] = innerNext;
-            indices[k + 3] = inner; indices[k + 4] = outer; indices[k + 5] = outerNext;
-            indices[k + 6] = inner; indices[k + 7] = outerNext; indices[k + 8] = innerNext;
-        }
-        MeshWriteData mesh = context.Allocate(vertices.Length, indices.Length);
-        mesh.SetAllVertices(vertices);
-        mesh.SetAllIndices(indices);
     }
 
     private static Color32 Tint(Color color, float alpha)
@@ -311,6 +278,7 @@ public sealed class D12DiceRollOverlay : MonoBehaviour
         diceView.style.height = ViewHeight;
         diceView.generateVisualContent += DrawDice;
         panel.Add(diceView);
+        BuildFrontFx();
 
         // Без рисунков граней — число выпавшей грани поверх кубика после броска.
         if (FaceTextures() == null)
@@ -458,6 +426,7 @@ public sealed class D12DiceRollOverlay : MonoBehaviour
         if (since >= HopSeconds)
             ShowText();
         diceView.MarkDirtyRepaint();
+        fxFront?.MarkDirtyRepaint();
     }
 
 
@@ -474,8 +443,9 @@ public sealed class D12DiceRollOverlay : MonoBehaviour
             if (time01 >= 1f)
                 Reveal();
         }
-        else if (elapsed < TumbleSeconds + HopDelay + HopSeconds + 3f)
+        else
         {
+            // Лучи и пыль живут, пока окно открыто.
             UpdateLanded();
         }
     }

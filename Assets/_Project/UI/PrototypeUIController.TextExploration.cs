@@ -1036,12 +1036,12 @@ public partial class PrototypeUIController
         else if (ExplorationService.CanAttempt(gameState, textScheme, stage))
         {
             // Выбор после «Исследовать»: действие точки (с проверкой — её
-            // качество, сложность и шанс на кнопке) или пойти дальше.
+            // шанс на кнопке, без сложности — решение 07.12.2026) или пойти дальше.
             string hint = CostText(minutes);
             if (ExplorationService.UsesCheck(row))
             {
                 int chance = Mathf.RoundToInt((float)ExplorationService.CheckChance(gameState, textScheme, row) * 100f);
-                string check = ExplorationService.CheckName(row) + ", сложность " + row.CheckDifficulty + ", шанс " + chance + "%";
+                string check = "Шанс " + chance + "%";
                 hint = hint != null ? check + " · " + hint : check;
             }
             string blockedReason = ExplorationService.ActionBlockedReason(gameState, row);

@@ -4,8 +4,8 @@ using System.Globalization;
 using UnityEngine;
 using UnityEngine.UIElements;
 
-// Бросок D12 для активной проверки (канон v1.77 §27.12.5): до броска —
-// сложность и шанс; кубик кувыркается ~1,5 с и ложится заранее известной
+// Бросок D12 для активной проверки (канон v1.77 §27.12.5): сверху —
+// сложность числом; кубик кувыркается ~1,5 с и ложится заранее известной
 // гранью (результат уже решён детерминированно — анимация его не меняет);
 // при преимуществе/помехе — два кубика, отброшенный тускнеет; затем
 // расшифровка и крупно «Успех/Провал», натуральные 12/1 — вспышкой.
@@ -37,7 +37,6 @@ public sealed class D12DiceRollOverlay : MonoBehaviour
     private Label resultLabel;
     private Label breakdownLabel;
     private Label naturalLabel;
-    private Label hintLabel;
     private Button confirmButton;
     private readonly List<Die> dice = new List<Die>();
     private float elapsed;
@@ -250,14 +249,10 @@ public sealed class D12DiceRollOverlay : MonoBehaviour
         panel.style.alignItems = Align.Center;
         overlay.Add(panel);
 
-        Label title = MakeLabel(NarrativeCheckPresentationBuilder.BuildSourceLabel(data).ToUpperInvariant(), 20f, BoneColor, true);
+        // Порядок (решение пользователя 07.12.2026): сложность числом → кубик →
+        // «Успех/Провал» → пояснение → галочка.
+        Label title = MakeLabel("Сложность " + data.Difficulty.ToString(CultureInfo.InvariantCulture), 22f, BoneColor, true);
         panel.Add(title);
-
-        int percent = (int)Math.Round(ChanceBeforeRoll(data) * 100.0, MidpointRounding.AwayFromZero);
-        string edge = NarrativeCheckPresentationText.DescribeEdge(data.Edge);
-        Label info = MakeLabel("Сложность " + NarrativeDifficultyLabels.Describe(data.Difficulty) + "  ·  шанс " + percent + "%" +
-                               (string.IsNullOrEmpty(edge) ? string.Empty : "  ·  " + edge + " (два D12)"), 14f, new Color(0.80f, 0.74f, 0.62f), false);
-        panel.Add(info);
 
         diceView = new VisualElement { name = "d12-dice-view", pickingMode = PickingMode.Ignore };
         diceView.style.width = ViewWidth;
@@ -279,16 +274,14 @@ public sealed class D12DiceRollOverlay : MonoBehaviour
             }
         }
 
+        resultLabel = MakeLabel(string.Empty, 34f, BoneColor, true);
+        panel.Add(resultLabel);
         breakdownLabel = MakeLabel(string.Empty, 15f, new Color(0.86f, 0.80f, 0.68f), false);
         panel.Add(breakdownLabel);
         naturalLabel = MakeLabel(string.Empty, 15f, NaturalSuccessFlash, true);
         panel.Add(naturalLabel);
-        resultLabel = MakeLabel(string.Empty, 34f, BoneColor, true);
-        panel.Add(resultLabel);
         confirmButton = BuildConfirmButton();
         panel.Add(confirmButton);
-        hintLabel = MakeLabel("клик — пропустить", 11f, new Color(0.6f, 0.55f, 0.45f), false);
-        panel.Add(hintLabel);
 
         root.Add(overlay);
         overlay.BringToFront();
@@ -380,7 +373,6 @@ public sealed class D12DiceRollOverlay : MonoBehaviour
         resultLabel.text = data.Success ? "УСПЕХ" : "ПРОВАЛ";
         resultLabel.style.color = data.Success ? SuccessColor : FailureColor;
         confirmButton.style.visibility = Visibility.Visible;
-        hintLabel.text = "нажмите галочку, чтобы закрыть";
     }
 
 

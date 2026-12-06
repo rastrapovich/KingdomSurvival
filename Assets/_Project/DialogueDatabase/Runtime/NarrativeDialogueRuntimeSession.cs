@@ -420,15 +420,17 @@ namespace KingdomSurvival.DialogueDatabase
             });
         }
 
-        private static string BuildMechanicalSummary(NarrativeCheckSpec spec, double probability, DialogueChoiceKind kind)
+        // На кнопке выбора — только шанс (решение пользователя 07.12.2026);
+        // сложность показывает окно броска, расклад — подсказка итога.
+        public static string BuildMechanicalSummary(NarrativeCheckSpec spec, double probability, DialogueChoiceKind kind)
         {
-            string qualityLabel = NarrativeQualityLabels.GetLabel(spec.Quality);
-            string competencyPart = string.IsNullOrWhiteSpace(spec.CompetencyId)
-                ? string.Empty
-                : " + " + NarrativeCompetencyLabels.GetLabel(spec.CompetencyId);
-            string kindLabel = kind == DialogueChoiceKind.ActiveDecisive ? "решающая" : "возвратная";
+            return ChanceText(probability);
+        }
+
+        public static string ChanceText(double probability)
+        {
             int percent = (int)Math.Round(probability * 100.0, MidpointRounding.AwayFromZero);
-            return qualityLabel + competencyPart + " • сложность " + spec.Difficulty + " • " + percent + "% • " + kindLabel;
+            return "Шанс " + percent + "%";
         }
 
         private static DialogueNodeData FindNode(DialogueDefinitionData dialogueData, string nodeId)

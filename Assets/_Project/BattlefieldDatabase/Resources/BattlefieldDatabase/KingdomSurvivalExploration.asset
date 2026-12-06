@@ -74318,6 +74318,81 @@ MonoBehaviour:
     AuthorNote: 
     Mode: 1
     Repeat: 0
+  villages:
+  - Id: village.settlement.village.road
+    DisplayName: "\u0414\u0435\u0440\u0435\u0432\u043D\u044F \u0443 \u0434\u043E\u0440\u043E\u0433\u0438"
+    Template: 0
+    SettlementProfileIds:
+    - settlement.village.road
+    WorldLocationIds: []
+    Background: {fileID: 2800000, guid: 1f313e548a527ef45af2af15acbb88a4, type: 3}
+    Points:
+    - Id: pt.village.trade
+      Title: "\u041B\u0430\u0432\u043A\u0430 \u041C\u043E\u043A\u0440\u0438\u043D\u044B"
+      Position: {x: 0.8484375, y: 0.49166667}
+      ActionId: village.trade
+    - Id: pt.village.inn
+      Title: "\u0417\u0430\u0439\u0442\u0438 \u0432 \u0438\u0437\u0431\u0443 \u0443
+        \u0434\u043E\u0440\u043E\u0433\u0438"
+      Position: {x: 0.5, y: 0.4027778}
+      ActionId: village.inn
+    - Id: pt.village.board
+      Title: "\u0421\u0442\u043E\u043B\u0431 \u0443 \u043A\u043E\u043B\u043E\u0434\u0446\u0430"
+      Position: {x: 0.640625, y: 0.6805556}
+      ActionId: village.board
+    - Id: pt.village.rest
+      Title: "\u041F\u0435\u0440\u0435\u043D\u043E\u0447\u0435\u0432\u0430\u0442\u044C
+        \u0432 \u0438\u0437\u0431\u0435"
+      Position: {x: 0.6109375, y: 0.375}
+      ActionId: village.rest
+    - Id: pt.village.healer
+      Title: "\u041F\u043E\u043A\u0430\u0437\u0430\u0442\u044C \u0440\u0430\u043D\u0435\u043D\u044B\u0445
+        \u0437\u043D\u0430\u0445\u0430\u0440\u043A\u0435"
+      Position: {x: 0.8625, y: 0.94166666}
+      ActionId: village.healer
+    Residents: []
+  - Id: village.settlement.trading.post
+    DisplayName: "\u0422\u043E\u0440\u0433\u043E\u0432\u043E\u0435 \u0441\u0435\u043B\u043E"
+    Template: 0
+    SettlementProfileIds:
+    - settlement.trading.post
+    WorldLocationIds: []
+    Background: {fileID: 2800000, guid: bd834353ad01a5f4ba8542cb95c26034, type: 3}
+    Points:
+    - Id: pt.trade.store
+      Title: "\u041B\u0430\u0432\u043A\u0430 \u0443 \u0442\u043E\u0440\u0433\u0430"
+      Position: {x: 0.8234375, y: 0.5}
+      ActionId: trade.store
+    - Id: pt.trade.tavern
+      Title: "\u041A\u043E\u0440\u0447\u043C\u0430 \u0443 \u0442\u043E\u0440\u0433\u0430"
+      Position: {x: 0.5328125, y: 0.41666666}
+      ActionId: trade.tavern
+    - Id: pt.trade.board
+      Title: "\u0414\u043E\u0441\u043A\u0430 \u0443 \u0442\u043E\u0440\u0433\u0430"
+      Position: {x: 0.63125, y: 0.6888889}
+      ActionId: trade.board
+    Residents: []
+  - Id: village.settlement.town.fort
+    DisplayName: "\u0413\u043E\u0440\u043E\u0434\u043E\u043A \u0437\u0430 \u0447\u0430\u0441\u0442\u043E\u043A\u043E\u043B\u043E\u043C"
+    Template: 0
+    SettlementProfileIds:
+    - settlement.town.fort
+    WorldLocationIds: []
+    Background: {fileID: 2800000, guid: 29fb3de710bf3ad4981b36cfe931402d, type: 3}
+    Points:
+    - Id: pt.town.smith
+      Title: "\u041A\u0443\u0437\u043D\u044F"
+      Position: {x: 0.8328125, y: 0.5611111}
+      ActionId: town.smith
+    - Id: pt.town.tavern
+      Title: "\u041A\u043E\u0440\u0447\u043C\u0430 \u0443 \u0432\u043E\u0440\u043E\u0442"
+      Position: {x: 0.540625, y: 0.43611112}
+      ActionId: town.tavern
+    - Id: pt.town.board
+      Title: "\u0422\u0430\u0431\u043B\u0438\u0447\u043A\u0438 \u0443 \u0432\u043E\u0440\u043E\u0442"
+      Position: {x: 0.65, y: 0.7111111}
+      ActionId: town.board
+    Residents: []
   narratorName: "\u0420\u0430\u0441\u0441\u043A\u0430\u0437\u0447\u0438\u043A"
   narratorPortrait: {fileID: 0}
   pictures:

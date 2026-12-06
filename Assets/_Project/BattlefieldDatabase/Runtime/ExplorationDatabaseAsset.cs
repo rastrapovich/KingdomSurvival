@@ -60,6 +60,8 @@ namespace KingdomSurvival.BattlefieldDatabase
         public List<ExplorationSchemeDefinition> schemes = new List<ExplorationSchemeDefinition>();
         public List<ExplorationPoolDefinition> pools = new List<ExplorationPoolDefinition>();
         public List<ExplorationSituationDefinition> situations = new List<ExplorationSituationDefinition>();
+        // 06.12.2026: вид места «Деревня» (ExplorationVillages).
+        public List<ExplorationVillageEntry> villages = new List<ExplorationVillageEntry>();
         // Окно рассказчика при исследовании.
         public string narratorName = "Рассказчик";
         public Sprite narratorPortrait;

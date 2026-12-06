@@ -995,6 +995,15 @@ public partial class PrototypeUIController
                 ? database.ScreenImage(instance.ProfileId, SettlementService.ActiveVariant(gameState, entry.Data)?.Id)
                 : framing?.Image;
         }
+        // Деревня «Исследования места» — её фон вместо экрана профиля.
+        bool mainImage = entry?.Art != null && framing == entry.Art.Screen;
+        Sprite villageSprite = VillageBackgroundSprite(CurrentSettlementVillage());
+        if (villageSprite != null && (framing == null || mainImage))
+        {
+            sprite = villageSprite;
+            framing ??= new SettlementImageFraming();
+            mainImage = true;
+        }
         if (sprite == null || sprite.texture == null)
         {
             settlementImage.image = null;
@@ -1020,7 +1029,7 @@ public partial class PrototypeUIController
         // 12Х: точки зданий — по этому же кадрированию.
         settlementImageUv = uv;
         settlementImageDraw = draw;
-        settlementImageShown = framing == entry.Art.Screen;
+        settlementImageShown = mainImage;
         PlaceSettlementPoints();
     }
 

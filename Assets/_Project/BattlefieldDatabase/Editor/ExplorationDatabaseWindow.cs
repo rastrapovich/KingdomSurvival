@@ -15,7 +15,7 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
     //    случайной схемы.
     //  • «Пулы и рассказчик» — общие пулы (шахты, пещеры, стоянки…) и имя и
     //    портрет окна рассказчика.
-    public sealed class ExplorationDatabaseWindow : EditorWindow
+    public sealed partial class ExplorationDatabaseWindow : EditorWindow
     {
         private enum Tab { Points, Places, Pictures, Pools }
         private enum CombatFilter { All, Combat, NonCombat }
@@ -1888,7 +1888,8 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
             SerializedProperty schemes = serialized.FindProperty("schemes");
             EditorGUILayout.BeginHorizontal();
             EditorGUILayout.BeginVertical(GUILayout.Width(240f));
-            for (int i = 0; i < database.schemes.Count; i++)
+            DrawPlaceFilter();
+            for (int i = 0; ShowPlaceSchemes && i < database.schemes.Count; i++)
             {
                 ExplorationSchemeDefinition scheme = database.schemes[i];
                 if (scheme == null)
@@ -1903,11 +1904,12 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
                 if (GUILayout.Button(scheme.DisplayName + "\n" + places, style, GUILayout.Height(40f), GUILayout.ExpandWidth(true)))
                 {
                     selectedScheme = i;
+                    selectedVillage = -1;
                     GUI.FocusControl(null);
                 }
             }
             EditorGUILayout.Space();
-            if (GUILayout.Button("+ Вид места"))
+            if (ShowPlaceSchemes && GUILayout.Button("+ Вид места"))
             {
                 Undo.RecordObject(database, "Вид места");
                 database.schemes.Add(new ExplorationSchemeDefinition
@@ -1919,9 +1921,10 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
                 EditorUtility.SetDirty(database);
                 serialized.Update();
                 selectedScheme = database.schemes.Count - 1;
+                selectedVillage = -1;
             }
-            GUI.enabled = selectedScheme >= 0 && selectedScheme < database.schemes.Count;
-            if (GUILayout.Button("Копия") && GUI.enabled)
+            GUI.enabled = ShowPlaceSchemes && selectedScheme >= 0 && selectedScheme < database.schemes.Count;
+            if (ShowPlaceSchemes && GUILayout.Button("Копия") && GUI.enabled)
             {
                 Undo.RecordObject(database, "Вид места");
                 ExplorationSchemeDefinition copy = JsonUtility.FromJson<ExplorationSchemeDefinition>(JsonUtility.ToJson(database.schemes[selectedScheme]));
@@ -1933,7 +1936,7 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
                 serialized.Update();
                 selectedScheme = database.schemes.Count - 1;
             }
-            if (GUILayout.Button("Удалить") && GUI.enabled &&
+            if (ShowPlaceSchemes && GUILayout.Button("Удалить") && GUI.enabled &&
                 EditorUtility.DisplayDialog("Удалить вид места", "Удалить «" + database.schemes[selectedScheme].DisplayName + "»?", "Удалить", "Отмена"))
             {
                 Undo.RecordObject(database, "Удалить вид места");
@@ -1943,10 +1946,13 @@ namespace KingdomSurvival.BattlefieldDatabase.Editor
                 selectedScheme = -1;
             }
             GUI.enabled = true;
+            DrawVillageList();
             EditorGUILayout.EndVertical();
 
             detailScroll = EditorGUILayout.BeginScrollView(detailScroll);
-            if (selectedScheme >= 0 && selectedScheme < schemes.arraySize)
+            if (VillageSelected)
+                DrawVillageEditor(database.villages[selectedVillage]);
+            else if (selectedScheme >= 0 && selectedScheme < schemes.arraySize)
                 { float labelWidth = EditorGUIUtility.labelWidth; DrawSchemeEditor(schemes.GetArrayElementAtIndex(selectedScheme), database.schemes[selectedScheme]); EditorGUIUtility.labelWidth = labelWidth; }
             EditorGUILayout.EndScrollView();
             EditorGUILayout.EndHorizontal();

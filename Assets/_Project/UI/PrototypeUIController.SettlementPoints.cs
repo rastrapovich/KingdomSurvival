@@ -30,6 +30,10 @@ public partial class PrototypeUIController
         SettlementDatabaseAsset database = SettlementDatabaseRuntime.Load();
         SettlementInstanceData instance = SettlementService.FindInstance(gameState, settlementLocationId);
         entry = database != null && instance != null ? database.FindEntry(instance.ProfileId) : null;
+        // Деревня «Исследования места» — её фон.
+        Sprite village = VillageBackgroundSprite(CurrentSettlementVillage());
+        if (village != null)
+            return village;
         if (entry?.Art == null)
             return null;
         Sprite sprite = database.ScreenImage(instance.ProfileId, SettlementService.ActiveVariant(gameState, entry.Data)?.Id);
@@ -111,6 +115,7 @@ public partial class PrototypeUIController
         if (settlementPointLayer == null)
             return;
         SettlementMainSprite(out SettlementProfileEntry entry);
+        var village = CurrentSettlementVillage();
         settlementPointTemplate ??= Resources.Load<VisualTreeAsset>("Templates/ExplorationStageNode");
         List<(SettlementActionDefinition Action, bool Enabled, string Hint)> actions = SettlementVisibleActions(profile);
         Texture2D available = ExplorationArtTexture("Nodes/node_unexplored");
@@ -169,12 +174,15 @@ public partial class PrototypeUIController
                 else
                     ShowSettlementMessage(captured.Label + ": " + blocked);
             };
-            Vector2 at = entry?.Art != null && entry.Art.TryGetPoint(action.Id, out Vector2 authored)
+            Vector2 at = TryVillagePoint(village, action.Id, out Vector2 villagePoint, out _)
+                ? villagePoint
+                : entry?.Art != null && entry.Art.TryGetPoint(action.Id, out Vector2 authored)
                 ? authored
                 : SettlementImageMath.DefaultPoint(i, actions.Count);
             settlementPointLayer.Add(button);
             settlementPoints.Add((button, at));
         }
+        AddVillageResidentPoints(village, available, artSize);
         PlaceSettlementPoints();
     }
 

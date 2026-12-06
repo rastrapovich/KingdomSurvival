@@ -110,6 +110,22 @@ public partial class PrototypeUIController
             });
         }
 
+        // Жители деревни «Исследования места».
+        var village = settlementMode == SettlementMode.Main ? CurrentSettlementVillage() : null;
+        if (village?.Residents != null)
+            foreach (var resident in village.Residents)
+            {
+                if (resident == null || string.IsNullOrEmpty(resident.Name))
+                    continue;
+                var captured = resident;
+                string role = string.IsNullOrEmpty(resident.Role) ? string.Empty : " — " + resident.Role.ToLowerInvariant();
+                AddTextChoice("settlement-resident-choice-" + resident.Id, "Поговорить: " + resident.Name + role, null, () =>
+                {
+                    if (IsSettlementScreenOpen)
+                        TalkToVillageResident(captured);
+                });
+            }
+
         AddPanelText(content, "settlement-dialogue-message", settlementMessage?.text, "event-dialogue-consequence");
 
         // Выход — только отсюда.

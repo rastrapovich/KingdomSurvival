@@ -60,7 +60,9 @@ namespace KingdomSurvival.BattleSandbox.Editor
                 locationPathName = Path.Combine(OutputFolder, ExeName),
                 target = BuildTarget.StandaloneWindows64,
                 targetGroup = BuildTargetGroup.Standalone,
-                options = debugMenu ? BuildOptions.Development : BuildOptions.None
+                // LZ4HC: данные сборки сжаты на диске (прозрачные поля рисунков
+                // ужимаются в разы), распаковка при загрузке быстрая.
+                options = BuildOptions.CompressWithLz4HC | (debugMenu ? BuildOptions.Development : BuildOptions.None)
             };
 
             BuildReport report = BuildPipeline.BuildPlayer(options);

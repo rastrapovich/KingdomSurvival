@@ -74,6 +74,17 @@ namespace KingdomSurvival.AnimationDatabase.Editor
             return (value + 3) / 4 * 4;
         }
 
+        // Unity сжимает (BC7) текстуру с мип-уровнями, только если её стороны —
+        // степени двойки; иначе страница молча остаётся RGBA32 (вчетверо
+        // тяжелее). Страница дополняется прозрачным полем справа и сверху:
+        // ячейки отсчитываются от левого нижнего угла и не сдвигаются.
+        public static CreatureAnimationAtlasPage ToPowerOfTwo(CreatureAnimationAtlasPage page)
+        {
+            CreatureAnimationAtlasPage result = new CreatureAnimationAtlasPage(NextPowerOfTwo(page.Width), NextPowerOfTwo(page.Height));
+            result.Cells.AddRange(page.Cells);
+            return result;
+        }
+
         // Проверка файла без изменения проекта: читается ли и какого размера.
         public static bool TryReadImageSize(string path, out Vector2Int size, out string error)
         {
@@ -117,6 +128,8 @@ namespace KingdomSurvival.AnimationDatabase.Editor
         {
             CreatureAnimationEditorData.EnsureFolder(folder);
             List<CreatureAnimationAtlasPage> pages = ComputeLayout(framePaths.Count, canvas);
+            if (mipmaps)
+                pages = pages.Select(ToPowerOfTwo).ToList();
             bool withNormals = normalPaths != null && normalPaths.Count == framePaths.Count && normalPaths.All(path => !string.IsNullOrEmpty(path));
             List<string> pagePaths = new List<string>();
             List<Texture2D> normalPages = new List<Texture2D>();

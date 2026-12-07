@@ -101,7 +101,15 @@ public static class ExplorationService
     {
         if (scheme == null)
             return string.Empty;
-        string placeId = PlaceIdFor(state, scheme);
+        return PlaceKeyAt(state, scheme, PlaceIdFor(state, scheme));
+    }
+
+    // Ключ состояния вида у конкретного места карты: у каждого места
+    // одного вида — своя запись (набор точек, посещение, флаги).
+    public static string PlaceKeyAt(GameState state, ExplorationSchemeDefinition scheme, string placeId)
+    {
+        if (scheme == null)
+            return string.Empty;
         string oldKind = state?.FindLocation(placeId)?.ExplorationKindId;
         // У старой партии применённые последствия, местные флаги и раскладка
         // уже привязаны к прежнему ключу. Общий вид пользуется этой записью.

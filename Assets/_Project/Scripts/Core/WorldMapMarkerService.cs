@@ -81,6 +81,11 @@ public static class WorldMapMarkerService
         }
         if (location.IsExplored)
             return false;
+        // Порядок — как у входа в место: сначала вид исследования (у каждого
+        // места свой ключ), затем локальная карта, затем «Исследовать».
+        ExplorationSchemeDefinition scheme = ExplorationCatalog.ForWorldLocation(state, location.Id);
+        if (scheme != null)
+            return LocalExplorationService.Find(state, ExplorationService.PlaceKeyAt(state, scheme, location.Id))?.Visited != true;
         LocalLocationDefinition local = LocalLocationCatalog.ForWorldLocation(state, location.Id);
         if (local != null)
             return LocalExplorationService.Find(state, local.Id)?.Visited != true;

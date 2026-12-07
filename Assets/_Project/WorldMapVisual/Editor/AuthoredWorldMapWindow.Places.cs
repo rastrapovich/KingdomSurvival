@@ -585,7 +585,7 @@ namespace KingdomSurvival.WorldMapVisual.Editor
             {
                 AuthoredPlace place = Data.Places[i];
                 bool placeSelected = mine && placeMode == PlaceMode.Places && selectedObject == i;
-                if (DrawProp(local, g, place.At.X, place.At.Y, PlaceVisual(place), placeSelected, AuthoredWorldMapPlaces.DisplayName(place, i), "p" + i))
+                if (DrawProp(local, g, place.At.X, place.At.Y, PlaceVisual(place), placeSelected, AuthoredWorldMapPlaces.DisplayName(Data, i), "p" + i))
                     continue;
                 Vector2 p = CanvasToLocal(local, g, place.At.X, place.At.Y);
                 float r = Mathf.Max(6f, hexPx * 0.45f);
@@ -593,7 +593,7 @@ namespace KingdomSurvival.WorldMapVisual.Editor
                 Disc(p, r, place.Hidden ? new Color(0.55f, 0.45f, 0.6f) : new Color(0.75f, 0.35f, 0.25f));
                 if (mine && placeMode == PlaceMode.Places && selectedObject == i)
                     Ring(p, r * 1.6f, new Color(1f, 0.85f, 0.3f));
-                GUI.Label(new Rect(p.x - 80f, p.y + r + 1f, 160f, 16f), AuthoredWorldMapPlaces.DisplayName(place, i), label);
+                GUI.Label(new Rect(p.x - 80f, p.y + r + 1f, 160f, 16f), AuthoredWorldMapPlaces.DisplayName(Data, i), label);
             }
             if (mine && draggingObject && placeMode != PlaceMode.Decor && selectedObject >= 0 && selectedObject < ObjectCount)
                 DrawDragCell(local, ObjectPoint(selectedObject).X, ObjectPoint(selectedObject).Y);

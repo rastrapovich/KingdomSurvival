@@ -299,6 +299,54 @@ public sealed class ExplorationServiceTests
         }
     }
 
+    // 07.12.2026: шахты на авторской карте — и «Старая шахта» Базы карты,
+    // поставленная несколько раз, и «Вид места: Шахта» — каждая отдельное
+    // место со своим ID, своим набором точек из пула «Шахты» и своей меткой.
+    [Test]
+    public void RepeatedMines_AreSeparatePlaces_WithOwnExploration()
+    {
+        ExplorationDatabaseAsset.ApplyToCatalog();
+        AuthoredWorldMapData data = AuthoredWorldMapData.CreateDefault(50, 30);
+        AuthoredPoint At(int column, int row)
+        {
+            data.Grid.CellCenter(new WorldMapHexCell(column, row), out double x, out double y);
+            return new AuthoredPoint(x, y);
+        }
+        data.Places.Add(new AuthoredPlace { At = At(10, 6), LocationId = "mine" });
+        data.Places.Add(new AuthoredPlace { At = At(30, 20), LocationId = "mine" });
+        data.Places.Add(new AuthoredPlace { At = At(20, 12), LocationId = "mine" });
+        data.Places.Add(new AuthoredPlace { At = At(40, 8), ExplorationKindId = FreePlayPlaceKinds.MineKindId });
+        Assert.AreEqual("mine №2", AuthoredWorldMapPlaces.DisplayName(data, 1), "В редакторе у каждой шахты свой номер.");
+        GeneratedWorldMap map = AuthoredWorldMapBuilder.Build(data, 5);
+        GameState state = new CampaignSetup { WorldSeed = 5, MapHexesAcross = map.HexesAcross }.CreateCampaign(generatedMap: map);
+
+        ExplorationSchemeDefinition mine = ExplorationCatalog.FindScheme(FreePlayPlaceKinds.MineKindId);
+        Assert.IsNotNull(mine, "Вид «Шахта» есть.");
+        List<LocationData> mines = state.Locations.FindAll(location => location.PlaceKind == "mine");
+        Assert.AreEqual(4, mines.Count, "Каждая поставленная шахта — своя точка карты.");
+        Assert.AreEqual(4, mines.Select(location => location.Id).Distinct().Count(), "ID мест разные.");
+        Assert.AreEqual(4, mines.Select(location => ExplorationService.PlaceKeyAt(state, mine, location.Id)).Distinct().Count(),
+            "Состояние исследования у каждой своё.");
+        foreach (LocationData location in mines)
+        {
+            Assert.AreSame(mine, ExplorationCatalog.ForWorldLocation(state, location.Id), location.Id + ": вход открывает исследование шахты.");
+            Assert.IsNotEmpty(ExplorationService.Candidates(state, mine, location.Id), location.Id + ": пул шахт не пуст.");
+        }
+
+        // Метка — у обнаруженного места.
+        List<LocationData> visible = mines;
+        foreach (LocationData location in visible)
+        {
+            location.IsDiscovered = true;
+            location.IsVisibleOnMap = true;
+        }
+        foreach (LocationData location in visible)
+            Assert.IsTrue(WorldMapMarkerService.IsUnexplored(state, location), location.Id + ": до входа — «?».");
+        LocalExplorationService.GetOrCreate(state, ExplorationService.PlaceKeyAt(state, mine, visible[0].Id)).Visited = true;
+        Assert.IsFalse(WorldMapMarkerService.IsUnexplored(state, visible[0]), "После входа «?» гаснет.");
+        Assert.IsTrue(WorldMapMarkerService.IsUnexplored(state, visible[1]), "Соседняя шахта остаётся неисследованной.");
+    }
+
     [Test]
     public void Validator_ReportsBrokenData()
     {

@@ -103,7 +103,7 @@ public static class AuthoredWorldMapTravel
                 if (best > far)
                     problems.Add(new AuthoredWorldMapValidation.Problem
                     {
-                        Text = AuthoredWorldMapPlaces.DisplayName(place, i) + $": дальше {far:0} ч пути от лагеря и деревень.",
+                        Text = AuthoredWorldMapPlaces.DisplayName(data, i) + $": дальше {far:0} ч пути от лагеря и деревень.",
                         Column = cell.Column,
                         Row = cell.Row
                     });

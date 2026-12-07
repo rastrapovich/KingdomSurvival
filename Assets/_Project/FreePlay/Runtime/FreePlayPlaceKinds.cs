@@ -11,6 +11,8 @@ namespace KingdomSurvival.FreePlay
     // числа — [РАБОЧЕЕ], не факты мира.
     public static class FreePlayPlaceKinds
     {
+        public const string MineKindId = "place.mine";
+
         public static readonly List<string> MineNames = new List<string>
         {
             "Старая шахта", "Заброшенная выработка", "Сухая штольня", "Медная яма", "Брошенная копь", "Рудник у сланцевой гряды"
@@ -51,11 +53,21 @@ namespace KingdomSurvival.FreePlay
             // двор — обычная арена по местности.
             foreach (ExplorationSchemeDefinition kind in kinds)
             {
-                kind.ArenaTheme = kind.Id == "place.cave" ? PlaceArena.Cave
+                kind.ArenaTheme = kind.Id == MineKindId ? PlaceArena.Mine
+                    : kind.Id == "place.cave" ? PlaceArena.Cave
                     : kind.Id == "place.burrow" ? PlaceArena.Lair
                     : kind.Id == "place.ruins" ? PlaceArena.AnyRuins
                     : string.Empty;
-                if (kind.Id == "place.cave")
+                if (kind.Id == MineKindId)
+                {
+                    kind.BackgroundResource = "ExplorationArt/old_mine";
+                    kind.EntryTitle = "Вход в шахту";
+                    kind.EntryDescription = "Устье старой шахты в сланцевом склоне: дощатая рама над входом, у входа — битый камень и заросшие отвалы. " +
+                                            "Вокруг немало брошенного — что-то видно сразу, остальное откроется, когда осмотритесь.";
+                    kind.PoolPointsMin = 16;
+                    kind.PoolPointsMax = 20;
+                }
+                else if (kind.Id == "place.cave")
                 {
                     kind.PoolExtraSlots = 18;
                     kind.SecondaryExitColumns = 7;
@@ -76,6 +88,12 @@ namespace KingdomSurvival.FreePlay
         {
             return new List<ExplorationSchemeDefinition>
             {
+                // 07.12.2026: «Шахта» — снова общий вид (план, 03.12.2026); чистый
+                // лист 06.12 удалил его вместе с квестом по ошибке. Без привязки к
+                // одному месту: каждая шахта карты — своё место со своим набором
+                // точек из пула «Шахты».
+                Kind(MineKindId, "Шахта", new List<string> { ExplorationPools.Mine }, ExplorationPools.Mine,
+                    new List<string>(MineNames), "mine", "mine"),
                 Kind("place.cave", "Пещера", new List<string> { ExplorationPools.Cave }, ExplorationPools.Cave,
                     new List<string> { "Пещера у ручья", "Сырая пещера", "Каменный провал", "Волчья пещера", "Грот под обрывом" }, "cave", "cave"),
                 Kind("place.burrow", "Нора", new List<string> { ExplorationPools.Burrow, ExplorationPools.Cave }, "pics.burrow",

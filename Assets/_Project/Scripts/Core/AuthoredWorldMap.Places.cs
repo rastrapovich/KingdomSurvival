@@ -69,6 +69,27 @@ public static class AuthoredWorldMapPlaces
         : !string.IsNullOrWhiteSpace(place.ExplorationKindId) ? (ExplorationCatalog.FindScheme(place.ExplorationKindId)?.DisplayName ?? place.ExplorationKindId)
         : "Место " + (index + 1);
 
+    // Название с номером среди мест того же вида («mine №2»): одинаковых
+    // мест на карте может быть сколько угодно, каждое — отдельное место.
+    public static string DisplayName(AuthoredWorldMapData data, int index)
+    {
+        AuthoredPlace place = data.Places[index];
+        string name = DisplayName(place, index);
+        if (!string.IsNullOrWhiteSpace(place.Name))
+            return name;
+        string kind = Kind(place);
+        int number = 0, total = 0;
+        for (int i = 0; i < data.Places.Count; i++)
+        {
+            if (data.Places[i]?.At == null || Kind(data.Places[i]) != kind)
+                continue;
+            total++;
+            if (i <= index)
+                number++;
+        }
+        return total > 1 ? name + " №" + number : name;
+    }
+
     // Места Базы карты, которые на авторской карте поставил автор.
     public static HashSet<string> LinkedLocationIds(GeneratedWorldMap map)
     {
@@ -278,28 +299,26 @@ public static class AuthoredWorldMapPlaces
         return false;
     }
 
-    // Проверка мест: непроходимая клетка, недостижимость, повтор места Базы.
+    // Проверка мест: непроходимая клетка, недостижимость. Повтор места Базы
+    // карты — не ошибка: копии становятся отдельными местами своего вида.
     public static void Check(AuthoredWorldMapData data, AuthoredWorldMapLayout layout, bool[] reached,
         Func<int, bool> passable, List<AuthoredWorldMapValidation.Problem> problems)
     {
         if (data.Places == null)
             return;
         WorldMapHexGrid g = data.Grid;
-        HashSet<string> seen = new HashSet<string>(StringComparer.Ordinal);
         for (int i = 0; i < data.Places.Count; i++)
         {
             AuthoredPlace place = data.Places[i];
             if (place?.At == null)
                 continue;
-            string name = DisplayName(place, i);
+            string name = DisplayName(data, i);
             WorldMapHexCell cell = g.CellAtPixel(place.At.X, place.At.Y);
             int index = g.IndexOf(cell);
             if (!passable(index))
                 problems.Add(new AuthoredWorldMapValidation.Problem { IsError = true, Text = name + ": стоит на непроходимой клетке.", Column = cell.Column, Row = cell.Row });
             else if (reached != null && !reached[index])
                 problems.Add(new AuthoredWorldMapValidation.Problem { IsError = true, Text = name + ": от лагеря до него не дойти.", Column = cell.Column, Row = cell.Row });
-            if (!string.IsNullOrWhiteSpace(place.LocationId) && !seen.Add(place.LocationId.Trim()))
-                problems.Add(new AuthoredWorldMapValidation.Problem { IsError = true, Text = name + ": это место Базы карты уже стоит на карте.", Column = cell.Column, Row = cell.Row });
             if (layout.RoadSet.Count > 0 && !NearRoad(g, layout, cell))
                 problems.Add(new AuthoredWorldMapValidation.Problem { Text = name + ": к нему не ведёт тропа («Тропы к местам»).", Column = cell.Column, Row = cell.Row });
             CheckSecondaryExit(data, place, name, reached, passable, problems);

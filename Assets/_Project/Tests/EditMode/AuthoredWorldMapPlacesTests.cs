@@ -99,7 +99,7 @@ public sealed class AuthoredWorldMapPlacesTests
     }
 
     [Test]
-    public void Validation_PlaceInWater_AndDuplicateBaseLocation()
+    public void Validation_PlaceInWater_RepeatedBaseLocationIsAllowed()
     {
         AuthoredWorldMapData data = AuthoredWorldMapData.CreateDefault(40, 30);
         AuthoredPoint wet = At(data, 5, 5);
@@ -109,7 +109,8 @@ public sealed class AuthoredWorldMapPlacesTests
         data.Places.Add(new AuthoredPlace { At = At(data, 32, 20), LocationId = "mine" });
         List<AuthoredWorldMapValidation.Problem> problems = AuthoredWorldMapValidation.Check(data, new WorldMapMovementRules());
         Assert.IsTrue(problems.Exists(p => p.IsError && p.Text.Contains("Мокрое")));
-        Assert.IsTrue(problems.Exists(p => p.IsError && p.Text.Contains("уже стоит")));
+        // 07.12.2026: повтор места Базы карты — отдельные места, не ошибка.
+        Assert.IsFalse(problems.Exists(p => p.IsError && p.Text.StartsWith("mine")));
     }
 
     [Test]

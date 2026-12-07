@@ -76,7 +76,7 @@ public class CommanderData : FighterData
     public CommanderData(
         string id,
         string name,
-        string role = "Командир",
+        string role = "Герой",
         int level = 1,
         int defensePower = 0)
         : base(id, name, role, level, defensePower)
@@ -424,8 +424,8 @@ public class GameState
         // ещё открыты в NARRATIVE, поэтому здесь используется нейтральный placeholder.
         CommanderData commander = new CommanderData(
             "commander",
-            "Командир",
-            "Командир",
+            "Герой",
+            "Герой",
             1,
             0);
         Commanders = new List<CommanderData> { commander };
@@ -590,7 +590,7 @@ public class GameState
         CommanderData commander = GetSelectedCommander();
         if (commander == null)
         {
-            resultMessage = "Не удалось найти постоянного командира.";
+            resultMessage = "Не удалось найти постоянного героя.";
             return false;
         }
 
@@ -695,7 +695,7 @@ public class GameState
         CommanderData commander = FindCommander(ActiveExpedition.CommanderId);
         if (commander == null)
         {
-            resultMessage = "Не удалось определить командира экспедиции.";
+            resultMessage = "Не удалось определить героя экспедиции.";
             return false;
         }
 
@@ -1118,7 +1118,7 @@ public class GameState
         {
             resultMessage =
                 "В поход можно взять не больше " + ExpeditionFighterSlots +
-                " бойцов. Командир входит в отряд автоматически и занимает отдельное место.";
+                " бойцов. Герой входит в отряд автоматически и занимает отдельное место.";
             return false;
         }
 

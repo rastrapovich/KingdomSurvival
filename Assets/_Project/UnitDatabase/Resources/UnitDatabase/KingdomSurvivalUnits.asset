@@ -232,6 +232,39 @@ MonoBehaviour:
       2 HP; \u0441\u0430\u043C\u043E\u0438\u0441\u0446\u0435\u043B\u0435\u043D\u0438\u0435
       \u0431\u043E\u043D\u0443\u0441 \u043D\u0435 \u043F\u043E\u043B\u0443\u0447\u0430\u0435\u0442."
   units:
+  - id: hero_character
+    displayLabel: "\u0413\u0435\u0440\u043E\u0439"
+    category: 2
+    combatRole: 5
+    maxHitPoints: 14
+    attack: 2
+    defense: 2
+    damage: 3
+    movement: 4
+    initiative: 2
+    magicReserve: 0
+    canBeRescuedInBattle: 0
+    ammo: 0
+    attackRange: 1
+    portrait: {fileID: 4083858066419101003, guid: 9581f2514a70f304da491d73ca02dd62, type: 3}
+    portraitFitMode: 0
+    portraitScale: 1
+    portraitOffsetNormalized: {x: 0, y: 0}
+    portraitFlipX: 0
+    portraitOffset: {x: 0, y: 0}
+    battlefieldSprite: {fileID: 21300000, guid: 9b3f337a1762c674792bde5725246b17, type: 3}
+    battlefieldScale: 1.2
+    battlefieldOffset: {x: 0, y: 0}
+    animationSetId: hero_sword
+    staticFigureOnly: 0
+    tagIds:
+    - species.human
+    size: 0
+    abilities: []
+    excludedFromNewEncounters: 1
+    exclusionNote: "\u0413\u0435\u0440\u043E\u0439 \u043F\u0430\u0440\u0442\u0438\u0438:
+      \u043E\u0431\u043B\u0438\u043A \u0438 \u043F\u043E\u0440\u0442\u0440\u0435\u0442,
+      \u043D\u0435 \u043F\u0440\u043E\u0442\u0438\u0432\u043D\u0438\u043A."
   - id: guard
     displayLabel: "\u0413\u0432\u0430\u0440\u0434\u0435\u0435\u0446"
     category: 0

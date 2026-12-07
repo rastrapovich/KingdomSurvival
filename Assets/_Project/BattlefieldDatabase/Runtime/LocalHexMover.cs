@@ -83,7 +83,7 @@ namespace KingdomSurvival.BattlefieldDatabase
         {
             this.geometry = geometry ?? throw new ArgumentNullException(nameof(geometry));
             if (orderedMembers == null || orderedMembers.Count == 0)
-                throw new ArgumentException("В месте должен быть хотя бы командир.", nameof(orderedMembers));
+                throw new ArgumentException("В месте должен быть хотя бы герой.", nameof(orderedMembers));
             grid = geometry.BattleGrid;
             blocked = geometry.GridBlockedCells();
             difficult = geometry.GridDifficultCells();

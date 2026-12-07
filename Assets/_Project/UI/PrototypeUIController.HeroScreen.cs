@@ -482,7 +482,7 @@ public partial class PrototypeUIController
         {
             heroScreenNameLabel.text = commander.Name;
             heroScreenRoleLabel.text = string.IsNullOrWhiteSpace(commander.Role)
-                ? "Командир поселения"
+                ? "Герой поселения"
                 : commander.Role;
         }
 
@@ -639,8 +639,8 @@ public partial class PrototypeUIController
     {
         FillHeroScreenRosterCard(
             heroScreenRosterCards[0],
-            commander != null ? commander.Name : "Командир",
-            "Командир",
+            commander != null ? commander.Name : "Герой",
+            "Герой",
             commander != null ? commander.Level : 1,
             heroUnit,
             true,
@@ -834,6 +834,14 @@ public partial class PrototypeUIController
     {
         if (heroScreenUnits == null || fighter == null)
             return null;
+
+        // Герой — запись «Герой» Базы существ (свой портрет и облик).
+        if (fighter is CommanderData)
+        {
+            UnitDefinitionData heroLook = heroScreenUnits.FindById(CampaignBattleBridge.HeroLookUnitId);
+            if (heroLook != null)
+                return heroLook;
+        }
 
         UnitDefinitionData byId = heroScreenUnits.FindById(fighter.Id);
         if (byId != null)

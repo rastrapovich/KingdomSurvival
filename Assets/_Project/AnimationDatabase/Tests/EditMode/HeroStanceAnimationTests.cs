@@ -112,6 +112,29 @@ namespace KingdomSurvival.AnimationDatabase.Tests
         }
 
         [Test]
+        public void SwordStance_IsHeroFallback_ForStanceAndMissingAction()
+        {
+            CreatureAnimationDatabaseAsset database = NewDatabase();
+            database.EnsureHeroStances();
+            CreatureAnimationSetData archer = database.AddSet("archer", "Лучник");
+            AddFrames(archer, CreatureAnimationAction.Idle);
+            CreatureAnimationSetData sword = database.FindSet("hero_sword");
+            AddFrames(sword, CreatureAnimationAction.Idle);
+            AddFrames(sword, CreatureAnimationAction.Cast);
+            CreatureAnimationSetData axeShield = database.FindSet("hero_axe_shield");
+            AddFrames(axeShield, CreatureAnimationAction.Idle);
+
+            Assert.AreSame(sword, database.ResolveHeroStanceSet(string.Empty), "Без оружия — стойка с мечом.");
+            Assert.AreSame(sword, database.ResolveHeroStanceSet("bow"), "Пустая стойка — меч, а не лучник.");
+            Assert.AreSame(axeShield, database.ResolveHeroStanceSet("axe_shield"));
+
+            CreatureAnimationClip cast = CreatureAnimationResolver.Resolve(axeShield, CreatureAnimationAction.Cast, CreatureAnimationDirection.Front);
+            Assert.IsNotNull(cast, "Недостающее действие — из стойки с мечом.");
+            Assert.AreEqual(CreatureAnimationAction.Cast, cast.Action);
+            Assert.IsNull(sword.FallbackSet, "У меча запасного нет.");
+        }
+
+        [Test]
         public void ResolveHeroStanceSet_WorksWithoutTable()
         {
             CreatureAnimationDatabaseAsset database = NewDatabase();

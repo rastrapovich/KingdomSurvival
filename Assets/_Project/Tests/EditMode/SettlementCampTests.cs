@@ -76,7 +76,7 @@ public sealed class SettlementCampTests
             request.Participants.Select(p => p.PersonId), "В городском бою — только вошедшие.");
         CollectionAssert.DoesNotContain(CharacterProgressionService.PartyPersonIds(state), leftBehind,
             "Опыт и особенности внутри — без ожидающих.");
-        Assert.AreEqual(3, PartyPresence.PresentPartySize(state), "Размер группы здесь: командир и двое бойцов.");
+        Assert.AreEqual(3, PartyPresence.PresentPartySize(state), "Размер группы здесь: герой и двое бойцов.");
         CollectionAssert.DoesNotContain(PartyPresence.PresentCompanionIds(state), "ostafiy",
             "Остафий не отвечает изнутри.");
     }

@@ -27,7 +27,7 @@ namespace KingdomSurvival.ProgressionDatabase.Editor
         {
             AddTitle(page, "Особенности, приёмы и приказы");
             AddNote(page, "Рабочий каталог ProjectDocs/FEATURES_REFERENCES_ADAPTATION.md и его правила §0.1 — [РАБОЧЕЕ], не канон. " +
-                          "Особенность меняет правило, приём — конкретное действие бойца, приказ — команда Командира. " +
+                          "Особенность меняет правило, приём — конкретное действие бойца, приказ — команда Героя. " +
                           "Статус: «Кандидат» — только данные; «Заглушка» — ждёт механики; «Активна» — в игре есть код, может попасть в выбор развития. " +
                           "ID используются в сохранениях и диалогах — не менять у записей, которые уже в игре.");
 
@@ -49,7 +49,7 @@ namespace KingdomSurvival.ProgressionDatabase.Editor
             search.RegisterValueChangedCallback(evt => { traitSearch = evt.newValue; RefreshTraitList(page); });
             filters.Add(search);
             AddFilter(filters, "Слой", new[] { AllFilter, "Особенность", "Приём", "Приказ" }, traitLayerFilter, value => { traitLayerFilter = value; RefreshTraitList(page); });
-            AddFilter(filters, "Кому", new[] { AllFilter, "Оба", "Командир", "Боец", "Личная" }, traitOwnerFilter, value => { traitOwnerFilter = value; RefreshTraitList(page); });
+            AddFilter(filters, "Кому", new[] { AllFilter, "Оба", "Герой", "Боец", "Личная" }, traitOwnerFilter, value => { traitOwnerFilter = value; RefreshTraitList(page); });
             AddFilter(filters, "Где", new[] { AllFilter, "Бой", "Вне боя" }, traitAreaFilter, value => { traitAreaFilter = value; RefreshTraitList(page); });
             AddFilter(filters, "Статус", new[] { AllFilter, "Кандидат", "Заглушка", "Активна" }, traitStatusFilter, value => { traitStatusFilter = value; RefreshTraitList(page); });
 
@@ -227,7 +227,7 @@ namespace KingdomSurvival.ProgressionDatabase.Editor
                 "особенность — ID и ранг; уровень — значение (ID не нужен); факт мира — ID флага повествования (канон v1.77 §27.12.8).");
             AddProperty(card, entry.FindPropertyRelative("requirementsAnyOf"), "Достаточно одного требования");
             AddProperty(card, entry.FindPropertyRelative("major"), "Значимая особенность",
-                "Предлагается Командиру наградой каждого 3-го уровня; остальные — малые (канон v1.77 §27.12.7).");
+                "Предлагается Герою наградой каждого 3-го уровня; остальные — малые (канон v1.77 §27.12.7).");
             AddProperty(card, entry.FindPropertyRelative("excludesIds"), "Взаимоисключения (ID)");
             AddProperty(card, entry.FindPropertyRelative("opensIds"), "Открывает приём или приказ (ID)");
 

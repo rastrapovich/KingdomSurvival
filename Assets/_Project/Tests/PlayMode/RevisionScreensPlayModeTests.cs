@@ -243,7 +243,7 @@ public sealed class RevisionScreensPlayModeTests
         Button levelUp = root.Q<Button>("hero-screen-level-up");
         Assert.AreEqual(DisplayStyle.Flex, levelUp.resolvedStyle.display, "Есть выбор — кнопка у портрета.");
         Assert.AreEqual("Повысить уровень (" + pendingChoices + ")", levelUp.text, "Несколько выборов — с числом.");
-        Assert.AreEqual(DisplayStyle.None, root.Q("hero-screen-identity-title").resolvedStyle.display, "Служебного «КОМАНДИР» нет.");
+        Assert.AreEqual(DisplayStyle.None, root.Q("hero-screen-identity-title").resolvedStyle.display, "Служебного «ГЕРОЙ» нет.");
         Assert.AreEqual(DisplayStyle.None, root.Q("hero-screen-state-phase-chip").resolvedStyle.display, "Статуса «В пути» нет.");
         Assert.AreEqual(DisplayStyle.None, root.Q("hero-screen-hero-gear").resolvedStyle.display, "Плашки «Снаряжение» нет.");
         Assert.AreEqual(DisplayStyle.None, root.Q("hero-screen-party-glance").resolvedStyle.display, "Плашки «Отряд» нет.");
@@ -254,7 +254,7 @@ public sealed class RevisionScreensPlayModeTests
         yield return Click(root.Q<Button>("hero-screen-tab-squad"));
         Assert.AreEqual(DisplayStyle.None, root.Q("hero-screen-states").resolvedStyle.display, "Блока «Люди отряда» нет.");
         VisualElement rosterRow = root.Q("hero-screen-roster-row");
-        Assert.AreEqual(2, rosterRow.IndexOf(root.Q("hero-screen-roster-commander")), "Командир — в центре пяти позиций.");
+        Assert.AreEqual(2, rosterRow.IndexOf(root.Q("hero-screen-roster-commander")), "Герой — в центре пяти позиций.");
         Assert.AreEqual(campaign.ActiveExpedition.RetinueIds.Count, root.Q("hero-screen-retinue-portraits").childCount, "Портрет — на каждого в свите, пустых нет.");
         // Бриф правок (19 пунктов) п. 17: свита над рядом, ряд по центру,
         // командир крупнее, в свободной игре — без Лады и Остафия.
@@ -262,7 +262,7 @@ public sealed class RevisionScreensPlayModeTests
         VisualElement fighterCard = root.Q("hero-screen-roster-fighter-1");
         Assert.Less(root.Q("hero-screen-retinue").worldBound.yMax, rosterRow.worldBound.yMin + 1f, "Свита — над рядом позиций.");
         Assert.AreEqual(commanderCard.worldBound.center.y, fighterCard.worldBound.center.y, 2f, "Карточки — в одной полосе высоты.");
-        Assert.That(commanderCard.worldBound.width / fighterCard.worldBound.width, Is.InRange(1.1f, 1.2f), "Командир крупнее примерно на 15%.");
+        Assert.That(commanderCard.worldBound.width / fighterCard.worldBound.width, Is.InRange(1.1f, 1.2f), "Герой крупнее примерно на 15%.");
         Rect row = rosterRow.worldBound;
         float leftGap = rosterRow.Children().Min(c => c.worldBound.xMin) - row.xMin;
         float rightGap = row.xMax - rosterRow.Children().Max(c => c.worldBound.xMax);
@@ -273,7 +273,7 @@ public sealed class RevisionScreensPlayModeTests
 
         yield return Click(root.Q<Button>("hero-screen-tab-gear"));
         Assert.AreEqual(DisplayStyle.Flex, root.Q("hero-screen-unit-level-up").resolvedStyle.display, "Кнопка и у портрета на карточке человека.");
-        Assert.AreEqual(DisplayStyle.None, root.Q("hero-screen-unit-card-heading").resolvedStyle.display, "Подписи «Командир» в снаряжении нет.");
+        Assert.AreEqual(DisplayStyle.None, root.Q("hero-screen-unit-card-heading").resolvedStyle.display, "Подписи «Герой» в снаряжении нет.");
         Assert.AreEqual(DisplayStyle.None, root.Q("hero-screen-unit-card-level").resolvedStyle.display, "Уровня в снаряжении нет.");
         Assert.AreEqual(DisplayStyle.None, root.Q("hero-screen-inventory-story").resolvedStyle.display, "Подписи сюжетных вещей нет.");
         yield return Capture(main, "rev_07_gear_page");

@@ -386,7 +386,7 @@ namespace KingdomSurvival.SettlementDatabase.Editor
                 px += 96f;
             }
             EditorGUI.DrawRect(new Rect(frame.x, frame.yMax - 26f, frame.width, 26f), new Color(0f, 0f, 0f, 0.6f));
-            GUI.Label(new Rect(frame.x + 10f, frame.yMax - 24f, frame.width - 20f, 22f), "С вами: Командир, … · В лагере: … · [Выйти]", body);
+            GUI.Label(new Rect(frame.x + 10f, frame.yMax - 24f, frame.width - 20f, 22f), "С вами: Герой, … · В лагере: … · [Выйти]", body);
             return frame;
         }
 

@@ -155,7 +155,7 @@ public partial class PrototypeUIController
         CommanderData commander = gameState.GetSelectedCommander();
         if (commander == null)
         {
-            message = "нет выбранного командира.";
+            message = "нет выбранного героя.";
             return false;
         }
         if (commander.HeroProfile == null)

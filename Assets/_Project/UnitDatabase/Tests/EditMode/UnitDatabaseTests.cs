@@ -16,7 +16,7 @@ namespace KingdomSurvival.UnitDatabase.Tests
                 UnitDatabaseAsset.ResourcesPath);
 
             Assert.That(database, Is.Not.Null);
-            Assert.That(database.Units.Count, Is.EqualTo(9 + 22 + 7 + TestPresetIds.Count), "9 исходных типов, 22 существа каталога ПР-12Ж (без Криволапа и Бивнестого громилы), 7 существ второго эшелона ПР-16 и проверочные пресеты огня/холода.");
+            Assert.That(database.Units.Count, Is.EqualTo(9 + 22 + 7 + TestPresetIds.Count + 1), "запись «Герой» (облик героя), 9 исходных типов, 22 существа каталога ПР-12Ж (без Криволапа и Бивнестого громилы), 7 существ второго эшелона ПР-16 и проверочные пресеты огня/холода.");
             Assert.That(TestPresetIds.All(id => database.FindById(id) != null && database.FindById(id).ExcludedFromNewEncounters), Is.True,
                 "проверочные пресеты не попадают в новые встречи");
             Assert.That(
@@ -32,7 +32,7 @@ namespace KingdomSurvival.UnitDatabase.Tests
                 UnitDatabaseAsset.ResourcesPath);
             // Каталог ПР-12Ж сознательно шире: от Шешки до Чернолоба.
             UnitDefinitionData[] original = database.Units
-                .Where(unit => !UnitCatalogIds.Contains(unit.Id) && !TestPresetIds.Contains(unit.Id))
+                .Where(unit => !UnitCatalogIds.Contains(unit.Id) && !TestPresetIds.Contains(unit.Id) && unit.Category != UnitCategory.Commander)
                 .ToArray();
 
             Assert.That(original.Length, Is.EqualTo(9));

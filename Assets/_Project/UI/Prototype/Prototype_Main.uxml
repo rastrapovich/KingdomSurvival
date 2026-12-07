@@ -322,10 +322,10 @@
                 <ui:VisualElement name="hero-screen-page-hero" class="hero-screen-page hero-screen-page-row">
                     <ui:VisualElement name="hero-screen-left-column" class="hero-screen-left-column">
                         <ui:VisualElement name="hero-screen-identity" class="ks-panel hero-screen-identity">
-                            <ui:Label name="hero-screen-identity-title" text="КОМАНДИР" class="ks-panel-title" />
+                            <ui:Label name="hero-screen-identity-title" text="ГЕРОЙ" class="ks-panel-title" />
                             <ui:VisualElement name="hero-screen-portrait" class="hero-screen-portrait-slot" />
-                            <ui:Label name="hero-screen-name" text="Командир" class="hero-screen-name ks-text" />
-                            <ui:Label name="hero-screen-role" text="Командир поселения" class="hero-screen-role ks-muted-text" />
+                            <ui:Label name="hero-screen-name" text="Герой" class="hero-screen-name ks-text" />
+                            <ui:Label name="hero-screen-role" text="Герой поселения" class="hero-screen-role ks-muted-text" />
                             <ui:VisualElement name="hero-screen-experience" class="hero-screen-experience">
                                 <ui:VisualElement class="hero-screen-experience-row">
                                     <ui:Label name="hero-screen-level" text="ПУТЬ" class="hero-screen-level ks-gold-text" />
@@ -393,7 +393,7 @@
                             <ui:VisualElement name="hero-screen-traits-row" class="hero-screen-wrap-row" />
                         </ui:VisualElement>
                         <ui:VisualElement name="hero-screen-hero-growth" class="ks-panel hero-screen-grow-panel">
-                            <ui:Label name="hero-screen-hero-growth-title" text="РАЗВИТИЕ КОМАНДИРА" class="ks-panel-title" />
+                            <ui:Label name="hero-screen-hero-growth-title" text="РАЗВИТИЕ ГЕРОЯ" class="ks-panel-title" />
                             <ui:Label name="hero-screen-hero-growth-label" class="hero-screen-glance-text ks-text" />
                             <ui:VisualElement name="hero-screen-hero-growth-list" class="hero-screen-hero-growth-list" />
                         </ui:VisualElement>
@@ -412,7 +412,7 @@
                 <ui:VisualElement name="hero-screen-page-squad" class="hero-screen-page hero-screen-page-column">
                     <ui:VisualElement name="hero-screen-roster-bar" class="hero-screen-roster-bar">
                         <ui:VisualElement name="hero-screen-roster" class="ks-panel hero-screen-roster-panel">
-                            <ui:Label name="hero-screen-roster-title" text="СОСТАВ ПОХОДА — командир и до четырёх бойцов  ·  клик по бойцу — убрать" class="ks-panel-title" />
+                            <ui:Label name="hero-screen-roster-title" text="СОСТАВ ПОХОДА — герой и до четырёх бойцов  ·  клик по бойцу — убрать" class="ks-panel-title" />
                             <ui:VisualElement name="hero-screen-roster-row" class="hero-screen-roster-row">
                                 <ui:VisualElement name="hero-screen-roster-commander" class="hero-screen-roster-card">
                                     <ui:VisualElement name="hero-screen-roster-commander-portrait" class="hero-screen-roster-card-portrait" />
@@ -1022,7 +1022,7 @@
                 <ui:Label text="РЕЖИМ" class="new-game-section" />
                 <ui:Label name="new-game-mode-title" text="Свободная игра" class="new-game-option-title" />
                 <ui:Label name="new-game-mode-summary" text="Большой беды по расписанию нет. Вокруг — округа, люди и места, о которых пока известно мало. Куда идти и кого брать с собой — решаете вы." class="new-game-option-summary" />
-                <ui:Label text="КОМАНДИР" class="new-game-section" />
+                <ui:Label text="ГЕРОЙ" class="new-game-section" />
                 <ui:Label name="new-game-commander-title" class="new-game-option-title" />
                 <ui:Label name="new-game-commander-summary" class="new-game-option-summary" />
                 <ui:Label text="НАЧАЛЬНЫЕ УСЛОВИЯ" class="new-game-section" />

@@ -288,7 +288,7 @@ public partial class PrototypeUIController
     {
         CommanderData commander = gameState.GetSelectedCommander();
         if (campCommanderName != null)
-            campCommanderName.text = commander != null ? commander.Name : "Командир";
+            campCommanderName.text = commander != null ? commander.Name : "Герой";
         if (campCommanderStatus != null)
             campCommanderStatus.text = CampPersonStatus(commander != null ? commander.Id : null);
 

@@ -634,7 +634,7 @@ public partial class PrototypeUIController : MonoBehaviour
         }
 
         activeExpeditionDetails.text =
-            "Командир: " + commander.Name + "\n" +
+            "Герой: " + commander.Name + "\n" +
             "Бойцы: " + GetFighterNames(expedition.FighterIds) + "\n" +
             "Цель: " + targetName + "\n" +
             "Состояние: " + stateText + "\n" +

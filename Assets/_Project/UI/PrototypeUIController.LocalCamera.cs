@@ -105,7 +105,7 @@ public partial class PrototypeUIController
         localCameraLocked = !localCameraLocked;
         localBattlePanning = false;
         RefreshLocalCameraPanel();
-        ShowLocalNotice(localCameraLocked ? "Камера закреплена." : IsLocalBattleRunning ? "Камера отпущена." : "Камера снова следует за командиром.");
+        ShowLocalNotice(localCameraLocked ? "Камера закреплена." : IsLocalBattleRunning ? "Камера отпущена." : "Камера снова следует за героем.");
     }
 
     // ------------------------------------------------------------------

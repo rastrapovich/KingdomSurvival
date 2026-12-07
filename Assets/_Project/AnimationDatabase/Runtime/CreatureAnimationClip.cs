@@ -247,6 +247,21 @@ namespace KingdomSurvival.AnimationDatabase
             if (set == null)
                 return null;
 
+            // 07.12.2026: у стойки героя нет этого действия — то же действие
+            // из запасного набора (стойка с мечом), и только потом подстановки.
+            CreatureAnimationSetData fallback = set.FallbackSet;
+            if (fallback != null && !ReferenceEquals(fallback, set) &&
+                WithFrames(set.FindClip(action, clipKey)) == null && WithFrames(set.FindClip(action)) == null)
+            {
+                CreatureAnimationClipData borrowed = WithFrames(fallback.FindClip(action, clipKey)) ?? WithFrames(fallback.FindClip(action));
+                if (borrowed != null)
+                {
+                    CreatureAnimationClip clip = ResolveDirection(action, direction, borrowed, fallback.MirrorMissingDirections);
+                    if (clip != null)
+                        return clip;
+                }
+            }
+
             IReadOnlyList<CreatureAnimationAction> chain = GetFallbackChain(action);
             for (int i = 0; i < chain.Count; i++)
             {

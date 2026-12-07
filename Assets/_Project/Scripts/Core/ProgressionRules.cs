@@ -407,7 +407,7 @@ public sealed class ProgressionRules
         ProgressionProfile profile = new ProgressionProfile { Id = id ?? string.Empty };
         if (id == HeroProfileId)
         {
-            profile.DisplayName = "Командир";
+            profile.DisplayName = "Герой";
             profile.Levels = ProgressionProfile.CreateDefaultHeroLevels();
         }
         else if (id == "spearman")

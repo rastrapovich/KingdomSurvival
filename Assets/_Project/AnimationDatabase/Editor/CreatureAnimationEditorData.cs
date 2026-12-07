@@ -75,7 +75,7 @@ namespace KingdomSurvival.AnimationDatabase.Editor
             var row = new HeroStanceRowJson
             {
                 id = stance.SetId,
-                displayLabel = "Командир — " + stance.Title,
+                displayLabel = "Герой — " + stance.Title,
                 category = (int)UnitCategory.Commander,
                 animationSetId = stance.SetId
             };

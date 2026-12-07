@@ -120,7 +120,7 @@ public static class CampaignStartOptions
     {
         new CampaignOptionDefinition(
             PlaceholderCommanderId,
-            "Командир",
+            "Герой",
             "Ведёт отряд. Может уйти в поход один или взять с собой до четырёх бойцов.")
     };
 
@@ -191,7 +191,7 @@ public sealed class CampaignSetup
         reason = string.Empty;
         if (CampaignStartOptions.Find(CampaignStartOptions.Commanders, CommanderProfileId) == null)
         {
-            reason = "неизвестный командир '" + CommanderProfileId + "'";
+            reason = "неизвестный герой '" + CommanderProfileId + "'";
             return false;
         }
         // 12Ф: размер задаёт авторская карта (любой в пределах сетки).

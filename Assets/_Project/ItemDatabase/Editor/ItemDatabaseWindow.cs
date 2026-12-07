@@ -420,7 +420,7 @@ namespace KingdomSurvival.ItemDatabase.Editor
             for (int i = 0; i < labels.Length; i++)
                 labels[i] = HeroWeaponStances.StyleTitle(WeaponStyleOrder[i]);
             int chosen = EditorGUILayout.Popup(
-                new GUIContent("Вид оружия", "Какой стойкой Командир держит это оружие в бою (набор анимаций). " +
+                new GUIContent("Вид оружия", "Какой стойкой Герой держит это оружие в бою (набор анимаций). " +
                                              "Щит во второй руке даёт «Меч и щит» / «Топор и щит». «Авто» — по названию и признаку «Двуручное»."),
                 index, labels);
             if (chosen != index)

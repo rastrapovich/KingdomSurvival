@@ -271,7 +271,7 @@ namespace KingdomSurvival.BattleSandbox
             {
                 case UnitCategory.Fighter: return "Бойцы";
                 case UnitCategory.Creature: return "Существа";
-                case UnitCategory.Commander: return "Командиры";
+                case UnitCategory.Commander: return "Герои";
                 default: return "Прочие";
             }
         }

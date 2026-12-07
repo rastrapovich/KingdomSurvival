@@ -25,7 +25,7 @@ namespace KingdomSurvival.AnimationDatabase.Editor
 
         private static readonly List<string> CategoryChoices = new List<string>
         {
-            "Все категории", "Бойцы", "Существа", "Командиры", "Прочие"
+            "Все категории", "Бойцы", "Существа", "Герои", "Прочие"
         };
 
         private static readonly List<string> StatusChoices = new List<string>
@@ -1331,7 +1331,7 @@ namespace KingdomSurvival.AnimationDatabase.Editor
             CreatureAnimationSetData fallback = stance != null ? database.FindSet(stance.FallbackSetId) : null;
             string fallbackText = fallback != null ? "«" + fallback.DisplayName + "»" : "фигура типа героя";
             Label info = new Label(
-                "Стойка Командира «" + (stance != null ? stance.Title : unit.DisplayLabel) + "» · набор " + unit.AnimationSetId + ". " +
+                "Стойка Героя «" + (stance != null ? stance.Title : unit.DisplayLabel) + "» · набор " + unit.AnimationSetId + ". " +
                 "Выбирается в бою и в исследуемом месте по оружию в «Оружии 1» и щиту. " +
                 (set != null && set.HasAnyFrames
                     ? "Кадры есть — игра показывает этот набор."

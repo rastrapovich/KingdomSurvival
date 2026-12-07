@@ -75,7 +75,7 @@ namespace KingdomSurvival.LocationRendering.Tests
                     foreach (LocalHexMover.Member member in mover.Members)
                         Assert.That(mover.IsPassable(member.Cell), Is.True, "Отряд идёт только по проходимым клеткам.");
                 }
-                Assert.That(mover.Leader.Cell, Is.EqualTo(mover.CellAt(destination.x, destination.y)), "Командир пришёл в клетку цели.");
+                Assert.That(mover.Leader.Cell, Is.EqualTo(mover.CellAt(destination.x, destination.y)), "Герой пришёл в клетку цели.");
                 Assert.That(Vector2.Distance(mover.CellCenter(mover.Leader.Cell), new Vector2((float)mover.Leader.X, (float)mover.Leader.Y)), Is.LessThan(.01f), "И стоит в её центре.");
                 renderer.Camera.targetTexture = null;
                 Object.Destroy(target);

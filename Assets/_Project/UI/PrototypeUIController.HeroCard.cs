@@ -144,7 +144,7 @@ heroCardSubtitle != null && heroCardLevel != null && heroCardExperienceLabel != 
         UnitDefinitionData portraitUnit = isCommander ? ResolveHeroScreenUnit(commander) : unit;
 
         heroScreenUnitCardTitle.text = resident.DisplayName.ToUpperInvariant();
-        string role = isCommander ? "Командир" : fighter != null ? fighter.Role : resident.RoleLabel;
+        string role = isCommander ? "Герой" : fighter != null ? fighter.Role : resident.RoleLabel;
         heroCardSubtitle.text = role + (unit != null ? " · " + HeroScreenRoleLabel(unit) : string.Empty);
         ApplyHeroScreenPortrait(heroScreenUnitCardPortrait, portraitUnit);
 
@@ -282,7 +282,7 @@ heroCardSubtitle != null && heroCardLevel != null && heroCardExperienceLabel != 
         if (record == null)
         {
             heroGrowthChoiceTitle.text = "ВЫБОР РАЗВИТИЯ";
-            heroCardChoice.Add(CreateHeroItemRow("Не развивается", "Уровень есть у Командира и постоянных бойцов; компетенции — только у Командира."));
+            heroCardChoice.Add(CreateHeroItemRow("Не развивается", "Уровень есть у Героя и постоянных бойцов; компетенции — только у Героя."));
             AddHeroScreenHint(heroCardCompetencies, "Компетенций нет.");
             return;
         }
@@ -480,7 +480,7 @@ heroCardSubtitle != null && heroCardLevel != null && heroCardExperienceLabel != 
         PersonProgressionData record = commander != null ? CharacterProgressionService.Get(gameState, commander.Id) : null;
         if (record == null)
         {
-            heroHeroGrowthLabel.text = "Командир пока не развивается.";
+            heroHeroGrowthLabel.text = "Герой пока не развивается.";
             return;
         }
 

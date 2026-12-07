@@ -215,6 +215,15 @@ namespace KingdomSurvival.BattleSandbox
         // 07.12.2026: личная фигура участника кампании (стойка Командира).
         private Dictionary<string, SandboxUnitVisual> unitVisualOverrides;
 
+        // Личный облик участника (герой), иначе облик его типа.
+        private SandboxUnitVisual VisualOf(SandboxUnitState unit)
+        {
+            if (unit != null && unitVisualOverrides != null &&
+                unitVisualOverrides.TryGetValue(unit.Id, out SandboxUnitVisual personal) && personal != null)
+                return personal;
+            return unitContent.GetVisual(unit?.TypeId);
+        }
+
         // Стойка Командира по оружию: набор стойки или её запасной; если
         // показать нечего — фигура типа героя без подмены.
         private Dictionary<string, SandboxUnitVisual> BuildHeroStanceVisuals(IReadOnlyList<SandboxUnitDefinition> fighters)
@@ -226,21 +235,26 @@ namespace KingdomSurvival.BattleSandbox
             for (int i = 0; i < campaignParticipants.Count && i < fighters.Count && i < campaignUnitIds.Count; i++)
             {
                 CampaignBattleParticipant participant = campaignParticipants[i];
-                if (participant == null || !participant.IsHero || string.IsNullOrEmpty(participant.AnimationStance))
+                if (participant == null || !participant.IsHero)
                     continue;
+                // Без оружия — стойка с мечом (ResolveHeroStanceSet).
                 CreatureAnimationSetData set = animations.ResolveHeroStanceSet(participant.AnimationStance);
-                if (set == null)
-                    continue;
                 SandboxUnitVisual typeVisual = unitContent.GetVisual(fighters[i].Id) ?? SandboxUnitVisual.Empty;
+                // Портрет — из записи «Герой» Базы существ (ID героя), если она есть.
+                SandboxUnitVisual heroVisual = unitContent.GetVisual(CampaignBattleBridge.HeroLookUnitId);
+                Sprite portrait = heroVisual?.Portrait != null ? heroVisual.Portrait : typeVisual.Portrait;
+                if (set == null && ReferenceEquals(portrait, typeVisual.Portrait))
+                    continue;
                 result[campaignUnitIds[i]] = new SandboxUnitVisual(
-                    typeVisual.Portrait,
+                    portrait,
                     typeVisual.BattlefieldSprite,
                     typeVisual.BattlefieldScale,
                     typeVisual.BattlefieldOffset,
                     typeVisual.TokenText,
                     typeVisual.TokenScale,
-                    set);
-                Debug.Log("Стойка Командира: «" + participant.AnimationStance + "» → набор «" + set.DisplayName + "».");
+                    set ?? typeVisual.AnimationSet);
+                if (set != null)
+                    Debug.Log("Стойка героя: «" + participant.AnimationStance + "» → набор «" + set.DisplayName + "».");
             }
             return result;
         }
@@ -1327,7 +1341,7 @@ namespace KingdomSurvival.BattleSandbox
                 unit.Definition,
                 unit,
                 rootPosition,
-                unitContent.GetVisual(unit.TypeId).Portrait);
+                VisualOf(unit).Portrait);
         }
 
         private bool TryBeginDirectAttack(
@@ -1637,7 +1651,7 @@ namespace KingdomSurvival.BattleSandbox
                     continue;
                 }
                 SandboxUnitState captured = unit;
-                SandboxUnitVisual visual = unitContent.GetVisual(captured.TypeId);
+                SandboxUnitVisual visual = VisualOf(captured);
                 Button card = SandboxFighterCardFactory.CreateInitiativeCard(
                     captured,
                     visual.Portrait,

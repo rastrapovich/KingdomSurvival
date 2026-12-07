@@ -31,7 +31,8 @@ namespace KingdomSurvival.LocationRendering
             public Vector2 Direction;
             public bool Walking;
             public bool Wounded;
-            // 07.12.2026: стойка Командира (HeroWeaponStances); пусто — набор типа.
+            // 07.12.2026: фигура героя — набор его стойки (HeroWeaponStances; пусто — стойка с мечом).
+            public bool IsHero;
             public string AnimationStance;
         }
 
@@ -713,7 +714,7 @@ namespace KingdomSurvival.LocationRendering
             {
                 if (string.IsNullOrEmpty(frame.Id)) continue;
                 if (!actors.TryGetValue(frame.Id, out Actor actor) || actor.UnitTypeId != (frame.UnitTypeId ?? string.Empty) ||
-                    actor.AnimationStance != (frame.AnimationStance ?? string.Empty))
+                    actor.AnimationStance != (frame.IsHero ? "hero:" + frame.AnimationStance : string.Empty))
                 {
                     if (actor != null) Destroy(actor.Anchor.gameObject);
                     actor = CreateActor(frame);
@@ -753,7 +754,7 @@ namespace KingdomSurvival.LocationRendering
             {
                 Id = frame.Id,
                 UnitTypeId = frame.UnitTypeId ?? string.Empty,
-                AnimationStance = frame.AnimationStance ?? string.Empty,
+                AnimationStance = frame.IsHero ? "hero:" + frame.AnimationStance : string.Empty,
                 Anchor = anchor,
                 Unit = unit,
                 Facing = frame.Kind == ActorKind.Enemy ? HexFacing.West : HexFacing.East
@@ -763,8 +764,8 @@ namespace KingdomSurvival.LocationRendering
             actor.Image = Image(imageObject, unit?.ActiveBattlefieldSprite != null ? unit.ActiveBattlefieldSprite : PlaceholderActor(), false);
             ApplyPersonStyle(actor.Image);
             CreatureAnimationSetData set = animations != null && unit != null ? animations.FindSet(unit.ActiveAnimationSetId) : null;
-            // Стойка Командира по оружию — поверх набора его типа.
-            CreatureAnimationSetData stanceSet = animations != null ? animations.ResolveHeroStanceSet(frame.AnimationStance) : null;
+            // Стойка героя по оружию — поверх набора его типа.
+            CreatureAnimationSetData stanceSet = animations != null && frame.IsHero ? animations.ResolveHeroStanceSet(frame.AnimationStance) : null;
             if (stanceSet != null)
                 set = stanceSet;
             if (set != null && set.HasAnyFrames)

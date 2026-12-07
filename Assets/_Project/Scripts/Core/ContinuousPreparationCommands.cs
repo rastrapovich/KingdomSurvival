@@ -68,7 +68,7 @@ public static class ContinuousPreparationCommands
             resultMessage =
                 "В подготовленный поход можно взять не больше " +
                 GameState.ExpeditionFighterSlots +
-                " обычных бойцов. Командир входит автоматически.";
+                " обычных бойцов. Герой входит автоматически.";
             return false;
         }
 
@@ -86,7 +86,7 @@ public static class ContinuousPreparationCommands
         ExpeditionPreparation.RememberExpeditionRoster(state);
 
         resultMessage =
-            "Состав подготовленного похода изменён: командир + " +
+            "Состав подготовленного похода изменён: герой + " +
             expedition.FighterIds.Count + " бойца.";
         return true;
     }

@@ -58,7 +58,7 @@ namespace KingdomSurvival.ProgressionDatabase.Editor
             top.style.paddingTop = 10f;
             root.Add(top);
 
-            AddTitle(top, (isHero ? "Командир" : string.IsNullOrWhiteSpace(profile.displayName) ? profile.id : profile.displayName) +
+            AddTitle(top, (isHero ? "Герой" : string.IsNullOrWhiteSpace(profile.displayName) ? profile.id : profile.displayName) +
                           " — карта развития 1–100");
             AddNote(top, DescribeUnit(profile.id, unit, isHero));
 
@@ -79,7 +79,7 @@ namespace KingdomSurvival.ProgressionDatabase.Editor
             Toggle progresses = new Toggle("Копит опыт и растёт")
             {
                 value = profile.progresses,
-                tooltip = "Командир и постоянные бойцы — да. Существа имеют уровень как силу противника, но опыт не копят."
+                tooltip = "Герой и постоянные бойцы — да. Существа имеют уровень как силу противника, но опыт не копят."
             };
             progresses.RegisterValueChangedCallback(evt => ModifyProfile("Копит опыт", record => record.progresses = evt.newValue));
             left.Add(progresses);
@@ -175,7 +175,7 @@ namespace KingdomSurvival.ProgressionDatabase.Editor
             {
                 case UnitCategory.Fighter: return "боец";
                 case UnitCategory.Creature: return "противник / существо";
-                case UnitCategory.Commander: return "командир";
+                case UnitCategory.Commander: return "герой";
                 default: return "прочее";
             }
         }
@@ -206,7 +206,7 @@ namespace KingdomSurvival.ProgressionDatabase.Editor
         private void BuildStartingCompetencies(VisualElement parent, SerializedProperty profile)
         {
             AddSection(parent, "СТАРТОВЫЕ КОМПЕТЕНЦИИ");
-            AddNote(parent, "С чем Командир начинает партию: компетенция освоена или нет.");
+            AddNote(parent, "С чем Герой начинает партию: компетенция освоена или нет.");
             ProgressionProfileRecord record = CurrentProfile;
             VisualElement grid = new VisualElement();
             grid.style.flexDirection = FlexDirection.Row;
@@ -638,7 +638,7 @@ namespace KingdomSurvival.ProgressionDatabase.Editor
                     return level == null || level.reward == LevelReward.None ? "—" : CharacterProgressionService.RewardLabel(level.reward);
                 }, index => index < CurrentProfile.levels.Count && CurrentProfile.levels[index] != null &&
                             CurrentProfile.levels[index].reward == LevelReward.MajorFeature,
-                    "Награда уровня Командира (канон v1.77 §27.12.7). Расстановка — кнопкой в инструментах карты."));
+                    "Награда уровня Героя (канон v1.77 §27.12.7). Расстановка — кнопкой в инструментах карты."));
             for (int i = 0; i < BonusFields.Length; i++)
                 table.columns.Add(IntColumn(BonusTitles[i], 62f, BonusFields[i], "Прибавка при достижении уровня, накопительно.", _ => true));
             table.columns.Add(LabelColumn("Итог на уровне", 250f, index =>

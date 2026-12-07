@@ -1011,7 +1011,7 @@ namespace KingdomSurvival.LocationRendering.Editor
             {
                 case UnitCategory.Fighter: return "боец";
                 case UnitCategory.Creature: return "существо";
-                case UnitCategory.Commander: return "командир";
+                case UnitCategory.Commander: return "герой";
                 default: return "прочее";
             }
         }

@@ -262,6 +262,11 @@ namespace KingdomSurvival.AnimationDatabase
         [SerializeField] private List<CreatureAnimationClipData> clips = new List<CreatureAnimationClipData>();
 
         public string Id => id ?? string.Empty;
+        // 07.12.2026: только в игре — набор, из которого берётся недостающее
+        // действие (стойки героя → стойка с мечом). Не сохраняется.
+        [NonSerialized] private CreatureAnimationSetData fallbackSet;
+        public CreatureAnimationSetData FallbackSet => fallbackSet;
+        public void SetFallbackSet(CreatureAnimationSetData value) { fallbackSet = ReferenceEquals(value, this) ? null : value; }
         public CreatureAnimationProjectileData Projectile => projectile ?? (projectile = new CreatureAnimationProjectileData());
         public string DisplayName => string.IsNullOrWhiteSpace(displayName) ? Id : displayName;
         public string RawDisplayName => displayName ?? string.Empty;
@@ -549,7 +554,44 @@ namespace KingdomSurvival.AnimationDatabase
         // Набор стойки с кадрами, иначе запасной с кадрами; null — у стойки
         // нечего показать, вызывающий оставляет фигуру типа. Стойка, которой
         // нет в таблице ассета, берётся из таблицы по умолчанию.
+        // 07.12.2026 (решение пользователя): у героя запас всегда — стойка с
+        // мечом. Без оружия — она же; у стойки без кадров — она же; у стойки
+        // без какого-то действия — это действие из неё. Прежний запасной
+        // набор таблицы (ополченец / лучник) — только если и у меча нет кадров.
+        public const string HeroSwordStanceId = "sword";
+
         public CreatureAnimationSetData ResolveHeroStanceSet(string stanceId)
+        {
+            CreatureAnimationHeroStance swordStance = FindHeroStance(HeroSwordStanceId) ?? DefaultHeroStance(HeroSwordStanceId);
+            CreatureAnimationSetData sword = swordStance != null ? FindSet(swordStance.SetId) : null;
+            if (sword != null && !sword.HasAnyFrames)
+                sword = null;
+            if (string.IsNullOrEmpty(stanceId))
+                return sword;
+            CreatureAnimationHeroStance stance = FindHeroStance(stanceId) ?? DefaultHeroStance(stanceId);
+            CreatureAnimationSetData own = stance != null ? FindSet(stance.SetId) : null;
+            if (own != null && own.HasAnyFrames)
+            {
+                own.SetFallbackSet(sword);
+                return own;
+            }
+            if (sword != null)
+                return sword;
+            return ResolveHeroStanceSetRaw(stanceId);
+        }
+
+        private static CreatureAnimationHeroStance DefaultHeroStance(string stanceId)
+        {
+            foreach (CreatureAnimationHeroStance candidate in DefaultHeroStances())
+            {
+                if (candidate.StanceId == stanceId)
+                    return candidate;
+            }
+            return null;
+        }
+
+        // Набор стойки с кадрами, иначе запасной набор таблицы.
+        private CreatureAnimationSetData ResolveHeroStanceSetRaw(string stanceId)
         {
             if (string.IsNullOrEmpty(stanceId))
                 return null;
@@ -592,7 +634,7 @@ namespace KingdomSurvival.AnimationDatabase
                 }
                 if (!string.IsNullOrWhiteSpace(entry.SetId) && FindSet(entry.SetId) == null)
                 {
-                    CreatureAnimationSetData set = AddSet(entry.SetId, "Командир — " + entry.Title);
+                    CreatureAnimationSetData set = AddSet(entry.SetId, "Герой — " + entry.Title);
                     ApplyTemplateLook(set);
                     changed = true;
                 }

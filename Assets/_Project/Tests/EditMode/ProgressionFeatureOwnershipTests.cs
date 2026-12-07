@@ -131,7 +131,7 @@ public sealed class ProgressionFeatureOwnershipTests
         GameState state = OnTheRoad("garrick");
         TraitCatalogEntry commanderOnly = ProgressionCatalog.Current.Traits.First(t => t.Owner == FeatureOwner.Commander && t.Layer == FeatureLayer.Feature);
         Assert.IsFalse(CharacterFeatureService.Grant(state, "garrick", commanderOnly.Id, 1, FeatureSource.Story, null, out string reason));
-        StringAssert.Contains("только у Командира", reason);
+        StringAssert.Contains("только у Героя", reason);
 
         TraitCatalogEntry technique = ProgressionCatalog.Current.Traits.First(t => t.Layer == FeatureLayer.Technique);
         Assert.IsFalse(CharacterFeatureService.Grant(state, Hero(state), technique.Id, 1, FeatureSource.Story, null, out _),

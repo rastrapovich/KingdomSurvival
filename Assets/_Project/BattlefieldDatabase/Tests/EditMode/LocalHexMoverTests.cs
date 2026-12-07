@@ -75,7 +75,7 @@ namespace KingdomSurvival.BattlefieldDatabase.Tests
             Run(mover, m =>
             {
                 LocalHexMover.Member leader = m.Leader;
-                Assert.IsTrue(m.IsPassable(leader.Cell), "Командир не заходит в стену.");
+                Assert.IsTrue(m.IsPassable(leader.Cell), "Герой не заходит в стену.");
                 AssertOnHexStep(m, leader);
                 if (leader.Cell != previous)
                 {

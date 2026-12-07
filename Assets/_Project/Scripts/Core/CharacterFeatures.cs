@@ -114,7 +114,7 @@ public static class CharacterFeatureService
         }
         if (!CharacterProgressionService.IsProgressing(state, personId))
         {
-            reason = "Особенности есть у Командира и постоянных бойцов.";
+            reason = "Особенности есть у Героя и постоянных бойцов.";
             return false;
         }
         if (entry.Layer != FeatureLayer.Feature)
@@ -125,7 +125,7 @@ public static class CharacterFeatureService
         bool commander = IsCommander(state, personId);
         if (entry.Owner == FeatureOwner.Commander && !commander)
         {
-            reason = "«" + entry.Name + "» — только у Командира.";
+            reason = "«" + entry.Name + "» — только у Героя.";
             return false;
         }
         if (entry.Owner == FeatureOwner.Fighter && commander)

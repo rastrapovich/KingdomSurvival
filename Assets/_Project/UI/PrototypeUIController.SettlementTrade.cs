@@ -694,16 +694,16 @@ public partial class PrototypeUIController
         // ему некуда надеть — он для бойцов.
         ItemSlot slot = ItemService.PreferredSlot(gameState, commander.Id, item);
         if (slot == ItemSlot.None)
-            return "У Командира нет ячейки для такой вещи — её носит боец.";
+            return "У Героя нет ячейки для такой вещи — её носит боец.";
         string caption = EquipmentSlots.Caption(slot, true);
         ItemInstanceData current = ItemService.Equipped(gameState, commander.Id, slot);
         ItemDefinition currentDefinition = current != null ? ItemCatalog.Find(current.ItemId) : null;
         string fit = ItemService.CanUseSlotItem(gameState, commander.Id, item, out string reason) ? string.Empty : " (" + reason + ")";
         string note = slot == ItemSlot.Weapon2 ? " Во второй руке пока без боевых чисел." : string.Empty;
         if (currentDefinition == null)
-            return "У Командира «" + caption + "» свободна" + fit + "." + note;
+            return "У Героя «" + caption + "» свободна" + fit + "." + note;
         string mod = currentDefinition.Modifier.Describe();
-        return "Сейчас у Командира в «" + caption + "»: " + currentDefinition.Name + (mod.Length > 0 ? " (" + mod + ")" : string.Empty) + fit + "." + note;
+        return "Сейчас у Героя в «" + caption + "»: " + currentDefinition.Name + (mod.Length > 0 ? " (" + mod + ")" : string.Empty) + fit + "." + note;
     }
 
     // Подтверждение: та же сумма, что на экране; повторный клик по уже

@@ -118,7 +118,7 @@ public sealed class FeatureFirstBatchTests
         CharacterProgressionService.AwardExperience(state, Hero(state), "test.lvl", CharacterProgression.TotalExperienceForLevel(3));
         List<DevelopmentOption> fighter = CharacterProgressionService.GetChoiceOptions(state, "garrick");
         List<DevelopmentOption> hero = CharacterProgressionService.GetChoiceOptions(state, Hero(state));
-        Assert.IsFalse(fighter.Any(o => o.FeatureId == FeatureIds.Lucky), "Проверки проходит Командир — бойцу Счастливчик не нужен.");
+        Assert.IsFalse(fighter.Any(o => o.FeatureId == FeatureIds.Lucky), "Проверки проходит Герой — бойцу Счастливчик не нужен.");
         Assert.IsTrue(hero.Any(o => o.FeatureId == FeatureIds.Lucky));
         Assert.IsTrue(fighter.Any(o => o.FeatureId == FeatureIds.RainyDayStock), "Походная особенность — и бойцу.");
     }

@@ -186,7 +186,7 @@ namespace KingdomSurvival.LocationRendering.Tests
                     Assert.That(renderer.Root, Is.SameAs(root), "место не пересобирается на шве");
                     if (frame % 30 == 0) yield return null;
                 }
-                Assert.That(crossedColumn && crossedRow, Is.True, "командир прошёл через границы участков по X и по Y");
+                Assert.That(crossedColumn && crossedRow, Is.True, "герой прошёл через границы участков по X и по Y");
                 Assert.That(Vector2.Distance(new Vector2((float)mover.Leader.X, (float)mover.Leader.Y), new Vector2(1700, 150)), Is.LessThan(spacing), "маршрут не прервался на шве");
                 // Высота вне карты — недействительна, не ноль.
                 Assert.That(renderer.TrySampleHeightAtPixel(new Vector2(-10, 10), out HeightSample outside), Is.False);

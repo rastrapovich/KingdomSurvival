@@ -29,7 +29,7 @@ namespace KingdomSurvival.UnitDatabase.Editor
             "Все категории",
             "Бойцы",
             "Существа",
-            "Командиры",
+            "Герои",
             "Прочие"
         };
 
@@ -605,7 +605,7 @@ namespace KingdomSurvival.UnitDatabase.Editor
         }
 
         // Русские подписи значений в порядке объявления перечислений.
-        private static readonly string[] CategoryNames = { "Боец", "Существо", "Командир", "Прочее" };
+        private static readonly string[] CategoryNames = { "Боец", "Существо", "Герой", "Прочее" };
         private static readonly string[] RoleNames = { "Защитник", "Лучник", "Лекарь", "Копейщик", "Разведчик", "Ополченец", "Существо", "Другая" };
         private static readonly string[] SizeNames = { "Средний", "Малый", "Крупный" };
         private static readonly string[] FitNames = { "Заполнить рамку (обрезать)", "Вписать целиком" };
@@ -1343,7 +1343,7 @@ namespace KingdomSurvival.UnitDatabase.Editor
             {
                 case UnitCategory.Fighter: return "Боец";
                 case UnitCategory.Creature: return "Существо";
-                case UnitCategory.Commander: return "Командир";
+                case UnitCategory.Commander: return "Герой";
                 default: return "Прочее";
             }
         }

@@ -93,7 +93,7 @@ public partial class PrototypeUIController
     private void RenderSettlementPicker(LocationData location)
     {
         CommanderData hero = gameState.GetSelectedCommander();
-        AddInteractionChoice((hero != null ? hero.Name : "Командир") + " — с вами", "Командир всегда входит сам.", false, null);
+        AddInteractionChoice((hero != null ? hero.Name : "Герой") + " — с вами", "Герой всегда входит сам.", false, null);
         foreach (string personId in SettlementCampService.Companions(gameState))
         {
             string captured = personId;

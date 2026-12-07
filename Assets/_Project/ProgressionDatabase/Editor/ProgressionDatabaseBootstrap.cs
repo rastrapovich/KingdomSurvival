@@ -53,6 +53,9 @@ namespace KingdomSurvival.ProgressionDatabase.Editor
                 {
                     if (unit == null || string.IsNullOrWhiteSpace(unit.Id))
                         continue;
+                    // Запись «Герой» — облик героя; его развитие — профиль героя.
+                    if (unit.Category == UnitCategory.Commander)
+                        continue;
                     ProgressionProfileRecord profile = database.FindProfile(unit.Id);
                     if (profile == null)
                     {

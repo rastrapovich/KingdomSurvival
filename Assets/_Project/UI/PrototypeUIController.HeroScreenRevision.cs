@@ -16,7 +16,7 @@ using UnityEngine.UIElements;
 // скрывается, новое добавляется здесь.
 public partial class PrototypeUIController
 {
-    private const string ServiceCommanderName = "Командир";
+    private const string ServiceCommanderName = "Герой";
 
     private bool heroRevisionApplied;
     private VisualElement heroRevisionStates;

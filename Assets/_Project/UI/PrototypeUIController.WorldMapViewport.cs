@@ -185,18 +185,16 @@ public partial class PrototypeUIController
     private void ApplyWorldMapInitialFocus()
     {
         CancelWorldMapZoomAnimation();
-        worldMapZoom = Mathf.Sqrt(worldMapMinZoom * worldMapMaxZoom);
-        CenterWorldMapOn(GetWorldMapHomeXPercent(), GetWorldMapHomeYPercent());
+        // 07.12.2026: сразу над героем и чуть ближе среднего масштаба
+        // (доля «Приближение заставки» из настроек анимации диалога) — без
+        // облёта всей карты.
+        float closer = Mathf.Clamp01(DialogueAnimationSettings.Current.NewGameIntroZoom);
+        worldMapZoom = Mathf.Exp(Mathf.Lerp(Mathf.Log(Mathf.Max(0.0001f, worldMapMinZoom)), Mathf.Log(Mathf.Max(0.0001f, worldMapMaxZoom)), closer));
+        WorldMapIntroHero(out float x, out float y);
+        CenterWorldMapOn(x, y);
         worldMapInitialFocusApplied = true;
-        // Новая партия ждёт заставку — начать её с этого (первого готового) кадра.
-        if (worldMapIntroPending && !worldMapIntroActive)
-        {
-            worldMapZoom = worldMapMinZoom;
-            WorldMapIntroHero(out float x, out float y);
-            CenterWorldMapOn(x, y);
-            worldMapIntroTime = 0f;
-            worldMapIntroActive = true;
-        }
+        worldMapIntroPending = false;
+        worldMapIntroActive = false;
     }
 
     // Новая партия: камера показывает карту целиком над стартом героя, затем
@@ -279,21 +277,12 @@ public partial class PrototypeUIController
         }
     }
 
-    private float GetWorldMapHomeXPercent()
-    {
-        WorldMapDatabaseAsset database = WorldMapVisualRuntime.LoadDatabase();
-        return database != null && database.ActiveWorld != null
-            ? database.ActiveWorld.HomeXPercent
-            : WorldMapNavigation.CapitalXPercent;
-    }
+    // 07.12.2026: старт героя — из карты партии (там же рисуется фигура
+    // героя), а не из статичного ассета мира: из-за расхождения камера
+    // новой игры уезжала мимо героя.
+    private float GetWorldMapHomeXPercent() => WorldMapNavigation.CapitalXPercent;
 
-    private float GetWorldMapHomeYPercent()
-    {
-        WorldMapDatabaseAsset database = WorldMapVisualRuntime.LoadDatabase();
-        return database != null && database.ActiveWorld != null
-            ? database.ActiveWorld.HomeYPercent
-            : WorldMapNavigation.CapitalYPercent;
-    }
+    private float GetWorldMapHomeYPercent() => WorldMapNavigation.CapitalYPercent;
 
     // WM-14: цель — одна (теперь всегда квадратная) клетка занимает
     // ~85-90% МЕНЬШЕЙ стороны viewport на максимальном приближении.

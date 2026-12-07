@@ -229,7 +229,7 @@ public partial class PrototypeUIController
         scroll.Add(debugResetGameButton);
 
         // Канон v1.77 §27.12.2: проверка проверок — освоить/снять компетенцию Командира.
-        AddDebugSectionTitle(scroll, "КОМПЕТЕНЦИИ КОМАНДИРА");
+        AddDebugSectionTitle(scroll, "КОМПЕТЕНЦИИ ГЕРОЯ");
         debugCompetencyList = new VisualElement();
         scroll.Add(debugCompetencyList);
 
@@ -433,7 +433,7 @@ public partial class PrototypeUIController
         }
 
         return
-            "Командир: " + commanderName + "\n" +
+            "Герой: " + commanderName + "\n" +
             "Цель: " + locationName + "\n" +
             "Состояние: " + phaseText + "\n" +
             "Расчётное время пути: " +

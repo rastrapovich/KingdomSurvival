@@ -20,8 +20,8 @@ public static class PeopleService
         people.Residents.Add(new ResidentState
         {
             PersonId = commander != null ? commander.Id : CommanderId,
-            DisplayName = commander != null ? commander.Name : "Командир",
-            RoleLabel = "командир",
+            DisplayName = commander != null ? commander.Name : "Герой",
+            RoleLabel = "герой",
             ShortDescription = "Ведёт отряд и отвечает за его решения.",
             TravelRole = ResidentTravelRole.Commander,
             UnitTypeId = CampaignBattleBridge.HeroFallbackUnitTypeId

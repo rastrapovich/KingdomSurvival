@@ -181,7 +181,7 @@ public partial class PrototypeUIController
 
         // Сводка на вкладке «Герой».
         heroScreenPartyGlanceLabel.text =
-            "В походе: командир и " + (roster - 1) + " из " + HeroScreenFighterSlots + " бойцов.\n" +
+            "В походе: герой и " + (roster - 1) + " из " + HeroScreenFighterSlots + " бойцов.\n" +
             (hurt == 0 ? "Все целы." : "Нужен уход: " + hurt + ".") +
             (waiting > 0 ? "  Ждут выбора развития: " + waiting + "." : string.Empty);
     }
@@ -203,7 +203,7 @@ public partial class PrototypeUIController
         person.Add(CreateHeroPortraitThumb(personId, "hero-squad-portrait"));
         VisualElement names = new VisualElement { pickingMode = PickingMode.Ignore };
         names.Add(HeroSquadLabel(resident.DisplayName, "hero-squad-name"));
-        string role = entry.IsCommander ? "Командир" : fighter != null ? fighter.Role : resident.RoleLabel;
+        string role = entry.IsCommander ? "Герой" : fighter != null ? fighter.Role : resident.RoleLabel;
         names.Add(HeroSquadLabel(role, "hero-squad-role"));
         person.Add(names);
 

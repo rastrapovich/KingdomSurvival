@@ -768,7 +768,7 @@ namespace KingdomSurvival.ProgressionDatabase
                 ValidateProfile(profile, competencyIds, errors, warnings);
             }
             if (!profileIds.Contains(ProgressionRules.HeroProfileId))
-                errors.Add("Нет профиля Командира («" + ProgressionRules.HeroProfileId + "»).");
+                errors.Add("Нет профиля Героя («" + ProgressionRules.HeroProfileId + "»).");
         }
 
         private void ValidateTraits(HashSet<string> traitIds, HashSet<string> competencyIds, List<string> errors, List<string> warnings)
@@ -870,7 +870,7 @@ namespace KingdomSurvival.ProgressionDatabase
                 if (!hero && level.choice != ((i + 1) % 3 == 0))
                     canonChoices = false;
                 if (!hero && level.reward != LevelReward.None)
-                    warnings.Add(name + ", уровень " + (i + 1) + ": награды уровней — только у Командира (канон v1.77 §27.12.7).");
+                    warnings.Add(name + ", уровень " + (i + 1) + ": награды уровней — только у Героя (канон v1.77 §27.12.7).");
                 if (hero && ((i + 1) % 3 == 0) != (level.reward == LevelReward.MajorFeature) && i > 0)
                     canonChoices = false;
             }

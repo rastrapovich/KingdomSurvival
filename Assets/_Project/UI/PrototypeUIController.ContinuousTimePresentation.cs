@@ -157,11 +157,11 @@ public partial class PrototypeUIController
 
         expeditionStatusLabel.text =
             "Активная экспедиция: " +
-            (commander != null ? commander.Name : "Командир") +
+            (commander != null ? commander.Name : "Герой") +
             " · " + targetName + " · " + stateText;
 
         activeExpeditionDetails.text =
-            "Командир: " + (commander != null ? commander.Name : "—") + "\n" +
+            "Герой: " + (commander != null ? commander.Name : "—") + "\n" +
             "Бойцы: " + GetFighterNames(expedition.FighterIds) + "\n" +
             "Цель: " + targetName + "\n" +
             "Состояние: " + stateText + "\n" +

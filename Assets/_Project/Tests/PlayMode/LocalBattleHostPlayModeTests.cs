@@ -76,7 +76,7 @@ public sealed class LocalBattleHostPlayModeTests
         };
         request.Participants.Add(new CampaignBattleParticipant
         {
-            PersonId = "hero", DisplayName = "Командир", UnitTypeId = "militia", IsHero = true,
+            PersonId = "hero", DisplayName = "Герой", UnitTypeId = "militia", IsHero = true,
             HasCell = true, CellQ = 1, CellR = 3
         });
         request.Participants.Add(new CampaignBattleParticipant

@@ -234,7 +234,7 @@ public static class ExpeditionPreparation
 
         if (IsCommander(state, personId))
         {
-            message = "Командир ведёт этот поход.";
+            message = "Герой ведёт этот поход.";
             return false;
         }
 
@@ -279,7 +279,7 @@ public static class ExpeditionPreparation
         if (fighterIds.Count > FighterSlots)
         {
             message = "В поход можно взять не больше " + FighterSlots +
-                      " бойцов. Командир входит в отряд автоматически и занимает отдельное место.";
+                      " бойцов. Герой входит в отряд автоматически и занимает отдельное место.";
             return false;
         }
 
@@ -325,7 +325,7 @@ public static class ExpeditionPreparation
 
         if (IsCommander(state, personId))
         {
-            message = "Командир ведёт этот поход.";
+            message = "Герой ведёт этот поход.";
             return false;
         }
 
@@ -391,7 +391,7 @@ public static class ExpeditionPreparation
         data.FighterIds.AddRange(fighters);
         data.RetinueId = retinueId ?? string.Empty;
 
-        message = "Состав похода: командир" +
+        message = "Состав похода: герой" +
                   (fighters.Count > 0 ? " + " + fighters.Count + " " + FighterWord(fighters.Count) : "") +
                   (string.IsNullOrEmpty(retinueId) ? "" : " и специалист") + ".";
         return true;

@@ -37,7 +37,7 @@ public sealed class CampaignSetupTests
     {
         CampaignSetup setup = new CampaignSetup { CommanderProfileId = "commander.unknown" };
         Assert.IsFalse(setup.Validate(out string reason));
-        StringAssert.Contains("командир", reason);
+        StringAssert.Contains("герой", reason);
         Assert.Throws<System.InvalidOperationException>(() => setup.CreateCampaign());
     }
 

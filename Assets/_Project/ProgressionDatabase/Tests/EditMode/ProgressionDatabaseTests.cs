@@ -26,7 +26,7 @@ namespace KingdomSurvival.ProgressionDatabase.Tests
             Assert.IsNotNull(database.FindProfile(ProgressionRules.HeroProfileId));
             UnitDatabaseAsset units = Resources.Load<UnitDatabaseAsset>(UnitDatabaseAsset.ResourcesPath);
             Assert.IsNotNull(units);
-            foreach (UnitDefinitionData unit in units.Units)
+            foreach (UnitDefinitionData unit in units.Units.Where(candidate => candidate.Category != UnitCategory.Commander))
             {
                 ProgressionProfileRecord profile = database.FindProfile(unit.Id);
                 Assert.IsNotNull(profile, "Нет карты развития для типа " + unit.Id);
@@ -92,7 +92,7 @@ namespace KingdomSurvival.ProgressionDatabase.Tests
                 CollectionAssert.AreEqual(
                     Enumerable.Range(1, ProgressionProfile.LevelCount).Select(level => source.GetProfile(ProgressionRules.HeroProfileId).GetLevel(level).Reward).ToList(),
                     Enumerable.Range(1, ProgressionProfile.LevelCount).Select(level => result.GetProfile(ProgressionRules.HeroProfileId).GetLevel(level).Reward).ToList(),
-                    "Награды уровней Командира переживают базу.");
+                    "Награды уровней Героя переживают базу.");
                 Assert.AreEqual(24, database.ToCatalog().Competencies.Count);
             }
             finally

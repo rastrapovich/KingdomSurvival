@@ -477,7 +477,7 @@ public partial class PrototypeUIController
         {
             gameState.TryCancelPreparedExpedition(out resultMessage);
             resultMessage =
-                "Приказ на отправку отменён. Командир и выбранные бойцы " +
+                "Приказ на отправку отменён. Герой и выбранные бойцы " +
                 "остаются в поселении; течение времени не изменилось.";
         }
         else

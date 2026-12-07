@@ -143,7 +143,7 @@ namespace KingdomSurvival.ProgressionDatabase.Editor
             AddNavItem("Общие правила опыта", RulesPage);
 
             AddNavHeader("КАРТЫ РАЗВИТИЯ 1–100");
-            AddNavItem("Командир (герой)", ProfilePrefix + ProgressionRules.HeroProfileId);
+            AddNavItem("Герой (герой)", ProfilePrefix + ProgressionRules.HeroProfileId);
 
             HashSet<string> shown = new HashSet<string> { ProgressionRules.HeroProfileId };
             if (units != null)
@@ -152,7 +152,7 @@ namespace KingdomSurvival.ProgressionDatabase.Editor
                          {
                              new KeyValuePair<UnitCategory, string>(UnitCategory.Fighter, "Бойцы"),
                              new KeyValuePair<UnitCategory, string>(UnitCategory.Creature, "Противники и существа"),
-                             new KeyValuePair<UnitCategory, string>(UnitCategory.Commander, "Командиры"),
+                             new KeyValuePair<UnitCategory, string>(UnitCategory.Commander, "Герои"),
                              new KeyValuePair<UnitCategory, string>(UnitCategory.Other, "Прочие")
                          })
                 {
@@ -374,7 +374,7 @@ namespace KingdomSurvival.ProgressionDatabase.Editor
             AddProperty(page, Rules("encounterQuestSeedExperience"), "Встреча: завязка истории");
 
             AddSection(page, "ПРОВЕРКИ D12 И КОМПЕТЕНЦИИ");
-            AddNote(page, "Канон v1.77 §27.12: компетенции только у Командира, освоена или нет. Освоенная даёт преимущество в проверке " +
+            AddNote(page, "Канон v1.77 §27.12: компетенции только у Героя, освоена или нет. Освоенная даёт преимущество в проверке " +
                           "(больший из двух D12); пассивная проверка — база + характеристика.");
             AddProperty(page, Rules("passiveBase"), "Пассивная база");
             AddProperty(page, Rules("passiveAdvantageBase"), "Пассивная база с преимуществом");
@@ -383,7 +383,7 @@ namespace KingdomSurvival.ProgressionDatabase.Editor
             AddProperty(page, Rules("competencyDefenseBonus"), "«Щит и строй» со щитом: + к защите");
             AddProperty(page, Rules("mentorExperiencePercent"), "«Наставник»: + опыта бойцам, %");
 
-            AddSection(page, "НАГРАДЫ УРОВНЕЙ КОМАНДИРА");
+            AddSection(page, "НАГРАДЫ УРОВНЕЙ ГЕРОЯ");
             AddNote(page, "Пределы для наград «Характеристика» и «Боевое улучшение» за всю игру.");
             AddProperty(page, Rules("levelQualityCap"), "Характеристики: не больше прибавок всего");
             AddProperty(page, Rules("levelHitPointStep"), "Здоровье: + за выбор");
@@ -419,7 +419,7 @@ namespace KingdomSurvival.ProgressionDatabase.Editor
         private void BuildQualitiesPage(VisualElement page)
         {
             AddTitle(page, "Характеристики");
-            AddNote(page, "Шесть характеристик есть только у Командира (1–10). Растут редко — через сюжетный рубеж или значимый выбор. " +
+            AddNote(page, "Шесть характеристик есть только у Героя (1–10). Растут редко — через сюжетный рубеж или значимый выбор. " +
                           "Название и описание видны на экране героя и в проверках диалогов.");
             SerializedProperty list = serializedDatabase.FindProperty("qualities");
             for (int i = 0; i < list.arraySize; i++)
@@ -439,7 +439,7 @@ namespace KingdomSurvival.ProgressionDatabase.Editor
             AddTitle(page, "Компетенции");
             AddNote(page, "Первый базовый каталог — 24 компетенции канона v1.49 §27.11; их ID закреплены в игре и диалогах. " +
                           "Новую компетенцию добавляют, только если у неё несколько разных применений. С v1.77 компетенции есть только " +
-                          "у Командира: освоена или нет; «Эффект» — чем помогает освоенная (видно на экране героя).");
+                          "у Героя: освоена или нет; «Эффект» — чем помогает освоенная (видно на экране героя).");
             HashSet<string> canonical = new HashSet<string>(ProgressionCatalog.CreateDefault().Competencies.Select(entry => entry.Id));
             SerializedProperty list = serializedDatabase.FindProperty("competencies");
             for (int i = 0; i < list.arraySize; i++)

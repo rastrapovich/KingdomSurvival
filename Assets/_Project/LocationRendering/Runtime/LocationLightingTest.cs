@@ -85,7 +85,7 @@ namespace KingdomSurvival.LocationRendering
             CameraLocked = !CameraLocked;
             RefreshCameraPanel();
             if (notice != null)
-                notice.text = CameraLocked ? "Камера закреплена: стоит на месте и держит масштаб (F — отпустить)." : "Камера снова следует за командиром.";
+                notice.text = CameraLocked ? "Камера закреплена: стоит на месте и держит масштаб (F — отпустить)." : "Камера снова следует за героем.";
         }
 
         // Высота земли под ногами командира (если у места есть карта высот).
@@ -141,7 +141,7 @@ namespace KingdomSurvival.LocationRendering
                 if (evt.button != 0 || !TryPointAt(root, evt.position, out Vector2 point)) return;
                 if (!Mover.MoveLeaderTo(point.x, point.y))
                     notice.text = "Туда не пройти.";
-                else notice.text = "Командир идёт к точке; спутники следуют за ним. Зажатая кнопка — идти за курсором.";
+                else notice.text = "Герой идёт к точке; спутники следуют за ним. Зажатая кнопка — идти за курсором.";
                 // Зажатая кнопка — командир идёт за курсором, как на глобальной карте.
                 heldPoint = point;
                 holding = true;

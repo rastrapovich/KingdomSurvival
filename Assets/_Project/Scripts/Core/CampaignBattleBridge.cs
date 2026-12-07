@@ -256,6 +256,9 @@ public static class CampaignBattleBridge
     // а его боевой профиль ещё не утверждён (ПР-08). До тех пор герой
     // сражается как ополченец под своим именем.
     public const string HeroFallbackUnitTypeId = "militia";
+    // 07.12.2026: запись «Герой» в Базе существ — облик и портрет героя
+    // (экран героя, бой). Боевые числа — по типу героя.
+    public const string HeroLookUnitId = "hero_character";
 
     public const string AppliedEffectPrefix = "campaign.battle.result.";
 

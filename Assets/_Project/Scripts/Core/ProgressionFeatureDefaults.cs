@@ -518,21 +518,21 @@ public static class ProgressionFeatureDefaults
         list.Add(e);
 
         // Б-39 Тактик
-        e = New("Б-39", "taktik", "Тактик", FeatureLayer.Feature, "Командир: до и во время боя", FeatureOwner.Commander, FeatureKind.Permanent, true, FeatureStatus.Candidate);
+        e = New("Б-39", "taktik", "Тактик", FeatureLayer.Feature, "Герой: до и во время боя", FeatureOwner.Commander, FeatureKind.Permanent, true, FeatureStatus.Candidate);
         e.Implementation = FeatureImplementation.Future;
         e.Sources = FeatureSource.LevelChoice | FeatureSource.Trace;
-        e.Description = "Перед боем, начатым отрядом или разведанным, Командир расставляет бойцов в расширенной стартовой зоне";
+        e.Description = "Перед боем, начатым отрядом или разведанным, Герой расставляет бойцов в расширенной стартовой зоне";
         e.UnlockText = "след «сам выбирал время боя»";
         e.Support = "нужно: свободная расстановка (сейчас позиции фиксированы)";
         e.Dependency = "свободная расстановка (сейчас позиции фиксированы";
         e.Display = "Бой: строка «из чего сложилось» и запись в журнале боя; карточка человека";
         e.MergedFrom = "Тактика (King's Bounty, все Heroes), Тактическая расстановка";
-        Rank(e, "", "Перед боем, начатым отрядом или разведанным, Командир расставляет бойцов в расширенной стартовой зоне");
+        Rank(e, "", "Перед боем, начатым отрядом или разведанным, Герой расставляет бойцов в расширенной стартовой зоне");
         e.OpensIds.Add("order_takticheskaya_rasstanovka");
         list.Add(e);
 
         // Б-40 Выбрать место
-        e = New("Б-40", "vybrat_mesto", "Выбрать место", FeatureLayer.Feature, "Командир: до и во время боя", FeatureOwner.Commander, FeatureKind.Limited, true, FeatureStatus.Candidate);
+        e = New("Б-40", "vybrat_mesto", "Выбрать место", FeatureLayer.Feature, "Герой: до и во время боя", FeatureOwner.Commander, FeatureKind.Limited, true, FeatureStatus.Candidate);
         e.Implementation = FeatureImplementation.Future;
         e.Sources = FeatureSource.LevelChoice;
         e.Description = "Если противник известен заранее — перед боем выбрать один из 2–3 подходов (сторона, стартовая позиция, избежать плохой местности)";
@@ -547,7 +547,7 @@ public static class ProgressionFeatureDefaults
         list.Add(e);
 
         // Б-41 Засада
-        e = New("Б-41", "zasada", "Засада", FeatureLayer.Feature, "Командир: до и во время боя", FeatureOwner.Commander, FeatureKind.Permanent, true, FeatureStatus.Active);
+        e = New("Б-41", "zasada", "Засада", FeatureLayer.Feature, "Герой: до и во время боя", FeatureOwner.Commander, FeatureKind.Permanent, true, FeatureStatus.Active);
         e.Implementation = FeatureImplementation.System;
         e.Sources = FeatureSource.LevelChoice;
         e.Description = "Если встреча началась подготовленно (обнаружена заранее) — весь отряд +1 Инициатива в первом раунде. Со Скрытным движением 3: враг в первом раунде не получает бонусов позиции";
@@ -560,7 +560,7 @@ public static class ProgressionFeatureDefaults
         list.Add(e);
 
         // Б-42 Подготовленный строй
-        e = New("Б-42", "podgotovlennyy_stroy", "Подготовленный строй", FeatureLayer.Feature, "Командир: до и во время боя", FeatureOwner.Commander, FeatureKind.Permanent, true, FeatureStatus.Candidate);
+        e = New("Б-42", "podgotovlennyy_stroy", "Подготовленный строй", FeatureLayer.Feature, "Герой: до и во время боя", FeatureOwner.Commander, FeatureKind.Permanent, true, FeatureStatus.Candidate);
         e.Implementation = FeatureImplementation.System;
         e.Sources = FeatureSource.LevelChoice;
         e.Description = "Если противник обнаружен заранее: первая атака по каждому бойцу отряда в бою −1 Атака";
@@ -572,7 +572,7 @@ public static class ProgressionFeatureDefaults
         list.Add(e);
 
         // Б-43 Диверсант
-        e = New("Б-43", "diversant", "Диверсант", FeatureLayer.Feature, "Командир: до и во время боя", FeatureOwner.Commander, FeatureKind.Limited, true, FeatureStatus.Candidate);
+        e = New("Б-43", "diversant", "Диверсант", FeatureLayer.Feature, "Герой: до и во время боя", FeatureOwner.Commander, FeatureKind.Limited, true, FeatureStatus.Candidate);
         e.Implementation = FeatureImplementation.Future;
         e.Sources = FeatureSource.LevelChoice | FeatureSource.Trace;
         e.Description = "После успешного скрытного подхода к людям до боя: задержать одного противника на первый раунд или подготовить ловушку";
@@ -586,19 +586,19 @@ public static class ProgressionFeatureDefaults
         list.Add(e);
 
         // Б-44 Веду примером
-        e = New("Б-44", "vedu_primerom", "Веду примером", FeatureLayer.Feature, "Командир: до и во время боя", FeatureOwner.Commander, FeatureKind.Reaction, true, FeatureStatus.Candidate);
+        e = New("Б-44", "vedu_primerom", "Веду примером", FeatureLayer.Feature, "Герой: до и во время боя", FeatureOwner.Commander, FeatureKind.Reaction, true, FeatureStatus.Candidate);
         e.Implementation = FeatureImplementation.System;
         e.Sources = FeatureSource.LevelChoice;
-        e.Description = "После попадания Командира по врагу союзники, атакующие этого врага в том же раунде, получают +1 Атаку. Вариант (Ещё раз): после промаха союзника его следующая атака по той же цели +1 — не дополнительная атака. Бонус только от одного источника за раз";
+        e.Description = "После попадания Героя по врагу союзники, атакующие этого врага в том же раунде, получают +1 Атаку. Вариант (Ещё раз): после промаха союзника его следующая атака по той же цели +1 — не дополнительная атака. Бонус только от одного источника за раз";
         e.UnlockText = "—";
         e.Support = "есть";
         e.Display = "Бой: строка «из чего сложилось» и запись в журнале боя; карточка человека";
         e.MergedFrom = "Leading by Example (Heroes VII), Ещё раз (Arkham), По команде (Eador), Не добивай — держи, Окружить";
-        Rank(e, "", "После попадания Командира по врагу союзники, атакующие этого врага в том же раунде, получают +1 Атаку. Вариант (Ещё раз): после промаха союзника его следующая атака по той же цели +1 — не дополнительная атака. Бонус только от одного источника за раз");
+        Rank(e, "", "После попадания Героя по врагу союзники, атакующие этого врага в том же раунде, получают +1 Атаку. Вариант (Ещё раз): после промаха союзника его следующая атака по той же цели +1 — не дополнительная атака. Бонус только от одного источника за раз");
         list.Add(e);
 
         // Б-45 Перестроение
-        e = New("Б-45", "perestroenie", "Перестроение", FeatureLayer.Feature, "Командир: до и во время боя", FeatureOwner.Commander, FeatureKind.Limited, true, FeatureStatus.Candidate);
+        e = New("Б-45", "perestroenie", "Перестроение", FeatureLayer.Feature, "Герой: до и во время боя", FeatureOwner.Commander, FeatureKind.Limited, true, FeatureStatus.Candidate);
         e.Implementation = FeatureImplementation.System;
         e.Sources = FeatureSource.LevelChoice;
         e.Limit = FeatureLimit.Battle;
@@ -612,22 +612,22 @@ public static class ProgressionFeatureDefaults
         list.Add(e);
 
         // Б-46 Приказ: сейчас!
-        e = New("Б-46", "prikaz_seychas", "Приказ: сейчас!", FeatureLayer.Feature, "Командир: до и во время боя", FeatureOwner.Commander, FeatureKind.OpensTechnique, true, FeatureStatus.Candidate);
+        e = New("Б-46", "prikaz_seychas", "Приказ: сейчас!", FeatureLayer.Feature, "Герой: до и во время боя", FeatureOwner.Commander, FeatureKind.OpensTechnique, true, FeatureStatus.Candidate);
         e.Implementation = FeatureImplementation.System;
         e.Sources = FeatureSource.LevelChoice;
         e.Limit = FeatureLimit.Battle;
-        e.Description = "Открывает командирский приём: 1/бой выбранный боец действует сразу после Командира";
+        e.Description = "Открывает командирский приём: 1/бой выбранный боец действует сразу после Героя";
         e.UnlockText = "Характер 6";
         e.Support = "доработка: очередь инициативы";
         e.Display = "Бой: строка «из чего сложилось» и запись в журнале боя; карточка человека";
         e.MergedFrom = "Warlord's Command (Heroes VI/Online)";
-        Rank(e, "", "Открывает командирский приём: 1/бой выбранный боец действует сразу после Командира");
+        Rank(e, "", "Открывает командирский приём: 1/бой выбранный боец действует сразу после Героя");
         Require(e, FeatureRequirementKind.Quality, "Character", 6);
         e.OpensIds.Add("order_prikaz_seychas");
         list.Add(e);
 
         // Б-47 Собраться!
-        e = New("Б-47", "sobratsya", "Собраться!", FeatureLayer.Feature, "Командир: до и во время боя", FeatureOwner.Commander, FeatureKind.Limited, true, FeatureStatus.Candidate);
+        e = New("Б-47", "sobratsya", "Собраться!", FeatureLayer.Feature, "Герой: до и во время боя", FeatureOwner.Commander, FeatureKind.Limited, true, FeatureStatus.Candidate);
         e.Implementation = FeatureImplementation.Future;
         e.Sources = FeatureSource.LevelChoice;
         e.Limit = FeatureLimit.Battle;
@@ -643,7 +643,7 @@ public static class ProgressionFeatureDefaults
         list.Add(e);
 
         // Б-48 Не бросает своих
-        e = New("Б-48", "ne_brosaet_svoikh", "Не бросает своих", FeatureLayer.Feature, "Командир: до и во время боя", FeatureOwner.Commander, FeatureKind.Limited, true, FeatureStatus.Active);
+        e = New("Б-48", "ne_brosaet_svoikh", "Не бросает своих", FeatureLayer.Feature, "Герой: до и во время боя", FeatureOwner.Commander, FeatureKind.Limited, true, FeatureStatus.Active);
         e.Implementation = FeatureImplementation.System;
         e.Sources = FeatureSource.LevelChoice | FeatureSource.Trace;
         e.Limit = FeatureLimit.Expedition;
@@ -657,7 +657,7 @@ public static class ProgressionFeatureDefaults
         list.Add(e);
 
         // Б-49 Воевода
-        e = New("Б-49", "voevoda", "Воевода", FeatureLayer.Feature, "Командир: до и во время боя", FeatureOwner.Commander, FeatureKind.Mastery, true, FeatureStatus.Candidate);
+        e = New("Б-49", "voevoda", "Воевода", FeatureLayer.Feature, "Герой: до и во время боя", FeatureOwner.Commander, FeatureKind.Mastery, true, FeatureStatus.Candidate);
         e.Implementation = FeatureImplementation.Future;
         e.Sources = FeatureSource.LevelChoice;
         e.Description = "Перед боем — дополнительный начальный приказ: один боец начинает в защитной стойке или одна пара меняется местами";
@@ -997,7 +997,7 @@ public static class ProgressionFeatureDefaults
         list.Add(e);
 
         // ПК-01 Перестроение
-        e = New("ПК-01", "order_perestroenie", "Перестроение", FeatureLayer.Order, "Приказы Командира", FeatureOwner.Commander, FeatureKind.Action, true, FeatureStatus.Candidate);
+        e = New("ПК-01", "order_perestroenie", "Перестроение", FeatureLayer.Order, "Приказы Героя", FeatureOwner.Commander, FeatureKind.Action, true, FeatureStatus.Candidate);
         e.Implementation = FeatureImplementation.System | FeatureImplementation.Action;
         e.Sources = FeatureSource.OpenedByFeature;
         e.Description = "Два соседних союзника меняются местами, не тратя действий (из трёх триггеров семейства — Перестроение, Не стой, Смена мест — выбрать один базовый)";
@@ -1007,17 +1007,17 @@ public static class ProgressionFeatureDefaults
         list.Add(e);
 
         // ПК-02 Приказ: сейчас!
-        e = New("ПК-02", "order_prikaz_seychas", "Приказ: сейчас!", FeatureLayer.Order, "Приказы Командира", FeatureOwner.Commander, FeatureKind.Action, true, FeatureStatus.Candidate);
+        e = New("ПК-02", "order_prikaz_seychas", "Приказ: сейчас!", FeatureLayer.Order, "Приказы Героя", FeatureOwner.Commander, FeatureKind.Action, true, FeatureStatus.Candidate);
         e.Implementation = FeatureImplementation.System | FeatureImplementation.Action;
         e.Sources = FeatureSource.OpenedByFeature;
-        e.Description = "Выбранный боец действует сразу после Командира";
+        e.Description = "Выбранный боец действует сразу после Героя";
         e.Support = "доработка: очередь инициативы";
         e.Display = "Где отдаётся: экран боя";
-        Rank(e, "", "Выбранный боец действует сразу после Командира");
+        Rank(e, "", "Выбранный боец действует сразу после Героя");
         list.Add(e);
 
         // ПК-03 Собраться!
-        e = New("ПК-03", "order_sobratsya", "Собраться!", FeatureLayer.Order, "Приказы Командира", FeatureOwner.Commander, FeatureKind.Action, true, FeatureStatus.Candidate);
+        e = New("ПК-03", "order_sobratsya", "Собраться!", FeatureLayer.Order, "Приказы Героя", FeatureOwner.Commander, FeatureKind.Action, true, FeatureStatus.Candidate);
         e.Implementation = FeatureImplementation.Future | FeatureImplementation.Action;
         e.Sources = FeatureSource.OpenedByFeature;
         e.Description = "Снять с соседнего союзника страх или оцепенение";
@@ -1028,7 +1028,7 @@ public static class ProgressionFeatureDefaults
         list.Add(e);
 
         // ПК-04 Выбрать место
-        e = New("ПК-04", "order_vybrat_mesto", "Выбрать место", FeatureLayer.Order, "Приказы Командира", FeatureOwner.Commander, FeatureKind.Action, true, FeatureStatus.Candidate);
+        e = New("ПК-04", "order_vybrat_mesto", "Выбрать место", FeatureLayer.Order, "Приказы Героя", FeatureOwner.Commander, FeatureKind.Action, true, FeatureStatus.Candidate);
         e.Implementation = FeatureImplementation.Future | FeatureImplementation.Action;
         e.Sources = FeatureSource.OpenedByFeature;
         e.Description = "Выбор одного из 2–3 подходов к известному противнику";
@@ -1039,7 +1039,7 @@ public static class ProgressionFeatureDefaults
         list.Add(e);
 
         // ПК-05 Тактическая расстановка
-        e = New("ПК-05", "order_takticheskaya_rasstanovka", "Тактическая расстановка", FeatureLayer.Order, "Приказы Командира", FeatureOwner.Commander, FeatureKind.Action, true, FeatureStatus.Candidate);
+        e = New("ПК-05", "order_takticheskaya_rasstanovka", "Тактическая расстановка", FeatureLayer.Order, "Приказы Героя", FeatureOwner.Commander, FeatureKind.Action, true, FeatureStatus.Candidate);
         e.Implementation = FeatureImplementation.Future | FeatureImplementation.Action;
         e.Sources = FeatureSource.OpenedByFeature;
         e.Description = "Расстановка бойцов в расширенной стартовой зоне";
@@ -1050,7 +1050,7 @@ public static class ProgressionFeatureDefaults
         list.Add(e);
 
         // ПК-06 Форсированный марш
-        e = New("ПК-06", "order_forsirovannyy_marsh", "Форсированный марш", FeatureLayer.Order, "Приказы Командира", FeatureOwner.Commander, FeatureKind.Action, false, FeatureStatus.Candidate);
+        e = New("ПК-06", "order_forsirovannyy_marsh", "Форсированный марш", FeatureLayer.Order, "Приказы Героя", FeatureOwner.Commander, FeatureKind.Action, false, FeatureStatus.Candidate);
         e.Implementation = FeatureImplementation.System | FeatureImplementation.Action;
         e.Sources = FeatureSource.OpenedByFeature;
         e.Description = "Ускорить участок пути ценой изнеможения или Припасов; цена видна до выбора";
@@ -1773,12 +1773,12 @@ public static class ProgressionFeatureDefaults
         e = New("Н-51", "maloy_druzhinoy", "Малой дружиной", FeatureLayer.Feature, "Путь и местность", FeatureOwner.Commander, FeatureKind.Permanent, false, FeatureStatus.Candidate);
         e.Implementation = FeatureImplementation.System;
         e.Sources = FeatureSource.LevelChoice | FeatureSource.Trace;
-        e.Description = "Если с Командиром ≤2 бойцов: путь на 10% быстрее; встречи с настороженными людьми начинаются как контакт малой группы; скрытный подход и отход доступнее. Засады и явную вражду не отменяет";
+        e.Description = "Если с Героем ≤2 бойцов: путь на 10% быстрее; встречи с настороженными людьми начинаются как контакт малой группы; скрытный подход и отход доступнее. Засады и явную вражду не отменяет";
         e.UnlockText = "след «ходил малым отрядом»";
         e.Support = "доработка";
         e.Display = "Диалог и итог: цветная метка сработавшей особенности и что она дала";
         e.MergedFrom = "Малой группой (Fallout), Малой дружиной (Eador), Ход налегке / Лёгкий отряд, Ходил один (KCD)";
-        Rank(e, "", "Если с Командиром ≤2 бойцов: путь на 10% быстрее; встречи с настороженными людьми начинаются как контакт малой группы; скрытный подход и отход доступнее. Засады и явную вражду не отменяет");
+        Rank(e, "", "Если с Героем ≤2 бойцов: путь на 10% быстрее; встречи с настороженными людьми начинаются как контакт малой группы; скрытный подход и отход доступнее. Засады и явную вражду не отменяет");
         list.Add(e);
 
         // Н-52 Знает местность (лес / болото / вода / поле / холмы)
@@ -2227,12 +2227,12 @@ public static class ProgressionFeatureDefaults
         e.Implementation = FeatureImplementation.System;
         e.Sources = FeatureSource.LevelChoice;
         e.Limit = FeatureLimit.Encounter;
-        e.Description = "1/встречу спутник, проходящий проверку компетенции, которой Командир владеет на 3+, — переброс. Вариант (Делай как я): реальный успех Командира в сцене даёт спутнику +1 к следующей проверке той же компетенции. Без цепочек перебросов и без помощи из Дома";
+        e.Description = "1/встречу спутник, проходящий проверку компетенции, которой Герой владеет на 3+, — переброс. Вариант (Делай как я): реальный успех Героя в сцене даёт спутнику +1 к следующей проверке той же компетенции. Без цепочек перебросов и без помощи из Дома";
         e.UnlockText = "—";
         e.Support = "есть";
         e.Display = "Диалог и итог: цветная метка сработавшей особенности и что она дала";
         e.MergedFrom = "Подсказать, Вместе проще (Arkham 3e), Делай как я";
-        Rank(e, "", "1/встречу спутник, проходящий проверку компетенции, которой Командир владеет на 3+, — переброс. Вариант (Делай как я): реальный успех Командира в сцене даёт спутнику +1 к следующей проверке той же компетенции. Без цепочек перебросов и без помощи из Дома");
+        Rank(e, "", "1/встречу спутник, проходящий проверку компетенции, которой Герой владеет на 3+, — переброс. Вариант (Делай как я): реальный успех Героя в сцене даёт спутнику +1 к следующей проверке той же компетенции. Без цепочек перебросов и без помощи из Дома");
         list.Add(e);
 
         // Н-83 Вербовщик

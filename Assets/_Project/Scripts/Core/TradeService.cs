@@ -460,7 +460,7 @@ public static class TradeService
         CommanderData commander = state.GetSelectedCommander();
         if (commander == null)
         {
-            quote.Reason = "Командира нет.";
+            quote.Reason = "Героя нет.";
             return false;
         }
         if (cart.Revision != merchant.Revision)

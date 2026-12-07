@@ -36,7 +36,7 @@ public static class ContinuousExpeditionCommands
         CommanderData commander = state.FindCommander(expedition.CommanderId);
         if (commander == null)
         {
-            resultMessage = "Не удалось определить командира экспедиции.";
+            resultMessage = "Не удалось определить героя экспедиции.";
             return false;
         }
 

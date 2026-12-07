@@ -252,7 +252,7 @@ public static class FeatureLabels
     {
         switch (owner)
         {
-            case FeatureOwner.Commander: return "Командир";
+            case FeatureOwner.Commander: return "Герой";
             case FeatureOwner.Fighter: return "Боец";
             case FeatureOwner.Personal: return "Личная";
             default: return "Оба";

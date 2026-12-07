@@ -851,6 +851,7 @@ public partial class PrototypeUIController
                 Direction = new Vector2((float)member.DirectionX, (float)member.DirectionY),
                 Walking = member.Walking,
                 Wounded = resident != null && resident.Injury == ResidentInjury.Recovering,
+                IsHero = hero != null && member.Id == hero.Id,
                 AnimationStance = hero != null && member.Id == hero.Id ? HeroWeaponStances.Resolve(gameState, hero.Id) : string.Empty
             });
         }

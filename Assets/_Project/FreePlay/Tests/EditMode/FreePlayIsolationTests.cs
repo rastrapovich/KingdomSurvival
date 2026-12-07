@@ -54,7 +54,7 @@ public sealed class FreePlayIsolationTests
 
         Assert.AreEqual(CampaignStartOptions.FreePlayId, state.Configuration.CrisisId);
         Assert.AreEqual(CampaignStartOptions.RoadCampStartId, state.Configuration.StartingConditionId);
-        Assert.AreEqual(1, state.People.Residents.Count, "Только Командир — без жителей Дома.");
+        Assert.AreEqual(1, state.People.Residents.Count, "Только Герой — без жителей Дома.");
         Assert.AreEqual(state.GetSelectedCommander().Id, state.People.Residents[0].PersonId);
         Assert.IsEmpty(state.Fighters, "Бойцы приходят наймом.");
         Assert.IsFalse(state.HasActiveExpedition, "Отряд стоит на стоянке.");
@@ -137,7 +137,7 @@ public sealed class FreePlayIsolationTests
         string hero = restored.GetSelectedCommander().Id;
 
         CollectionAssert.AreEquivalent(new[] { hero, "garrick" }, restored.People.Residents.Select(r => r.PersonId),
-            "Остаются Командир и те, кто в походе; жители Дома не оживают.");
+            "Остаются Герой и те, кто в походе; жители Дома не оживают.");
         CollectionAssert.AreEquivalent(new[] { "garrick" }, restored.Fighters.Select(f => f.Id));
         Assert.IsFalse(restored.Inventory.Items.Any(i => string.IsNullOrEmpty(i.OwnerPersonId)), "Кладовой нет.");
         Assert.AreEqual(hero, restored.Inventory.Items.Single(i => i.InstanceId == "item.9001").OwnerPersonId, "Находка из кладовой — герою.");

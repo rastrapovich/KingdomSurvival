@@ -421,7 +421,8 @@ namespace KingdomSurvival.BattleSandbox
                     out attackPosition,
                     out movementCost);
                 hoverRangedAttack = true;
-                hoverCursorPosition = layout.GetCenter(target.Position);
+                // Значок — под курсором: системный курсор скрыт (07.12.2026).
+                hoverCursorPosition = pointerPosition;
                 hoverAttackDirection = Vector2.right;
             }
             else
@@ -462,7 +463,12 @@ namespace KingdomSurvival.BattleSandbox
                     fromTarget = fromTarget.sqrMagnitude > 0.001f
                         ? fromTarget.normalized
                         : Vector2.left;
-                    hoverCursorPosition = targetCenter + fromTarget * layout.Size * 0.82f;
+                    // Выбор грани — значок на этой грани. Автовыбор (курсор в
+                    // центре цели) — значок под курсором: иначе он уезжал к
+                    // выбранной клетке, а под скрытым курсором было пусто (07.12.2026).
+                    hoverCursorPosition = autoSelectMeleeSide
+                        ? pointerPosition
+                        : targetCenter + fromTarget * layout.Size * 0.82f;
                     hoverAttackDirection = -fromTarget;
                 }
             }

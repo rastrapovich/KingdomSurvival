@@ -204,7 +204,7 @@ public partial class PrototypeUIController
             // элемент UI остаётся прозрачной целью наведения и клика.
             Texture2D sceneTexture = !sprite && sceneFigureHeight > 0f ? MapLabGameMap.FigureTexture(actor.FigureSet, direction) : null;
             bool inScene = sceneTexture != null && MapLabLiveFigures.Place(live, "group-" + id, sceneTexture, FigureOutline(sceneTexture),
-                new Vector2(at.XPercent, at.YPercent), sceneFigureHeight, sceneTexture.width / (float)Mathf.Max(1, sceneTexture.height), new Vector2(0.5f, 0.03f), 0f, true);
+                new Vector2(at.XPercent, at.YPercent), sceneFigureHeight, MapLabGameMap.FigureAspect(actor.FigureSet, direction), new Vector2(0.5f, 0.03f), 0f, true);
             if (!inScene)
                 MapLabLiveFigures.Hide("group-" + id);
             entry.Marker.style.unityBackgroundImageTintColor = inScene ? new Color(1f, 1f, 1f, 0f) : Color.white;

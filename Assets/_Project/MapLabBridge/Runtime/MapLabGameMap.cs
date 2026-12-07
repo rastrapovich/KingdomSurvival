@@ -98,6 +98,17 @@ namespace KingdomSurvival.MapLabBridge
             return entry != null && entry.HasTexture ? entry.Texture : null;
         }
 
+        // Пропорции кадра фигуры — по исходному PNG записи: размер текстуры
+        // может отличаться (импорт до степени двойки ради сжатия).
+        public static float FigureAspect(string figureSet, int direction)
+        {
+            MapLabGameAssets assets = MapLabGameAssets.Load();
+            if (assets == null || assets.ArtSetPoi == null || string.IsNullOrEmpty(figureSet))
+                return 1f;
+            MapLabArtEntry entry = assets.ArtSetPoi.Find(figureSet + "_" + WorldMapActorMotion.Directions[((direction % 6) + 6) % 6]);
+            return entry != null ? entry.Aspect : 1f;
+        }
+
         // Рисунок здания услуги (для подсветки на экране карты).
         public static Texture2D ServiceTexture(string role)
         {

@@ -181,7 +181,8 @@ namespace KingdomSurvival.MapLab.Editor
                 target.mipmapEnabled = true;
                 target.mipMapsPreserveCoverage = true;
                 target.wrapMode = TextureWrapMode.Clamp;
-                target.npotScale = TextureImporterNPOTScale.None;
+                // Степень двойки (вверх): иначе с мипами Unity не сожмёт рисунок.
+                target.npotScale = TextureImporterNPOTScale.ToLarger;
                 target.maxTextureSize = 2048;
             }
             target.SaveAndReimport();

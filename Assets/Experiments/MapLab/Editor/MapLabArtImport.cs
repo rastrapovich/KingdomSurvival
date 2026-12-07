@@ -1049,6 +1049,13 @@ namespace KingdomSurvival.MapLab.Editor
                         importer.mipMapsPreserveCoverage = false;
                     break;
             }
+            // С мип-уровнями Unity сжимает (BC7) только стороны-степени двойки,
+            // иначе рисунок остаётся RGBA32 (вчетверо тяжелее). Размер и опору
+            // MapLab берёт из PNG, рисунок — по UV, поэтому масштаб импорта до
+            // степени двойки (только вверх) вида не меняет. Без масштаба —
+            // тайлинг (Repeat: шов повтора) и читаемые декали (CPU читает пиксели).
+            if (importer.wrapMode == TextureWrapMode.Clamp && !importer.isReadable)
+                importer.npotScale = TextureImporterNPOTScale.ToLarger;
             importer.SaveAndReimport();
         }
 

@@ -513,6 +513,7 @@ namespace KingdomSurvival.BattleSandbox
                       " · " + preview.Damage + " урона" +
                       (string.IsNullOrEmpty(preview.Details) ? string.Empty : " (" + preview.Details + ")") + " · ЛКМ для атаки";
             MarkDirtyRepaint();
+            SyncAttackCursorArt();
             attackCursorOverlay.MarkDirtyRepaint();
         }
 
@@ -573,6 +574,7 @@ namespace KingdomSurvival.BattleSandbox
                 nativeCursorHidden = false;
             }
 
+            SyncAttackCursorArt();
             attackCursorOverlay.MarkDirtyRepaint();
             if (repaint)
                 MarkDirtyRepaint();
@@ -741,7 +743,7 @@ namespace KingdomSurvival.BattleSandbox
 
         private void DrawAttackCursorOverlay(MeshGenerationContext context)
         {
-            if (!attackCursorActive || IsAnimating || battle == null)
+            if (!attackCursorActive || IsAnimating || battle == null || HasAttackCursorArt)
                 return;
 
             DrawAttackCursor(

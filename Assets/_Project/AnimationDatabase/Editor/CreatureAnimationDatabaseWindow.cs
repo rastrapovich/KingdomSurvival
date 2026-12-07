@@ -1441,9 +1441,11 @@ namespace KingdomSurvival.AnimationDatabase.Editor
                 Label name = new Label("«" + group.RawName + "»" + (string.IsNullOrEmpty(group.ClipKey) ? string.Empty : " [ключ " + group.ClipKey + "]"));
                 name.style.width = 170f;
                 row.Add(name);
+                // Индекс, а не значение: «Не загружать» — null, а Unity 6.5
+                // не принимает null как значение по умолчанию.
                 PopupField<CreatureAnimationAction?> mapping = new PopupField<CreatureAnimationAction?>(
                     options,
-                    group.ChosenAction,
+                    Mathf.Max(0, options.IndexOf(group.ChosenAction)),
                     value => value.HasValue ? CreatureAnimationLabels.ActionTitle(value.Value) : "Не загружать",
                     value => value.HasValue ? CreatureAnimationLabels.ActionTitle(value.Value) : "Не загружать");
                 mapping.style.width = 170f;

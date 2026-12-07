@@ -53,6 +53,28 @@ namespace KingdomSurvival.AnimationDatabase.Tests
         }
 
         [Test]
+        public void LongExportNames_SuggestAction_ByKeyword()
+        {
+            var expected = new Dictionary<string, CreatureAnimationAction>
+            {
+                { "Standing Idle (1)", CreatureAnimationAction.Idle },
+                { "Standing Melee Run Jump Attack", CreatureAnimationAction.Attack },
+                { "Sword And Shield Casting", CreatureAnimationAction.Cast },
+                { "Sword And Shield Death", CreatureAnimationAction.Death },
+                { "Sword And Shield Impact", CreatureAnimationAction.Hit }
+            };
+            foreach (KeyValuePair<string, CreatureAnimationAction> pair in expected)
+            {
+                Assert.AreEqual(Editor.CreatureAnimationActionMatch.Suggested,
+                    Editor.CreatureAnimationImportParser.MatchAction(pair.Key, out CreatureAnimationAction action, out _), pair.Key);
+                Assert.AreEqual(pair.Value, action, pair.Key);
+            }
+            Assert.AreEqual(Editor.CreatureAnimationActionMatch.Exact,
+                Editor.CreatureAnimationImportParser.MatchAction("Ходьба", out CreatureAnimationAction walk, out _));
+            Assert.AreEqual(CreatureAnimationAction.Walk, walk);
+        }
+
+        [Test]
         public void EnsureHeroStances_CreatesSixEmptySets_Idempotent()
         {
             CreatureAnimationDatabaseAsset database = NewDatabase();

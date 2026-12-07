@@ -344,9 +344,48 @@ namespace KingdomSurvival.AnimationDatabase.Editor
                 return CreatureAnimationActionMatch.Suggested;
             }
 
+            // 07.12.2026: длинные имена экспорта (Mixamo): «Sword And Shield
+            // Casting», «Standing Idle (1)» — по ключевому слову, только
+            // предложение. Порядок важен: «Run Jump Attack» — атака.
+            foreach (KeyValuePair<string, CreatureAnimationAction> keyword in ActionKeywords)
+            {
+                if (normalized.IndexOf(keyword.Key, StringComparison.Ordinal) >= 0)
+                {
+                    action = keyword.Value;
+                    return CreatureAnimationActionMatch.Suggested;
+                }
+            }
+
             action = CreatureAnimationAction.Idle;
             return CreatureAnimationActionMatch.Unknown;
         }
+
+        private static readonly KeyValuePair<string, CreatureAnimationAction>[] ActionKeywords =
+        {
+            new KeyValuePair<string, CreatureAnimationAction>("death", CreatureAnimationAction.Death),
+            new KeyValuePair<string, CreatureAnimationAction>("dying", CreatureAnimationAction.Death),
+            new KeyValuePair<string, CreatureAnimationAction>("смерть", CreatureAnimationAction.Death),
+            new KeyValuePair<string, CreatureAnimationAction>("impact", CreatureAnimationAction.Hit),
+            new KeyValuePair<string, CreatureAnimationAction>("hitreact", CreatureAnimationAction.Hit),
+            new KeyValuePair<string, CreatureAnimationAction>("hurt", CreatureAnimationAction.Hit),
+            new KeyValuePair<string, CreatureAnimationAction>("удар", CreatureAnimationAction.Hit),
+            new KeyValuePair<string, CreatureAnimationAction>("cast", CreatureAnimationAction.Cast),
+            new KeyValuePair<string, CreatureAnimationAction>("spell", CreatureAnimationAction.Cast),
+            new KeyValuePair<string, CreatureAnimationAction>("заклин", CreatureAnimationAction.Cast),
+            new KeyValuePair<string, CreatureAnimationAction>("block", CreatureAnimationAction.Block),
+            new KeyValuePair<string, CreatureAnimationAction>("shoot", CreatureAnimationAction.Shoot),
+            new KeyValuePair<string, CreatureAnimationAction>("выстрел", CreatureAnimationAction.Shoot),
+            new KeyValuePair<string, CreatureAnimationAction>("attack", CreatureAnimationAction.Attack),
+            new KeyValuePair<string, CreatureAnimationAction>("slash", CreatureAnimationAction.Attack),
+            new KeyValuePair<string, CreatureAnimationAction>("атака", CreatureAnimationAction.Attack),
+            new KeyValuePair<string, CreatureAnimationAction>("victory", CreatureAnimationAction.Victory),
+            new KeyValuePair<string, CreatureAnimationAction>("taunt", CreatureAnimationAction.Taunt),
+            new KeyValuePair<string, CreatureAnimationAction>("idle", CreatureAnimationAction.Idle),
+            new KeyValuePair<string, CreatureAnimationAction>("ожидание", CreatureAnimationAction.Idle),
+            new KeyValuePair<string, CreatureAnimationAction>("walk", CreatureAnimationAction.Walk),
+            new KeyValuePair<string, CreatureAnimationAction>("ходьба", CreatureAnimationAction.Walk),
+            new KeyValuePair<string, CreatureAnimationAction>("run", CreatureAnimationAction.Walk)
+        };
 
         // Хвост исходного имени после префикса нормализованной длины.
         private static string ExtractKeySuffix(string raw, int normalizedPrefixLength)

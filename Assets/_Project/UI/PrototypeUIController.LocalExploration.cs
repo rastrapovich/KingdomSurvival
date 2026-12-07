@@ -850,7 +850,8 @@ public partial class PrototypeUIController
                 Pixel = new Vector2((float)member.X, (float)member.Y),
                 Direction = new Vector2((float)member.DirectionX, (float)member.DirectionY),
                 Walking = member.Walking,
-                Wounded = resident != null && resident.Injury == ResidentInjury.Recovering
+                Wounded = resident != null && resident.Injury == ResidentInjury.Recovering,
+                AnimationStance = hero != null && member.Id == hero.Id ? HeroWeaponStances.Resolve(gameState, hero.Id) : string.Empty
             });
         }
         foreach (LocalActorStateData enemy in LocalExplorationService.AliveEnemies(gameState, localDefinition))

@@ -47,15 +47,48 @@ namespace KingdomSurvival.AnimationDatabase.Editor
                 EnsureFolder(folder);
                 database = ScriptableObject.CreateInstance<CreatureAnimationDatabaseAsset>();
                 database.MigrateIfNeeded();
+                database.EnsureHeroStances();
                 AssetDatabase.CreateAsset(database, CreatureAnimationDatabaseAsset.AssetPath);
                 AssetDatabase.SaveAssets();
             }
-            else if (database.MigrateIfNeeded())
+            else if (database.MigrateIfNeeded() | database.EnsureHeroStances())
             {
                 EditorUtility.SetDirty(database);
                 AssetDatabase.SaveAssetIfDirty(database);
             }
             return database;
+        }
+
+        public static void SaveDatabase(CreatureAnimationDatabaseAsset database)
+        {
+            if (database == null)
+                return;
+            EditorUtility.SetDirty(database);
+            AssetDatabase.SaveAssetIfDirty(database);
+            NotifyChanged();
+        }
+
+        // 07.12.2026: строка списка окна для стойки Командира. В Базу
+        // существ не добавляется — только показ и выбор набора стойки.
+        public static UnitDefinitionData MakeHeroStanceRow(CreatureAnimationHeroStance stance)
+        {
+            var row = new HeroStanceRowJson
+            {
+                id = stance.SetId,
+                displayLabel = "Командир — " + stance.Title,
+                category = (int)UnitCategory.Commander,
+                animationSetId = stance.SetId
+            };
+            return JsonUtility.FromJson<UnitDefinitionData>(JsonUtility.ToJson(row));
+        }
+
+        [Serializable]
+        private sealed class HeroStanceRowJson
+        {
+            public string id;
+            public string displayLabel;
+            public int category;
+            public string animationSetId;
         }
 
         public static UnitDatabaseAsset LoadUnits()
@@ -232,6 +265,7 @@ namespace KingdomSurvival.AnimationDatabase.Editor
                 case CreatureAnimationAction.Death: return "павший остаётся последним кадром с затемнением";
                 case CreatureAnimationAction.Shoot: return "выстрел покажется атакой, если она есть";
                 case CreatureAnimationAction.Attack: return "удар покажется выстрелом, если он есть, иначе коротким выпадом";
+                case CreatureAnimationAction.Cast: return "заклинание покажется атакой или выстрелом";
                 default: return "будет ожидание";
             }
         }

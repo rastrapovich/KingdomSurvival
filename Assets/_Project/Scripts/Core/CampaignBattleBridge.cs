@@ -39,6 +39,9 @@ public sealed class CampaignBattleParticipant
     public string DisplayName;
     public string UnitTypeId;
     public bool IsHero;
+    // 07.12.2026: стойка Командира по оружию (HeroWeaponStances; пусто —
+    // фигура типа). У бойцов всегда пусто.
+    public string AnimationStance = string.Empty;
 
     // ПР-12К: внешний участник может брать боевой шаблон существа из общего
     // каталога, человек Дома — только из отряда.
@@ -305,7 +308,8 @@ public static class CampaignBattleBridge
                     PersonId = hero.Id,
                     DisplayName = hero.Name,
                     UnitTypeId = string.IsNullOrWhiteSpace(hero.UnitTypeId) ? HeroFallbackUnitTypeId : hero.UnitTypeId,
-                    IsHero = true
+                    IsHero = true,
+                    AnimationStance = HeroWeaponStances.Resolve(state, hero.Id)
                 };
             }
             else

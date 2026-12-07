@@ -480,8 +480,126 @@ namespace KingdomSurvival.AnimationDatabase
     [CreateAssetMenu(
         fileName = "KingdomSurvivalAnimations",
         menuName = "Kingdom Survival/База анимаций")]
+    // 07.12.2026: стойка Командира (ID стойки ядра HeroWeaponStances) →
+    // набор анимаций; пока у набора нет кадров — запасной набор.
+    [Serializable]
+    public sealed class CreatureAnimationHeroStance
+    {
+        [SerializeField] private string stanceId = string.Empty;
+        [SerializeField] private string title = string.Empty;
+        [SerializeField] private string setId = string.Empty;
+        [SerializeField] private string fallbackSetId = string.Empty;
+
+        public string StanceId => stanceId ?? string.Empty;
+        public string Title => string.IsNullOrWhiteSpace(title) ? StanceId : title;
+        public string SetId => setId ?? string.Empty;
+        public string FallbackSetId => fallbackSetId ?? string.Empty;
+
+        public CreatureAnimationHeroStance()
+        {
+        }
+
+        public CreatureAnimationHeroStance(string stanceId, string title, string setId, string fallbackSetId)
+        {
+            this.stanceId = stanceId ?? string.Empty;
+            this.title = title ?? string.Empty;
+            this.setId = setId ?? string.Empty;
+            this.fallbackSetId = fallbackSetId ?? string.Empty;
+        }
+
+        public void SetSetId(string value) { setId = value ?? string.Empty; }
+        public void SetFallbackSetId(string value) { fallbackSetId = value ?? string.Empty; }
+    }
+
     public sealed class CreatureAnimationDatabaseAsset : ScriptableObject
     {
+        // Стойки Командира по умолчанию: шесть наборов «Командиры».
+        public const string MilitiaSetId = "militia";
+        public const string ArcherSetId = "archer";
+
+        public static CreatureAnimationHeroStance[] DefaultHeroStances()
+        {
+            return new[]
+            {
+                new CreatureAnimationHeroStance("sword", "Меч", "hero_sword", MilitiaSetId),
+                new CreatureAnimationHeroStance("sword_shield", "Меч и щит", "hero_sword_shield", MilitiaSetId),
+                new CreatureAnimationHeroStance("axe", "Топор", "hero_axe", MilitiaSetId),
+                new CreatureAnimationHeroStance("axe_shield", "Топор и щит", "hero_axe_shield", MilitiaSetId),
+                new CreatureAnimationHeroStance("greatsword", "Двуручный меч", "hero_greatsword", MilitiaSetId),
+                new CreatureAnimationHeroStance("bow", "Лук", "hero_bow", ArcherSetId)
+            };
+        }
+
+        [SerializeField] private List<CreatureAnimationHeroStance> heroStances = new List<CreatureAnimationHeroStance>();
+
+        public IReadOnlyList<CreatureAnimationHeroStance> HeroStances => heroStances;
+
+        public CreatureAnimationHeroStance FindHeroStance(string stanceId)
+        {
+            if (string.IsNullOrEmpty(stanceId) || heroStances == null)
+                return null;
+            foreach (CreatureAnimationHeroStance stance in heroStances)
+            {
+                if (stance != null && string.Equals(stance.StanceId, stanceId, StringComparison.Ordinal))
+                    return stance;
+            }
+            return null;
+        }
+
+        // Набор стойки с кадрами, иначе запасной с кадрами; null — у стойки
+        // нечего показать, вызывающий оставляет фигуру типа. Стойка, которой
+        // нет в таблице ассета, берётся из таблицы по умолчанию.
+        public CreatureAnimationSetData ResolveHeroStanceSet(string stanceId)
+        {
+            if (string.IsNullOrEmpty(stanceId))
+                return null;
+            CreatureAnimationHeroStance stance = FindHeroStance(stanceId);
+            if (stance == null)
+            {
+                foreach (CreatureAnimationHeroStance candidate in DefaultHeroStances())
+                {
+                    if (candidate.StanceId == stanceId)
+                        stance = candidate;
+                }
+            }
+            if (stance == null)
+                return null;
+            CreatureAnimationSetData set = FindSet(stance.SetId);
+            if (set != null && set.HasAnyFrames)
+                return set;
+            CreatureAnimationSetData fallback = FindSet(stance.FallbackSetId);
+            return fallback != null && fallback.HasAnyFrames ? fallback : null;
+        }
+
+        // Таблица стоек и пустые наборы «Командиры» (опора и масштаб —
+        // образца). Не трогает имеющиеся записи. Вызывает редактор.
+        public bool EnsureHeroStances()
+        {
+            bool changed = false;
+            if (heroStances == null)
+            {
+                heroStances = new List<CreatureAnimationHeroStance>();
+                changed = true;
+            }
+            foreach (CreatureAnimationHeroStance stance in DefaultHeroStances())
+            {
+                CreatureAnimationHeroStance entry = FindHeroStance(stance.StanceId);
+                if (entry == null)
+                {
+                    heroStances.Add(stance);
+                    entry = stance;
+                    changed = true;
+                }
+                if (!string.IsNullOrWhiteSpace(entry.SetId) && FindSet(entry.SetId) == null)
+                {
+                    CreatureAnimationSetData set = AddSet(entry.SetId, "Командир — " + entry.Title);
+                    ApplyTemplateLook(set);
+                    changed = true;
+                }
+            }
+            return changed;
+        }
+
         public const string ResourcesPath = "AnimationDatabase/KingdomSurvivalAnimations";
         public const string AssetPath = "Assets/_Project/AnimationDatabase/Resources/AnimationDatabase/KingdomSurvivalAnimations.asset";
         public const int CurrentSchemaVersion = 1;

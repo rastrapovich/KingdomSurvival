@@ -229,6 +229,9 @@ namespace KingdomSurvival.AnimationDatabase
                     return new[] { CreatureAnimationAction.SpecialAttack, CreatureAnimationAction.Attack, CreatureAnimationAction.Shoot };
                 case CreatureAnimationAction.Death:
                     return new[] { CreatureAnimationAction.Death };
+                // 07.12.2026: без клипа заклинания — атака (у лука — выстрел).
+                case CreatureAnimationAction.Cast:
+                    return new[] { CreatureAnimationAction.Cast, CreatureAnimationAction.Attack, CreatureAnimationAction.Shoot };
                 default:
                     return new[] { action };
             }

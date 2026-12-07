@@ -371,6 +371,8 @@ namespace KingdomSurvival.BattleSandbox
         public int TargetHitPointsAfter { get; }
         public bool TargetDefeated => TargetHitPointsAfter <= 0;
         public bool IsRanged => StrikerPosition.DistanceTo(TargetPosition) > 1;
+        // 07.12.2026: удар заклинания — представление играет «Заклинание».
+        public bool IsMagical { get; }
 
         public SandboxHitRecord(
             SandboxHitKind kind,
@@ -380,8 +382,10 @@ namespace KingdomSurvival.BattleSandbox
             HexCoord targetPosition,
             int damage,
             int targetHitPointsBefore,
-            int targetHitPointsAfter)
+            int targetHitPointsAfter,
+            bool isMagical = false)
         {
+            IsMagical = isMagical;
             Kind = kind;
             StrikerId = strikerId;
             TargetId = targetId;
@@ -1520,7 +1524,8 @@ namespace KingdomSurvival.BattleSandbox
                 target.Position,
                 damage,
                 before,
-                target.HitPoints));
+                target.HitPoints,
+                hitMagical && kind != SandboxHitKind.Environment));
             if (target.IsDefeated)
                 OnUnitDefeated(target);
         }

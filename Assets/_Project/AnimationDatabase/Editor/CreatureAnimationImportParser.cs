@@ -168,6 +168,7 @@ namespace KingdomSurvival.AnimationDatabase.Editor
                 { "specialattack", CreatureAnimationAction.SpecialAttack },
                 { "victory", CreatureAnimationAction.Victory },
                 { "taunt", CreatureAnimationAction.Taunt },
+                { "cast", CreatureAnimationAction.Cast },
                 { "ожидание", CreatureAnimationAction.Idle },
                 { "ходьба", CreatureAnimationAction.Walk },
                 { "атака", CreatureAnimationAction.Attack },
@@ -177,7 +178,8 @@ namespace KingdomSurvival.AnimationDatabase.Editor
                 { "выстрел", CreatureAnimationAction.Shoot },
                 { "особаяатака", CreatureAnimationAction.SpecialAttack },
                 { "победа", CreatureAnimationAction.Victory },
-                { "провокация", CreatureAnimationAction.Taunt }
+                { "провокация", CreatureAnimationAction.Taunt },
+                { "заклинание", CreatureAnimationAction.Cast }
             };
 
         // Похожие имена — только предложение, не молчаливое сопоставление.
@@ -221,7 +223,11 @@ namespace KingdomSurvival.AnimationDatabase.Editor
                 { "блок", CreatureAnimationAction.Block },
                 { "win", CreatureAnimationAction.Victory },
                 { "celebrate", CreatureAnimationAction.Victory },
-                { "provoke", CreatureAnimationAction.Taunt }
+                { "provoke", CreatureAnimationAction.Taunt },
+                { "spell", CreatureAnimationAction.Cast },
+                { "spellcast", CreatureAnimationAction.Cast },
+                { "casting", CreatureAnimationAction.Cast },
+                { "колдовство", CreatureAnimationAction.Cast }
             };
 
         public static readonly string[] ImageExtensions = { ".png" };

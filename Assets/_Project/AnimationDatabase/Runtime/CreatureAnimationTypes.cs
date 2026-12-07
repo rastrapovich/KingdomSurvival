@@ -15,7 +15,9 @@ namespace KingdomSurvival.AnimationDatabase
         Shoot,
         SpecialAttack,
         Victory,
-        Taunt
+        Taunt,
+        // Заклинание (стойки Командира, 07.12.2026).
+        Cast
     }
 
     // Ракурсы рендера (папки Front, Front_Right, …). Порядок — по кругу,
@@ -62,7 +64,7 @@ namespace KingdomSurvival.AnimationDatabase
 
     public static class CreatureAnimationLabels
     {
-        public const int ActionCount = 10;
+        public const int ActionCount = 11;
         public const int DirectionCount = 6;
 
         public static readonly CreatureAnimationAction[] Actions =
@@ -76,7 +78,8 @@ namespace KingdomSurvival.AnimationDatabase
             CreatureAnimationAction.Shoot,
             CreatureAnimationAction.SpecialAttack,
             CreatureAnimationAction.Victory,
-            CreatureAnimationAction.Taunt
+            CreatureAnimationAction.Taunt,
+            CreatureAnimationAction.Cast
         };
 
         public static readonly CreatureAnimationDirection[] Directions =
@@ -103,6 +106,7 @@ namespace KingdomSurvival.AnimationDatabase
                 case CreatureAnimationAction.SpecialAttack: return "Особая атака";
                 case CreatureAnimationAction.Victory: return "Победа";
                 case CreatureAnimationAction.Taunt: return "Провокация";
+                case CreatureAnimationAction.Cast: return "Заклинание";
                 default: return action.ToString();
             }
         }
@@ -204,7 +208,8 @@ namespace KingdomSurvival.AnimationDatabase
         {
             return action == CreatureAnimationAction.Attack ||
                    action == CreatureAnimationAction.Shoot ||
-                   action == CreatureAnimationAction.SpecialAttack;
+                   action == CreatureAnimationAction.SpecialAttack ||
+                   action == CreatureAnimationAction.Cast;
         }
 
         // Зеркальная пара ракурса при отражении по горизонтали (вправо ↔ влево)

@@ -52,6 +52,9 @@ namespace KingdomSurvival.BattleSandbox
         private string selectedTargetId;
         private IReadOnlyDictionary<string, SandboxUnitVisual> unitVisuals =
             new Dictionary<string, SandboxUnitVisual>();
+        private static readonly IReadOnlyDictionary<string, SandboxUnitVisual> EmptyVisualOverrides =
+            new Dictionary<string, SandboxUnitVisual>();
+        private IReadOnlyDictionary<string, SandboxUnitVisual> unitVisualOverrides = EmptyVisualOverrides;
         private readonly Dictionary<string, Image> unitImages =
             new Dictionary<string, Image>();
         private readonly Dictionary<string, Label> unitTokenLabels =
@@ -237,6 +240,22 @@ namespace KingdomSurvival.BattleSandbox
                 SandboxUnitState leader = battle.GetUnit(battle.LeaderUnitId);
                 return leader == null ? 1 : UnityEngine.Mathf.Clamp01(leader.HitPoints / (float)UnityEngine.Mathf.Max(1, leader.MaxHitPoints));
             }
+        }
+
+        // 07.12.2026: личная фигура участника поверх фигуры его типа —
+        // стойка Командира по оружию (ID участника → облик).
+        internal void SetUnitVisualOverrides(IReadOnlyDictionary<string, SandboxUnitVisual> overrides)
+        {
+            IReadOnlyDictionary<string, SandboxUnitVisual> next = overrides ?? EmptyVisualOverrides;
+            if (ReferenceEquals(next, unitVisualOverrides))
+                return;
+            foreach (string unitId in unitVisualOverrides.Keys)
+                presentations.Remove(unitId);
+            foreach (string unitId in next.Keys)
+                presentations.Remove(unitId);
+            unitVisualOverrides = next;
+            SyncUnitImages();
+            MarkDirtyRepaint();
         }
 
         public void SetBattle(SandboxBattle value, string targetId)
@@ -1142,7 +1161,7 @@ namespace KingdomSurvival.BattleSandbox
                 Vector2 healthCenter = unitCenter;
                 float healthTop = unitCenter.y + layout.Size * 0.34f;
 
-                SandboxUnitVisual visual = unit.IsHidden ? HiddenStumpVisual : GetVisual(unit.TypeId);
+                SandboxUnitVisual visual = unit.IsHidden ? HiddenStumpVisual : GetVisual(unit);
                 if (visual != null && visual.HasImage)
                 {
                     Image image;

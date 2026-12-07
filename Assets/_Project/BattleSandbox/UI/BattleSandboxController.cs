@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using KingdomSurvival.AnimationDatabase;
 using KingdomSurvival.BattlefieldDatabase;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -211,6 +212,38 @@ namespace KingdomSurvival.BattleSandbox
         private CampaignBattleRequest campaignBattle;
         private readonly List<CampaignBattleParticipant> campaignParticipants = new List<CampaignBattleParticipant>();
         private readonly List<string> campaignUnitIds = new List<string>();
+        // 07.12.2026: личная фигура участника кампании (стойка Командира).
+        private Dictionary<string, SandboxUnitVisual> unitVisualOverrides;
+
+        // Стойка Командира по оружию: набор стойки или её запасной; если
+        // показать нечего — фигура типа героя без подмены.
+        private Dictionary<string, SandboxUnitVisual> BuildHeroStanceVisuals(IReadOnlyList<SandboxUnitDefinition> fighters)
+        {
+            Dictionary<string, SandboxUnitVisual> result = new Dictionary<string, SandboxUnitVisual>();
+            CreatureAnimationDatabaseAsset animations = unitContent?.AnimationDatabase;
+            if (animations == null)
+                return result;
+            for (int i = 0; i < campaignParticipants.Count && i < fighters.Count && i < campaignUnitIds.Count; i++)
+            {
+                CampaignBattleParticipant participant = campaignParticipants[i];
+                if (participant == null || !participant.IsHero || string.IsNullOrEmpty(participant.AnimationStance))
+                    continue;
+                CreatureAnimationSetData set = animations.ResolveHeroStanceSet(participant.AnimationStance);
+                if (set == null)
+                    continue;
+                SandboxUnitVisual typeVisual = unitContent.GetVisual(fighters[i].Id) ?? SandboxUnitVisual.Empty;
+                result[campaignUnitIds[i]] = new SandboxUnitVisual(
+                    typeVisual.Portrait,
+                    typeVisual.BattlefieldSprite,
+                    typeVisual.BattlefieldScale,
+                    typeVisual.BattlefieldOffset,
+                    typeVisual.TokenText,
+                    typeVisual.TokenScale,
+                    set);
+                Debug.Log("Стойка Командира: «" + participant.AnimationStance + "» → набор «" + set.DisplayName + "».");
+            }
+            return result;
+        }
 
         private string startError = string.Empty;
         // ПР-12К: ID юнитов противников боя → InstanceId противника места.
@@ -307,6 +340,7 @@ namespace KingdomSurvival.BattleSandbox
                 theme: arenaTheme, themeSource: themeSource, form: arenaForm);
             if (battle.ArenaReport != null)
                 Debug.Log((campaignBattle.IsLocal ? "Арена боя на месте: " : "Арена дорожного боя: ") + battle.ArenaReport.Summary());
+            unitVisualOverrides = BuildHeroStanceVisuals(fighters);
             ConfigureAbilityBattle();
 
             // ПР-10: пал герой — бой проигран.
@@ -974,6 +1008,7 @@ namespace KingdomSurvival.BattleSandbox
             // «Повторить бой» во время незавершённого показа прежнего боя не
             // должен унаследовать его флаги.
             ResetCombatFlow();
+            unitVisualOverrides = null;
             battle = SandboxRoster.CreateBattle(fighters, enemies, SandboxSeedChoice(),
                 disabledCells: BattlefieldFrame.DisabledCells(ActiveBattlefield()),
                 hiddenUnitsScouted: sandboxHiddenScouted,
@@ -1478,6 +1513,7 @@ namespace KingdomSurvival.BattleSandbox
 
             foreach (string entry in battle.TakeEventLog())
                 AddBattleLog(entry);
+            board.SetUnitVisualOverrides(unitVisualOverrides);
             board.SetBattle(battle, selectedTargetId);
             fighterDetailsView.SetBattle(battle);
             fighterDetailsView.Refresh(battle);

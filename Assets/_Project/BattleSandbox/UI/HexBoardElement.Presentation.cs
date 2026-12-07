@@ -96,6 +96,25 @@ namespace KingdomSurvival.BattleSandbox
             HideProjectile();
         }
 
+        // 07.12.2026: заклинание — «Заклинание» (без клипа — атака по цепочке
+        // подстановок), остальное — выстрел или атака по дистанции.
+        internal static CreatureAnimationAction StrikeAction(SandboxHitRecord record)
+        {
+            if (record.IsMagical)
+                return CreatureAnimationAction.Cast;
+            return record.IsRanged ? CreatureAnimationAction.Shoot : CreatureAnimationAction.Attack;
+        }
+
+        // Стойка Командира: фигура конкретного участника, а не его типа.
+        private SandboxUnitVisual GetVisual(SandboxUnitState unit)
+        {
+            if (unit == null)
+                return null;
+            return unitVisualOverrides.TryGetValue(unit.Id, out SandboxUnitVisual personal) && personal != null
+                ? personal
+                : GetVisual(unit.TypeId);
+        }
+
         private SandboxUnitVisual GetVisual(string typeId)
         {
             return !string.IsNullOrWhiteSpace(typeId) && unitVisuals.TryGetValue(typeId, out SandboxUnitVisual visual)
@@ -115,7 +134,7 @@ namespace KingdomSurvival.BattleSandbox
                 Facing = InitialFacing(unit),
                 Mirrored = unit.Team == SandboxTeam.Enemy
             };
-            SandboxUnitVisual visual = GetVisual(unit.TypeId);
+            SandboxUnitVisual visual = GetVisual(unit);
             if (visual != null && visual.IsAnimated)
             {
                 // Сдвиг фазы по ID: одинаковые существа не дышат в такт.
@@ -395,9 +414,10 @@ namespace KingdomSurvival.BattleSandbox
             CreatureAnimationPlayer player = striker?.Player;
             if (player != null)
             {
-                player.Play(record.IsRanged ? CreatureAnimationAction.Shoot : CreatureAnimationAction.Attack, now);
+                player.Play(StrikeAction(record), now);
                 CreatureAnimationClip clip = player.Clip;
-                if (clip != null && (clip.Action == CreatureAnimationAction.Attack || clip.Action == CreatureAnimationAction.Shoot))
+                if (clip != null && (clip.Action == CreatureAnimationAction.Attack || clip.Action == CreatureAnimationAction.Shoot ||
+                                     clip.Action == CreatureAnimationAction.Cast))
                 {
                     impactDelay = clip.ImpactSeconds;
                     strikerDuration = clip.Duration;

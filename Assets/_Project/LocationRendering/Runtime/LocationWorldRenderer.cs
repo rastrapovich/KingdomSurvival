@@ -31,6 +31,8 @@ namespace KingdomSurvival.LocationRendering
             public Vector2 Direction;
             public bool Walking;
             public bool Wounded;
+            // 07.12.2026: стойка Командира (HeroWeaponStances); пусто — набор типа.
+            public string AnimationStance;
         }
 
         private sealed class Placed
@@ -74,6 +76,7 @@ namespace KingdomSurvival.LocationRendering
         {
             public string Id;
             public string UnitTypeId;
+            public string AnimationStance;
             public Transform Anchor;
             public SpriteRenderer Image;
             public CreatureAnimationPlayer Player;
@@ -709,7 +712,8 @@ namespace KingdomSurvival.LocationRendering
             foreach (ActorFrame frame in frames)
             {
                 if (string.IsNullOrEmpty(frame.Id)) continue;
-                if (!actors.TryGetValue(frame.Id, out Actor actor) || actor.UnitTypeId != (frame.UnitTypeId ?? string.Empty))
+                if (!actors.TryGetValue(frame.Id, out Actor actor) || actor.UnitTypeId != (frame.UnitTypeId ?? string.Empty) ||
+                    actor.AnimationStance != (frame.AnimationStance ?? string.Empty))
                 {
                     if (actor != null) Destroy(actor.Anchor.gameObject);
                     actor = CreateActor(frame);
@@ -749,6 +753,7 @@ namespace KingdomSurvival.LocationRendering
             {
                 Id = frame.Id,
                 UnitTypeId = frame.UnitTypeId ?? string.Empty,
+                AnimationStance = frame.AnimationStance ?? string.Empty,
                 Anchor = anchor,
                 Unit = unit,
                 Facing = frame.Kind == ActorKind.Enemy ? HexFacing.West : HexFacing.East
@@ -758,6 +763,10 @@ namespace KingdomSurvival.LocationRendering
             actor.Image = Image(imageObject, unit?.ActiveBattlefieldSprite != null ? unit.ActiveBattlefieldSprite : PlaceholderActor(), false);
             ApplyPersonStyle(actor.Image);
             CreatureAnimationSetData set = animations != null && unit != null ? animations.FindSet(unit.ActiveAnimationSetId) : null;
+            // Стойка Командира по оружию — поверх набора его типа.
+            CreatureAnimationSetData stanceSet = animations != null ? animations.ResolveHeroStanceSet(frame.AnimationStance) : null;
+            if (stanceSet != null)
+                set = stanceSet;
             if (set != null && set.HasAnyFrames)
             {
                 float phase = (frame.Id.GetHashCode() & 0x7fff) / 32767f * 2f;

@@ -137,6 +137,9 @@ public sealed class ItemDefinition
     // героя — только «Оружие 1», «Оружие 2» при этом свободна. У бойца одна
     // оружейная ячейка, для него признак ничего не меняет.
     public bool TwoHanded;
+    // 07.12.2026: вид оружия для стойки Командира (анимации боя). «Авто» —
+    // по названию и признаку «Двуручное» (HeroWeaponStances.EffectiveStyle).
+    public WeaponStyle WeaponStyle;
     // Эффект «пока надето» — один расчёт для героя, бойцов и боя
     // (CombatStatsAssembler).
     public StatModifier Modifier;
@@ -257,6 +260,7 @@ public static class ItemCatalog
     public const string Spear = "item.spear";
     public const string Knife = "item.knife";
     public const string Axe = "item.axe";
+    public const string Greatsword = "item.greatsword";
     public const string PaddedCoat = "item.padded_coat";
     public const string MailShirt = "item.mail_shirt";
     public const string Jacket = "item.jacket";
@@ -340,6 +344,9 @@ public static class ItemCatalog
             TwoHand(Weapon(Spear, "Копьё", "Длинное копьё с потемневшим древком.", new StatModifier { Attack = 1 }, 10)),
             Weapon(Knife, "Нож", "Короткий нож — больше для перевязок, чем для драки.", new StatModifier { Initiative = 1 }, 4),
             Weapon(Axe, "Топор", "Рабочий топор: лодку чинить и за себя постоять.", new StatModifier { Damage = 1 }, 6),
+            // 07.12.2026: базовая вещь стойки «Двуручный меч» [РАБОЧЕЕ — числа правятся в Базе предметов].
+            TwoHand(Weapon(Greatsword, "Двуручный меч", "Длинный клинок на две руки: тяжело носить, тяжело и встречать.",
+                new StatModifier { Attack = 1, Damage = 1, Initiative = -1 }, 24)),
             Protection(PaddedCoat, "Стёганка", "Толстая стёганая одежда.", new StatModifier { Defense = 1 }, 10),
             Protection(MailShirt, "Кольчуга", "Тяжёлая, но надёжная.", new StatModifier { Defense = 2, Initiative = -1 }, 30),
             Protection(Jacket, "Кожаная куртка", "Лёгкая, не мешает двигаться.", new StatModifier { MaxHitPoints = 2 }, 8),

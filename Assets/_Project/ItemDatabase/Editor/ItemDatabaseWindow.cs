@@ -258,7 +258,10 @@ namespace KingdomSurvival.ItemDatabase.Editor
                 SerializedProperty modifier = data.FindPropertyRelative("Modifier");
                 DrawModifier(modifier);
                 if (definition.Kind == ItemKind.Weapon)
+                {
                     EditorGUILayout.PropertyField(data.FindPropertyRelative("TwoHanded"), new GUIContent("Двуручное", "Занимает обе руки героя: только «Оружие 1», вторая рука свободна."));
+                    DrawWeaponStyle(data.FindPropertyRelative("WeaponStyle"), definition);
+                }
                 DrawLabeledText(data.FindPropertyRelative("UnitTypes"), null, 0, "Кому подходит (ID типов Базы существ; пусто — любому бойцу)");
             }
 
@@ -399,6 +402,31 @@ namespace KingdomSurvival.ItemDatabase.Editor
             pools.arraySize = ids.Count;
             for (int i = 0; i < ids.Count; i++)
                 pools.GetArrayElementAtIndex(i).stringValue = ids[i];
+        }
+
+        // 07.12.2026: вид оружия — стойка Командира в бою (анимации).
+        private static readonly WeaponStyle[] WeaponStyleOrder =
+        {
+            WeaponStyle.Auto, WeaponStyle.Sword, WeaponStyle.Axe, WeaponStyle.Greatsword, WeaponStyle.Bow, WeaponStyle.None
+        };
+
+        private static void DrawWeaponStyle(SerializedProperty style, ItemDefinition definition)
+        {
+            if (style == null)
+                return;
+            WeaponStyle current = (WeaponStyle)style.enumValueIndex;
+            int index = Mathf.Max(0, System.Array.IndexOf(WeaponStyleOrder, current));
+            string[] labels = new string[WeaponStyleOrder.Length];
+            for (int i = 0; i < labels.Length; i++)
+                labels[i] = HeroWeaponStances.StyleTitle(WeaponStyleOrder[i]);
+            int chosen = EditorGUILayout.Popup(
+                new GUIContent("Вид оружия", "Какой стойкой Командир держит это оружие в бою (набор анимаций). " +
+                                             "Щит во второй руке даёт «Меч и щит» / «Топор и щит». «Авто» — по названию и признаку «Двуручное»."),
+                index, labels);
+            if (chosen != index)
+                style.enumValueIndex = (int)WeaponStyleOrder[chosen];
+            if (current == WeaponStyle.Auto && definition != null)
+                EditorGUILayout.LabelField(" ", "Авто сейчас: " + HeroWeaponStances.StyleTitle(HeroWeaponStances.EffectiveStyle(definition)), EditorStyles.miniLabel);
         }
 
         private static void DrawModifier(SerializedProperty modifier)

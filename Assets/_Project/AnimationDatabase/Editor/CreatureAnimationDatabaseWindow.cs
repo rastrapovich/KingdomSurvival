@@ -383,7 +383,8 @@ namespace KingdomSurvival.AnimationDatabase.Editor
             int category = categoryField != null ? categoryField.index : 0;
             int status = statusField != null ? statusField.index : 0;
             visibleUnits.Clear();
-            foreach (UnitDefinitionData unit in units.Units)
+            RebuildHeroStanceRows();
+            foreach (UnitDefinitionData unit in units.Units.Concat(heroStanceRows))
             {
                 if (unit == null || string.IsNullOrWhiteSpace(unit.Id))
                     continue;
@@ -436,7 +437,8 @@ namespace KingdomSurvival.AnimationDatabase.Editor
             ShowSelection();
         }
 
-        private UnitDefinitionData SelectedUnit => units != null ? units.FindById(selectedUnitId) : null;
+        private UnitDefinitionData SelectedUnit => units == null ? null
+            : units.FindById(selectedUnitId) ?? heroStanceRows.FirstOrDefault(row => row.Id == selectedUnitId);
         private CreatureAnimationSetData SelectedSet => CreatureAnimationEditorData.FindSetOf(database, SelectedUnit);
 
         private void ShowSelection(bool updatePreviewSelection = true)
@@ -463,7 +465,21 @@ namespace KingdomSurvival.AnimationDatabase.Editor
             setPanel.Clear();
             if (unit == null)
                 return;
+            if (IsHeroStanceRow(unit))
+            {
+                BuildHeroStanceSetInfo(unit, set);
+                if (set == null)
+                    return;
+            }
+            else
+                BuildUnitSetField(unit, set);
+            if (set == null)
+                return;
+            BuildSetPanelBody(unit, set);
+        }
 
+        private void BuildUnitSetField(UnitDefinitionData unit, CreatureAnimationSetData set)
+        {
             List<string> setIds = new List<string> { string.Empty };
             setIds.AddRange(database.Sets.Where(item => item != null).Select(item => item.Id));
             PopupField<string> setField = new PopupField<string>(
@@ -493,9 +509,11 @@ namespace KingdomSurvival.AnimationDatabase.Editor
                     ShowSelection();
                 }) { text = "Создать пустой набор" };
                 setPanel.Add(create);
-                return;
             }
+        }
 
+        private void BuildSetPanelBody(UnitDefinitionData unit, CreatureAnimationSetData set)
+        {
             Label users = new Label("Используют: " + CreatureAnimationEditorData.DescribeUsers(units, set.Id));
             users.style.whiteSpace = WhiteSpace.Normal;
             users.style.fontSize = 10f;
@@ -1264,7 +1282,74 @@ namespace KingdomSurvival.AnimationDatabase.Editor
             UnitDefinitionData unit = SelectedUnit;
             if (unit == null)
                 return null;
+            if (IsHeroStanceRow(unit))
+            {
+                if (SelectedSet == null && database.EnsureHeroStances())
+                    CreatureAnimationEditorData.SaveDatabase(database);
+                return SelectedSet;
+            }
             return SelectedSet ?? CreatureAnimationEditorData.CreateSetFor(database, units, unit);
+        }
+
+        // 07.12.2026: стойки Командира — строки списка без записи в Базе
+        // существ (категория «Командиры»); набор берётся из таблицы стоек.
+        private readonly List<UnitDefinitionData> heroStanceRows = new List<UnitDefinitionData>();
+
+        private void RebuildHeroStanceRows()
+        {
+            heroStanceRows.Clear();
+            if (database == null)
+                return;
+            foreach (CreatureAnimationHeroStance stance in database.HeroStances)
+            {
+                if (stance == null || string.IsNullOrWhiteSpace(stance.SetId))
+                    continue;
+                heroStanceRows.Add(CreatureAnimationEditorData.MakeHeroStanceRow(stance));
+            }
+        }
+
+        private bool IsHeroStanceRow(UnitDefinitionData unit)
+        {
+            return unit != null && heroStanceRows.Contains(unit);
+        }
+
+        private CreatureAnimationHeroStance HeroStanceOf(UnitDefinitionData unit)
+        {
+            if (!IsHeroStanceRow(unit))
+                return null;
+            foreach (CreatureAnimationHeroStance stance in database.HeroStances)
+            {
+                if (stance != null && stance.SetId == unit.AnimationSetId)
+                    return stance;
+            }
+            return null;
+        }
+
+        private void BuildHeroStanceSetInfo(UnitDefinitionData unit, CreatureAnimationSetData set)
+        {
+            CreatureAnimationHeroStance stance = HeroStanceOf(unit);
+            CreatureAnimationSetData fallback = stance != null ? database.FindSet(stance.FallbackSetId) : null;
+            string fallbackText = fallback != null ? "«" + fallback.DisplayName + "»" : "фигура типа героя";
+            Label info = new Label(
+                "Стойка Командира «" + (stance != null ? stance.Title : unit.DisplayLabel) + "» · набор " + unit.AnimationSetId + ". " +
+                "Выбирается в бою и в исследуемом месте по оружию в «Оружии 1» и щиту. " +
+                (set != null && set.HasAnyFrames
+                    ? "Кадры есть — игра показывает этот набор."
+                    : "Кадров пока нет — в игре " + fallbackText + ". Действия: ожидание, ходьба, атака (у лука — выстрел), получение удара, смерть, заклинание."));
+            info.style.whiteSpace = WhiteSpace.Normal;
+            info.style.fontSize = 11f;
+            info.style.marginBottom = 4f;
+            setPanel.Add(info);
+            if (set == null)
+            {
+                Button restore = new Button(() =>
+                {
+                    if (database.EnsureHeroStances())
+                        CreatureAnimationEditorData.SaveDatabase(database);
+                    ShowSelection();
+                }) { text = "Создать пустой набор стойки" };
+                setPanel.Add(restore);
+            }
         }
 
         // Новая загрузка без предупреждений и замен применяется сразу;

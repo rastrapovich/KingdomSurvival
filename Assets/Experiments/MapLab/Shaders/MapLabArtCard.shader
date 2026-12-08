@@ -135,7 +135,7 @@ Shader "Kingdom Survival/MapLab/Art Card"
         {
             ZWrite [_ZWrite]
             ZTest [_ZTest]
-            Blend [_SrcBlend] [_DstBlend]
+            Blend [_SrcBlend] [_DstBlend], One OneMinusSrcAlpha
             Cull Off
             AlphaToMask [_AlphaToMask]
             ColorMask [_ColorMask]

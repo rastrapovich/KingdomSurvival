@@ -342,6 +342,7 @@ namespace KingdomSurvival.MapLab
             // Стена у самого контура: рельеф обрезан полем пустоты по той же линии.
             float push = 0f;
             MapLabComposition c = data.Composition;
+            fallSpots = FindFalls(data);
             List<List<Vector2>> contours = Contours(data);
             TreeGrid trees = new TreeGrid(data);
             for (int k = 0; k < contours.Count; k++)
@@ -432,7 +433,7 @@ namespace KingdomSurvival.MapLab
                 Color col = Color.white;
                 Vector3 n = new Vector3(o.x, 0f, o.y);
                 // Над устьем реки зелени нет: вода переливается через ровный край.
-                float rise = Wet(data, wall - o * data.Cell * 1.6f) || Wet(data, wall - o * data.Cell * 0.6f) ? 0f : 1f;
+                float rise = NearWater(data, wall, o) || AtFall(wall) ? 0f : 1f;
                 lip = Vector2.Lerp(wall, lip, rise);
                 Add(mesh, new Vector3(lip.x, top + lipUnits * 0.95f * rise, lip.y), n, new Vector2(f, Mathf.Lerp(vLip, 1f, rise)), o, col);
                 Add(mesh, new Vector3(wall.x, top, wall.y), n, new Vector2(f, vLip), o, col);
@@ -498,6 +499,19 @@ namespace KingdomSurvival.MapLab
 
         private static bool Wet(MapLabData data, Vector2 p) => !float.IsNegativeInfinity(WaterAt(data, p));
 
+        // Устье у стены: вода у самой стены или за ней по нормали и вдоль кромки
+        // (река подходит к срезу и наискось). Там нет кромки зелени и корней.
+        private static bool NearWater(MapLabData data, Vector2 wall, Vector2 o)
+        {
+            Vector2 along = new Vector2(-o.y, o.x);
+            float[] back = { 0.3f, data.Cell * 0.6f, data.Cell * 1.6f };
+            foreach (float d in back)
+                foreach (float side in new[] { 0f, -0.6f, 0.6f })
+                    if (Wet(data, wall - o * d + along * side))
+                        return true;
+            return false;
+        }
+
         // Уровень воды в ближайшем отсчёте или −∞, если там сухо.
         private static float WaterAt(MapLabData data, Vector2 p)
         {
@@ -514,7 +528,7 @@ namespace KingdomSurvival.MapLab
             profile.At(s, out Vector2 wall, out Vector2 o, out _);
             Vector2 p = wall - o * (push + dist);
             spot = new Vector3(p.x, data.SampleHeight(p.x, p.y), p.y);
-            return !data.IsVoid(p.x, p.y, 0.2f) && !Wet(data, p);
+            return !data.IsVoid(p.x, p.y, 0.2f) && !Wet(data, p) && !NearWater(data, wall, o) && !AtFall(wall);
         }
 
         // Вдоль кромки, нерегулярным шагом: корни под дёрном у деревьев (в 1–2
@@ -666,8 +680,39 @@ namespace KingdomSurvival.MapLab
         // Водопады: где русло пересекает кромку. Гребень — на воде за кромкой,
         // тело — вертикальная лента вниз (U поперёк, V по мировой высоте —
         // прокрутку даёт шейдер), внизу — шлейф брызг.
+        private struct FallSpot
+        {
+            public Vector2 Edge, T, Across;
+            public float Width, Level;
+        }
+
+        // Места водопадов текущей сборки: у них стена без кромки зелени и корней
+        // (вода переливается через край по всей ширине струи, и у косого устья).
+        private static List<FallSpot> fallSpots = new List<FallSpot>();
+
+        private static bool AtFall(Vector2 wall)
+        {
+            foreach (FallSpot f in fallSpots)
+            {
+                Vector2 d = wall - f.Edge;
+                if (Mathf.Abs(Vector2.Dot(d, f.Across)) <= f.Width * 0.5f / 0.75f + 0.6f && Mathf.Abs(Vector2.Dot(d, f.T)) <= 4.5f)
+                    return true;
+            }
+            return false;
+        }
+
         private static void BuildFalls(Result result, MapLabData data, float depth, float push, Kit kit)
         {
+            foreach (FallSpot f in fallSpots)
+            {
+                AddFall(result, data, f.Edge, f.T, f.Across, f.Width, f.Level, depth, push, kit.FallBody, kit.FallMist);
+                result.Stats.Falls++;
+            }
+        }
+
+        private static List<FallSpot> FindFalls(MapLabData data)
+        {
+            List<FallSpot> spots = new List<FallSpot>();
             foreach (MapLabRiver river in data.Rivers)
             {
                 if (river.Points.Count < 2)
@@ -678,35 +723,112 @@ namespace KingdomSurvival.MapLab
                     if (data.IsVoid(a.x, a.y) || !data.IsVoid(b.x, b.y))
                         continue;
                     Vector2 edge = Crossing(data, a, b);
-                    Vector2 t = (b - a).normalized;
+                    // Струя падает по нормали среза, а не по линии реки: река
+                    // подходит к краю и наискось, и у угла — струя всё равно
+                    // висит на стене, а не ложится на берег и траву.
+                    Vector2 t = OutwardAt(data, edge, (b - a).normalized);
+                    edge = SnapToCut(data, edge, t);
                     Vector2 across = new Vector2(-t.y, t.x);
                     // Видимая ширина струи = ширина русла (вода видна на всю ширину Widths).
                     float width = Mathf.Max(0.8f, i - 1 < river.Widths.Count ? river.Widths[i - 1] : 3f);
                     float level = i - 1 < river.Levels.Count && !float.IsNaN(river.Levels[i - 1]) ? river.Levels[i - 1] : data.SampleHeight(a.x, a.y);
-                    // Ширина и середина струи — по видимой воде в устье: струя
-                    // ровно продолжает реку (русло у кромки бывает шире Widths).
-                    if (MeasureWater(data, edge - t * (push + 0.8f), across, width * 3f, out float left, out float right))
+                    // Ширина и середина струи — по видимой воде вдоль кромки
+                    // (вода доходит до линии стены): струя ровно продолжает реку.
+                    if (MeasureWater(data, edge - t * 0.35f, across, width * 2.5f, out float left, out float right))
                     {
                         edge += across * ((right - left) * 0.5f);
                         width = Mathf.Max(0.8f, left + right);
                     }
-                    AddFall(result, data, edge, t, across, width, level, depth, push, kit.FallBody, kit.FallMist);
-                    result.Stats.Falls++;
+                    MouthAlongCut(data, ref edge, t, across, ref width);
+                    spots.Add(new FallSpot { Edge = edge, T = t, Across = across, Width = width, Level = level });
                     break;
                 }
             }
+            return spots;
+        }
+
+        // Устье по самой кромке: поперёк струи ищется непрерывный участок, где
+        // видимая вода доходит до линии стены (у косого среза он уже и смещён
+        // относительно ширины русла). Середина и ширина струи — по нему.
+        private static void MouthAlongCut(MapLabData data, ref Vector2 edge, Vector2 t, Vector2 across, ref float width)
+        {
+            const float step = 0.2f;
+            float reach = width * 1.25f + 1f;
+            int n = Mathf.CeilToInt(reach * 2f / step);
+            bool[] flowing = new bool[n + 1];
+            for (int k = 0; k <= n; k++)
+            {
+                Vector2 q = edge + across * (-reach + k * step);
+                float s = CutShift(data, q, t);
+                if (float.IsNaN(s))
+                    continue;
+                Vector2 lip = q + t * s;
+                flowing[k] = VisibleWet(data, lip.x - t.x * 0.4f, lip.y - t.y * 0.4f) || VisibleWet(data, lip.x - t.x * 1f, lip.y - t.y * 1f);
+            }
+            // Самый длинный непрерывный участок.
+            int bestStart = -1, bestLength = 0;
+            for (int k = 0; k <= n;)
+            {
+                if (!flowing[k]) { k++; continue; }
+                int j = k;
+                while (j <= n && flowing[j]) j++;
+                if (j - k > bestLength) { bestLength = j - k; bestStart = k; }
+                k = j;
+            }
+            if (bestLength * step < 0.8f)
+                return;
+            float a = -reach + bestStart * step, b = -reach + (bestStart + bestLength - 1) * step;
+            edge += across * ((a + b) * 0.5f);
+            width = Mathf.Max(0.8f, b - a + step);
+        }
+
+        // Расстояние вдоль t от p до линии стены (CutLevel), в пределах ±4 ед.; NaN — не нашли.
+        private static float CutShift(MapLabData data, Vector2 p, Vector2 t)
+        {
+            const float reach = 4f, step = 0.1f;
+            float prev = data.SampleVoid(p.x - t.x * reach, p.y - t.y * reach);
+            if (prev > CutLevel)
+                return float.NaN;
+            for (float s = -reach + step; s <= reach; s += step)
+            {
+                Vector2 q = p + t * s;
+                float cur = data.SampleVoid(q.x, q.y);
+                if (cur > CutLevel)
+                    return s - step * Mathf.Clamp01((cur - CutLevel) / Mathf.Max(1e-4f, cur - prev));
+                prev = cur;
+            }
+            return float.NaN;
+        }
+
+        // Видимая вода: дно заметно ниже уровня. Пологий берег у самой воды
+        // (дно на сотые доли ниже уровня) на карте — трава, не река.
+        private static bool VisibleWet(MapLabData data, float x, float z) => data.IsUnderWater(x, z, -0.1f);
+
+        // Доля воды вокруг точки (5 отсчётов в радиусе 0.4): мягкий край ленты у берега.
+        private static float WetShare(MapLabData data, Vector2 p)
+        {
+            if (data.WaterLevel == null)
+                return 0f;
+            const float r = 0.4f;
+            int wet = 0;
+            if (VisibleWet(data, p.x, p.y)) wet++;
+            if (VisibleWet(data, p.x + r, p.y)) wet++;
+            if (VisibleWet(data, p.x - r, p.y)) wet++;
+            if (VisibleWet(data, p.x, p.y + r)) wet++;
+            if (VisibleWet(data, p.x, p.y - r)) wet++;
+            return wet / 5f;
         }
 
         // Видимая вода поперёк русла от точки: расстояния до берега влево и вправо.
         private static bool MeasureWater(MapLabData data, Vector2 p, Vector2 across, float max, out float left, out float right)
         {
             left = right = 0f;
-            if (data.WaterLevel == null || !data.IsUnderWater(p.x, p.y))
+            if (data.WaterLevel == null || !VisibleWet(data, p.x, p.y))
                 return false;
             const float step = 0.05f;
-            while (left < max && data.IsUnderWater(p.x - across.x * (left + step), p.y - across.y * (left + step)))
+            while (left < max && VisibleWet(data, p.x - across.x * (left + step), p.y - across.y * (left + step)))
                 left += step;
-            while (right < max && data.IsUnderWater(p.x + across.x * (right + step), p.y + across.y * (right + step)))
+            while (right < max && VisibleWet(data, p.x + across.x * (right + step), p.y + across.y * (right + step)))
                 right += step;
             return left + right > 0.3f;
         }
@@ -714,16 +836,16 @@ namespace KingdomSurvival.MapLab
         private static void AddFall(Result result, MapLabData data, Vector2 edge, Vector2 t, Vector2 across, float width, float level, float depth, float push, MapLabArtEntry body, MapLabArtEntry mistArt)
         {
             MapLabCliffs06.MeshData m = result.Falls;
-            int columns = 8;
+            int columns = 16;
             // Одна непрерывная движущаяся лента: проявляется на реке выше по
             // течению (без плашки с жёстким краем), перегибается через гребень
             // и падает вниз до растворения. Отдельного статичного гребня нет.
             // Soft — доля мягкого спада альфы к бокам (на воде струя сливается с рекой).
             (Vector2 Offset, float Y, float Alpha, float Foam, float Soft, float River)[] rows =
             {
-                (-t * (push + 6f), level + 0.03f, 0f, 0f, 1f, 1f),
-                (-t * (push + 3.6f), level + 0.03f, 0.3f, 0f, 1f, 1f),
-                (-t * (push + 1.6f), level + 0.03f, 0.7f, 0.05f, 0.8f, 0.97f),
+                (-t * (push + 3.2f), level + 0.03f, 0f, 0f, 1f, 1f),
+                (-t * (push + 1.9f), level + 0.03f, 0.3f, 0f, 1f, 1f),
+                (-t * (push + 0.8f), level + 0.03f, 0.7f, 0.05f, 0.8f, 0.97f),
                 (t * (push * 0.5f), level - 0.02f, 0.95f, 0.15f, 0.45f, 0.8f),
                 (t * (push + 0.1f), level - 0.35f, 1f, 0.3f, 0.25f, 0.6f),
                 (t * (push + 0.3f), level - depth * 0.15f, 1f, 0.25f, 0.25f, 0.3f),
@@ -736,6 +858,36 @@ namespace KingdomSurvival.MapLab
             float span = art ? width / 0.75f : width;
             float tileHeight = art ? span * body.Height / Mathf.Max(1f, body.Width) : 6f;
             int start = m.Positions.Count;
+            // Срез поперёк устья бывает косым: каждая полоса струи начинается
+            // со своей точки линии стены (сдвиг вдоль t), гребень идёт по кромке.
+            float[] shift = new float[columns + 1];
+            for (int col = 0; col <= columns; col++)
+                shift[col] = CutShift(data, edge + across * ((col / (float)columns - 0.5f) * span), t);
+            // Полоса без точки среза (край струи над сушей или бездной) — сдвиг
+            // ближайшей найденной: верх струи не выскакивает над кромкой.
+            for (int col = 0; col <= columns; col++)
+            {
+                if (!float.IsNaN(shift[col]))
+                    continue;
+                float found = 0f;
+                for (int d = 1; d <= columns; d++)
+                {
+                    if (col - d >= 0 && !float.IsNaN(shift[col - d])) { found = shift[col - d]; break; }
+                    if (col + d <= columns && !float.IsNaN(shift[col + d])) { found = shift[col + d]; break; }
+                }
+                shift[col] = found;
+            }
+            // Полоса струи видна, только если через кромку над ней течёт вода:
+            // у косого устья край ленты над берегом гаснет (сглажено соседями).
+            float[] flow = new float[columns + 1];
+            for (int col = 0; col <= columns; col++)
+            {
+                Vector2 lip = edge + t * shift[col] + across * ((col / (float)columns - 0.5f) * span);
+                flow[col] = Mathf.Max(WetShare(data, lip - t * 0.5f), WetShare(data, lip - t * 1.2f));
+            }
+            float[] flowSmooth = new float[columns + 1];
+            for (int col = 0; col <= columns; col++)
+                flowSmooth[col] = (flow[Mathf.Max(0, col - 1)] + flow[col] * 2f + flow[Mathf.Min(columns, col + 1)]) * 0.25f;
             float v = 0f;
             for (int r = 0; r < rows.Length; r++)
             {
@@ -753,10 +905,13 @@ namespace KingdomSurvival.MapLab
                     bool onWater = r <= 3;
                     // На воде видимая часть рисунка (75% холста) — внутри русла.
                     float spread = onWater ? 0.85f : 1f;
-                    Vector2 p = edge + rows[r].Offset + across * ((f - 0.5f) * span * spread);
+                    Vector2 p = edge + t * shift[col] + rows[r].Offset + across * ((f - 0.5f) * span * spread);
                     // R — доля сдвига глубины к камере (_DepthPull): только падающая
                     // часть; лента на реке остаётся под кустами и камышом берега.
-                    Color c = new Color(onWater ? 0f : 1f, 1f, 1f, rows[r].Alpha * side);
+                    // На реке лента видна только над водой: у берега и травы гаснет.
+                    // За линией стены (вода у среза, оставленная до обрезки) — тоже нет.
+                    float wet = r == 3 ? flowSmooth[col] : onWater ? flowSmooth[col] * WetShare(data, p) * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.3f, CutLevel, data.SampleVoid(p.x, p.y)))) : flowSmooth[col];
+                    Color c = new Color(onWater ? 0f : 1f, 1f, 1f, rows[r].Alpha * side * wet);
                     // На реке лента лежит поверх видимой воды (вода непрозрачна и пишет глубину).
                     float y = onWater ? Mathf.Max(rows[r].Y, WaterAt(data, p) + 0.08f) : rows[r].Y;
                     m.Positions.Add(new Vector3(p.x, y, p.y));
@@ -779,7 +934,7 @@ namespace KingdomSurvival.MapLab
             MapLabCliffs06.MeshData mist = result.Mist;
             int ms = mist.Positions.Count;
             // Брызги — в плоскости тела струи на этой высоте (без сдвига к камере).
-            Vector2 center = edge + t * (push + 0.56f);
+            Vector2 center = edge + t * (shift[columns / 2] + push + 0.56f);
             // Рисунок брызг: центральные 512 из 768 px совпадают с телом струи —
             // видимая ширина = ширина тела (струя ровной ширины),
             // верх брызг выше конца тела — долгий взаимный переход.

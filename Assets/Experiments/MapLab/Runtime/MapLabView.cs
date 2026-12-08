@@ -1852,6 +1852,7 @@ namespace KingdomSurvival.MapLab
             bool water05 = stage05 && shoreTexture != null;
             w.SetFloat("_Stage05", water05 ? 1f : 0f);
             w.SetFloat("_DepthPush", water05 ? 0.3f : 0f);
+            w.SetTexture("_VoidTex", voidTexture != null ? voidTexture : Texture2D.blackTexture);
             w.SetColor("_Base", s5.WaterBase);
             w.SetColor("_WaterInk", s5.WaterInkColor);
             w.SetVector("_Strokes05", diag.ShowStrokes ? new Vector4(s5.RiverStrokes, s5.LakeStrokes, 0f, 0f) : Vector4.zero);

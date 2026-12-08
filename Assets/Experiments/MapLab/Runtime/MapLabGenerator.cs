@@ -1048,10 +1048,17 @@ namespace KingdomSurvival.MapLab
                             }
                         if (!nearLand)
                             data.Heights[i] = floor;
+                        // Вода у самого среза остаётся (уровень и вид — от соседней
+                        // воды на суше): шейдер воды обрезает её ровно по линии стены,
+                        // как рельеф, и река доходит до кромки без полосы травы.
+                        int wetFrom = nearLand ? WetLandNeighbour(field, x, z, n) : -1;
+                        // Только русло: над берегом (земля выше воды) вода не нужна.
+                        if (wetFrom >= 0 && (data.Heights[i] > data.WaterLevel[wetFrom] - 0.1f || data.Heights[wetFrom] > data.WaterLevel[wetFrom] - 0.1f))
+                            wetFrom = -1;
                         if (data.WaterLevel != null)
-                            data.WaterLevel[i] = float.NaN;
+                            data.WaterLevel[i] = wetFrom >= 0 ? (float.IsNaN(data.WaterLevel[i]) ? data.WaterLevel[wetFrom] : data.WaterLevel[i]) : float.NaN;
                         if (data.Water != null)
-                            data.Water[i] = (byte)MapLabWaterKind.Dry;
+                            data.Water[i] = wetFrom >= 0 ? data.Water[wetFrom] : (byte)MapLabWaterKind.Dry;
                         data.Forest[i] = 0f;
                         data.Field[i] = 0f;
                     }
@@ -1059,6 +1066,30 @@ namespace KingdomSurvival.MapLab
                 data.Void = field;
                 data.VoidLand = data.MinHeight - 0.35f;
                 ClipRoadsAtVoid();
+            }
+
+            // Ближайший (соседний) отсчёт суши, если он под водой, иначе −1:
+            // вода у среза продолжает только само русло, не расползаясь вбок.
+            private int WetLandNeighbour(float[] field, int x, int z, int n)
+            {
+                if (data.WaterLevel == null)
+                    return -1;
+                int best = -1, bestD = int.MaxValue;
+                for (int dz = -1; dz <= 1; dz++)
+                    for (int dx = -1; dx <= 1; dx++)
+                    {
+                        int xx = x + dx, zz = z + dz, d = dx * dx + dz * dz;
+                        if (xx < 0 || zz < 0 || xx >= n || zz >= n || d >= bestD)
+                            continue;
+                        int j = data.Index(xx, zz);
+                        if (field[j] <= 0.5f)
+                        {
+                            best = j;
+                            bestD = d;
+                        }
+                    }
+                bool wet = best >= 0 && !float.IsNaN(data.WaterLevel[best]) && (data.Water == null || data.Water[best] != (byte)MapLabWaterKind.Dry);
+                return wet ? best : -1;
             }
 
             // Дорога, уходящая за срез, обрывается у кромки: полотно, тушь

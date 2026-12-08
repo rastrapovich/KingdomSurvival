@@ -126,5 +126,75 @@ namespace KingdomSurvival.MapLabBridge.Tests
                 Object.DestroyImmediate(s);
             }
         }
+
+        // Живая карта показывается в интерфейсе текстурой с альфой: полупрозрачные
+        // слои (корни, кромка, туман, водопад) не должны прорезать в ней дыры —
+        // иначе сквозь них светит фон интерфейса (белые ободки и стыки у края).
+        [Test]
+        public void LiveMap_AtVoidEdge_RenderTextureStaysOpaque()
+        {
+            if (MapLabGameAssets.Load() == null)
+                Assert.Ignore("Нет MapLabGameAssets.");
+            GeneratedWorldMap plan = KingdomSurvival.WorldMapVisual.WorldMapVisualRuntime.BuildFreePlayMap(11);
+            MapLabGameLive.World world = MapLabGameLive.Build(plan, null);
+            try
+            {
+                Assert.That(world.Ready, Is.True, world.Error);
+                if (!MapLabGameLive.CurrentHasVoid)
+                    Assert.Ignore("У карты автора нет края над бездной.");
+                string folder = System.IO.Path.Combine(System.IO.Directory.GetCurrentDirectory(), "Logs", "MapLabVoid");
+                System.IO.Directory.CreateDirectory(folder);
+                (string Name, Rect Visible)[] shots =
+                {
+                    ("live-whole", new Rect(-4f, -4f, 108f, 108f)),
+                    ("live-south", new Rect(30f, 72f, 36f, 32f)),
+                    ("live-west", new Rect(-6f, 35f, 32f, 28f)),
+                    ("live-fall-close", new Rect(41.5f, 95f, 6.75f, 6f)),
+                    ("live-edge-close", new Rect(31f, 94f, 6.75f, 6f)),
+                    ("live-fall2-close", new Rect(28.5f, 95.5f, 6.75f, 6f)),
+                };
+                foreach ((string name, Rect visible) in shots)
+                {
+                    RenderTexture rt = MapLabGameLive.Render(world, visible, 1600, 900);
+                    Assert.That(rt, Is.Not.Null);
+                    RenderTexture previous = RenderTexture.active;
+                    RenderTexture.active = rt;
+                    Texture2D image = new Texture2D(rt.width, rt.height, TextureFormat.RGBA32, false);
+                    image.ReadPixels(new Rect(0, 0, rt.width, rt.height), 0, 0);
+                    image.Apply();
+                    RenderTexture.active = previous;
+                    Color32[] pixels = image.GetPixels32();
+                    // Карта альфы: чёрное — дыра в текстуре карты.
+                    Texture2D mask = new Texture2D(rt.width, rt.height, TextureFormat.RGB24, false);
+                    Color32[] maskPixels = new Color32[pixels.Length];
+                    for (int i = 0; i < pixels.Length; i++)
+                        maskPixels[i] = new Color32(pixels[i].a, pixels[i].a, pixels[i].a, 255);
+                    mask.SetPixels32(maskPixels);
+                    mask.Apply();
+                    System.IO.File.WriteAllBytes(System.IO.Path.Combine(folder, name + "-alpha.png"), mask.EncodeToPNG());
+                    Object.DestroyImmediate(mask);
+                    int holes = 0;
+                    for (int i = 0; i < pixels.Length; i++)
+                    {
+                        if (pixels[i].a < 250)
+                            holes++;
+                        // Кадр «как в интерфейсе»: поверх белого фона по альфе.
+                        float a = pixels[i].a / 255f;
+                        pixels[i] = new Color32((byte)(pixels[i].r * a + 255f * (1f - a)), (byte)(pixels[i].g * a + 255f * (1f - a)), (byte)(pixels[i].b * a + 255f * (1f - a)), 255);
+                    }
+                    image.SetPixels32(pixels);
+                    image.Apply();
+                    System.IO.File.WriteAllBytes(System.IO.Path.Combine(folder, name + ".png"), image.EncodeToPNG());
+                    Object.DestroyImmediate(image);
+                    float share = holes / (float)pixels.Length;
+                    Debug.Log($"{name}: полупрозрачных пикселей {share:P2}");
+                    Assert.That(share, Is.LessThan(0.001f), name + ": текстура карты прозрачна в " + share.ToString("P2") + " пикселей.");
+                }
+            }
+            finally
+            {
+                MapLabGameLive.Clear();
+            }
+        }
     }
 }

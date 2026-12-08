@@ -28,6 +28,7 @@ Shader "Kingdom Survival/MapLab/Water"
         _ShoreTex ("Этап 05: высота над водой (общая граница берега)", 2D) = "white" {}
         _ShoreRect ("Этап 05: мир → uv берега", Vector) = (0, 0, 0.004, 0.004)
         _DepthPush ("Этап 05: сдвиг к камере", Float) = 0
+        _VoidTex ("v1.78: поле пустоты (R > 0.5 — бездна, вода там не рисуется)", 2D) = "black" {}
         _FlowSpeed ("Течение: скорость штрихов (ед./с)", Float) = 0.55
         _FlowLife ("Течение: жизнь штриха (с)", Float) = 6.5
         _FlowWiggle ("Течение: извив штрихов", Float) = 1
@@ -69,6 +70,7 @@ Shader "Kingdom Survival/MapLab/Water"
             TEXTURE2D(_WaterTex); SAMPLER(sampler_WaterTex);
             TEXTURE2D(_DetailTex); SAMPLER(sampler_DetailTex);
             TEXTURE2D(_ShoreTex); SAMPLER(sampler_ShoreTex);
+            TEXTURE2D(_VoidTex); SAMPLER(sampler_VoidTex);
 
             CBUFFER_START(UnityPerMaterial)
                 float4 _Deep;
@@ -90,6 +92,7 @@ Shader "Kingdom Survival/MapLab/Water"
                 float4 _Strokes05;
                 float4 _ShoreRect;
                 float _DepthPush;
+                float4 _VoidTex_TexelSize;
                 float _FlowSpeed;
                 float _FlowLife;
                 float _FlowWiggle;
@@ -286,6 +289,9 @@ Shader "Kingdom Survival/MapLab/Water"
             {
                 float2 world = i.positionWS.xz;
                 float2 uv = world / _MapSize;
+                // v1.78: вода кончается у линии стены среза, как рельеф (порог 0.57).
+                float2 vuv = uv * (1.0 - _VoidTex_TexelSize.xy) + 0.5 * _VoidTex_TexelSize.xy;
+                clip(0.57 - SAMPLE_TEXTURE2D_LOD(_VoidTex, sampler_VoidTex, vuv, 0).r);
                 float ground = SAMPLE_TEXTURE2D(_HeightTex, sampler_HeightTex, uv).r;
                 float depth = i.positionWS.y - ground;
                 int mode = (int)round(_DebugMode);

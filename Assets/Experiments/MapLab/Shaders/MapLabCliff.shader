@@ -38,7 +38,7 @@ Shader "Kingdom Survival/MapLab/Cliff"
             ZWrite On
             ZTest LEqual
             Cull Off
-            Blend SrcAlpha OneMinusSrcAlpha
+            Blend SrcAlpha OneMinusSrcAlpha, One OneMinusSrcAlpha
 
             HLSLPROGRAM
             #pragma vertex Vert

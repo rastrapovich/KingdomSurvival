@@ -29,7 +29,7 @@ Shader "Kingdom Survival/MapLab/Ink"
             ZWrite Off
             ZTest LEqual
             Cull Off
-            Blend SrcAlpha OneMinusSrcAlpha
+            Blend SrcAlpha OneMinusSrcAlpha, One OneMinusSrcAlpha
 
             HLSLPROGRAM
             #pragma vertex Vert

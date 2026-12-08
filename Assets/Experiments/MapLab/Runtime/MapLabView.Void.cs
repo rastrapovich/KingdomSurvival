@@ -89,16 +89,12 @@ namespace KingdomSurvival.MapLab
                     AddRenderer(group, "Waterfalls", edge.Falls.ToMesh("MapLab Waterfalls"), fall);
                     Material mist = Own(new Material(WaterfallShader) { name = "MapLab Waterfall Mist" });
                     mist.SetTexture("_MainTex", kit.FallMist != null ? ArtTexture(kit.FallMist) : Own(MapLabVoidEdge.MistTexture()));
-                    mist.SetFloat("_Speed", 0f);
+                    // Брызги тоже движутся: две фазы рисунка сползают вниз и
+                    // перетекают одна в другую (без шва на зажатом рисунке).
+                    mist.SetFloat("_Speed", vs.WaterfallSpeed * 0.45f);
+                    mist.SetFloat("_Flow", 1f);
+                    mist.renderQueue = mist.shader.renderQueue + 1;
                     AddRenderer(group, "Waterfall Mist", edge.Mist.ToMesh("MapLab Waterfall Mist"), mist);
-                }
-                if (edge.Lips.Positions.Count > 0 && kit.FallLip != null)
-                {
-                    Material lip = Own(new Material(WaterfallShader) { name = "MapLab Waterfall Lip" });
-                    lip.SetTexture("_MainTex", ArtTexture(kit.FallLip));
-                    lip.SetFloat("_Speed", 0f);
-                    lip.renderQueue = lip.shader.renderQueue + 1;
-                    AddRenderer(group, "Waterfall Lips", edge.Lips.ToMesh("MapLab Waterfall Lips"), lip);
                 }
             }
             ApplyBackgroundColor();

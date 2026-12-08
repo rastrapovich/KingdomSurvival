@@ -189,6 +189,7 @@ namespace KingdomSurvival.MapLabBridge.Editor
                                     if (!d.IsVoid(p.x, p.y))
                                         last = p;
                                 At(last, rig.MaxZoom * 0.7f, "edge_waterfall");
+                                At(last, rig.MaxZoom, "edge_waterfall_close");
                                 break;
                             }
                             report.AppendLine($"      край: контуров {view.VoidStats.Contours}, кусков {view.VoidStats.Pieces} (свежих {view.VoidStats.FreshPieces}), водопадов {view.VoidStats.Falls}, корней {view.VoidStats.Roots}, обломков {view.VoidStats.Debris}, трещин {view.VoidStats.Cracks}");

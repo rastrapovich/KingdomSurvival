@@ -159,9 +159,10 @@ Shader "Kingdom Survival/MapLab/Terrain"
                 // Срез — по полю пустоты (как контур стен), а не по общей высоте:
                 // иначе крутой склон от суши к полу бездны виден над кромкой.
                 // uv рельефа — x/(n-1), поле — n текселей: центр текселя = отсчёт.
-                // Порог чуть выше 0.5 — край рельефа заходит под дёрн стены.
+                // Порог 0.75: край рельефа заходит под дёрн стены — без щели в бездну
+                // между травой и стеной (высота у кромки держится полосой в 4 отсчёта).
                 float2 vuv = i.uv * (1.0 - _VoidTex_TexelSize.xy) + 0.5 * _VoidTex_TexelSize.xy;
-                clip(0.58 - SAMPLE_TEXTURE2D_LOD(_VoidTex, sampler_VoidTex, vuv, 0).r);
+                clip(0.75 - SAMPLE_TEXTURE2D_LOD(_VoidTex, sampler_VoidTex, vuv, 0).r);
                 float3 n = normalize(i.normalWS);
                 float3 L = normalize(_LightDir.xyz);
                 // Краска — по миру: этап 03 запекает её тайлами по чанкам рельефа

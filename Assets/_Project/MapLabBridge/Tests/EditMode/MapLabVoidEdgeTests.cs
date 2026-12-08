@@ -15,6 +15,33 @@ namespace KingdomSurvival.MapLabBridge.Tests
             return new AuthoredPoint(x, y);
         }
 
+        // Число связных кусков суши в поле пустоты (4-связность).
+        private static int LandParts(MapLabData d)
+        {
+            int n = d.Resolution, parts = 0;
+            bool[] seen = new bool[n * n];
+            Stack<int> stack = new Stack<int>();
+            for (int s = 0; s < n * n; s++)
+            {
+                if (seen[s] || d.Void[s] > 0.5f)
+                    continue;
+                parts++;
+                seen[s] = true;
+                stack.Push(s);
+                while (stack.Count > 0)
+                {
+                    int i = stack.Pop(), x = i % n, z = i / n;
+                    foreach (int j in new[] { x > 0 ? i - 1 : -1, x < n - 1 ? i + 1 : -1, z > 0 ? i - n : -1, z < n - 1 ? i + n : -1 })
+                        if (j >= 0 && !seen[j] && d.Void[j] <= 0.5f)
+                        {
+                            seen[j] = true;
+                            stack.Push(j);
+                        }
+                }
+            }
+            return parts;
+        }
+
         [Test]
         public void AuthoredVoid_CutsRelief_BuildsEdgeAndWaterfall()
         {
@@ -64,6 +91,12 @@ namespace KingdomSurvival.MapLabBridge.Tests
                 foreach (MapLabCliffs06.MeshData m in edge.Walls.Values)
                     foreach (Vector3 p in m.Positions)
                         Assert.IsFalse(float.IsNaN(p.x) || float.IsNaN(p.y) || float.IsNaN(p.z), "NaN в срезе.");
+                // Водопад — одна лента: проявляется на реке из полной прозрачности.
+                Assert.AreEqual(0f, edge.Falls.Colors[0].a, 1e-4f, "Лента водопада начинается прозрачной на воде.");
+                Assert.AreEqual(1, LandParts(d), "Мелких островков суши у среза нет.");
+                // Срез вплотную к игровой области: крайние точки поля — суша.
+                Vector2 rim = new Vector2(play.xMin + 1f, play.center.y);
+                Assert.IsFalse(d.IsVoid(rim.x, rim.y), "Край игровой области — суша до самого среза.");
 
                 // Пакет 07 (рисунки не в git: без них проверка пропускается).
                 MapLabArtSet set = UnityEditor.AssetDatabase.LoadAssetAtPath<MapLabArtSet>(MapLabView.EdgeSetPath);
@@ -84,9 +117,8 @@ namespace KingdomSurvival.MapLabBridge.Tests
                 Assert.Greater(art.Entries.Count, 0, "Стены — рисунки пакета.");
                 foreach (string key in art.Walls.Keys)
                     Assert.IsFalse(key.StartsWith("~"), "Заглушка вместо рисунка: " + key);
-                Assert.Greater(art.Lips.Positions.Count, 0, "Гребень водопада.");
-                Assert.IsTrue(art.Decor.Exists(x => x.Entry == kit.FallFoam), "Пена на гребне.");
-                foreach (MapLabVoidEdge.Decor x in art.Decor.FindAll(y => y.Entry != kit.FallFoam))
+                Assert.IsFalse(art.Decor.Exists(x => x.Entry == kit.FallFoam), "Статичной пены-карточки на водопаде нет.");
+                foreach (MapLabVoidEdge.Decor x in art.Decor)
                     Assert.IsFalse(d.IsVoid(x.Position.x, x.Position.z, 0.45f), "Спрайт над бездной: " + x.Entry.Id);
             }
             finally

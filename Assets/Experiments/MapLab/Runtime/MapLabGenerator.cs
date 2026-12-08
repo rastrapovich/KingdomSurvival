@@ -1021,15 +1021,17 @@ namespace KingdomSurvival.MapLab
                             float dz = Mathf.Max(play.yMin - p.y, p.y - play.yMax);
                             float outside = dx > 0f && dz > 0f ? Mathf.Sqrt(dx * dx + dz * dz) : Mathf.Max(dx, dz);
                             float scale = Mathf.Max(1f, vs.EdgeNoiseScale);
-                            float cut = margin + vs.EdgeNoise * edge.Fbm(p.x / scale, p.y / scale, 3) * 1.6f;
+                            // Шум только наружу: срез не заходит на крайние клетки, герой подходит вплотную.
+                            float cut = margin + vs.EdgeNoise * Mathf.Clamp01(0.5f + 0.75f * edge.Fbm(p.x / scale, p.y / scale, 3));
                             v = Mathf.Max(v, MapLabGeometry.SmoothStep(cut - data.Cell * 1.2f, cut + data.Cell * 1.2f, outside));
                         }
                         field[i] = v;
                     }
                 }
-                // Отсчёты пустоты у суши (в 2 отсчётах) сохраняют высоту: рельеф
+                RemoveSpecks(field, play, inner, vs.MinIsland);
+                // Отсчёты пустоты у суши (в 4 отсчётах) сохраняют высоту: рельеф
                 // обрезается шейдером ровно по полю 0.5 без крутого склона к полу
-                // бездны над кромкой. Дальше — пол.
+                // бездны над кромкой и без тёмной каймы масок склона. Дальше — пол.
                 for (int z = 0; z < n; z++)
                 {
                     for (int x = 0; x < n; x++)
@@ -1038,8 +1040,8 @@ namespace KingdomSurvival.MapLab
                         if (field[i] <= 0.5f)
                             continue;
                         bool nearLand = false;
-                        for (int dz = -2; dz <= 2 && !nearLand; dz++)
-                            for (int dx = -2; dx <= 2 && !nearLand; dx++)
+                        for (int dz = -4; dz <= 4 && !nearLand; dz++)
+                            for (int dx = -4; dx <= 4 && !nearLand; dx++)
                             {
                                 int xx = x + dx, zz = z + dz;
                                 nearLand = xx >= 0 && zz >= 0 && xx < n && zz < n && field[data.Index(xx, zz)] <= 0.5f;
@@ -1056,6 +1058,63 @@ namespace KingdomSurvival.MapLab
                 }
                 data.Void = field;
                 data.VoidLand = data.MinHeight - 0.35f;
+            }
+
+            // Мелкие островки суши (столбики с «лепёшкой» дёрна) и мелкие дыры
+            // пустоты от шума кромки убираются. Клочок, где автор поставил сушу
+            // (или пустоту) — план ясно говорит своё, — остаётся.
+            private void RemoveSpecks(float[] field, Rect play, bool inner, float minArea)
+            {
+                int limit = Mathf.CeilToInt(minArea / Mathf.Max(1e-4f, data.Cell * data.Cell));
+                if (limit <= 0)
+                    return;
+                int[] label = new int[n * n];
+                List<int> part = new List<int>();
+                Stack<int> stack = new Stack<int>();
+                int next = 0;
+                for (int start = 0; start < n * n; start++)
+                {
+                    if (label[start] != 0)
+                        continue;
+                    bool land = field[start] <= 0.5f;
+                    next++;
+                    part.Clear();
+                    stack.Push(start);
+                    label[start] = next;
+                    bool border = false, anchored = false;
+                    while (stack.Count > 0)
+                    {
+                        int i = stack.Pop();
+                        part.Add(i);
+                        int x = i % n, z = i / n;
+                        border |= x == 0 || z == 0 || x == n - 1 || z == n - 1;
+                        if (inner && !anchored)
+                        {
+                            Vector2 p = World(x, z);
+                            if (play.Contains(p))
+                            {
+                                float plan = composition.SamplePlan(composition.PlanVoid, p);
+                                anchored = land ? plan <= 0.2f : plan >= 0.8f;
+                            }
+                        }
+                        for (int k = 0; k < 4; k++)
+                        {
+                            int xx = x + (k == 0 ? 1 : k == 1 ? -1 : 0), zz = z + (k == 2 ? 1 : k == 3 ? -1 : 0);
+                            if (xx < 0 || zz < 0 || xx >= n || zz >= n)
+                                continue;
+                            int j = data.Index(xx, zz);
+                            if (label[j] != 0 || (field[j] <= 0.5f) != land)
+                                continue;
+                            label[j] = next;
+                            stack.Push(j);
+                        }
+                    }
+                    // Суша у края данных — не островок; пустота у края — бездна.
+                    if (part.Count >= limit || anchored || border)
+                        continue;
+                    foreach (int i in part)
+                        field[i] = land ? 1f : 0f;
+                }
             }
 
             private void ComputeMasks()

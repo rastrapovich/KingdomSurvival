@@ -192,10 +192,12 @@ namespace KingdomSurvival.MapLab
         public bool VoidEdges = true;
         [Tooltip("Глубина среза: насколько стена уходит вниз до растворения, ед.")]
         [Range(4f, 40f)] public float Depth = 16f;
-        [Tooltip("Запас суши за игровой областью до среза, ед.")]
-        [Range(0f, 20f)] public float EdgeMargin = 5f;
-        [Tooltip("Неровность линии среза: бухты и мысы, ед.")]
-        [Range(0f, 12f)] public float EdgeNoise = 4f;
+        [Tooltip("Запас суши за игровой областью до среза, ед. Срез вплотную к крайним клеткам — 0–1.")]
+        [Range(0f, 20f)] public float EdgeMargin = 0.5f;
+        [Tooltip("Неровность линии среза: мысы наружу от игровой области (внутрь срез не заходит), ед.")]
+        [Range(0f, 12f)] public float EdgeNoise = 2.5f;
+        [Tooltip("Островки суши и дыры пустоты меньше этой площади убираются, ед.². Клетка карты ≈ 70.")]
+        [Range(0f, 400f)] public float MinIsland = 110f;
         [Tooltip("Масштаб бухт и мысов, ед.")]
         [Range(4f, 80f)] public float EdgeNoiseScale = 26f;
         [Tooltip("Цвет бездны вверху кадра.")]

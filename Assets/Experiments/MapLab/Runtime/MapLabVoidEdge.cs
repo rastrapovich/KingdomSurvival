@@ -59,7 +59,6 @@ namespace KingdomSurvival.MapLab
             public readonly MapLabCliffs06.MeshData Haze = new MapLabCliffs06.MeshData();
             public readonly MapLabCliffs06.MeshData Falls = new MapLabCliffs06.MeshData();
             public readonly MapLabCliffs06.MeshData Mist = new MapLabCliffs06.MeshData();
-            public readonly MapLabCliffs06.MeshData Lips = new MapLabCliffs06.MeshData();
             public readonly List<Decor> Decor = new List<Decor>();
             public readonly Stats Stats = new Stats();
         }
@@ -651,26 +650,32 @@ namespace KingdomSurvival.MapLab
                     Vector2 across = new Vector2(-t.y, t.x);
                     float width = Mathf.Max(1.5f, i - 1 < river.Widths.Count ? river.Widths[i - 1] : 3f) * 1.05f;
                     float level = i - 1 < river.Levels.Count && !float.IsNaN(river.Levels[i - 1]) ? river.Levels[i - 1] : data.SampleHeight(a.x, a.y);
-                    AddFall(result, edge, t, across, width, level, depth, push, kit.FallBody, kit.FallMist);
-                    AddCrest(result, kit, edge, t, across, width, level, push);
+                    AddFall(result, data, edge, t, across, width, level, depth, push, kit.FallBody, kit.FallMist);
                     result.Stats.Falls++;
                     break;
                 }
             }
         }
 
-        private static void AddFall(Result result, Vector2 edge, Vector2 t, Vector2 across, float width, float level, float depth, float push, MapLabArtEntry body, MapLabArtEntry mistArt)
+        private static void AddFall(Result result, MapLabData data, Vector2 edge, Vector2 t, Vector2 across, float width, float level, float depth, float push, MapLabArtEntry body, MapLabArtEntry mistArt)
         {
             MapLabCliffs06.MeshData m = result.Falls;
-            int columns = 4;
-            // Ряды: гребень на воде → кромка → вниз; цвет: r,g,b — пена, a — растворение.
-            (Vector2 Offset, float Y, float Alpha, float Foam)[] rows =
+            int columns = 8;
+            // Одна непрерывная движущаяся лента: проявляется на реке выше по
+            // течению (без плашки с жёстким краем), перегибается через гребень
+            // и падает вниз до растворения. Отдельного статичного гребня нет.
+            // Soft — доля мягкого спада альфы к бокам (на воде струя сливается с рекой).
+            (Vector2 Offset, float Y, float Alpha, float Foam, float Soft)[] rows =
             {
-                (-t * (push * 0.9f), level + 0.03f, 1f, 0.15f),
-                (t * push, level - 0.15f, 1f, 1f),
-                (t * (push + 0.4f), level - depth * 0.35f, 1f, 0.2f),
-                (t * (push + 0.6f), level - depth * 0.8f, 0.85f, 0.1f),
-                (t * (push + 0.7f), level - depth * 1.15f, 0f, 0f),
+                (-t * (push + 4.5f), level + 0.03f, 0f, 0f, 1f),
+                (-t * (push + 2.8f), level + 0.03f, 0.6f, 0.15f, 1f),
+                (-t * (push + 1.2f), level + 0.03f, 0.9f, 0.45f, 0.7f),
+                (t * (push * 0.5f), level - 0.02f, 1f, 0.85f, 0.35f),
+                (t * (push + 0.1f), level - 0.35f, 1f, 1f, 0f),
+                (t * (push + 0.3f), level - depth * 0.15f, 1f, 0.45f, 0f),
+                (t * (push + 0.45f), level - depth * 0.4f, 1f, 0.2f, 0f),
+                (t * (push + 0.6f), level - depth * 0.8f, 0.85f, 0.1f, 0f),
+                (t * (push + 0.7f), level - depth * 1.15f, 0f, 0f, 0f),
             };
             // Рисунок тела: видимая струя ~75% холста, плитка по высоте — 2 ширины холста.
             bool art = body != null;
@@ -687,9 +692,15 @@ namespace KingdomSurvival.MapLab
                     float f = col / (float)columns;
                     // Края струи тоньше: альфа спадает к бокам.
                     float side = art ? 1f : Mathf.Sin(f * Mathf.PI);
-                    Vector2 p = edge + rows[r].Offset + across * ((f - 0.5f) * span * (1f + r * 0.04f));
-                    Color c = new Color(1f, 1f, 1f, rows[r].Alpha * Mathf.Lerp(0.35f, 1f, side));
-                    m.Positions.Add(new Vector3(p.x, rows[r].Y, p.y));
+                    float soft = Mathf.Sin(f * Mathf.PI);
+                    side = Mathf.Lerp(side, soft * soft, rows[r].Soft);
+                    // На воде лента чуть уже русла, вниз — слегка расширяется.
+                    float spread = r <= 3 ? 0.9f : 1f + (r - 4) * 0.04f;
+                    Vector2 p = edge + rows[r].Offset + across * ((f - 0.5f) * span * spread);
+                    Color c = new Color(1f, 1f, 1f, rows[r].Alpha * Mathf.Lerp(rows[r].Soft > 0f ? 0f : 0.35f, 1f, side));
+                    // На реке лента лежит поверх видимой воды (вода непрозрачна и пишет глубину).
+                    float y = rows[r].Soft > 0f ? Mathf.Max(rows[r].Y, WaterAt(data, p) + 0.08f) : rows[r].Y;
+                    m.Positions.Add(new Vector3(p.x, y, p.y));
                     m.Normals.Add(new Vector3(t.x, 0f, t.y));
                     m.Uv.Add(new Vector2(art ? f : f * width / 4f, v));
                     m.Outward.Add(new Vector2(rows[r].Foam, 0f));
@@ -730,37 +741,6 @@ namespace KingdomSurvival.MapLab
                 int a = ms + r * 2, b = a + 2;
                 mist.Indices.Add(a); mist.Indices.Add(a + 1); mist.Indices.Add(b + 1);
                 mist.Indices.Add(a); mist.Indices.Add(b + 1); mist.Indices.Add(b);
-            }
-        }
-
-        // Гребень (Lip) — фасадом на кромке поверх тела струи, его нижний край
-        // переходит в тело; пена (Foam, 50°) — спрайтом на воде у перегиба.
-        private static void AddCrest(Result result, Kit kit, Vector2 edge, Vector2 t, Vector2 across, float width, float level, float push)
-        {
-            if (kit.FallLip != null)
-            {
-                MapLabArtEntry e = kit.FallLip;
-                // Ширина видимой струи на рисунке ≈ 76% холста (как у тела).
-                float w = width / 0.76f, h = w * e.Height / Mathf.Max(1f, e.Width);
-                MapLabCliffs06.MeshData m = result.Lips;
-                int s = m.Positions.Count;
-                Vector2 c = edge + t * (push + 0.05f);
-                Vector2 l = c - across * w * 0.5f, r = c + across * w * 0.5f;
-                float top = level + 0.1f;
-                AddMist(m, new Vector3(l.x, top, l.y), new Vector2(0f, 1f), t);
-                AddMist(m, new Vector3(r.x, top, r.y), new Vector2(1f, 1f), t);
-                AddMist(m, new Vector3(r.x, top - h, r.y), new Vector2(1f, 0f), t);
-                AddMist(m, new Vector3(l.x, top - h, l.y), new Vector2(0f, 0f), t);
-                m.Indices.Add(s); m.Indices.Add(s + 1); m.Indices.Add(s + 2);
-                m.Indices.Add(s); m.Indices.Add(s + 2); m.Indices.Add(s + 3);
-            }
-            if (kit.FallFoam != null)
-            {
-                MapLabArtEntry e = kit.FallFoam;
-                float drawn = e.Width / Mathf.Max(1f, e.PxPerUnit) * Mathf.Max(0.1f, e.SolidRect.width);
-                // На перегибе воды у стены (стена отодвинута наружу на push).
-                Vector2 p = edge + t * (push * 0.4f);
-                result.Decor.Add(new Decor { Entry = e, Position = new Vector3(p.x, level + 0.02f, p.y), Scale = Mathf.Clamp(width * 1.1f / Mathf.Max(0.5f, drawn), 0.4f, 3f) });
             }
         }
 

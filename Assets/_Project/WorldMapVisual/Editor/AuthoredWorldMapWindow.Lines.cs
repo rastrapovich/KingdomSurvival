@@ -116,10 +116,18 @@ namespace KingdomSurvival.WorldMapVisual.Editor
             {
                 // Ctrl+клик по крайней точке — продолжить линию от этого края.
                 int last = LinePoints(hitLine).Count - 1;
-                if ((e.control || e.command) && last >= 1 && (hitPoint == 0 || hitPoint == last))
+                bool ctrl = e.control || e.command;
+                if (ctrl && last >= 1 && (hitPoint == 0 || hitPoint == last) && !e.shift)
                 {
                     selectedLine = hitLine;
                     ContinueLine(hitPoint == 0);
+                    return;
+                }
+                // Ctrl+клик по средней точке или Shift+клик по любой — развилка:
+                // новая линия из этой точки, дальше клики добавляют её точки.
+                if ((ctrl || e.shift) && !drawingLine)
+                {
+                    BranchLine(hitLine, hitPoint);
                     return;
                 }
                 selectedLine = hitLine;
@@ -238,6 +246,62 @@ namespace KingdomSurvival.WorldMapVisual.Editor
             drawAtStart = atStart;
             draggedPoint = -1;
             Repaint();
+        }
+
+        // Развилка: новая линия начинается в точке существующей. Река берёт у
+        // истока ширину родителя в этой точке (развилка без ступеньки), к
+        // устью — его ширину у устья; дорога — вид и настройки родителя.
+        private void BranchLine(int line, int point)
+        {
+            List<AuthoredPoint> parent = LinePoints(line);
+            if (point < 0 || point >= parent.Count)
+                return;
+            Undo.RecordObject(asset, "Редактор карты: развилка " + LineWord);
+            AuthoredPoint at = new AuthoredPoint(parent[point].X, parent[point].Y);
+            if (IsRiverMode)
+            {
+                AuthoredRiver source = Data.Rivers[line];
+                float share = ArcShare(parent, point);
+                float width = source.StartWidth + (source.EndWidth - source.StartWidth) * share;
+                Data.Rivers.Add(new AuthoredRiver
+                {
+                    Points = new List<AuthoredPoint> { at },
+                    StartWidth = Mathf.Max(0.3f, width * 0.8f),
+                    EndWidth = Mathf.Max(0.3f, width * 0.8f),
+                });
+            }
+            else if (IsRoadMode)
+            {
+                AuthoredRoad source = Data.Roads[line];
+                Data.Roads.Add(new AuthoredRoad
+                {
+                    Points = new List<AuthoredPoint> { at },
+                    Trail = source.Trail,
+                    Straightness = source.Straightness,
+                    AvoidWater = source.AvoidWater
+                });
+            }
+            else
+                Data.Ledges.Add(new AuthoredLedge { Points = new List<AuthoredPoint> { at }, UpperLeft = Data.Ledges[line].UpperLeft });
+            selectedLine = LineCount - 1;
+            drawingLine = true;
+            drawAtStart = false;
+            draggedPoint = -1;
+            MarkChanged(true);
+        }
+
+        // Доля длины линии до точки (0 — начало, 1 — конец).
+        private static float ArcShare(List<AuthoredPoint> points, int index)
+        {
+            double total = 0.0, before = 0.0;
+            for (int i = 1; i < points.Count; i++)
+            {
+                double d = AuthoredWorldMapLines.Dist(points[i - 1].X, points[i - 1].Y, points[i].X, points[i].Y);
+                total += d;
+                if (i <= index)
+                    before += d;
+            }
+            return total > 1e-6 ? (float)(before / total) : 0f;
         }
 
         // Кнопки продолжения в инспекторе выбранной линии.
@@ -418,7 +482,7 @@ namespace KingdomSurvival.WorldMapVisual.Editor
             }
             if (!HasSelectedLine)
             {
-                EditorGUILayout.HelpBox("Клик по пустому месту начинает реку у истока; следующие клики — к устью. Enter или ПКМ — закончить. Конец у другой реки прилипает к ней — приток. Ctrl+клик по концу готовой реки — продолжить её.", MessageType.None);
+                EditorGUILayout.HelpBox("Клик по пустому месту начинает реку у истока; следующие клики — к устью. Enter или ПКМ — закончить. Конец у другой реки прилипает к ней — приток. Ctrl+клик по концу готовой реки — продолжить её; Ctrl+клик по средней точке или Shift+клик по любой — развилка (новая река из этой точки).", MessageType.None);
                 return;
             }
             AuthoredRiver river = Data.Rivers[selectedLine];

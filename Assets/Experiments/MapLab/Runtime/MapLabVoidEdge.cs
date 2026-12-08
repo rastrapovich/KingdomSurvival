@@ -634,20 +634,26 @@ namespace KingdomSurvival.MapLab
             return Vector2.Lerp(a, b, lo);
         }
 
-        // Дымка у основания: полоса чуть впереди стены, v 0..1 сверху вниз.
+        // Дымка у основания: полоса чуть впереди стены, v 0..1 снизу вверх.
+        // На изломах среза полоса тает (соседние куски не складываются в
+        // жёсткую вертикальную кромку); плотность по длине — клочьями рисунка.
         private static void HazeStrip(MapLabCliffs06.MeshData mesh, Profile profile, float length, float depth)
         {
-            int steps = Mathf.Max(2, Mathf.CeilToInt(length / 1.5f));
+            int steps = Mathf.Max(2, Mathf.CeilToInt(length / 1.2f));
             int start = mesh.Positions.Count;
             for (int j = 0; j <= steps; j++)
             {
                 float s = length * j / steps;
                 profile.At(s, out Vector2 wall, out Vector2 o, out float top);
-                Vector2 p = wall + o * 0.6f;
+                profile.At(Mathf.Max(0f, s - 2.5f), out _, out Vector2 o0, out _);
+                profile.At(Mathf.Min(length, s + 2.5f), out _, out Vector2 o1, out _);
+                float bend = MapLabGeometry.SmoothStep(0.55f, 0.95f, Vector2.Dot(o0, o1));
+                Vector2 p = wall + o * 1.1f;
                 Vector3 n = new Vector3(o.x, 0f, o.y);
-                float u = s / 70f;
-                Add(mesh, new Vector3(p.x, top - depth * 0.45f, p.y), n, new Vector2(u, 1f), o, Color.white);
-                Add(mesh, new Vector3(p.x, top - depth * 1.3f, p.y), n, new Vector2(u, 0f), o, Color.white);
+                float u = s / 46f;
+                Color c = new Color(1f, 1f, 1f, bend);
+                Add(mesh, new Vector3(p.x, top - depth * 0.3f, p.y), n, new Vector2(u, 1f), o, c);
+                Add(mesh, new Vector3(p.x, top - depth * 1.45f, p.y), n, new Vector2(u, 0f), o, c);
             }
             for (int j = 0; j < steps; j++)
             {
@@ -677,11 +683,32 @@ namespace KingdomSurvival.MapLab
                     // Видимая ширина струи = ширина русла (вода видна на всю ширину Widths).
                     float width = Mathf.Max(0.8f, i - 1 < river.Widths.Count ? river.Widths[i - 1] : 3f);
                     float level = i - 1 < river.Levels.Count && !float.IsNaN(river.Levels[i - 1]) ? river.Levels[i - 1] : data.SampleHeight(a.x, a.y);
+                    // Ширина и середина струи — по видимой воде в устье: струя
+                    // ровно продолжает реку (русло у кромки бывает шире Widths).
+                    if (MeasureWater(data, edge - t * (push + 0.8f), across, width * 3f, out float left, out float right))
+                    {
+                        edge += across * ((right - left) * 0.5f);
+                        width = Mathf.Max(0.8f, left + right);
+                    }
                     AddFall(result, data, edge, t, across, width, level, depth, push, kit.FallBody, kit.FallMist);
                     result.Stats.Falls++;
                     break;
                 }
             }
+        }
+
+        // Видимая вода поперёк русла от точки: расстояния до берега влево и вправо.
+        private static bool MeasureWater(MapLabData data, Vector2 p, Vector2 across, float max, out float left, out float right)
+        {
+            left = right = 0f;
+            if (data.WaterLevel == null || !data.IsUnderWater(p.x, p.y))
+                return false;
+            const float step = 0.05f;
+            while (left < max && data.IsUnderWater(p.x - across.x * (left + step), p.y - across.y * (left + step)))
+                left += step;
+            while (right < max && data.IsUnderWater(p.x + across.x * (right + step), p.y + across.y * (right + step)))
+                right += step;
+            return left + right > 0.3f;
         }
 
         private static void AddFall(Result result, MapLabData data, Vector2 edge, Vector2 t, Vector2 across, float width, float level, float depth, float push, MapLabArtEntry body, MapLabArtEntry mistArt)
@@ -694,10 +721,10 @@ namespace KingdomSurvival.MapLab
             // Soft — доля мягкого спада альфы к бокам (на воде струя сливается с рекой).
             (Vector2 Offset, float Y, float Alpha, float Foam, float Soft, float River)[] rows =
             {
-                (-t * (push + 4.5f), level + 0.03f, 0f, 0f, 1f, 1f),
-                (-t * (push + 2.8f), level + 0.03f, 0.6f, 0f, 1f, 1f),
-                (-t * (push + 1.2f), level + 0.03f, 0.9f, 0.1f, 0.7f, 0.95f),
-                (t * (push * 0.5f), level - 0.02f, 1f, 0.15f, 0.35f, 0.8f),
+                (-t * (push + 6f), level + 0.03f, 0f, 0f, 1f, 1f),
+                (-t * (push + 3.6f), level + 0.03f, 0.3f, 0f, 1f, 1f),
+                (-t * (push + 1.6f), level + 0.03f, 0.7f, 0.05f, 0.8f, 0.97f),
+                (t * (push * 0.5f), level - 0.02f, 0.95f, 0.15f, 0.45f, 0.8f),
                 (t * (push + 0.1f), level - 0.35f, 1f, 0.3f, 0.25f, 0.6f),
                 (t * (push + 0.3f), level - depth * 0.15f, 1f, 0.25f, 0.25f, 0.3f),
                 (t * (push + 0.45f), level - depth * 0.4f, 1f, 0.15f, 0.25f, 0.08f),
@@ -727,7 +754,9 @@ namespace KingdomSurvival.MapLab
                     // На воде видимая часть рисунка (75% холста) — внутри русла.
                     float spread = onWater ? 0.85f : 1f;
                     Vector2 p = edge + rows[r].Offset + across * ((f - 0.5f) * span * spread);
-                    Color c = new Color(1f, 1f, 1f, rows[r].Alpha * side);
+                    // R — доля сдвига глубины к камере (_DepthPull): только падающая
+                    // часть; лента на реке остаётся под кустами и камышом берега.
+                    Color c = new Color(onWater ? 0f : 1f, 1f, 1f, rows[r].Alpha * side);
                     // На реке лента лежит поверх видимой воды (вода непрозрачна и пишет глубину).
                     float y = onWater ? Mathf.Max(rows[r].Y, WaterAt(data, p) + 0.08f) : rows[r].Y;
                     m.Positions.Add(new Vector3(p.x, y, p.y));
@@ -886,26 +915,37 @@ namespace KingdomSurvival.MapLab
             return tex;
         }
 
-        // Дымка: вертикальный колокол альфы, цвет — из настроек.
+        // Дымка: клочья тумана — плотность по шуму (бесшовно по U), неровный
+        // верх с завитками, мягкие верх и низ без обрыва альфы. Цвет — из настроек.
         public static Texture2D HazeTexture(Color haze)
         {
-            const int w = 64, h = 64;
-            Texture2D tex = new Texture2D(w, h, TextureFormat.RGBA32, false) { name = "Edge Haze", wrapMode = TextureWrapMode.Repeat, hideFlags = HideFlags.DontSave };
+            const int w = 256, h = 128;
+            Texture2D tex = new Texture2D(w, h, TextureFormat.RGBA32, true) { name = "Edge Haze", wrapMode = TextureWrapMode.Repeat, hideFlags = HideFlags.DontSave };
+            tex.wrapModeV = TextureWrapMode.Clamp;
             MapLabNoise noise = new MapLabNoise(911u);
+            MapLabNoise wisp = new MapLabNoise(1907u);
             Color32[] px = new Color32[w * h];
             for (int y = 0; y < h; y++)
                 for (int x = 0; x < w; x++)
                 {
+                    // v: 0 — низ полосы, 1 — верх.
                     float v = y / (float)(h - 1);
                     float ang = x / (float)w * Mathf.PI * 2f;
-                    float n = noise.Fbm(Mathf.Cos(ang) * 1.2f, Mathf.Sin(ang) * 1.2f + v * 1.5f, 2) * 0.14f;
-                    float bell = Mathf.Sin(Mathf.Clamp01(v + n * 0.2f) * Mathf.PI);
+                    float cx = Mathf.Cos(ang), cy = Mathf.Sin(ang);
+                    float billow = noise.Fbm(cx * 0.9f + 3f, cy * 0.9f + v * 1.1f, 3);
+                    float top = 0.66f + wisp.Fbm(cx * 0.8f, cy * 0.8f, 2) * 0.3f;
+                    float edges = MapLabGeometry.SmoothStep(0f, 0.4f, v) * (1f - MapLabGeometry.SmoothStep(top - 0.35f, top + 0.12f, v));
+                    float density = MapLabGeometry.SmoothStep(-0.45f, 0.5f, billow);
                     Color c = haze;
-                    c.a = haze.a * Mathf.Clamp01(bell * bell * (0.85f + n));
+                    // Плотные клочья чуть светлее, просветы — прозрачнее.
+                    c.r = Mathf.Lerp(haze.r * 0.9f, Mathf.Min(1f, haze.r * 1.12f), density);
+                    c.g = Mathf.Lerp(haze.g * 0.9f, Mathf.Min(1f, haze.g * 1.12f), density);
+                    c.b = Mathf.Lerp(haze.b * 0.92f, Mathf.Min(1f, haze.b * 1.1f), density);
+                    c.a = haze.a * edges * (0.25f + 0.75f * density) * 0.8f;
                     px[y * w + x] = c;
                 }
             tex.SetPixels32(px);
-            tex.Apply(false);
+            tex.Apply(true);
             return tex;
         }
 

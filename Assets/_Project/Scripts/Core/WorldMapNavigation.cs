@@ -105,7 +105,80 @@ public static class WorldMapNavigation
         float startYPercent,
         float targetXPercent,
         float targetYPercent) =>
-        FindPath(startXPercent, startYPercent, targetXPercent, targetYPercent, PreferProfitableRoutes);
+        ToVoidEdge(
+            FindPath(startXPercent, startYPercent, targetXPercent, targetYPercent, PreferProfitableRoutes),
+            ClampMapX(targetXPercent),
+            ClampMapY(targetYPercent));
+
+    // v1.78: нарисованная пустота края (рисунок MapLab): точка в процентах
+    // карты пути лежит за срезом. Задаёт живая карта; без неё — только клетки.
+    public static Func<float, float, bool> DrawnVoid;
+
+    // Клик в пустоту: клетка «Пустота» или нарисованная бездна за срезом.
+    public static bool IsVoidAtPercent(float xPercent, float yPercent) =>
+        GetTerrainAtPercent(xPercent, yPercent) == WorldMapGameplayTerrainType.Void ||
+        (DrawnVoid != null && DrawnVoid(xPercent, yPercent));
+
+    // Шаг проверки у среза и зазор до него, клетки: герой встаёт у самой кромки.
+    private const double EdgeStepHexes = 0.03;
+    private const double EdgeGapHexes = 0.1;
+
+    // Цель в пустоте: путь доводится от последней точки к точке клика до
+    // самого среза (без зазора в полклетки до центра клетки суши), а путь,
+    // уходящий в нарисованную бездну, обрезается у её кромки.
+    public static List<MapPointData> ToVoidEdge(List<MapPointData> route, float targetX, float targetY)
+    {
+        if (route == null || route.Count == 0 || !IsVoidAtPercent(targetX, targetY))
+            return route;
+        WorldMapHexGrid grid = Grid;
+        for (int i = 1; i < route.Count; i++)
+        {
+            MapPointData next = route[i];
+            if (!EdgeAlong(grid, route[i - 1], next, false, out double reach, out double length) || reach >= length)
+                continue;
+            route.RemoveRange(i, route.Count - i);
+            AddAt(route, grid, route[i - 1], next, reach - EdgeGapHexes, length);
+            return route;
+        }
+        MapPointData last = route[route.Count - 1];
+        MapPointData target = new MapPointData(targetX, targetY);
+        if (EdgeAlong(grid, last, target, true, out double r, out double l))
+            AddAt(route, grid, last, target, r - EdgeGapHexes, l);
+        return route;
+    }
+
+    // Первая точка отрезка в пустоте (blocked — или в непроходимом): пройдено до неё, клетки.
+    private static bool EdgeAlong(WorldMapHexGrid grid, MapPointData a, MapPointData b, bool blocked, out double reach, out double length)
+    {
+        length = grid.DistanceHexes(a.XPercent, a.YPercent, b.XPercent, b.YPercent);
+        reach = 0.0;
+        if (length <= 1e-4)
+            return false;
+        int steps = Math.Max(1, (int)Math.Ceiling(length / EdgeStepHexes));
+        for (int k = 1; k <= steps; k++)
+        {
+            double f = k / (double)steps;
+            float x = (float)(a.XPercent + (b.XPercent - a.XPercent) * f);
+            float y = (float)(a.YPercent + (b.YPercent - a.YPercent) * f);
+            if (IsVoidAtPercent(x, y) || (blocked && !IsTraversableAtPercent(x, y)))
+            {
+                reach = (k - 1) / (double)steps * length;
+                return true;
+            }
+        }
+        reach = length;
+        return true;
+    }
+
+    private static void AddAt(List<MapPointData> route, WorldMapHexGrid grid, MapPointData from, MapPointData toward, double distance, double length)
+    {
+        if (distance <= 0.02 || length <= 1e-4)
+            return;
+        double f = Math.Min(1.0, distance / length);
+        route.Add(new MapPointData(
+            (float)(from.XPercent + (toward.XPercent - from.XPercent) * f),
+            (float)(from.YPercent + (toward.YPercent - from.YPercent) * f)));
+    }
 
     public static List<MapPointData> FindPath(
         float startXPercent,

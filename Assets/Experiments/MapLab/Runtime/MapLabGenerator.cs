@@ -1058,6 +1058,84 @@ namespace KingdomSurvival.MapLab
                 }
                 data.Void = field;
                 data.VoidLand = data.MinHeight - 0.35f;
+                ClipRoadsAtVoid();
+            }
+
+            // Дорога, уходящая за срез, обрывается у кромки: полотно, тушь
+            // контура и мелочь вдоль неё дальше не идут (рельеф и так обрезан,
+            // а линии туши — нет). Дорога через пустоту делится на куски.
+            private void ClipRoadsAtVoid()
+            {
+                const float cut = 0.5f;
+                float step = Mathf.Max(0.25f, data.Cell * 0.5f);
+                List<MapLabPolyline> result = new List<MapLabPolyline>(data.Roads.Count);
+                foreach (MapLabPolyline road in data.Roads)
+                {
+                    MapLabPolyline piece = null;
+                    for (int i = 0; i < road.Points.Count; i++)
+                    {
+                        Vector2 b = road.Points[i];
+                        bool landB = !data.IsVoid(b.x, b.y, cut);
+                        if (i == 0)
+                        {
+                            if (landB)
+                                piece = Piece(road, b);
+                            continue;
+                        }
+                        Vector2 a = road.Points[i - 1];
+                        int samples = Mathf.Max(1, Mathf.CeilToInt(Vector2.Distance(a, b) / step));
+                        Vector2 prev = a;
+                        bool landPrev = !data.IsVoid(a.x, a.y, cut);
+                        for (int k = 1; k <= samples; k++)
+                        {
+                            Vector2 q = Vector2.Lerp(a, b, k / (float)samples);
+                            bool land = !data.IsVoid(q.x, q.y, cut);
+                            if (land != landPrev)
+                            {
+                                Vector2 edge = VoidCrossing(prev, q, landPrev, cut);
+                                if (landPrev)
+                                {
+                                    piece.Points.Add(edge);
+                                    Keep(result, piece);
+                                    piece = null;
+                                }
+                                else
+                                    piece = Piece(road, edge);
+                            }
+                            prev = q;
+                            landPrev = land;
+                        }
+                        if (piece != null && landB)
+                            piece.Points.Add(b);
+                    }
+                    Keep(result, piece);
+                }
+                data.Roads.Clear();
+                data.Roads.AddRange(result);
+            }
+
+            private static MapLabPolyline Piece(MapLabPolyline source, Vector2 first)
+            {
+                MapLabPolyline piece = new MapLabPolyline { Width = source.Width, Kind = source.Kind, Widening = source.Widening };
+                piece.Points.Add(first);
+                return piece;
+            }
+
+            private static void Keep(List<MapLabPolyline> result, MapLabPolyline piece)
+            {
+                if (piece != null && piece.Points.Count >= 2 && piece.Length > 0.3f)
+                    result.Add(piece);
+            }
+
+            // Точка кромки между сушей и пустотой на отрезке (деление пополам).
+            private Vector2 VoidCrossing(Vector2 a, Vector2 b, bool landA, float cut)
+            {
+                for (int i = 0; i < 12; i++)
+                {
+                    Vector2 m = (a + b) * 0.5f;
+                    if (!data.IsVoid(m.x, m.y, cut) == landA) a = m; else b = m;
+                }
+                return landA ? a : b;
             }
 
             // Мелкие островки суши (столбики с «лепёшкой» дёрна) и мелкие дыры

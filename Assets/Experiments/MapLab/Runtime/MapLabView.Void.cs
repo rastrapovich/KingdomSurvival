@@ -87,6 +87,8 @@ namespace KingdomSurvival.MapLab
                     Material haze = Own(new Material(WaterfallShader) { name = "MapLab Edge Haze" });
                     haze.SetTexture("_MainTex", Own(MapLabVoidEdge.HazeTexture(vs.Haze)));
                     haze.SetFloat("_Speed", 0f);
+                    // Туман медленно плывёт вдоль среза.
+                    haze.SetFloat("_Drift", 0.012f);
                     AddRenderer(group, "Edge Haze", edge.Haze.ToMesh("MapLab Edge Haze"), haze);
                 }
                 if (edge.Falls.Positions.Count > 0)

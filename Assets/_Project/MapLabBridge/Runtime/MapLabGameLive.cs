@@ -151,6 +151,7 @@ namespace KingdomSurvival.MapLabBridge
             WorldMapObstacles.Clear();
             WorldMapBridges.Clear();
             WorldMapWalls.Clear();
+            WorldMapNavigation.DrawnVoid = null;
             MapLabLiveFigures.ClearAll();
             if (current == null)
                 return;
@@ -363,6 +364,11 @@ namespace KingdomSurvival.MapLabBridge
                 WorldMapObstacles.Set(Obstacles(w, data));
                 WorldMapBridges.Set(BridgeSpans(w, data));
                 WorldMapWalls.Set(LedgeWalls(data, w.Play), LedgeCells(w.Plan));
+                // Нарисованная бездна: герой подходит к самому срезу и не заходит за него.
+                Rect play = w.Play;
+                WorldMapNavigation.DrawnVoid = data.HasVoid
+                    ? (px, py) => data.IsVoid(play.xMin + px / 100f * play.width, play.yMax - py / 100f * play.height)
+                    : (System.Func<float, float, bool>)null;
                 mapObject.SetActive(true);
             }
             w.BuildMs = w.Watch.Elapsed.TotalMilliseconds;

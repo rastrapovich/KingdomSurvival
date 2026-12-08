@@ -14,6 +14,7 @@ Shader "Kingdom Survival/MapLab/Waterfall"
         _SeamFix ("Без шва повтора по V (тело водопада), 0/1", Float) = 0
         _River ("Цвет реки (лента на воде и перегиб)", Color) = (0.4, 0.48, 0.53, 1)
         _DepthPull ("Глубина к камере, ед. (экранное место то же)", Float) = 0
+        _Drift ("Дрейф вбок (дымка), повторов/с; 0 — нет", Float) = 0
     }
 
     SubShader
@@ -59,19 +60,21 @@ Shader "Kingdom Survival/MapLab/Waterfall"
                 float _SeamFix;
                 float4 _River;
                 float _DepthPull;
+                float _Drift;
             CBUFFER_END
 
             Varyings Vert(Attributes input)
             {
                 Varyings o;
                 o.positionCS = TransformObjectToHClip(input.positionOS);
-                if (_DepthPull > 0.0)
+                float pull = _DepthPull * input.color.r;
+                if (pull > 0.0)
                 {
                     // Только глубина ближе к камере: место на экране прежнее. Струю
                     // не закрывает кусок стены в загибе устья; дальняя суша — закрывает.
                     float3 ws = TransformObjectToWorld(input.positionOS);
                     float3 toCam = normalize(GetCameraPositionWS() - ws);
-                    float4 pulled = TransformWorldToHClip(ws + toCam * _DepthPull);
+                    float4 pulled = TransformWorldToHClip(ws + toCam * pull);
                     o.positionCS.z = pulled.z / pulled.w * o.positionCS.w;
                 }
                 o.uv = input.uv;
@@ -102,6 +105,15 @@ Shader "Kingdom Survival/MapLab/Waterfall"
                 {
                     float2 uv = i.uv + float2(0, _Time.y * _Speed);
                     tex = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, uv);
+                    if (abs(_Drift) > 0.0)
+                    {
+                        // Дымка: два слоя клочьев плывут вбок с разной скоростью и
+                        // шагом — туман живой, повтор рисунка не читается.
+                        float t = _Time.y * _Drift;
+                        float4 a = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, i.uv + float2(t, 0));
+                        float4 b = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, float2(i.uv.x * 1.7 + 0.37 - t * 0.6, i.uv.y * 0.92 + 0.04));
+                        tex = float4(lerp(a.rgb, b.rgb, 0.45), saturate(1.0 - (1.0 - a.a) * (1.0 - b.a * 0.8)) * 0.8);
+                    }
                     if (_SeamFix > 0.5)
                     {
                         // Верх и низ рисунка тела — растянутые полосы: на шве повтора

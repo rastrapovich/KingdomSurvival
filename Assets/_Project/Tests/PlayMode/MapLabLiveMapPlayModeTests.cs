@@ -516,14 +516,14 @@ public sealed class MapLabLiveMapPlayModeTests
             ContinuousSimulationSystem.SetPaused(campaign, false);
         }
 
-        // Клик за краем карты: надпись «край света».
+        // Клик за краем карты: надпись «край карты».
         VisualElement root = main.GetComponent<UIDocument>().rootVisualElement;
         yield return ZoomTo(main, 3f, 50f, 0.5f);
         VisualElement map = Field<VisualElement>(main, "worldMap");
         float canvasWidth = Field<float>(main, "worldMapCanvasWidth"), canvasHeight = Field<float>(main, "worldMapCanvasHeight");
         Vector2 outside = map.LocalToWorld(new Vector2(0.005f * canvasWidth, 0.5f * canvasHeight));
         string text = (string)Invoke(main, "WorldMapBlockedText", outside, new Vector2(WorldMapNavigation.ClampMapX(0.5f), 50f));
-        Assert.AreEqual("Дальше — край света.", text);
+        Assert.AreEqual("Дальше — край карты.", text);
         Invoke(main, "ShowWorldMapBlockedNotice", text, new Vector2(2f, 50f));
         yield return Frames(20);
         Label notice = root.Q<Label>("world-map-blocked-notice");

@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.UIElements;
 
 // Надпись у точки клика, когда туда не пройти: за краем карты — «Дальше —
-// край света», на непроходимой местности — короткая причина. Подпись
+// край карты», на непроходимой местности — короткая причина. Подпись
 // всплывает, держится и тает; повторный клик перезапускает её.
 public partial class PrototypeUIController
 {
@@ -41,8 +41,11 @@ public partial class PrototypeUIController
         // Точка срезана к краю — за ней ходить нельзя.
         const float tolerance = 0.05f;
         if (Mathf.Abs(xPercent - clampedPercent.x) > tolerance || Mathf.Abs(yPercent - clampedPercent.y) > tolerance)
-            return "Дальше — край света.";
+            return "Дальше — край карты.";
 
+        // Клик в бездну (клетка пустоты или нарисованный срез) — край карты.
+        if (WorldMapNavigation.IsVoidAtPercent(clampedPercent.x, clampedPercent.y))
+            return "Дальше — край карты.";
         if (WorldMapNavigation.IsTraversableAtPercent(clampedPercent.x, clampedPercent.y))
             return null;
         switch (WorldMapNavigation.GetTerrainAtPercent(clampedPercent.x, clampedPercent.y))

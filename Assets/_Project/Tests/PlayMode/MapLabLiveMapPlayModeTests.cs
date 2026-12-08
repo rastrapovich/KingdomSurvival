@@ -437,6 +437,101 @@ public sealed class MapLabLiveMapPlayModeTests
         Assert.IsEmpty(failures, string.Join("; ", failures));
     }
 
+    // 08.12.2026: днём у одиночного дерева — герой сразу за стволом закрыт кроной,
+    // перед стволом — закрывает дерево; у фигуры силуэтная тень, как у деревьев;
+    // на наибольшем приближении наклон 25°; клик за краем карты — надпись.
+    [UnityTest]
+    [Timeout(600000)]
+    public IEnumerator HeroFigure_TreeOrder_SilhouetteShadow_EdgeNotice()
+    {
+        SceneManager.LoadScene(MainScene);
+        for (int i = 0; i < 600 && SceneManager.GetActiveScene().name != MainScene; i++)
+            yield return null;
+        yield return Frames(20);
+        MonoBehaviour main = FindBehaviour("PrototypeUIController");
+        Invoke(main, "StartNewGameFromMenu");
+        float started = Time.realtimeSinceStartup;
+        while ((MapLabGameLive.Current == null || !MapLabGameLive.Current.Ready) && Time.realtimeSinceStartup - started < 300f)
+            yield return null;
+        Assert.IsTrue(MapLabGameLive.Current != null && MapLabGameLive.Current.Ready);
+        yield return Frames(60);
+        GameState campaign = CampaignSession.Current;
+        TestPeople.AdmitAll(campaign);
+        MapLabGameLive.World live = MapLabGameLive.Current;
+        WorldMapHexGrid grid = WorldMapNavigation.Grid;
+        float hexY = (float)(grid.RowStep / grid.CanvasHeight * 100.0);
+        Vector2 start = new Vector2(WorldMapNavigation.CapitalXPercent, WorldMapNavigation.CapitalYPercent);
+        // Одиночное дерево: на открытой земле, без других деревьев ближе 2,5 клетки.
+        List<Vector2> trees = live.View.Data.Objects
+            .Where(o => o.Kind == KingdomSurvival.MapLab.MapLabObjectKind.Deciduous)
+            .Select(o => MapLabGameLive.NavPercent(live, o.Position.x, o.Position.z))
+            .ToList();
+        // Кандидаты — ближние к старту (не больше 200), одиночество — по сетке-корзинам.
+        Dictionary<Vector2Int, int> buckets = new Dictionary<Vector2Int, int>();
+        foreach (Vector2 q in trees)
+        {
+            Vector2Int key = new Vector2Int(Mathf.FloorToInt(q.x), Mathf.FloorToInt(q.y / 2f));
+            buckets[key] = buckets.TryGetValue(key, out int n) ? n + 1 : 1;
+        }
+        bool Lonely(Vector2 p)
+        {
+            int count = 0;
+            for (int dx = -2; dx <= 2; dx++)
+                for (int dy = -1; dy <= 1; dy++)
+                    if (buckets.TryGetValue(new Vector2Int(Mathf.FloorToInt(p.x) + dx, Mathf.FloorToInt(p.y / 2f) + dy), out int n))
+                        count += n;
+            return count <= 1;
+        }
+        Vector2 tree = trees
+            .Where(p => Vector2.Distance(p, start) > 1.5f && p.x > 6f && p.x < 94f && p.y > 6f && p.y < 90f)
+            .OrderBy(p => Vector2.Distance(p, start))
+            .Take(400)
+            .Where(p => WorldMapNavigation.GetTerrainAtPercent(p.x, p.y) != WorldMapGameplayTerrainType.Forest &&
+                        WorldMapNavigation.IsTraversableAtPercent(p.x, p.y - 0.6f * hexY) &&
+                        WorldMapNavigation.IsTraversableAtPercent(p.x, p.y + 0.9f * hexY))
+            .OrderBy(p => Lonely(p) ? 0 : 1)
+            .First();
+        foreach ((string name, float dy) in new[] { ("behind", -0.6f), ("front", 0.9f) })
+        {
+            Invoke(main, "GoToWorldMapPoint", tree.x, tree.y + dy * hexY);
+            float t0 = Time.realtimeSinceStartup;
+            yield return Frames(10);
+            while (ContinuousSimulationSystem.HasMovementOrActivityInProgress(campaign) && Time.realtimeSinceStartup - t0 < 120f)
+                yield return null;
+            if (Get<bool>(main, "IsLocationInteractionActive"))
+                Invoke(main, "CloseLocationInteraction");
+            ExpeditionData e = campaign.ActiveExpedition;
+            // Кадр — в полдень (тени деревьев и фигуры видны), время на паузе.
+            ContinuousSimulationSystem.SetPaused(campaign, true);
+            object runtime = typeof(ContinuousSimulationSystem).GetMethod("GetRuntime", BindingFlags.Static | BindingFlags.NonPublic).Invoke(null, new object[] { campaign });
+            runtime.GetType().GetField("HourOfDay").SetValue(runtime, 14.0);
+            yield return ZoomTo(main, tree.x, tree.y, 1f);
+            Transform figure = live.View.transform.Find("MapLab Figure hero");
+            Assert.IsNotNull(figure, "Фигура героя стоит в сцене карты.");
+            Transform shadow = figure.Find("Card/Silhouette Shadow");
+            Debug.Log($"Дерево {name}: дерево ({tree.x:0.00}, {tree.y:0.00}), герой ({e?.CurrentMapXPercent:0.00}, {e?.CurrentMapYPercent:0.00}), наклон {live.Pitch:0.0}°, силуэтная тень {(shadow != null ? shadow.gameObject.activeInHierarchy.ToString() : "нет")}");
+            Assert.IsTrue(shadow != null && shadow.gameObject.activeInHierarchy, "У героя силуэтная тень, как у деревьев.");
+            Assert.That(live.Pitch, Is.EqualTo(MapLabGameLive.ClosePitch).Within(0.3f), "на наибольшем приближении — 25°");
+            yield return Capture(main, "tree_" + name);
+            ContinuousSimulationSystem.SetPaused(campaign, false);
+        }
+
+        // Клик за краем карты: надпись «край света».
+        VisualElement root = main.GetComponent<UIDocument>().rootVisualElement;
+        yield return ZoomTo(main, 3f, 50f, 0.5f);
+        VisualElement map = Field<VisualElement>(main, "worldMap");
+        float canvasWidth = Field<float>(main, "worldMapCanvasWidth"), canvasHeight = Field<float>(main, "worldMapCanvasHeight");
+        Vector2 outside = map.LocalToWorld(new Vector2(0.005f * canvasWidth, 0.5f * canvasHeight));
+        string text = (string)Invoke(main, "WorldMapBlockedText", outside, new Vector2(WorldMapNavigation.ClampMapX(0.5f), 50f));
+        Assert.AreEqual("Дальше — край света.", text);
+        Invoke(main, "ShowWorldMapBlockedNotice", text, new Vector2(2f, 50f));
+        yield return Frames(20);
+        Label notice = root.Q<Label>("world-map-blocked-notice");
+        Assert.IsNotNull(notice, "Надпись показана.");
+        Assert.AreEqual(DisplayStyle.Flex, notice.resolvedStyle.display);
+        yield return Capture(main, "edge_notice");
+    }
+
     [Ignore("12Х (канон v1.76): здания деревни на карте отменены — деревня одним пропсом, вход как в место.")]
     [UnityTest]
     public IEnumerator LiveMap_HeroFigure_WalkToBuilding_OpensService()

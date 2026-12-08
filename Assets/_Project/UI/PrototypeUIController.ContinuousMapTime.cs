@@ -80,6 +80,7 @@ public partial class PrototypeUIController
         }
 
         Vector2 point = WorldMapPanelToPercent(evt.position);
+        ShowWorldMapBlockedNoticeIfNeeded(evt.position, point);
         ShowWorldMapClickMarker(point.x, point.y);
         IssueContinuousMapOrder(point.x, point.y, null);
 

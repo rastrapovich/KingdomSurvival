@@ -308,6 +308,17 @@ public partial class PrototypeUIController
         Vector2 beside = new Vector2(union.xMax + union.width * 0.15f, union.yMax + union.height * 0.05f);
         // Рисунок сдвинут по высоте земли; путь — в координатах земли.
         beside.y -= MapLabGameLive.ElevationShiftPercent(MapLabGameLive.Current, beside.x, beside.y);
+        // 08.12.2026: подходят с той стороны, откуда идёт отряд (точки вокруг рисунка).
+        MapLabGameLive.World liveWorld = MapLabGameLive.Current;
+        int featureIndex = WorldMapFeatureIndex(liveWorld, site);
+        if (featureIndex >= 0)
+        {
+            ExpeditionData hero = gameState.ActiveExpedition;
+            Vector2 from = hero != null
+                ? new Vector2(hero.CurrentMapXPercent, hero.CurrentMapYPercent)
+                : new Vector2(WorldMapNavigation.CapitalXPercent, WorldMapNavigation.CapitalYPercent);
+            beside = NearestWorldMapApproach(liveWorld, featureIndex, from);
+        }
         // Уже вплотную — карточка сразу.
         if (HeroNearWorldMapFeature(site, beside))
         {
@@ -389,15 +400,78 @@ public partial class PrototypeUIController
     // рисунка), иначе — по виду и близости.
     // 06.12.2026: точка, где герой встаёт у места, — вплотную перед входом
     // главного рисунка места (MapLabGameLive.FeatureApproach).
-    private (bool Found, float X, float Y) ResolveWorldMapPlaceApproach(LocationData location)
+    // 08.12.2026: с любой стороны — ближайшая по пути точка вокруг рисунка.
+    private (bool Found, float X, float Y) ResolveWorldMapPlaceApproach(LocationData location, float fromX, float fromY)
     {
         MapLabGameLive.World world = MapLabGameLive.Current;
         if (world == null || !world.Ready || gameState == null || !ReferenceEquals(world.Plan, gameState.GeneratedMap))
             return (false, 0f, 0f);
         for (int i = 0; i < world.Features.Count && i < world.FeatureApproach.Count; i++)
             if (SiteIsLocation(world.Features[i].Site, location))
-                return (true, world.FeatureApproach[i].x, world.FeatureApproach[i].y);
+            {
+                Vector2 stand = NearestWorldMapApproach(world, i, new Vector2(fromX, fromY));
+                return (true, stand.x, stand.y);
+            }
         return (false, 0f, 0f);
+    }
+
+    // Сколько ближайших по прямой точек кольца сравнивать по настоящему пути.
+    private const int WorldMapApproachPathChecks = 4;
+
+    // Точка подхода к месту i с той стороны, откуда идёт отряд: из точек вокруг
+    // рисунка — проходимые и не на основаниях построек; из ближних по прямой —
+    // та, до которой короче путь (через реку — к мосту, а не к воде). Ни одной
+    // годной — точка перед входом.
+    private Vector2 NearestWorldMapApproach(MapLabGameLive.World world, int index, Vector2 from)
+    {
+        Vector2 front = world.FeatureApproach[index];
+        if (index >= world.FeatureRing.Count || world.FeatureRing[index] == null)
+            return front;
+        WorldMapHexGrid grid = WorldMapNavigation.Grid;
+        List<(Vector2 Point, double Distance)> candidates = new List<(Vector2, double)>();
+        foreach (Vector2 p in world.FeatureRing[index])
+        {
+            if (p.x < 2f || p.x > 98f || p.y < 2f || p.y > 96f)
+                continue;
+            if (!WorldMapNavigation.IsTraversableAtPercent(p.x, p.y) || WorldMapObstacles.At(p.x, p.y) >= 0)
+                continue;
+            candidates.Add((p, grid.DistanceHexes(from.x, from.y, p.x, p.y)));
+        }
+        if (candidates.Count == 0)
+            return front;
+        candidates.Sort((a, b) => a.Distance.CompareTo(b.Distance));
+        Vector2 best = candidates[0].Point;
+        double bestLength = double.MaxValue;
+        for (int i = 0; i < candidates.Count && i < WorldMapApproachPathChecks; i++)
+        {
+            Vector2 p = candidates[i].Point;
+            if (candidates[i].Distance < 0.05)
+                return p;
+            List<MapPointData> path = WorldMapNavigation.FindHeroPath(from.x, from.y, p.x, p.y);
+            if (path == null || path.Count < 2)
+                continue;
+            MapPointData end = path[path.Count - 1];
+            // Путь, не дошедший до точки (обрыв, вода), не годится.
+            if (grid.DistanceHexes(end.XPercent, end.YPercent, p.x, p.y) > 0.75)
+                continue;
+            double length = WorldMapNavigation.PathLengthHexes(path);
+            if (length < bestLength)
+            {
+                bestLength = length;
+                best = p;
+            }
+        }
+        return best;
+    }
+
+    private int WorldMapFeatureIndex(MapLabGameLive.World world, GeneratedMapSite site)
+    {
+        if (world == null || site == null)
+            return -1;
+        for (int i = 0; i < world.Features.Count && i < world.FeatureApproach.Count; i++)
+            if (ReferenceEquals(world.Features[i].Site, site))
+                return i;
+        return -1;
     }
 
     private LocationData PlaceLocationFor(GeneratedMapSite site)

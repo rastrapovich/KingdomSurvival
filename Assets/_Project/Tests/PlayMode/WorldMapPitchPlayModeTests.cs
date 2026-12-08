@@ -222,7 +222,7 @@ public sealed class WorldMapPitchPlayModeTests
             }
         }
         Debug.Log($"Pitch zoom: шагов проверено {checkedSteps}, наибольший сдвиг точки под курсором {maxError:0.00} px, наибольший скачок высоты полотна {maxJump:P2}, наклон {minPitch:0.0}…{maxPitch:0.0}°");
-        Assert.That(minPitch, Is.EqualTo(MapLabGameLive.ClosePitch).Within(0.2f), "на максимальном приближении — 35°");
+        Assert.That(minPitch, Is.EqualTo(MapLabGameLive.ClosePitch).Within(0.2f), "на максимальном приближении — ClosePitch (25°)");
         Assert.That(maxPitch, Is.EqualTo(world.BasePitch).Within(0.2f), "на общем виде — базовый");
         Assert.GreaterOrEqual(checkedSteps, 20);
     }

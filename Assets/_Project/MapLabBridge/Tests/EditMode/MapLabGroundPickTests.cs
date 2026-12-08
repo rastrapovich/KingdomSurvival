@@ -66,12 +66,12 @@ namespace KingdomSurvival.MapLabBridge
             Assert.Less(shift35, shift50, "при 35° тот же перепад высот сдвигает рисунок сильнее (сдвиг вверх — отрицательный)");
         }
 
-        // Наклон от приближения: базовый на общем виде, 35° на наибольшем, между — плавно и монотонно.
+        // Наклон от приближения: базовый на общем виде, 25° на наибольшем, между — плавно и монотонно.
         [Test]
-        public void PitchForZoom_GoesFromBaseToThirtyFiveSmoothly()
+        public void PitchForZoom_GoesFromBaseToClosePitchSmoothly()
         {
             Assert.That(MapLabGameLive.PitchForZoom(0.2f, 0.2f, 3f, 50f), Is.EqualTo(50f).Within(0.01f));
-            Assert.That(MapLabGameLive.PitchForZoom(3f, 0.2f, 3f, 50f), Is.EqualTo(35f).Within(0.01f));
+            Assert.That(MapLabGameLive.PitchForZoom(3f, 0.2f, 3f, 50f), Is.EqualTo(MapLabGameLive.ClosePitch).Within(0.01f));
             float previous = 50.01f;
             for (float zoom = 0.2f; zoom <= 3f; zoom *= 1.05f)
             {

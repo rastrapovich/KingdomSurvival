@@ -73,11 +73,14 @@ Shader "Kingdom Survival/MapLab/Figure Card"
                 float sinPitch = max(0.05, -forward.y);
                 float cosPitch = length(forward.xz);
                 float need = max(0.0, cosPitch / sinPitch - screenScale * dot(up, forward));
-                float push = max(0.0, -y) * need + _DepthMargin;
+                float push = max(0.0, -y) * need;
                 float3 world = basePoint + camRight * input.offset.x + up * y * screenScale + toCamera * push;
                 o.positionCS = TransformWorldToHClip(world);
-                // Глубина карточки постоянна (по опоре): фигура не прорезает соседние спрайты.
-                float4 depthCS = TransformWorldToHClip(basePoint + toCamera * push);
+                // Глубина карточки постоянна — по опоре и запасу _DepthMargin (тот же, что у
+                // карточек деревьев): дерево со стволом ближе к зрителю закрывает фигуру, фигура
+                // перед стволом — дерево. Сдвиг низа карточки (push при y < 0) в глубину не
+                // идёт: интерполяция растянула бы его на всю фигуру, и она вылезала бы из крон.
+                float4 depthCS = TransformWorldToHClip(basePoint + toCamera * _DepthMargin);
                 o.positionCS.z = depthCS.z / depthCS.w * o.positionCS.w;
                 o.uv = input.uv;
                 return o;

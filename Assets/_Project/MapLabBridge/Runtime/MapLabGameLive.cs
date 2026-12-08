@@ -43,6 +43,10 @@ namespace KingdomSurvival.MapLabBridge
             // 06.12.2026: где встаёт герой у места (проценты карты) — вплотную перед
             // входом главного рисунка (MapLabPlaceEntrance); параллельно Features.
             public readonly List<Vector2> FeatureApproach = new List<Vector2>();
+            // 08.12.2026: к месту подходят с любой стороны — точки вокруг основания
+            // главного рисунка (снаружи его препятствия), проценты карты; первая —
+            // перед входом (FeatureApproach). Параллельно Features.
+            public readonly List<List<Vector2>> FeatureRing = new List<List<Vector2>>();
             // Наибольший сдвиг рисунка по высоте, % полотна (с запасом): окно
             // поиска точки земли под курсором.
             public float MaxShiftPercent = 12f;
@@ -348,7 +352,9 @@ namespace KingdomSurvival.MapLabBridge
                     w.FeatureSources.Add(sources);
                     (CardSource main, string mainArt) = pair.Value[0];
                     Vector2 stand = MapLabPlaceEntrance.StandOffset(MapLabGameMap.ArtEntry(mainArt), main.Width, main.Height);
-                    w.FeatureApproach.Add(NavPercent(w, main.Base.x + stand.x, main.Base.z + stand.y));
+                    Vector2 front = NavPercent(w, main.Base.x + stand.x, main.Base.z + stand.y);
+                    w.FeatureApproach.Add(front);
+                    w.FeatureRing.Add(ApproachRing(w, main, front));
                 }
                 WorldMapObstacles.Set(Obstacles(w, data));
                 WorldMapBridges.Set(BridgeSpans(w, data));
@@ -358,6 +364,24 @@ namespace KingdomSurvival.MapLabBridge
             w.BuildMs = w.Watch.Elapsed.TotalMilliseconds;
             if (w.Ready)
                 Debug.Log($"MapLab: живая карта партии построена за {w.BuildMs / 1000.0:0.0} с, зданий услуг {w.Buildings.Count}.");
+        }
+
+        // Точки подхода вокруг основания рисунка места: перед входом, затем по
+        // кругу (бока, зад, углы) снаружи препятствия рисунка — как его считает
+        // MapLabPlaceEntrance.StandOffset (полуширина 0,28 ширины, полуглубина
+        // 0,6 от неё) с запасом в полшага. Проходимость проверяет игра при выборе.
+        private static List<Vector2> ApproachRing(World w, CardSource main, Vector2 front)
+        {
+            float half = Mathf.Clamp(main.Width * 0.28f, 0.25f, 3f) + 0.6f;
+            float halfDepth = Mathf.Clamp(main.Width * 0.28f, 0.25f, 3f) * 0.6f + 0.6f;
+            List<Vector2> ring = new List<Vector2> { front };
+            const int count = 12;
+            for (int i = 0; i < count; i++)
+            {
+                float a = i * Mathf.PI * 2f / count;
+                ring.Add(NavPercent(w, main.Base.x + Mathf.Cos(a) * half, main.Base.z + Mathf.Sin(a) * halfDepth));
+            }
+            return ring;
         }
 
         // Карточка в мире: основание, размер (ед. мира) и опора рисунка.
@@ -387,21 +411,26 @@ namespace KingdomSurvival.MapLabBridge
 
         // Наклон камеры от приближения (запрос 23.11.2026, MAP_STYLE_GUIDE §7): от
         // базового на общем виде до closePitch на наибольшем приближении — плавно,
-        // со ступенью в последних 60% диапазона приближения (в логарифме).
-        public const float ClosePitch = 35f;
+        // со ступенью в последних 80% диапазона приближения (в логарифме).
+        // 08.12.2026: на наибольшем приближении — 25° (было 35°). Чтобы высота
+        // полотна (плоская × sin наклона) менялась за шаг колеса ровно, ступень
+        // идёт по логарифму sin наклона и начинается раньше (с 20% диапазона).
+        public const float ClosePitch = 25f;
 
         public static float PitchForZoom(float zoom, float minZoom, float maxZoom, float basePitch, float closePitch = ClosePitch)
         {
             if (minZoom <= 0f || maxZoom <= minZoom * 1.01f)
                 return basePitch;
-            // Первые 40% диапазона (в логарифме) — базовый наклон, затем плавная ступень к closePitch.
+            // Первые 20% диапазона (в логарифме) — базовый наклон, затем плавная ступень к closePitch.
             float u = Mathf.Clamp01(Mathf.Log(Mathf.Max(zoom, minZoom) / minZoom) / Mathf.Log(maxZoom / minZoom));
             float t = Mathf.Clamp01((u - RampStart) / (1f - RampStart));
             t = t * t * (3f - 2f * t);
-            return Mathf.Lerp(basePitch, closePitch, t);
+            float a = Mathf.Clamp(basePitch, 1f, 89f) * Mathf.Deg2Rad, b = Mathf.Clamp(closePitch, 1f, 89f) * Mathf.Deg2Rad;
+            float logSin = Mathf.Lerp(Mathf.Log(Mathf.Sin(a)), Mathf.Log(Mathf.Sin(b)), t);
+            return Mathf.Asin(Mathf.Clamp01(Mathf.Exp(logSin))) * Mathf.Rad2Deg;
         }
 
-        public const float RampStart = 0.4f;
+        public const float RampStart = 0.2f;
 
         // Сменить наклон камеры мира: меняются только камера (Render берёт Pitch/Sin),
         // сдвиг по высоте и проценты карточек (по сохранённым опорам). Карта и кэш не

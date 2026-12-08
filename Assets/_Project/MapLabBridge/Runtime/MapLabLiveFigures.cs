@@ -17,6 +17,9 @@ namespace KingdomSurvival.MapLabBridge
             public Transform Card, Shadow;
             public Mesh CardMesh, LineMesh, ShadowMesh;
             public Material Fill, XRayFill, XRayLine, ShadowMaterial;
+            // Силуэтная тень — тот же шейдер, что у теней деревьев (MapLabCardShadow).
+            public Material SilShadow;
+            public GameObject SilShadowObject;
             public Vector2 Size, Pivot;
             public Vector4 Uv;
             // Тень на земле: чем построена (длина вдоль света, угол) и каким цветом показана.
@@ -62,7 +65,8 @@ namespace KingdomSurvival.MapLabBridge
             f.Root.SetActive(true);
             f.Card.position = new Vector3(x, y + lift, z);
             f.Shadow.position = new Vector3(x, y + 0.04f, z);
-            UpdateShadow(w.View, f, worldHeight, shadow);
+            bool silhouette = UpdateSilhouetteShadow(w.View, f, texture, shadow);
+            UpdateShadow(w.View, f, worldHeight, shadow && !silhouette);
             Vector2 size = new Vector2(worldHeight * aspect, worldHeight);
             if ((size - f.Size).sqrMagnitude > 1e-6f || (pivot - f.Pivot).sqrMagnitude > 1e-6f)
             {
@@ -109,7 +113,7 @@ namespace KingdomSurvival.MapLabBridge
             {
                 if (f.Root != null)
                     Kill(f.Root);
-                foreach (Object o in new Object[] { f.CardMesh, f.LineMesh, f.ShadowMesh, f.Fill, f.XRayFill, f.XRayLine, f.ShadowMaterial })
+                foreach (Object o in new Object[] { f.CardMesh, f.LineMesh, f.ShadowMesh, f.Fill, f.XRayFill, f.XRayLine, f.ShadowMaterial, f.SilShadow })
                     if (o != null)
                         Kill(o);
             }
@@ -138,6 +142,7 @@ namespace KingdomSurvival.MapLabBridge
             f.XRayFill = MakeMaterial(5f, 0f, new Color(1f, 1f, 1f, 0.15f), 0.35f, 3001);
             f.XRayLine = MakeMaterial(5f, 0f, OutlineColor, 0.35f, 3002);
             f.ShadowMaterial = MakeMaterial(4f, 0f, new Color(0.12f, 0.1f, 0.07f, 0.34f), 0.004f, 2999);
+            f.ShadowMaterial.SetFloat("_DepthMargin", 0f);
             f.ShadowMaterial.mainTexture = ShadowTexture();
             f.Card = new GameObject("Card") { hideFlags = HideFlags.HideAndDontSave, layer = MapLabGameLive.Layer }.transform;
             f.Card.SetParent(f.Root.transform, false);
@@ -159,12 +164,31 @@ namespace KingdomSurvival.MapLabBridge
             sr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             sr.receiveShadows = false;
             f.Shadow = shadowObject.transform;
+            Shader silShader = w.View.CardShadowShader != null ? w.View.CardShadowShader : Shader.Find("Kingdom Survival/MapLab/Card Shadow");
+            if (silShader != null && silShader.isSupported)
+            {
+                f.SilShadow = new Material(silShader) { hideFlags = HideFlags.HideAndDontSave, name = "Figure Silhouette Shadow" };
+                f.SilShadowObject = new GameObject("Silhouette Shadow") { hideFlags = HideFlags.HideAndDontSave, layer = MapLabGameLive.Layer };
+                // Дочерний объект карточки: опора тени — та же точка, что у фигуры.
+                f.SilShadowObject.transform.SetParent(f.Card, false);
+                f.SilShadowObject.AddComponent<MeshFilter>().sharedMesh = f.CardMesh;
+                MeshRenderer silRenderer = f.SilShadowObject.AddComponent<MeshRenderer>();
+                silRenderer.sharedMaterial = f.SilShadow;
+                silRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                silRenderer.receiveShadows = false;
+            }
             return f;
         }
+
+        // Запас глубины к камере — как у карточек деревьев и домов (_DepthMargin
+        // шейдера MapLabArtCard по умолчанию): порядок фигуры и дерева решает
+        // только то, чья опора ближе к зрителю.
+        private const float CardDepthMargin = 0.6f;
 
         private static Material MakeMaterial(float zTest, float zWrite, Color color, float cutoff, int queue)
         {
             Material m = new Material(shader) { hideFlags = HideFlags.HideAndDontSave, renderQueue = queue, name = "Figure " + queue };
+            m.SetFloat("_DepthMargin", CardDepthMargin);
             m.SetFloat("_ZTest", zTest);
             m.SetFloat("_ZWrite", zWrite);
             m.SetColor("_Color", color);
@@ -231,6 +255,31 @@ namespace KingdomSurvival.MapLabBridge
                 BuildShadow(f.ShadowMesh, height, length);
             }
             f.Shadow.rotation = Quaternion.Euler(0f, yaw, 0f);
+        }
+
+        // Силуэтная тень, как у деревьев: кадр фигуры ложится на землю от опоры
+        // по солнцу (MapLabView.SunGround) — с часом суток плавно переходит слева
+        // направо, ночью исчезает. Цвет, плотность и мягкость края — как у теней
+        // карточек. False — силуэтной тени нет (тени карточек выключены или нет
+        // шейдера): тогда под ногами прежний овал.
+        private static bool UpdateSilhouetteShadow(MapLabView view, Figure f, Texture2D texture, bool wanted)
+        {
+            if (f.SilShadow == null || f.SilShadowObject == null)
+                return false;
+            bool on = wanted && view.Settings != null && view.Settings.MapCardShadows;
+            if (f.SilShadowObject.activeSelf != on)
+                f.SilShadowObject.SetActive(on);
+            if (!on)
+                return false;
+            MapLabStage05Settings s5 = view.Settings.Stage05;
+            Vector2 ground = view.SunGround;
+            float density = view.SunDensity;
+            f.SilShadow.mainTexture = texture;
+            f.SilShadow.SetFloat("_Cutoff", 0.35f);
+            f.SilShadow.SetVector("_SilShadow", new Vector4(ground.x, ground.y, s5.CardShadowOpacity * density, density > 0.003f ? 1f : 0f));
+            f.SilShadow.SetColor("_SilShadowColor", s5.CardShadowColor);
+            f.SilShadow.SetFloat("_SilShadowSoft", s5.CardShadowSoft);
+            return true;
         }
 
         // Плоская тень на земле: овал под ногами, вытянутый вдоль +x на length

@@ -290,6 +290,24 @@ namespace KingdomSurvival.MapLab
             return result;
         }
 
+        // Линия обрезки рельефа (шейдер рельефа отбрасывает поле выше CutLevel + 0.02).
+        // Стена ставится ровно на неё: сглаженный контур уходит от настоящей
+        // границы на долю клетки — отсюда щель в бездну или рельеф поверх кромки.
+        public const float CutLevel = 0.55f;
+
+        private static Vector2 SnapToCut(MapLabData data, Vector2 p, Vector2 o)
+        {
+            Vector2 lo = p - o * data.Cell * 1.5f, hi = p + o * data.Cell * 1.5f;
+            if (data.SampleVoid(lo.x, lo.y) >= CutLevel || data.SampleVoid(hi.x, hi.y) <= CutLevel)
+                return p;
+            for (int k = 0; k < 14; k++)
+            {
+                Vector2 m = (lo + hi) * 0.5f;
+                if (data.SampleVoid(m.x, m.y) > CutLevel) hi = m; else lo = m;
+            }
+            return (lo + hi) * 0.5f;
+        }
+
         private sealed class Profile
         {
             public float[] Arc, Top;
@@ -337,7 +355,7 @@ namespace KingdomSurvival.MapLab
                 {
                     if (i > 0)
                         profile.Arc[i] = profile.Arc[i - 1] + Vector2.Distance(line[i - 1].P, line[i].P);
-                    Vector2 o = line[i].Outward, p = line[i].P;
+                    Vector2 o = line[i].Outward, p = SnapToCut(data, line[i].P, o);
                     profile.Outward[i] = o;
                     profile.Wall[i] = p + o * push;
                     // Край площадки — верх суши за кромкой (не провал под ней).
@@ -345,7 +363,10 @@ namespace KingdomSurvival.MapLab
                     float b = data.SampleHeight(p.x - o.x * data.Cell * 2.6f, p.y - o.y * data.Cell * 2.6f);
                     // В русле — уровень воды, а не дно: иначе над водопадом щель в стене.
                     float wa = WaterAt(data, p - o * data.Cell * 1.6f), wb = WaterAt(data, p - o * data.Cell * 2.6f);
-                    profile.Top[i] = Mathf.Max(Mathf.Max(a, b), Mathf.Max(wa, wb), data.VoidLand + 0.35f);
+                    // И высота у самой кромки: если рельеф к краю поднимается, верх стены
+                    // ниже края травы — под ним видна бездна (тёмная линия).
+                    float e0 = data.SampleHeight(p.x, p.y), e1 = data.SampleHeight(p.x - o.x * data.Cell * 0.7f, p.y - o.y * data.Cell * 0.7f);
+                    profile.Top[i] = Mathf.Max(Mathf.Max(Mathf.Max(a, b), Mathf.Max(e0, e1)), Mathf.Max(wa, wb), data.VoidLand + 0.35f);
                 }
                 float length = profile.Arc[count - 1];
                 if (length < 2f)
@@ -405,10 +426,15 @@ namespace KingdomSurvival.MapLab
             {
                 float f = j / (float)steps;
                 profile.At(s0 + span * f, out Vector2 wall, out Vector2 o, out float top);
-                Vector2 lip = wall - o * (lipUnits * 1.8f + data.Cell * 1.4f);
+                // Кромка зелени над почвой стоит почти стоймя (лёгкий наклон внутрь):
+                // она перекрывает край рельефа и шов с ним, а не лежит под рельефом.
+                Vector2 lip = wall - o * (lipUnits * 0.35f);
                 Color col = Color.white;
                 Vector3 n = new Vector3(o.x, 0f, o.y);
-                Add(mesh, new Vector3(lip.x, Mathf.Max(top, data.SampleHeight(lip.x, lip.y)) + 0.04f, lip.y), Vector3.up, new Vector2(f, 1f), o, col);
+                // Над устьем реки зелени нет: вода переливается через ровный край.
+                float rise = Wet(data, wall - o * data.Cell * 1.6f) || Wet(data, wall - o * data.Cell * 0.6f) ? 0f : 1f;
+                lip = Vector2.Lerp(wall, lip, rise);
+                Add(mesh, new Vector3(lip.x, top + lipUnits * 0.95f * rise, lip.y), n, new Vector2(f, Mathf.Lerp(vLip, 1f, rise)), o, col);
                 Add(mesh, new Vector3(wall.x, top, wall.y), n, new Vector2(f, vLip), o, col);
                 Add(mesh, new Vector3(wall.x, top - depth, wall.y), n, new Vector2(f, vEnd), o, col);
             }
@@ -665,17 +691,17 @@ namespace KingdomSurvival.MapLab
             // течению (без плашки с жёстким краем), перегибается через гребень
             // и падает вниз до растворения. Отдельного статичного гребня нет.
             // Soft — доля мягкого спада альфы к бокам (на воде струя сливается с рекой).
-            (Vector2 Offset, float Y, float Alpha, float Foam, float Soft)[] rows =
+            (Vector2 Offset, float Y, float Alpha, float Foam, float Soft, float River)[] rows =
             {
-                (-t * (push + 4.5f), level + 0.03f, 0f, 0f, 1f),
-                (-t * (push + 2.8f), level + 0.03f, 0.6f, 0.15f, 1f),
-                (-t * (push + 1.2f), level + 0.03f, 0.9f, 0.45f, 0.7f),
-                (t * (push * 0.5f), level - 0.02f, 1f, 0.85f, 0.35f),
-                (t * (push + 0.1f), level - 0.35f, 1f, 1f, 0f),
-                (t * (push + 0.3f), level - depth * 0.15f, 1f, 0.45f, 0f),
-                (t * (push + 0.45f), level - depth * 0.4f, 1f, 0.2f, 0f),
-                (t * (push + 0.6f), level - depth * 0.8f, 0.85f, 0.1f, 0f),
-                (t * (push + 0.7f), level - depth * 1.15f, 0f, 0f, 0f),
+                (-t * (push + 4.5f), level + 0.03f, 0f, 0f, 1f, 1f),
+                (-t * (push + 2.8f), level + 0.03f, 0.6f, 0f, 1f, 1f),
+                (-t * (push + 1.2f), level + 0.03f, 0.9f, 0.1f, 0.7f, 0.95f),
+                (t * (push * 0.5f), level - 0.02f, 1f, 0.35f, 0.35f, 0.8f),
+                (t * (push + 0.1f), level - 0.35f, 1f, 0.5f, 0f, 0.6f),
+                (t * (push + 0.3f), level - depth * 0.15f, 1f, 0.3f, 0f, 0.3f),
+                (t * (push + 0.45f), level - depth * 0.4f, 1f, 0.15f, 0f, 0.08f),
+                (t * (push + 0.55f), level - depth * 0.8f, 0.8f, 0.1f, 0f, 0f),
+                (t * (push + 0.6f), level - depth * 1.3f, 0f, 0f, 0f, 0f),
             };
             // Рисунок тела: видимая струя ~75% холста, плитка по высоте — 2 ширины холста.
             bool art = body != null;
@@ -695,7 +721,8 @@ namespace KingdomSurvival.MapLab
                     float soft = Mathf.Sin(f * Mathf.PI);
                     side = Mathf.Lerp(side, soft * soft, rows[r].Soft);
                     // На воде лента чуть уже русла, вниз — слегка расширяется.
-                    float spread = r <= 3 ? 0.9f : 1f + (r - 4) * 0.04f;
+                    // Падающая струя — ровной ширины: брызги внизу ложатся точно по ней.
+                    float spread = r <= 3 ? 0.9f : 1f;
                     Vector2 p = edge + rows[r].Offset + across * ((f - 0.5f) * span * spread);
                     Color c = new Color(1f, 1f, 1f, rows[r].Alpha * Mathf.Lerp(rows[r].Soft > 0f ? 0f : 0.35f, 1f, side));
                     // На реке лента лежит поверх видимой воды (вода непрозрачна и пишет глубину).
@@ -703,7 +730,7 @@ namespace KingdomSurvival.MapLab
                     m.Positions.Add(new Vector3(p.x, y, p.y));
                     m.Normals.Add(new Vector3(t.x, 0f, t.y));
                     m.Uv.Add(new Vector2(art ? f : f * width / 4f, v));
-                    m.Outward.Add(new Vector2(rows[r].Foam, 0f));
+                    m.Outward.Add(new Vector2(rows[r].Foam, rows[r].River));
                     m.Colors.Add(c);
                 }
             }
@@ -719,20 +746,25 @@ namespace KingdomSurvival.MapLab
             // Шлейф брызг внизу: квадрат поперёк струи, uv 0..1.
             MapLabCliffs06.MeshData mist = result.Mist;
             int ms = mist.Positions.Count;
-            Vector2 center = edge + t * (push + 0.9f);
+            // Брызги — в плоскости тела струи на этой высоте (без сдвига к камере).
+            Vector2 center = edge + t * (push + 0.56f);
             // Рисунок брызг: центральные 512 из 768 px совпадают с телом струи —
-            // ширина 1,5 тела, верх у нижней трети струи, пропорции холста.
+            // видимая ширина = ширина тела (струя ровной ширины),
+            // верх брызг выше конца тела — долгий взаимный переход.
             float w = mistArt != null ? span * mistArt.Width / 512f : width * 2.4f;
-            float top = mistArt != null ? level - depth * 0.72f : level - depth * 0.55f;
+            float top = mistArt != null ? level - depth * 0.6f : level - depth * 0.55f;
             float bottom = mistArt != null ? top - w * mistArt.Height / Mathf.Max(1f, mistArt.Width) : level - depth * 1.35f;
-            Vector2 l = center - across * w * 0.5f, rgt = center + across * w * 0.5f;
+            // Трапеция: сверху брызги уже струи (видимая часть рисунка внутри тела),
+            // книзу расходятся до полной ширины — без уступа сбоку от струи.
+            float[] widths = { span * 0.9f, Mathf.Lerp(span * 0.9f, w, 0.55f), w };
             // Три ряда: верх прозрачный (переход из тела струи без ступеньки),
-            // с четверти высоты — полная непрозрачность рисунка.
-            float[] fs = { 0f, 0.25f, 1f };
+            // к 55% высоты — полная непрозрачность (долгий переход тела в брызги).
+            float[] fs = { 0f, 0.55f, 1f };
             float[] alphas = { 0f, 1f, 1f };
             for (int r = 0; r < 3; r++)
             {
                 float y = Mathf.Lerp(top, bottom, fs[r]), mv = 1f - fs[r];
+                Vector2 l = center - across * widths[r] * 0.5f, rgt = center + across * widths[r] * 0.5f;
                 AddMist(mist, new Vector3(l.x, y, l.y), new Vector2(0f, mv), t, alphas[r]);
                 AddMist(mist, new Vector3(rgt.x, y, rgt.y), new Vector2(1f, mv), t, alphas[r]);
             }

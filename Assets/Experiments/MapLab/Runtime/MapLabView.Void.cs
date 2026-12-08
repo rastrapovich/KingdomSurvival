@@ -55,6 +55,10 @@ namespace KingdomSurvival.MapLab
                         ConfigureCliffMaterial(m, entry);
                         // Подошвы у среза нет: тушь подошвы и растворение под ней выключены.
                         m.SetFloat("_BaseV", 0f);
+                        // Корни — после стен: мягкая кайма рисунка смешивается со
+                        // стеной, а не с фоном (иначе светлый ореол — кайма пишет глубину).
+                        if (entry.Role == "edge_roots")
+                            m.renderQueue = m.shader.renderQueue + 1;
                     }
                     else
                     {
@@ -86,6 +90,13 @@ namespace KingdomSurvival.MapLab
                     Material fall = Own(new Material(WaterfallShader) { name = "MapLab Waterfall" });
                     fall.SetTexture("_MainTex", kit.FallBody != null ? ArtTexture(kit.FallBody) : Own(MapLabVoidEdge.WaterfallTexture()));
                     fall.SetFloat("_Speed", vs.WaterfallSpeed);
+                    fall.SetFloat("_SeamFix", 1f);
+                    // Глубина струи ближе к камере на 3 ед. (место на экране то же):
+                    // её не закрывает кусок стены в загибе устья (уступ сбоку от струи).
+                    fall.SetFloat("_DepthPull", 3f);
+                    // Цвет реки этапа 05 — для ленты на воде и перегиба.
+                    if (waterMaterial != null && waterMaterial.HasProperty("_Base"))
+                        fall.SetColor("_River", waterMaterial.GetColor("_Base"));
                     AddRenderer(group, "Waterfalls", edge.Falls.ToMesh("MapLab Waterfalls"), fall);
                     Material mist = Own(new Material(WaterfallShader) { name = "MapLab Waterfall Mist" });
                     mist.SetTexture("_MainTex", kit.FallMist != null ? ArtTexture(kit.FallMist) : Own(MapLabVoidEdge.MistTexture()));
@@ -94,6 +105,7 @@ namespace KingdomSurvival.MapLab
                     mist.SetFloat("_Speed", vs.WaterfallSpeed * 0.45f);
                     mist.SetFloat("_Flow", 1f);
                     mist.renderQueue = mist.shader.renderQueue + 1;
+                    mist.SetFloat("_DepthPull", 3f);
                     AddRenderer(group, "Waterfall Mist", edge.Mist.ToMesh("MapLab Waterfall Mist"), mist);
                 }
             }

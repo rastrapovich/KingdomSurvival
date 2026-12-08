@@ -360,6 +360,23 @@ namespace KingdomSurvival.MapLab
                 for (int i = 0; i < count; i++)
                 {
                     Vector2 p = river.Points[i];
+                    // v1.78: над бездной русла нет — лента реки кончается чуть за
+                    // кромкой, под гребнем водопада (без плашки, висящей над пустотой).
+                    bool ends = false;
+                    if (data.HasVoid && data.IsVoid(p.x, p.y))
+                    {
+                        if (i == 0 || data.IsVoid(river.Points[i - 1].x, river.Points[i - 1].y))
+                            break;
+                        Vector2 a = river.Points[i - 1], b = p;
+                        for (int k = 0; k < 16; k++)
+                        {
+                            Vector2 m = (a + b) * 0.5f;
+                            if (data.IsVoid(m.x, m.y)) b = m; else a = m;
+                        }
+                        Vector2 dir = (p - river.Points[i - 1]).normalized;
+                        p = (a + b) * 0.5f + dir * Mathf.Min(data.Cell * 0.4f, Vector2.Distance(a, p));
+                        ends = true;
+                    }
                     if (i > 0)
                         along += Vector2.Distance(river.Points[i - 1], p);
                     Vector2 tangent = (river.Points[Mathf.Min(count - 1, i + 1)] - river.Points[Mathf.Max(0, i - 1)]).normalized;
@@ -384,6 +401,8 @@ namespace KingdomSurvival.MapLab
                         indices.Add(rowStart); indices.Add(start + 1); indices.Add(rowStart + 1);
                     }
                     rowStart = start;
+                    if (ends)
+                        break;
                 }
             }
             if (indices.Count == 0)

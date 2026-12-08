@@ -1105,8 +1105,9 @@ namespace KingdomSurvival.MapLab.Editor
                     importer.anisoLevel = 8;
                     importer.maxTextureSize = item.Width > 2048 || item.Height > 2048 ? 4096 : 2048;
                     importer.wrapMode = item.WrapHint == "repeat_v" ? TextureWrapMode.Repeat : TextureWrapMode.Clamp;
-                    // Растворение стен и брызги — плавная альфа, без порога покрытия.
-                    importer.mipMapsPreserveCoverage = item.Role == "edge_debris" || item.Role == "edge_roots";
+                    // Растворение стен, брызги и корни — плавная альфа, без порога покрытия
+                    // (у корней покрытие в мипах утолщает бледную кайму — ореол).
+                    importer.mipMapsPreserveCoverage = item.Role == "edge_debris";
                     break;
                 case MapLabArtCategory.Vegetation:
                 case MapLabArtCategory.Rock:

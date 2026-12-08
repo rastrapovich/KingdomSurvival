@@ -11,6 +11,9 @@ Shader "Kingdom Survival/MapLab/Waterfall"
         _Foam ("Пена", Color) = (0.86, 0.88, 0.86, 1)
         _Speed ("Скорость падения, повторов/с", Float) = 0.9
         _Flow ("Течение зажатого рисунка (брызги), 0/1", Float) = 0
+        _SeamFix ("Без шва повтора по V (тело водопада), 0/1", Float) = 0
+        _River ("Цвет реки (лента на воде и перегиб)", Color) = (0.4, 0.48, 0.53, 1)
+        _DepthPull ("Глубина к камере, ед. (экранное место то же)", Float) = 0
     }
 
     SubShader
@@ -41,7 +44,7 @@ Shader "Kingdom Survival/MapLab/Waterfall"
             {
                 float4 positionCS : SV_POSITION;
                 float2 uv : TEXCOORD0;
-                float foam : TEXCOORD1;
+                float2 foam : TEXCOORD1;
                 float4 color : COLOR;
             };
 
@@ -53,14 +56,26 @@ Shader "Kingdom Survival/MapLab/Waterfall"
                 float4 _Foam;
                 float _Speed;
                 float _Flow;
+                float _SeamFix;
+                float4 _River;
+                float _DepthPull;
             CBUFFER_END
 
             Varyings Vert(Attributes input)
             {
                 Varyings o;
                 o.positionCS = TransformObjectToHClip(input.positionOS);
+                if (_DepthPull > 0.0)
+                {
+                    // Только глубина ближе к камере: место на экране прежнее. Струю
+                    // не закрывает кусок стены в загибе устья; дальняя суша — закрывает.
+                    float3 ws = TransformObjectToWorld(input.positionOS);
+                    float3 toCam = normalize(GetCameraPositionWS() - ws);
+                    float4 pulled = TransformWorldToHClip(ws + toCam * _DepthPull);
+                    o.positionCS.z = pulled.z / pulled.w * o.positionCS.w;
+                }
                 o.uv = input.uv;
-                o.foam = input.extra.x;
+                o.foam = input.extra;
                 o.color = input.color;
                 return o;
             }
@@ -81,11 +96,28 @@ Shader "Kingdom Survival/MapLab/Waterfall"
                     tex = (SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, ua) * wa
                          + SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, ub) * (1.0 - wa)) * _Tint;
                     // Края квадрата растворяются: сдвиг зажатого рисунка не даёт жёсткой кромки.
-                    tex.a *= smoothstep(0.0, 0.18, i.uv.x) * smoothstep(1.0, 0.82, i.uv.x) * smoothstep(0.0, 0.12, i.uv.y);
+                    tex.a *= smoothstep(0.0, 0.2, i.uv.x) * smoothstep(1.0, 0.8, i.uv.x) * smoothstep(0.0, 0.12, i.uv.y);
                 }
                 else
-                    tex = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, i.uv + float2(0, _Time.y * _Speed)) * _Tint;
-                tex.rgb = lerp(tex.rgb, _Foam.rgb, saturate(i.foam) * 0.7);
+                {
+                    float2 uv = i.uv + float2(0, _Time.y * _Speed);
+                    tex = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, uv);
+                    if (_SeamFix > 0.5)
+                    {
+                        // Верх и низ рисунка тела — растянутые полосы: на шве повтора
+                        // берётся второй отсчёт, сдвинутый на полплитки (его шов — в
+                        // середине первого). Поперечного стыка посреди падения нет.
+                        float d = abs(frac(uv.y) - 0.5);
+                        float wa = 1.0 - smoothstep(0.3, 0.45, d);
+                        tex = lerp(SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, uv + float2(0, 0.5)), tex, wa);
+                    }
+                    tex *= _Tint;
+                }
+                tex.rgb = lerp(tex.rgb, _Foam.rgb, saturate(i.foam.x) * 0.7);
+                // На реке и перегибе лента — цвета воды (с рисунком струй), к
+                // середине падения светлеет: переход с реки без резкой смены цвета.
+                float lum = dot(tex.rgb, float3(0.3, 0.59, 0.11));
+                tex.rgb = lerp(tex.rgb, _River.rgb * (0.78 + 0.5 * lum), saturate(i.foam.y));
                 tex.a *= i.color.a;
                 clip(tex.a - 0.01);
                 return tex;

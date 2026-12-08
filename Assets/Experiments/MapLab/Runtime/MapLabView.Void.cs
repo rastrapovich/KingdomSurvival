@@ -10,6 +10,8 @@ namespace KingdomSurvival.MapLab
         public Shader VoidShader;
         public Shader WaterfallShader;
         public MapLabVoidEdge.Stats VoidStats { get; private set; } = new MapLabVoidEdge.Stats();
+        // Спрайты у кромки (обломки, трещины, пена) — в план мелочи при сборке объектов.
+        private List<MapLabVoidEdge.Decor> edgeDecor;
 
         // Цвет фона камеры: при пустоте — цвет бездны, иначе бумага.
         public Color BackgroundColor => data != null && data.HasVoid && Settings != null ? Settings.Void.VoidBottom : Palette.Paper;
@@ -17,6 +19,7 @@ namespace KingdomSurvival.MapLab
         private void BuildVoid()
         {
             DestroyGroup("Void");
+            edgeDecor = null;
             VoidStats = new MapLabVoidEdge.Stats();
             if (data == null || !data.HasVoid)
                 return;
@@ -35,9 +38,10 @@ namespace KingdomSurvival.MapLab
                 AddRenderer(group, "Void Background", MapLabVoidEdge.BackgroundMesh(data, Settings), bg);
             }
 
-            MapLabVoidEdge.Kit kit = MapLabVoidEdge.KitOf(ResolvedArtSet06, ResolvedArtSet05, ResolvedArtSetPoi);
+            MapLabVoidEdge.Kit kit = MapLabVoidEdge.KitOf(ResolvedArtSetEdge, ResolvedArtSet06, ResolvedArtSet05, ResolvedArtSetPoi);
             MapLabVoidEdge.Result edge = MapLabVoidEdge.Build(data, Settings, kit);
             VoidStats = edge.Stats;
+            edgeDecor = edge.Decor;
             if (CliffShader != null)
             {
                 List<string> keys = new List<string>(edge.Walls.Keys);
@@ -87,6 +91,14 @@ namespace KingdomSurvival.MapLab
                     mist.SetTexture("_MainTex", kit.FallMist != null ? ArtTexture(kit.FallMist) : Own(MapLabVoidEdge.MistTexture()));
                     mist.SetFloat("_Speed", 0f);
                     AddRenderer(group, "Waterfall Mist", edge.Mist.ToMesh("MapLab Waterfall Mist"), mist);
+                }
+                if (edge.Lips.Positions.Count > 0 && kit.FallLip != null)
+                {
+                    Material lip = Own(new Material(WaterfallShader) { name = "MapLab Waterfall Lip" });
+                    lip.SetTexture("_MainTex", ArtTexture(kit.FallLip));
+                    lip.SetFloat("_Speed", 0f);
+                    lip.renderQueue = lip.shader.renderQueue + 1;
+                    AddRenderer(group, "Waterfall Lips", edge.Lips.ToMesh("MapLab Waterfall Lips"), lip);
                 }
             }
             ApplyBackgroundColor();

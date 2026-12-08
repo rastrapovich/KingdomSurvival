@@ -1,0 +1,1228 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f2c60839abb5890419d130d947cec017, type: 3}
+  m_Name: MapLabArtSet_WorldEdge
+  m_EditorClassIdentifier: KingdomSurvival.MapLab::KingdomSurvival.MapLab.MapLabArtSet
+  SchemaVersion: 1
+  PackageRevision: 7
+  PackageId: KingdomSurvival_WorldEdge_RU_07
+  ImportVersion: 1
+  ImportedAt: 2026-12-08 17:10:34
+  ManifestSha256: ffcaf792eee62324efe047836a7c542c93e2873b4b00efbb36d74838b79d40dd
+  Entries:
+  - Id: Edge_Wall_A
+    Category: 12
+    Kind: 10
+    ManifestKind: 
+    Texture: {fileID: 2800000, guid: 06dffccdcaeee4b47b35506ede99c284, type: 3}
+    Weight: 1
+    WorldHeight: 14.25
+    Pivot: {x: 0.5, y: 0.9444444}
+    Entrance: {x: -1, y: -1}
+    Footprint: {x: 17.28, y: 12}
+    MaxSlope: 40
+    Orientation: 0
+    ScaleRange: {x: 1, y: 1}
+    Light: 0
+    Cutoff: 0.5
+    HeightCorrection: 1
+    PivotEdited: 0
+    Enabled: 1
+    WalkBend: -1
+    WindKind: -1
+    NoCastShadow: 0
+    SizeScale: 1
+    Brightness: 1
+    HueShift: 0
+    Saturation: 1
+    Levels:
+      InputBlack: 0
+      InputWhite: 255
+      Gamma: 1
+      OutputBlack: 0
+      OutputWhite: 255
+    SourcePath: Assets/Edge/Edge_Wall_A.png
+    Sha256: 86fb9c004c1bba7c19ee73d5e395dfd04e18b39910ccc2f53b95a634b3df3f18
+    Width: 2400
+    Height: 1800
+    SolidRect:
+      serializedVersion: 2
+      x: 0
+      y: 0.16277778
+      width: 1
+      height: 0.7916667
+    PivotHint: {x: 0.5, y: 0.9444444}
+    FootX: 0.5536792
+    Direction: 
+    PitchDownDegrees: 0
+    Role: edge_wall
+    VariantGroup: 
+    Provenance: 
+    MeanColor: {r: 0.48191178, g: 0.36182594, b: 0.24492916, a: 1}
+    TileEdgeDifference: 0
+    Notes: 
+    AuthoringPlane: vertical_front
+    ViewTag: 
+    EntranceLocation: 
+    ModuleRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 1
+      height: 1
+    OpacityRange: {x: 0.04, y: 0.12}
+    DrawnYaw: 0
+    EntranceDirection: {x: 0, y: 0}
+    BaseRegistered: 0
+    ReusedFrom: 
+    HeightClass: 
+    Side: 
+    RockTopPx: 100
+    BasePx: 1750
+    PxPerUnit: 100
+    WorldWidthHint: 0
+  - Id: Edge_Wall_B
+    Category: 12
+    Kind: 10
+    ManifestKind: 
+    Texture: {fileID: 2800000, guid: ddf3baaa61c34694da9ca638394cbdf1, type: 3}
+    Weight: 1
+    WorldHeight: 14.29
+    Pivot: {x: 0.5, y: 0.9444444}
+    Entrance: {x: -1, y: -1}
+    Footprint: {x: 17.28, y: 12}
+    MaxSlope: 40
+    Orientation: 0
+    ScaleRange: {x: 1, y: 1}
+    Light: 0
+    Cutoff: 0.5
+    HeightCorrection: 1
+    PivotEdited: 0
+    Enabled: 1
+    WalkBend: -1
+    WindKind: -1
+    NoCastShadow: 0
+    SizeScale: 1
+    Brightness: 1
+    HueShift: 0
+    Saturation: 1
+    Levels:
+      InputBlack: 0
+      InputWhite: 255
+      Gamma: 1
+      OutputBlack: 0
+      OutputWhite: 255
+    SourcePath: Assets/Edge/Edge_Wall_B.png
+    Sha256: f44e524b7a053b6381bc8fc4362c4fbb76297823b01c243a05128f7f515f0d42
+    Width: 2400
+    Height: 1800
+    SolidRect:
+      serializedVersion: 2
+      x: 0
+      y: 0.16277778
+      width: 1
+      height: 0.79388887
+    PivotHint: {x: 0.5, y: 0.9444444}
+    FootX: 0.5542644
+    Direction: 
+    PitchDownDegrees: 0
+    Role: edge_wall
+    VariantGroup: 
+    Provenance: 
+    MeanColor: {r: 0.49562618, g: 0.37466252, b: 0.2503, a: 1}
+    TileEdgeDifference: 0
+    Notes: 
+    AuthoringPlane: vertical_front
+    ViewTag: 
+    EntranceLocation: 
+    ModuleRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 1
+      height: 1
+    OpacityRange: {x: 0.04, y: 0.12}
+    DrawnYaw: 0
+    EntranceDirection: {x: 0, y: 0}
+    BaseRegistered: 0
+    ReusedFrom: 
+    HeightClass: 
+    Side: 
+    RockTopPx: 100
+    BasePx: 1750
+    PxPerUnit: 100
+    WorldWidthHint: 0
+  - Id: Edge_Wall_C
+    Category: 12
+    Kind: 10
+    ManifestKind: 
+    Texture: {fileID: 2800000, guid: 4428d5c90d3284a49898640be3a8c2d7, type: 3}
+    Weight: 1
+    WorldHeight: 14.25
+    Pivot: {x: 0.5, y: 0.9444444}
+    Entrance: {x: -1, y: -1}
+    Footprint: {x: 17.28, y: 12}
+    MaxSlope: 40
+    Orientation: 0
+    ScaleRange: {x: 1, y: 1}
+    Light: 0
+    Cutoff: 0.5
+    HeightCorrection: 1
+    PivotEdited: 0
+    Enabled: 1
+    WalkBend: -1
+    WindKind: -1
+    NoCastShadow: 0
+    SizeScale: 1
+    Brightness: 1
+    HueShift: 0
+    Saturation: 1
+    Levels:
+      InputBlack: 0
+      InputWhite: 255
+      Gamma: 1
+      OutputBlack: 0
+      OutputWhite: 255
+    SourcePath: Assets/Edge/Edge_Wall_C.png
+    Sha256: 1d858cd65ae9965e36af9d0276d9ce955d2d9dc9c3fe69b566998d5d78c0615d
+    Width: 2400
+    Height: 1800
+    SolidRect:
+      serializedVersion: 2
+      x: 0
+      y: 0.16277778
+      width: 1
+      height: 0.7916667
+    PivotHint: {x: 0.5, y: 0.9444444}
+    FootX: 0.5538635
+    Direction: 
+    PitchDownDegrees: 0
+    Role: edge_wall
+    VariantGroup: 
+    Provenance: 
+    MeanColor: {r: 0.48999792, g: 0.37090483, b: 0.2488265, a: 1}
+    TileEdgeDifference: 0
+    Notes: 
+    AuthoringPlane: vertical_front
+    ViewTag: 
+    EntranceLocation: 
+    ModuleRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 1
+      height: 1
+    OpacityRange: {x: 0.04, y: 0.12}
+    DrawnYaw: 0
+    EntranceDirection: {x: 0, y: 0}
+    BaseRegistered: 0
+    ReusedFrom: 
+    HeightClass: 
+    Side: 
+    RockTopPx: 100
+    BasePx: 1750
+    PxPerUnit: 100
+    WorldWidthHint: 0
+  - Id: Edge_Wall_Fresh_A
+    Category: 12
+    Kind: 10
+    ManifestKind: 
+    Texture: {fileID: 2800000, guid: 9ac00f12316f52042b14457b81fd7b25, type: 3}
+    Weight: 1
+    WorldHeight: 14.36
+    Pivot: {x: 0.5, y: 0.9444444}
+    Entrance: {x: -1, y: -1}
+    Footprint: {x: 17.28, y: 12}
+    MaxSlope: 40
+    Orientation: 0
+    ScaleRange: {x: 1, y: 1}
+    Light: 0
+    Cutoff: 0.5
+    HeightCorrection: 1
+    PivotEdited: 0
+    Enabled: 1
+    WalkBend: -1
+    WindKind: -1
+    NoCastShadow: 0
+    SizeScale: 1
+    Brightness: 1
+    HueShift: 0
+    Saturation: 1
+    Levels:
+      InputBlack: 0
+      InputWhite: 255
+      Gamma: 1
+      OutputBlack: 0
+      OutputWhite: 255
+    SourcePath: Assets/Edge/Edge_Wall_Fresh_A.png
+    Sha256: 590fd942b856f23ed39c4282860f630e9be8901d4d930defbc693535ca2f0e22
+    Width: 2400
+    Height: 1800
+    SolidRect:
+      serializedVersion: 2
+      x: 0
+      y: 0.16333333
+      width: 1
+      height: 0.7977778
+    PivotHint: {x: 0.5, y: 0.9444444}
+    FootX: 0.5518846
+    Direction: 
+    PitchDownDegrees: 0
+    Role: edge_wall
+    VariantGroup: 
+    Provenance: 
+    MeanColor: {r: 0.53214794, g: 0.40037856, b: 0.26592964, a: 1}
+    TileEdgeDifference: 0
+    Notes: 
+    AuthoringPlane: vertical_front
+    ViewTag: 
+    EntranceLocation: 
+    ModuleRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 1
+      height: 1
+    OpacityRange: {x: 0.04, y: 0.12}
+    DrawnYaw: 0
+    EntranceDirection: {x: 0, y: 0}
+    BaseRegistered: 0
+    ReusedFrom: 
+    HeightClass: 
+    Side: 
+    RockTopPx: 100
+    BasePx: 1750
+    PxPerUnit: 100
+    WorldWidthHint: 0
+  - Id: Edge_Wall_Fresh_B
+    Category: 12
+    Kind: 10
+    ManifestKind: 
+    Texture: {fileID: 2800000, guid: b6b9d2c05c18e35408e9a956711ef202, type: 3}
+    Weight: 1
+    WorldHeight: 14.24
+    Pivot: {x: 0.5, y: 0.9444444}
+    Entrance: {x: -1, y: -1}
+    Footprint: {x: 17.28, y: 12}
+    MaxSlope: 40
+    Orientation: 0
+    ScaleRange: {x: 1, y: 1}
+    Light: 0
+    Cutoff: 0.5
+    HeightCorrection: 1
+    PivotEdited: 0
+    Enabled: 1
+    WalkBend: -1
+    WindKind: -1
+    NoCastShadow: 0
+    SizeScale: 1
+    Brightness: 1
+    HueShift: 0
+    Saturation: 1
+    Levels:
+      InputBlack: 0
+      InputWhite: 255
+      Gamma: 1
+      OutputBlack: 0
+      OutputWhite: 255
+    SourcePath: Assets/Edge/Edge_Wall_Fresh_B.png
+    Sha256: 8e4a97515b0288e6551494772577e5d79e1bbfb70896830008e3999935b6f71c
+    Width: 2400
+    Height: 1800
+    SolidRect:
+      serializedVersion: 2
+      x: 0
+      y: 0.16333333
+      width: 1
+      height: 0.7911111
+    PivotHint: {x: 0.5, y: 0.9444444}
+    FootX: 0.5526082
+    Direction: 
+    PitchDownDegrees: 0
+    Role: edge_wall
+    VariantGroup: 
+    Provenance: 
+    MeanColor: {r: 0.49521843, g: 0.3676363, b: 0.24122311, a: 1}
+    TileEdgeDifference: 0
+    Notes: 
+    AuthoringPlane: vertical_front
+    ViewTag: 
+    EntranceLocation: 
+    ModuleRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 1
+      height: 1
+    OpacityRange: {x: 0.04, y: 0.12}
+    DrawnYaw: 0
+    EntranceDirection: {x: 0, y: 0}
+    BaseRegistered: 0
+    ReusedFrom: 
+    HeightClass: 
+    Side: 
+    RockTopPx: 100
+    BasePx: 1750
+    PxPerUnit: 100
+    WorldWidthHint: 0
+  - Id: Edge_Roots_A
+    Category: 12
+    Kind: 10
+    ManifestKind: 
+    Texture: {fileID: 2800000, guid: d0e77338948e405418c8e8847743d240, type: 3}
+    Weight: 1
+    WorldHeight: 6.0099998
+    Pivot: {x: 0.5, y: 1}
+    Entrance: {x: -1, y: -1}
+    Footprint: {x: 3.1536002, y: 2.19}
+    MaxSlope: 40
+    Orientation: 0
+    ScaleRange: {x: 1, y: 1}
+    Light: 0
+    Cutoff: 0.5
+    HeightCorrection: 1
+    PivotEdited: 0
+    Enabled: 1
+    WalkBend: -1
+    WindKind: -1
+    NoCastShadow: 0
+    SizeScale: 1
+    Brightness: 1
+    HueShift: 0
+    Saturation: 1
+    Levels:
+      InputBlack: 0
+      InputWhite: 255
+      Gamma: 1
+      OutputBlack: 0
+      OutputWhite: 255
+    SourcePath: Assets/Edge/Edge_Roots_A.png
+    Sha256: d8a03a10673b748b38275abaa8e469cb70537ca026e563c16ecf9c56a0383041
+    Width: 500
+    Height: 700
+    SolidRect:
+      serializedVersion: 2
+      x: 0.01
+      y: 0.14142857
+      width: 0.876
+      height: 0.8585714
+    PivotHint: {x: 0.5, y: 1}
+    FootX: 0.34716776
+    Direction: 
+    PitchDownDegrees: 0
+    Role: edge_roots
+    VariantGroup: 
+    Provenance: 
+    MeanColor: {r: 0.55939186, g: 0.4144559, b: 0.2507127, a: 1}
+    TileEdgeDifference: 0
+    Notes: 
+    AuthoringPlane: vertical_front
+    ViewTag: 
+    EntranceLocation: 
+    ModuleRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 1
+      height: 1
+    OpacityRange: {x: 0.04, y: 0.12}
+    DrawnYaw: 0
+    EntranceDirection: {x: 0, y: 0}
+    BaseRegistered: 0
+    ReusedFrom: 
+    HeightClass: 
+    Side: 
+    RockTopPx: -1
+    BasePx: -1
+    PxPerUnit: 100
+    WorldWidthHint: 0
+  - Id: Edge_Roots_B
+    Category: 12
+    Kind: 10
+    ManifestKind: 
+    Texture: {fileID: 2800000, guid: 1ec070101f23ac045988b9d3433b3f1f, type: 3}
+    Weight: 1
+    WorldHeight: 4.48
+    Pivot: {x: 0.5, y: 1}
+    Entrance: {x: -1, y: -1}
+    Footprint: {x: 2.5128002, y: 1.745}
+    MaxSlope: 40
+    Orientation: 0
+    ScaleRange: {x: 1, y: 1}
+    Light: 0
+    Cutoff: 0.5
+    HeightCorrection: 1
+    PivotEdited: 0
+    Enabled: 1
+    WalkBend: -1
+    WindKind: -1
+    NoCastShadow: 0
+    SizeScale: 1
+    Brightness: 1
+    HueShift: 0
+    Saturation: 1
+    Levels:
+      InputBlack: 0
+      InputWhite: 255
+      Gamma: 1
+      OutputBlack: 0
+      OutputWhite: 255
+    SourcePath: Assets/Edge/Edge_Roots_B.png
+    Sha256: c582eb883ae239c33e7ee276da1574d5b4efb83e3642721fdc05773f709c9ec8
+    Width: 400
+    Height: 600
+    SolidRect:
+      serializedVersion: 2
+      x: 0.1225
+      y: 0.25166667
+      width: 0.8725
+      height: 0.74666667
+    PivotHint: {x: 0.5, y: 1}
+    FootX: 0.63658655
+    Direction: 
+    PitchDownDegrees: 0
+    Role: edge_roots
+    VariantGroup: 
+    Provenance: 
+    MeanColor: {r: 0.6158539, g: 0.46723047, b: 0.29081398, a: 1}
+    TileEdgeDifference: 0
+    Notes: 
+    AuthoringPlane: vertical_front
+    ViewTag: 
+    EntranceLocation: 
+    ModuleRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 1
+      height: 1
+    OpacityRange: {x: 0.04, y: 0.12}
+    DrawnYaw: 0
+    EntranceDirection: {x: 0, y: 0}
+    BaseRegistered: 0
+    ReusedFrom: 
+    HeightClass: 
+    Side: 
+    RockTopPx: -1
+    BasePx: -1
+    PxPerUnit: 100
+    WorldWidthHint: 0
+  - Id: Edge_Roots_C
+    Category: 12
+    Kind: 10
+    ManifestKind: 
+    Texture: {fileID: 2800000, guid: 750e4ac80da37814298bffc0f7636111, type: 3}
+    Weight: 1
+    WorldHeight: 3.76
+    Pivot: {x: 0.5, y: 1}
+    Entrance: {x: -1, y: -1}
+    Footprint: {x: 1.6200001, y: 1.125}
+    MaxSlope: 40
+    Orientation: 0
+    ScaleRange: {x: 1, y: 1}
+    Light: 0
+    Cutoff: 0.5
+    HeightCorrection: 1
+    PivotEdited: 0
+    Enabled: 1
+    WalkBend: -1
+    WindKind: -1
+    NoCastShadow: 0
+    SizeScale: 1
+    Brightness: 1
+    HueShift: 0
+    Saturation: 1
+    Levels:
+      InputBlack: 0
+      InputWhite: 255
+      Gamma: 1
+      OutputBlack: 0
+      OutputWhite: 255
+    SourcePath: Assets/Edge/Edge_Roots_C.png
+    Sha256: 4517f2f73f98cc4afa0ae90be2c8ee635a7703ececb68486f4ecf390e9d8ee43
+    Width: 350
+    Height: 450
+    SolidRect:
+      serializedVersion: 2
+      x: 0.2742857
+      y: 0.16444445
+      width: 0.64285713
+      height: 0.83555555
+    PivotHint: {x: 0.5, y: 1}
+    FootX: 0.5853741
+    Direction: 
+    PitchDownDegrees: 0
+    Role: edge_roots
+    VariantGroup: 
+    Provenance: 
+    MeanColor: {r: 0.6203737, g: 0.49592116, b: 0.31528884, a: 1}
+    TileEdgeDifference: 0
+    Notes: 
+    AuthoringPlane: vertical_front
+    ViewTag: 
+    EntranceLocation: 
+    ModuleRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 1
+      height: 1
+    OpacityRange: {x: 0.04, y: 0.12}
+    DrawnYaw: 0
+    EntranceDirection: {x: 0, y: 0}
+    BaseRegistered: 0
+    ReusedFrom: 
+    HeightClass: 
+    Side: 
+    RockTopPx: -1
+    BasePx: -1
+    PxPerUnit: 100
+    WorldWidthHint: 0
+  - Id: Edge_Roots_D
+    Category: 12
+    Kind: 10
+    ManifestKind: 
+    Texture: {fileID: 2800000, guid: 4d0deab0364269e428c752eecbd8fcb4, type: 3}
+    Weight: 1
+    WorldHeight: 5.62
+    Pivot: {x: 0.5, y: 1}
+    Entrance: {x: -1, y: -1}
+    Footprint: {x: 3.8016, y: 2.6399999}
+    MaxSlope: 40
+    Orientation: 0
+    ScaleRange: {x: 1, y: 1}
+    Light: 0
+    Cutoff: 0.5
+    HeightCorrection: 1
+    PivotEdited: 0
+    Enabled: 1
+    WalkBend: -1
+    WindKind: -1
+    NoCastShadow: 0
+    SizeScale: 1
+    Brightness: 1
+    HueShift: 0
+    Saturation: 1
+    Levels:
+      InputBlack: 0
+      InputWhite: 255
+      Gamma: 1
+      OutputBlack: 0
+      OutputWhite: 255
+    SourcePath: Assets/Edge/Edge_Roots_D.png
+    Sha256: 97fe729d69c2024d3aa82fd6fc653d796f3815c456eae261a0779e9dd9a03f1c
+    Width: 600
+    Height: 800
+    SolidRect:
+      serializedVersion: 2
+      x: 0
+      y: 0.29625
+      width: 0.88
+      height: 0.7025
+    PivotHint: {x: 0.5, y: 1}
+    FootX: 0.33797798
+    Direction: 
+    PitchDownDegrees: 0
+    Role: edge_roots
+    VariantGroup: 
+    Provenance: 
+    MeanColor: {r: 0.5595849, g: 0.44710565, b: 0.23985675, a: 1}
+    TileEdgeDifference: 0
+    Notes: 
+    AuthoringPlane: vertical_front
+    ViewTag: 
+    EntranceLocation: 
+    ModuleRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 1
+      height: 1
+    OpacityRange: {x: 0.04, y: 0.12}
+    DrawnYaw: 0
+    EntranceDirection: {x: 0, y: 0}
+    BaseRegistered: 0
+    ReusedFrom: 
+    HeightClass: 
+    Side: 
+    RockTopPx: -1
+    BasePx: -1
+    PxPerUnit: 100
+    WorldWidthHint: 0
+  - Id: Edge_Waterfall_Body
+    Category: 12
+    Kind: 10
+    ManifestKind: 
+    Texture: {fileID: 2800000, guid: 86ca269c8ca18254fbc545ad355df2fc, type: 3}
+    Weight: 1
+    WorldHeight: 10.24
+    Pivot: {x: 0.5, y: 0.1}
+    Entrance: {x: -1, y: -1}
+    Footprint: {x: 2.6784, y: 1.86}
+    MaxSlope: 40
+    Orientation: 0
+    ScaleRange: {x: 1, y: 1}
+    Light: 0
+    Cutoff: 0.5
+    HeightCorrection: 1
+    PivotEdited: 0
+    Enabled: 1
+    WalkBend: -1
+    WindKind: -1
+    NoCastShadow: 0
+    SizeScale: 1
+    Brightness: 1
+    HueShift: 0
+    Saturation: 1
+    Levels:
+      InputBlack: 0
+      InputWhite: 255
+      Gamma: 1
+      OutputBlack: 0
+      OutputWhite: 255
+    SourcePath: Assets/Edge/Edge_Waterfall_Body.png
+    Sha256: 74addedc9004f22909ea0d2393cc1c7b7537f9f547af2d2eae0b9de062cbe472
+    Width: 512
+    Height: 1024
+    SolidRect:
+      serializedVersion: 2
+      x: 0.13671875
+      y: 0
+      width: 0.7265625
+      height: 1
+    PivotHint: {x: 0.5, y: 0.1}
+    FootX: 0.50340176
+    Direction: 
+    PitchDownDegrees: 0
+    Role: waterfall_body
+    VariantGroup: 
+    Provenance: 
+    MeanColor: {r: 0.50532556, g: 0.5702579, b: 0.5852479, a: 1}
+    TileEdgeDifference: 0
+    Notes: 
+    AuthoringPlane: vertical_front
+    ViewTag: 
+    EntranceLocation: 
+    ModuleRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 1
+      height: 1
+    OpacityRange: {x: 0.04, y: 0.12}
+    DrawnYaw: 0
+    EntranceDirection: {x: 0, y: 0}
+    BaseRegistered: 0
+    ReusedFrom: 
+    HeightClass: 
+    Side: 
+    RockTopPx: -1
+    BasePx: -1
+    PxPerUnit: 100
+    WorldWidthHint: 0
+  - Id: Edge_Waterfall_Lip
+    Category: 12
+    Kind: 10
+    ManifestKind: 
+    Texture: {fileID: 2800000, guid: 5e9df9d23fae79648aa9200ef132830f, type: 3}
+    Weight: 1
+    WorldHeight: 2.55
+    Pivot: {x: 0.5, y: 1}
+    Entrance: {x: -1, y: -1}
+    Footprint: {x: 2.8008, y: 1.9449999}
+    MaxSlope: 40
+    Orientation: 0
+    ScaleRange: {x: 1, y: 1}
+    Light: 0
+    Cutoff: 0.5
+    HeightCorrection: 1
+    PivotEdited: 0
+    Enabled: 1
+    WalkBend: -1
+    WindKind: -1
+    NoCastShadow: 0
+    SizeScale: 1
+    Brightness: 1
+    HueShift: 0
+    Saturation: 1
+    Levels:
+      InputBlack: 0
+      InputWhite: 255
+      Gamma: 1
+      OutputBlack: 0
+      OutputWhite: 255
+    SourcePath: Assets/Edge/Edge_Waterfall_Lip.png
+    Sha256: 82140e9665a148aaccb9ddaa396a2c36eeb31f7c13ff5cdc2144fa11123cc5f0
+    Width: 512
+    Height: 256
+    SolidRect:
+      serializedVersion: 2
+      x: 0.119140625
+      y: 0
+      width: 0.7597656
+      height: 0.99609375
+    PivotHint: {x: 0.5, y: 1}
+    FootX: 0.50390625
+    Direction: 
+    PitchDownDegrees: 0
+    Role: waterfall_lip
+    VariantGroup: 
+    Provenance: 
+    MeanColor: {r: 0.5545483, g: 0.60364217, b: 0.59900606, a: 1}
+    TileEdgeDifference: 0
+    Notes: 
+    AuthoringPlane: vertical_front
+    ViewTag: 
+    EntranceLocation: 
+    ModuleRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 1
+      height: 1
+    OpacityRange: {x: 0.04, y: 0.12}
+    DrawnYaw: 0
+    EntranceDirection: {x: 0, y: 0}
+    BaseRegistered: 0
+    ReusedFrom: 
+    HeightClass: 
+    Side: 
+    RockTopPx: -1
+    BasePx: -1
+    PxPerUnit: 100
+    WorldWidthHint: 0
+  - Id: Edge_Waterfall_Mist
+    Category: 12
+    Kind: 10
+    ManifestKind: 
+    Texture: {fileID: 2800000, guid: 555bd0f810ef9fb4eb67b61d70362b56, type: 3}
+    Weight: 1
+    WorldHeight: 8.42
+    Pivot: {x: 0.5, y: 1}
+    Entrance: {x: -1, y: -1}
+    Footprint: {x: 2.6496, y: 1.8399999}
+    MaxSlope: 40
+    Orientation: 0
+    ScaleRange: {x: 1, y: 1}
+    Light: 0
+    Cutoff: 0.5
+    HeightCorrection: 1
+    PivotEdited: 0
+    Enabled: 1
+    WalkBend: -1
+    WindKind: -1
+    NoCastShadow: 0
+    SizeScale: 1
+    Brightness: 1
+    HueShift: 0
+    Saturation: 1
+    Levels:
+      InputBlack: 0
+      InputWhite: 255
+      Gamma: 1
+      OutputBlack: 0
+      OutputWhite: 255
+    SourcePath: Assets/Edge/Edge_Waterfall_Mist.png
+    Sha256: ff1a68aab137d03e5d00e718c93f66ae0fad7653c955a7cfb13159fc6346e013
+    Width: 768
+    Height: 1024
+    SolidRect:
+      serializedVersion: 2
+      x: 0.26302084
+      y: 0.17773438
+      width: 0.47916666
+      height: 0.8222656
+    PivotHint: {x: 0.5, y: 1}
+    FootX: 0.49902654
+    Direction: 
+    PitchDownDegrees: 0
+    Role: waterfall_mist
+    VariantGroup: 
+    Provenance: 
+    MeanColor: {r: 0.6472111, g: 0.6742875, b: 0.6651412, a: 1}
+    TileEdgeDifference: 0
+    Notes: 
+    AuthoringPlane: vertical_front
+    ViewTag: 
+    EntranceLocation: 
+    ModuleRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 1
+      height: 1
+    OpacityRange: {x: 0.04, y: 0.12}
+    DrawnYaw: 0
+    EntranceDirection: {x: 0, y: 0}
+    BaseRegistered: 0
+    ReusedFrom: 
+    HeightClass: 
+    Side: 
+    RockTopPx: -1
+    BasePx: -1
+    PxPerUnit: 100
+    WorldWidthHint: 0
+  - Id: Edge_Waterfall_Foam
+    Category: 12
+    Kind: 10
+    ManifestKind: 
+    Texture: {fileID: 2800000, guid: 9c80d3cf62b27ae47b519bc217caf5fd, type: 3}
+    Weight: 1
+    WorldHeight: 0.89
+    Pivot: {x: 0.5, y: 0.2934375}
+    Entrance: {x: -1, y: -1}
+    Footprint: {x: 3.2256002, y: 2.24}
+    MaxSlope: 40
+    Orientation: 0
+    ScaleRange: {x: 1, y: 1}
+    Light: 0
+    Cutoff: 0.5
+    HeightCorrection: 1
+    PivotEdited: 0
+    Enabled: 1
+    WalkBend: -1
+    WindKind: -1
+    NoCastShadow: 0
+    SizeScale: 1
+    Brightness: 1
+    HueShift: 0
+    Saturation: 1
+    Levels:
+      InputBlack: 0
+      InputWhite: 255
+      Gamma: 1
+      OutputBlack: 0
+      OutputWhite: 255
+    SourcePath: Assets/Edge/Edge_Waterfall_Foam.png
+    Sha256: 32b382bbbddcd60de60d569028e68711773820c481736dce3b69dd7dda0fc730
+    Width: 512
+    Height: 192
+    SolidRect:
+      serializedVersion: 2
+      x: 0.0625
+      y: 0.265625
+      width: 0.875
+      height: 0.46354166
+    PivotHint: {x: 0.5, y: 0}
+    FootX: 0.52778155
+    Direction: 
+    PitchDownDegrees: 50
+    Role: waterfall_foam
+    VariantGroup: 
+    Provenance: 
+    MeanColor: {r: 0.72301525, g: 0.7277897, b: 0.6942632, a: 1}
+    TileEdgeDifference: 0
+    Notes: 
+    AuthoringPlane: 
+    ViewTag: 
+    EntranceLocation: 
+    ModuleRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 1
+      height: 1
+    OpacityRange: {x: 0.04, y: 0.12}
+    DrawnYaw: 0
+    EntranceDirection: {x: 0, y: 0}
+    BaseRegistered: 0
+    ReusedFrom: 
+    HeightClass: 
+    Side: 
+    RockTopPx: -1
+    BasePx: -1
+    PxPerUnit: 100
+    WorldWidthHint: 0
+  - Id: Edge_Debris_A
+    Category: 12
+    Kind: 10
+    ManifestKind: 
+    Texture: {fileID: 2800000, guid: c3ffd830cfcf4e441b62cf3ae6bd98f6, type: 3}
+    Weight: 1
+    WorldHeight: 2.75
+    Pivot: {x: 0.5, y: 0.095}
+    Entrance: {x: -1, y: -1}
+    Footprint: {x: 2.3760002, y: 1.65}
+    MaxSlope: 40
+    Orientation: 0
+    ScaleRange: {x: 0.85, y: 1.15}
+    Light: 0
+    Cutoff: 0.5
+    HeightCorrection: 1
+    PivotEdited: 0
+    Enabled: 1
+    WalkBend: -1
+    WindKind: -1
+    NoCastShadow: 0
+    SizeScale: 1
+    Brightness: 1
+    HueShift: 0
+    Saturation: 1
+    Levels:
+      InputBlack: 0
+      InputWhite: 255
+      Gamma: 1
+      OutputBlack: 0
+      OutputWhite: 255
+    SourcePath: Assets/Edge/Edge_Debris_A.png
+    Sha256: b18eaf865b6ab7b372017bc2d0913c37d99470cd069f5a0bc6671e3be28dad37
+    Width: 400
+    Height: 300
+    SolidRect:
+      serializedVersion: 2
+      x: 0.0875
+      y: 0.04
+      width: 0.825
+      height: 0.9166667
+    PivotHint: {x: 0.5, y: 0}
+    FootX: 0.25434846
+    Direction: 
+    PitchDownDegrees: 50
+    Role: edge_debris
+    VariantGroup: 
+    Provenance: 
+    MeanColor: {r: 0.5862965, g: 0.44740653, b: 0.27334142, a: 1}
+    TileEdgeDifference: 0
+    Notes: 
+    AuthoringPlane: 
+    ViewTag: 
+    EntranceLocation: 
+    ModuleRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 1
+      height: 1
+    OpacityRange: {x: 0.04, y: 0.12}
+    DrawnYaw: 0
+    EntranceDirection: {x: 0, y: 0}
+    BaseRegistered: 0
+    ReusedFrom: 
+    HeightClass: 
+    Side: 
+    RockTopPx: -1
+    BasePx: -1
+    PxPerUnit: 100
+    WorldWidthHint: 0
+  - Id: Edge_Debris_B
+    Category: 12
+    Kind: 10
+    ManifestKind: 
+    Texture: {fileID: 2800000, guid: 4551be955e45b0a4ab74d9b9c735c0e6, type: 3}
+    Weight: 1
+    WorldHeight: 3.66
+    Pivot: {x: 0.5, y: 0.0999}
+    Entrance: {x: -1, y: -1}
+    Footprint: {x: 2.3328001, y: 1.62}
+    MaxSlope: 40
+    Orientation: 0
+    ScaleRange: {x: 0.85, y: 1.15}
+    Light: 0
+    Cutoff: 0.5
+    HeightCorrection: 1
+    PivotEdited: 0
+    Enabled: 1
+    WalkBend: -1
+    WindKind: -1
+    NoCastShadow: 0
+    SizeScale: 1
+    Brightness: 1
+    HueShift: 0
+    Saturation: 1
+    Levels:
+      InputBlack: 0
+      InputWhite: 255
+      Gamma: 1
+      OutputBlack: 0
+      OutputWhite: 255
+    SourcePath: Assets/Edge/Edge_Debris_B.png
+    Sha256: bf3bc931a693d0e3e26e88d6e44d4750cea85eea363daf5d4cb52e7e5d7ab5c7
+    Width: 500
+    Height: 400
+    SolidRect:
+      serializedVersion: 2
+      x: 0.176
+      y: 0.045
+      width: 0.648
+      height: 0.915
+    PivotHint: {x: 0.5, y: 0}
+    FootX: 0.605
+    Direction: 
+    PitchDownDegrees: 50
+    Role: edge_debris
+    VariantGroup: 
+    Provenance: 
+    MeanColor: {r: 0.5202766, g: 0.4487944, b: 0.2526882, a: 1}
+    TileEdgeDifference: 0
+    Notes: 
+    AuthoringPlane: 
+    ViewTag: 
+    EntranceLocation: 
+    ModuleRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 1
+      height: 1
+    OpacityRange: {x: 0.04, y: 0.12}
+    DrawnYaw: 0
+    EntranceDirection: {x: 0, y: 0}
+    BaseRegistered: 0
+    ReusedFrom: 
+    HeightClass: 
+    Side: 
+    RockTopPx: -1
+    BasePx: -1
+    PxPerUnit: 100
+    WorldWidthHint: 0
+  - Id: Edge_Debris_C
+    Category: 12
+    Kind: 10
+    ManifestKind: 
+    Texture: {fileID: 2800000, guid: 7656a75eb2805b048a9a28d1baa038c3, type: 3}
+    Weight: 1
+    WorldHeight: 2.2
+    Pivot: {x: 0.5, y: 0.18066667}
+    Entrance: {x: -1, y: -1}
+    Footprint: {x: 2.8224, y: 1.9599999}
+    MaxSlope: 40
+    Orientation: 0
+    ScaleRange: {x: 0.85, y: 1.15}
+    Light: 0
+    Cutoff: 0.5
+    HeightCorrection: 1
+    PivotEdited: 0
+    Enabled: 1
+    WalkBend: -1
+    WindKind: -1
+    NoCastShadow: 0
+    SizeScale: 1
+    Brightness: 1
+    HueShift: 0
+    Saturation: 1
+    Levels:
+      InputBlack: 0
+      InputWhite: 255
+      Gamma: 1
+      OutputBlack: 0
+      OutputWhite: 255
+    SourcePath: Assets/Edge/Edge_Debris_C.png
+    Sha256: 8c4fc6f19377860ba89eea999e07b5b43c3bb39b73952b05990a66f3019b3f8b
+    Width: 450
+    Height: 300
+    SolidRect:
+      serializedVersion: 2
+      x: 0.06666667
+      y: 0.13666667
+      width: 0.8711111
+      height: 0.73333335
+    PivotHint: {x: 0.5, y: 0}
+    FootX: 0.7164677
+    Direction: 
+    PitchDownDegrees: 50
+    Role: edge_debris
+    VariantGroup: 
+    Provenance: 
+    MeanColor: {r: 0.7094722, g: 0.57671803, b: 0.34475312, a: 1}
+    TileEdgeDifference: 0
+    Notes: 
+    AuthoringPlane: 
+    ViewTag: 
+    EntranceLocation: 
+    ModuleRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 1
+      height: 1
+    OpacityRange: {x: 0.04, y: 0.12}
+    DrawnYaw: 0
+    EntranceDirection: {x: 0, y: 0}
+    BaseRegistered: 0
+    ReusedFrom: 
+    HeightClass: 
+    Side: 
+    RockTopPx: -1
+    BasePx: -1
+    PxPerUnit: 100
+    WorldWidthHint: 0
+  - Id: Edge_Crack_A
+    Category: 12
+    Kind: 10
+    ManifestKind: 
+    Texture: {fileID: 2800000, guid: 29fd83a9ffa309b4e86f88e7c32cac95, type: 3}
+    Weight: 1
+    WorldHeight: 0.77
+    Pivot: {x: 0.5, y: 0.3854}
+    Entrance: {x: -1, y: -1}
+    Footprint: {x: 3.7080002, y: 2.575}
+    MaxSlope: 40
+    Orientation: 0
+    ScaleRange: {x: 1, y: 1}
+    Light: 0
+    Cutoff: 0.5
+    HeightCorrection: 1
+    PivotEdited: 0
+    Enabled: 1
+    WalkBend: -1
+    WindKind: -1
+    NoCastShadow: 0
+    SizeScale: 1
+    Brightness: 1
+    HueShift: 0
+    Saturation: 1
+    Levels:
+      InputBlack: 0
+      InputWhite: 255
+      Gamma: 1
+      OutputBlack: 0
+      OutputWhite: 255
+    SourcePath: Assets/Edge/Edge_Crack_A.png
+    Sha256: f3ed00be53848035d116dab83385599cbd1215648255fb6dafaa1b5b6cd09f61
+    Width: 600
+    Height: 300
+    SolidRect:
+      serializedVersion: 2
+      x: 0.071666665
+      y: 0.37
+      width: 0.85833335
+      height: 0.25666666
+    PivotHint: {x: 0.5, y: 0.5}
+    FootX: 0.28535223
+    Direction: 
+    PitchDownDegrees: 50
+    Role: edge_crack
+    VariantGroup: 
+    Provenance: 
+    MeanColor: {r: 0.5494943, g: 0.47870794, b: 0.26545537, a: 1}
+    TileEdgeDifference: 0
+    Notes: 
+    AuthoringPlane: 
+    ViewTag: 
+    EntranceLocation: 
+    ModuleRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 1
+      height: 1
+    OpacityRange: {x: 0.04, y: 0.12}
+    DrawnYaw: 0
+    EntranceDirection: {x: 0, y: 0}
+    BaseRegistered: 0
+    ReusedFrom: 
+    HeightClass: 
+    Side: 
+    RockTopPx: -1
+    BasePx: -1
+    PxPerUnit: 100
+    WorldWidthHint: 0

@@ -111,12 +111,14 @@ namespace KingdomSurvival.MapLab.Editor
             menu.AddItem(new GUIContent("Подключить арт/Этап 04 (герой)…"), false, () => MapLabArtImport.ImportStage04Menu());
             menu.AddItem(new GUIContent("Подключить арт/Этап 05 (дома, трава, мосты)…"), false, () => MapLabArtImport.ImportStage05Menu());
             menu.AddItem(new GUIContent("Подключить арт/Скалы 06…"), false, () => MapLabArtImport.ImportCliffs06Menu());
+            menu.AddItem(new GUIContent("Подключить арт/Край мира 07…"), false, () => MapLabArtImport.ImportWorldEdgeMenu());
             menu.AddItem(new GUIContent("Подключить арт/Выбранные места и фракции…"), false, () => MapLabPoiImport.ImportMenu());
             menu.AddItem(new GUIContent("Переподключить последние пакеты/Этап 02"), false, () => MapLabArtImport.ReimportMenu());
             menu.AddItem(new GUIContent("Переподключить последние пакеты/Этап 03"), false, () => MapLabArtImport.ReimportStage03Menu());
             menu.AddItem(new GUIContent("Переподключить последние пакеты/Этап 04"), false, () => MapLabArtImport.ReimportStage04Menu());
             menu.AddItem(new GUIContent("Переподключить последние пакеты/Этап 05"), false, () => MapLabArtImport.ReimportStage05Menu());
             menu.AddItem(new GUIContent("Переподключить последние пакеты/Скалы 06"), false, () => MapLabArtImport.ReimportCliffs06Menu());
+            menu.AddItem(new GUIContent("Переподключить последние пакеты/Край мира 07"), false, () => MapLabArtImport.ReimportWorldEdgeMenu());
             menu.AddSeparator("");
             menu.AddItem(new GUIContent("Калибровка арта (опоры, высоты)"), false, () => MapLabArtCalibrationWindow.Open());
             menu.AddItem(new GUIContent("Подробные настройки MapLab (все поля профиля)"), false, () => MapLabWindow.Open());
@@ -629,7 +631,7 @@ namespace KingdomSurvival.MapLab.Editor
             HashSet<MapLabArtSet> sets = new HashSet<MapLabArtSet>();
             // Все наборы карты: деревья и дома, этап 05, скалы 06, выбранные места
             // и фракции (пакеты POI), фишка героя.
-            foreach (MapLabArtSet set in new[] { view.ObjectArtSet, view.ResolvedArtSet05, view.ResolvedArtSet06, view.ArtSet, view.ResolvedArtSetPoi, view.ActiveMarkerSet?.ArtSet })
+            foreach (MapLabArtSet set in new[] { view.ObjectArtSet, view.ResolvedArtSet05, view.ResolvedArtSet06, view.ResolvedArtSetEdge, view.ArtSet, view.ResolvedArtSetPoi, view.ActiveMarkerSet?.ArtSet })
                 if (set != null)
                     sets.Add(set);
             return sets;

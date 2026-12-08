@@ -45,6 +45,7 @@ Shader "Kingdom Survival/MapLab/Terrain"
         _ObjShadowColor ("Цвет тени объектов", Color) = (0.56, 0.6, 0.62, 1)
         _Stage04 ("Этап 04: градиент контакта, зерно, пятна", Vector) = (0, 0, 0, 0)
         _VoidClip ("v1.78: ниже этой высоты рельеф не рисуется (бездна)", Float) = -100000
+        _VoidTex ("v1.78: поле пустоты (R > 0.5 — бездна, рельеф там не рисуется)", 2D) = "black" {}
     }
 
     SubShader
@@ -81,6 +82,7 @@ Shader "Kingdom Survival/MapLab/Terrain"
             TEXTURE2D(_ShadeTex); SAMPLER(sampler_ShadeTex);
             TEXTURE2D(_MaskA); SAMPLER(sampler_MaskA);
             TEXTURE2D(_MaskB); SAMPLER(sampler_MaskB);
+            TEXTURE2D(_VoidTex); SAMPLER(sampler_VoidTex);
             TEXTURE2D(_DetailTex); SAMPLER(sampler_DetailTex);
             TEXTURE2D(_GrassTex); SAMPLER(sampler_GrassTex);
             TEXTURE2D(_EarthTex); SAMPLER(sampler_EarthTex);
@@ -101,6 +103,7 @@ Shader "Kingdom Survival/MapLab/Terrain"
                 float _AO;
                 float _DrawnCliffs;
                 float _VoidClip;
+                float4 _VoidTex_TexelSize;
                 float _Outline;
                 float _Micro;
                 float _Paper;
@@ -153,6 +156,12 @@ Shader "Kingdom Survival/MapLab/Terrain"
             {
                 // v1.78: бездна под краем — рельеф ниже кромки не рисуется.
                 clip(i.positionWS.y - _VoidClip);
+                // Срез — по полю пустоты (как контур стен), а не по общей высоте:
+                // иначе крутой склон от суши к полу бездны виден над кромкой.
+                // uv рельефа — x/(n-1), поле — n текселей: центр текселя = отсчёт.
+                // Порог чуть выше 0.5 — край рельефа заходит под дёрн стены.
+                float2 vuv = i.uv * (1.0 - _VoidTex_TexelSize.xy) + 0.5 * _VoidTex_TexelSize.xy;
+                clip(0.58 - SAMPLE_TEXTURE2D_LOD(_VoidTex, sampler_VoidTex, vuv, 0).r);
                 float3 n = normalize(i.normalWS);
                 float3 L = normalize(_LightDir.xyz);
                 // Краска — по миру: этап 03 запекает её тайлами по чанкам рельефа

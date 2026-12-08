@@ -111,6 +111,9 @@ namespace KingdomSurvival.MapLab.Editor
             view.ArtSet05 = MapLabArtImport.LoadStage05Set();
             view.MarkerSet05 = MapLabArtImport.LoadStage05Markers();
             view.ArtSet06 = MapLabArtImport.LoadCliffs06Set();
+            view.ArtSetEdge = MapLabArtImport.LoadWorldEdgeSet();
+            view.VoidShader = LoadShader("MapLabVoid.shader");
+            view.WaterfallShader = LoadShader("MapLabWaterfall.shader");
             view.CliffShader = LoadShader("MapLabCliff.shader");
             view.ArtSet = MapLabArtImport.LoadArtSet();
             view.MarkerSet = MapLabArtImport.LoadMarkerSet();
@@ -142,6 +145,9 @@ namespace KingdomSurvival.MapLab.Editor
                 view.ArtSet05 = MapLabArtImport.LoadStage05Set();
                 view.MarkerSet05 = MapLabArtImport.LoadStage05Markers();
                 view.ArtSet06 = MapLabArtImport.LoadCliffs06Set();
+                view.ArtSetEdge = MapLabArtImport.LoadWorldEdgeSet();
+                view.VoidShader = LoadShader("MapLabVoid.shader");
+                view.WaterfallShader = LoadShader("MapLabWaterfall.shader");
                 view.CliffShader = LoadShader("MapLabCliff.shader");
                 view.ArtSet = MapLabArtImport.LoadArtSet();
                 view.MarkerSet = MapLabArtImport.LoadMarkerSet();

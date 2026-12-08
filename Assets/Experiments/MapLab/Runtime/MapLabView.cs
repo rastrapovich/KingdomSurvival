@@ -58,13 +58,16 @@ namespace KingdomSurvival.MapLab
         public MapLabArtSet ArtSet06;
         public Shader CliffShader;
 
+        [Header("Край над бездной, пакет 07: стены среза, корни, обломки, водопад")]
+        public MapLabArtSet ArtSetEdge;
+
         [SerializeField, HideInInspector] private GameObject root;
 
         private MapLabData data;
         private MapLabPalette fallbackPalette;
         private readonly List<Object> owned = new List<Object>();
         private Material terrainMaterial, waterMaterial, cardMaterial, solidMaterial, linesMaterial;
-        private Texture2D paintTexture, shadeTexture, maskATexture, maskBTexture, heightTexture;
+        private Texture2D paintTexture, shadeTexture, maskATexture, maskBTexture, heightTexture, voidTexture;
         private Texture2D paletteTexture, detailTexture, waterTexture, atlasTexture;
         private readonly Dictionary<string, GameObject> groups = new Dictionary<string, GameObject>();
         private static Texture2D cachedDetail, cachedWater, cachedAtlas;
@@ -86,6 +89,20 @@ namespace KingdomSurvival.MapLab
         public bool BridgesProcedural05 { get; private set; }
         private readonly Dictionary<MapLabArtEntry, Material> cliffMaterials = new Dictionary<MapLabArtEntry, Material>();
         public bool DrawnCliffs06 { get; private set; }
+
+        public const string EdgeSetPath = "Assets/_Project/Art/MapLabWorldEdge/MapLabArtSet_WorldEdge.asset";
+
+        public MapLabArtSet ResolvedArtSetEdge
+        {
+            get
+            {
+#if UNITY_EDITOR
+                if (ArtSetEdge == null)
+                    ArtSetEdge = UnityEditor.AssetDatabase.LoadAssetAtPath<MapLabArtSet>(EdgeSetPath);
+#endif
+                return ArtSetEdge;
+            }
+        }
 
         public MapLabArtSet ResolvedArtSet06
         {
@@ -579,6 +596,13 @@ namespace KingdomSurvival.MapLab
             maskATexture = Own(new Texture2D(n, n, TextureFormat.RGBA32, false, true) { name = "MapLab Masks A", wrapMode = TextureWrapMode.Clamp });
             maskBTexture = Own(new Texture2D(n, n, TextureFormat.RGBA32, false, true) { name = "MapLab Masks B", wrapMode = TextureWrapMode.Clamp });
             UploadMasks();
+            voidTexture = null;
+            if (data.HasVoid)
+            {
+                voidTexture = Own(new Texture2D(n, n, TextureFormat.RFloat, false, true) { name = "MapLab Void Field", filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp });
+                voidTexture.SetPixelData(data.Void, 0);
+                voidTexture.Apply(false, false);
+            }
         }
 
         private void UploadMasks()
@@ -1095,6 +1119,7 @@ namespace KingdomSurvival.MapLab
                 if (DrawnCliffs06)
                     MapLabArtBuilder.PlanCliffScree06(data, Settings, MapLabCliffs06.KitOf(ResolvedArtSet06), decorPlan);
                 MapLabArtBuilder.PlanFeatures(data, ResolvedArtSetPoi, decorPlan, set05, FeatureScaleNorm(set05), FeatureExtraSets);
+                MapLabArtBuilder.PlanEdgeDecor(edgeDecor, decorPlan);
                 foreach (MapLabObjectKind kind in decorPlan.Replaced)
                     artPlan.Replaced.Add(kind);
             }
@@ -1751,6 +1776,7 @@ namespace KingdomSurvival.MapLab
 
             Material t = terrainMaterial;
             t.SetFloat("_VoidClip", data.HasVoid ? data.VoidLand : -100000f);
+            t.SetTexture("_VoidTex", voidTexture != null ? voidTexture : Texture2D.blackTexture);
             t.SetTexture("_PaintTex", paintTexture != null ? paintTexture : (paintTiles.Count > 0 ? paintTiles[0] : Texture2D.grayTexture));
             t.SetVector("_PaintRect", new Vector4(0f, 0f, 1f / data.Size, 1f / data.Size));
             t.SetTexture("_ObjShadowTex", objShadowTexture != null ? objShadowTexture : Texture2D.blackTexture);

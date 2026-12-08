@@ -48,6 +48,9 @@ namespace KingdomSurvival.MapLab.Editor
             // по углам основания.
             public string ReuseSetPath;
             public bool RegisterBuildings;
+            // Категория пакета (корень manifest): задана — пакет обязан её иметь;
+            // не задана — пакеты края мира (world_edge) этим пунктом не принимаются.
+            public string PackageCategory;
         }
 
         public static readonly Profile Stage02 = new Profile
@@ -155,6 +158,44 @@ namespace KingdomSurvival.MapLab.Editor
 
         public static MapLabArtSet LoadCliffs06Set() => AssetDatabase.LoadAssetAtPath<MapLabArtSet>(Cliffs06SetPath);
 
+        public const string WorldEdgeFolder = "Assets/_Project/Art/MapLabWorldEdge";
+        public const string WorldEdgeSetPath = MapLabView.EdgeSetPath;
+
+        // v1.78, ревизия 07: край над бездной (category world_edge) — стены
+        // среза, корни, обломки, трещина, части водопада. Свой набор; рисует
+        // MapLabVoidEdge. Бриф — ProjectDocs/WORLD_EDGE_ART_BRIEF_RU.md.
+        public static readonly Profile WorldEdge07 = new Profile
+        {
+            Name = "край 07", Folder = WorldEdgeFolder, SetPath = WorldEdgeSetPath, MarkerPath = WorldEdgeFolder + "/MapLabMarkerSet_WorldEdge.asset",
+            LastFolderKey = "KingdomSurvival.MapLab.WorldEdgePackage", MinRevision = 7, MaxRevision = 99, PackageCategory = "world_edge",
+        };
+
+        // Вызывается из окна «Генератор карты» → «Сервис» (отдельного пункта меню нет).
+        public static void ImportWorldEdgeMenu()
+        {
+            string start = EditorPrefs.GetString(WorldEdge07.LastFolderKey, "");
+            string folder = EditorUtility.OpenFolderPanel("Распакованная папка пакета края мира MapLab (с ASSET_MANIFEST.json)", start, "");
+            if (string.IsNullOrEmpty(folder))
+                return;
+            ImportInteractive(folder, WorldEdge07);
+        }
+
+        // Вызывается из окна «Генератор карты» → «Сервис» (отдельного пункта меню нет).
+        public static void ReimportWorldEdgeMenu()
+        {
+            string folder = EditorPrefs.GetString(WorldEdge07.LastFolderKey, "");
+            if (string.IsNullOrEmpty(folder) || !Directory.Exists(folder))
+            {
+                ImportWorldEdgeMenu();
+                return;
+            }
+            ImportInteractive(folder, WorldEdge07);
+        }
+
+        public static string LastWorldEdgeFolder => EditorPrefs.GetString(WorldEdge07.LastFolderKey, "");
+
+        public static MapLabArtSet LoadWorldEdgeSet() => AssetDatabase.LoadAssetAtPath<MapLabArtSet>(WorldEdgeSetPath);
+
         // Ревизия 06 пишет bbox как [x, y, ширина, высота] (coordinate_system).
         private static bool bboxIsSize;
 
@@ -182,7 +223,7 @@ namespace KingdomSurvival.MapLab.Editor
 
         public static string LastStage04Folder => EditorPrefs.GetString(Stage04.LastFolderKey, "");
 
-        private static readonly string[] KnownCategories = { "vegetation", "building", "rock", "cliff", "texture", "figure", "figure_calibration", "prop", "decal", "fence_module", "bridge_module", "cliff_module" };
+        private static readonly string[] KnownCategories = { "vegetation", "building", "rock", "cliff", "texture", "figure", "figure_calibration", "prop", "decal", "fence_module", "bridge_module", "cliff_module", "world_edge" };
 
         public sealed class Report
         {
@@ -339,6 +380,8 @@ namespace KingdomSurvival.MapLab.Editor
                         profile = Cliffs06;
                     if (args[i] == "-mapLabStage" && args[i + 1] == "05")
                         profile = Stage05;
+                    if (args[i] == "-mapLabStage" && args[i + 1] == "07")
+                        profile = WorldEdge07;
                 }
                 Report report = Import(folder, null, profile);
                 Debug.Log("MapLab: подключение пакета " + profile.Name + "\n" + report);
@@ -365,6 +408,12 @@ namespace KingdomSurvival.MapLab.Editor
             if (revision < profile.MinRevision || revision > profile.MaxRevision)
             {
                 report.Errors.Add($"Пакет ревизии {revision} не подходит для пункта «{profile.Name}» (ожидается {profile.MinRevision}–{profile.MaxRevision}) — ничего не подключено, выберите пункт меню своего этапа.");
+                return report;
+            }
+            string packageCategory = MapLabJson.GetString(manifest, "category") ?? "";
+            if (profile.PackageCategory != null ? packageCategory != profile.PackageCategory : packageCategory == "world_edge")
+            {
+                report.Errors.Add($"Пакет категории «{packageCategory}» не подходит для пункта «{profile.Name}» — ничего не подключено, выберите пункт меню своего пакета.");
                 return report;
             }
             MapLabArtSet stage02 = profile.ReuseStage02 ? AssetDatabase.LoadAssetAtPath<MapLabArtSet>(ArtSetPath) : null;
@@ -481,6 +530,8 @@ namespace KingdomSurvival.MapLab.Editor
                 AssignStage05ToScene(set, markers);
             if (profile == Cliffs06)
                 AssignCliffs06ToScene(set);
+            if (profile == WorldEdge07)
+                AssignWorldEdgeToScene(set);
             if (profile == Stage02)
                 AssignToScene(set, markers);
             else if (profile == Stage03)
@@ -802,6 +853,7 @@ namespace KingdomSurvival.MapLab.Editor
                 case "fence_module": return MapLabArtCategory.FenceModule;
                 case "bridge_module": return MapLabArtCategory.BridgeModule;
                 case "cliff_module": return MapLabArtCategory.CliffModule;
+                case "world_edge": return MapLabArtCategory.WorldEdge;
                 default: return MapLabArtCategory.Vegetation;
             }
         }
@@ -826,7 +878,7 @@ namespace KingdomSurvival.MapLab.Editor
         private static void FillSource(MapLabArtEntry entry, Item item, byte[] bytes)
         {
             entry.Category = Category(item.Category);
-            bool stage05Only = entry.Category == MapLabArtCategory.Prop || entry.Category == MapLabArtCategory.Decal || entry.Category == MapLabArtCategory.FenceModule || entry.Category == MapLabArtCategory.BridgeModule || entry.Category == MapLabArtCategory.CliffModule;
+            bool stage05Only = entry.Category == MapLabArtCategory.Prop || entry.Category == MapLabArtCategory.Decal || entry.Category == MapLabArtCategory.FenceModule || entry.Category == MapLabArtCategory.BridgeModule || entry.Category == MapLabArtCategory.CliffModule || entry.Category == MapLabArtCategory.WorldEdge;
             entry.HeightClass = item.HeightClass ?? "";
             entry.Side = item.Side ?? "";
             entry.RockTopPx = item.RockTopPx;
@@ -930,6 +982,15 @@ namespace KingdomSurvival.MapLab.Editor
                     // спрайт 50° с опорой в нижнем центре видимого рисунка.
                     entry.Pivot = entry.PivotHint;
                     entry.ScaleRange = entry.Role == "cliff_scree" ? new Vector2(0.85f, 1.15f) : Vector2.one;
+                    entry.MaxSlope = 40f;
+                    break;
+                case MapLabArtCategory.WorldEdge:
+                    // 100 px = 1 ед. Фасадные (стены, корни, водопад) — полный холст
+                    // и опора manifest; спрайты 50° (обломки, трещина, пена) стоят
+                    // нижним краем видимого рисунка на земле.
+                    entry.WorldHeight = entry.SolidRect.height * entry.Height / Mathf.Max(1f, entry.PxPerUnit);
+                    entry.Pivot = item.AuthoringPlane == "vertical_front" ? entry.PivotHint : new Vector2(entry.PivotHint.x, entry.SolidRect.yMin + entry.SolidRect.height * 0.06f);
+                    entry.ScaleRange = entry.Role == "edge_debris" ? new Vector2(0.85f, 1.15f) : Vector2.one;
                     entry.MaxSlope = 40f;
                     break;
             }
@@ -1037,6 +1098,15 @@ namespace KingdomSurvival.MapLab.Editor
                     break;
                 case MapLabArtCategory.Prop:
                     importer.maxTextureSize = 1024;
+                    break;
+                case MapLabArtCategory.WorldEdge:
+                    // Стены 2400 px — полный холст, как у скал 06 (стыки по крайним
+                    // столбцам, Clamp). Тело водопада — повтор по V (прокрутка).
+                    importer.anisoLevel = 8;
+                    importer.maxTextureSize = item.Width > 2048 || item.Height > 2048 ? 4096 : 2048;
+                    importer.wrapMode = item.WrapHint == "repeat_v" ? TextureWrapMode.Repeat : TextureWrapMode.Clamp;
+                    // Растворение стен и брызги — плавная альфа, без порога покрытия.
+                    importer.mipMapsPreserveCoverage = item.Role == "edge_debris" || item.Role == "edge_roots";
                     break;
                 case MapLabArtCategory.Vegetation:
                 case MapLabArtCategory.Rock:
@@ -1214,6 +1284,16 @@ namespace KingdomSurvival.MapLab.Editor
             if (view == null || view.ArtSet06 == set)
                 return;
             view.ArtSet06 = set;
+            EditorUtility.SetDirty(view);
+            UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(view.gameObject.scene);
+        }
+
+        private static void AssignWorldEdgeToScene(MapLabArtSet set)
+        {
+            MapLabView view = MapLabAssets.FindView();
+            if (view == null || view.ArtSetEdge == set)
+                return;
+            view.ArtSetEdge = set;
             EditorUtility.SetDirty(view);
             UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(view.gameObject.scene);
         }

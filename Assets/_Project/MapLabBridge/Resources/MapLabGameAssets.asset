@@ -14,6 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: KingdomSurvival.MapLabBridge::KingdomSurvival.MapLabBridge.MapLabGameAssets
   UseInGame: 1
   Profile: {fileID: 11400000, guid: 3b6f2a502212d5b499510b33e25e6987, type: 2}
+  ArenaInBattle: 1
+  ArenaAssetScale: 1.8
+  MapForestFromAssets: 1
+  MapAssetScale: 0.8
   TexelsPerUnit: 6
   PitchDegrees: 50
   TileSize: 2048
@@ -25,6 +29,9 @@ MonoBehaviour:
   MarkerSet05: {fileID: 0}
   ArtSet06: {fileID: 11400000, guid: 8e83fc3ac63a11349ace07d948a0cb45, type: 2}
   ArtSetPoi: {fileID: 11400000, guid: a2c79c0781583a14d939e7bb33404581, type: 2}
+  ArtSetEdge: {fileID: 11400000, guid: 554cc41e5dd33a64690c8ae7392eac47, type: 2}
+  Void: {fileID: 4800000, guid: cf292852f1791f940bd55dbea569ba97, type: 3}
+  Waterfall: {fileID: 4800000, guid: b509e8a64eddf1446a73dec667c0d167, type: 3}
   Terrain: {fileID: 4800000, guid: 27c7fd7d33924d6499813e3e8260c88b, type: 3}
   Water: {fileID: 4800000, guid: ed75a03a1dfa7c44f8b9e1a58b1a2bba, type: 3}
   Card: {fileID: 4800000, guid: f78bb0d682c63264dbddf52b96233c3f, type: 3}

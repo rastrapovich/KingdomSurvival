@@ -72,6 +72,7 @@ namespace KingdomSurvival.MapLab
             Settings.Stage05.Art = ResolvedArtSet05;
             // Наборы рисунков в редакторе подгружаются из AssetDatabase — до фона.
             _ = ResolvedArtSet06;
+            _ = ResolvedArtSetEdge;
             // Сведения о системе Unity отдаёт только главному потоку.
             MapLabPaintFields.WarmUp();
             BuildStage = "земля, вода, дороги и поселения";

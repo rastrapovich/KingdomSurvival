@@ -45,6 +45,7 @@ namespace KingdomSurvival.MapLab.Editor
                 view.ArtSet05 = MapLabArtImport.LoadStage05Set();
                 view.MarkerSet05 = MapLabArtImport.LoadStage05Markers();
                 view.ArtSet06 = MapLabArtImport.LoadCliffs06Set();
+                view.ArtSetEdge = MapLabArtImport.LoadWorldEdgeSet();
                 view.CliffShader = MapLabAssets.LoadShader("MapLabCliff.shader");
                 view.InkShader = MapLabAssets.LoadShader("MapLabInk.shader");
                 view.GrassShader = MapLabAssets.LoadShader("MapLabGrass.shader");

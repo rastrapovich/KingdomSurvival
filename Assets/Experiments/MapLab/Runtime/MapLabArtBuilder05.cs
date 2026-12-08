@@ -717,6 +717,17 @@ namespace KingdomSurvival.MapLab
             }
         }
 
+        // v1.78, пакет 07: обломки, трещины и пена водопада у кромки бездны
+        // (места выбирает MapLabVoidEdge при сборке среза).
+        public static void PlanEdgeDecor(List<MapLabVoidEdge.Decor> spots, Plan plan)
+        {
+            if (spots == null)
+                return;
+            foreach (MapLabVoidEdge.Decor d in spots)
+                if (d.Entry != null && d.Entry.HasTexture)
+                    plan.Add(d.Entry, Make(d.Entry, d.Position - Vector3.up * 0.03f, d.Scale, 1f, 0f, 1f, -1));
+        }
+
         // Мелкие спрайты, которые плавно гаснут вдали (без появления рывком).
         public static bool IsDetail05(MapLabArtEntry e)
         {

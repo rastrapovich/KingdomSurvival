@@ -1025,16 +1025,33 @@ namespace KingdomSurvival.MapLab
                             v = Mathf.Max(v, MapLabGeometry.SmoothStep(cut - data.Cell * 1.2f, cut + data.Cell * 1.2f, outside));
                         }
                         field[i] = v;
-                        if (v > 0.5f)
-                        {
+                    }
+                }
+                // Отсчёты пустоты у суши (в 2 отсчётах) сохраняют высоту: рельеф
+                // обрезается шейдером ровно по полю 0.5 без крутого склона к полу
+                // бездны над кромкой. Дальше — пол.
+                for (int z = 0; z < n; z++)
+                {
+                    for (int x = 0; x < n; x++)
+                    {
+                        int i = data.Index(x, z);
+                        if (field[i] <= 0.5f)
+                            continue;
+                        bool nearLand = false;
+                        for (int dz = -2; dz <= 2 && !nearLand; dz++)
+                            for (int dx = -2; dx <= 2 && !nearLand; dx++)
+                            {
+                                int xx = x + dx, zz = z + dz;
+                                nearLand = xx >= 0 && zz >= 0 && xx < n && zz < n && field[data.Index(xx, zz)] <= 0.5f;
+                            }
+                        if (!nearLand)
                             data.Heights[i] = floor;
-                            if (data.WaterLevel != null)
-                                data.WaterLevel[i] = float.NaN;
-                            if (data.Water != null)
-                                data.Water[i] = (byte)MapLabWaterKind.Dry;
-                            data.Forest[i] = 0f;
-                            data.Field[i] = 0f;
-                        }
+                        if (data.WaterLevel != null)
+                            data.WaterLevel[i] = float.NaN;
+                        if (data.Water != null)
+                            data.Water[i] = (byte)MapLabWaterKind.Dry;
+                        data.Forest[i] = 0f;
+                        data.Field[i] = 0f;
                     }
                 }
                 data.Void = field;

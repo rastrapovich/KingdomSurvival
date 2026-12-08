@@ -77,6 +77,7 @@ namespace KingdomSurvival.MapLabBridge.Editor
                 view.ArtSet05 = MapLabArtImport.LoadStage05Set();
                 view.MarkerSet05 = MapLabArtImport.LoadStage05Markers();
                 view.ArtSet06 = MapLabArtImport.LoadCliffs06Set();
+                view.ArtSetEdge = MapLabArtImport.LoadWorldEdgeSet();
                 view.ArtSetPoi = MapLabPoiImport.LoadSet();
                 view.CliffShader = MapLabAssets.LoadShader("MapLabCliff.shader");
                 view.InkShader = MapLabAssets.LoadShader("MapLabInk.shader");
@@ -160,6 +161,37 @@ namespace KingdomSurvival.MapLabBridge.Editor
                                 view.OnCameraChanged();
                                 Shot($"village{v}_z{z:0.#}");
                             }
+                        }
+                        // v1.78: край над бездной — южный срез (обращён к камере) и водопад.
+                        void At(Vector2 at, float z, string name)
+                        {
+                            rig.Camera.aspect = 1920f / 1080f;
+                            rig.Zoom = z;
+                            rig.Target = new Vector3(at.x, 0f, at.y);
+                            rig.ClampTarget();
+                            rig.Target = rig.ToGround(rig.Target);
+                            rig.Apply();
+                            view.OnCameraChanged();
+                            Shot(name);
+                        }
+                        if (d != null && d.HasVoid)
+                        {
+                            Rect play = d.PlayRect;
+                            At(new Vector2(play.center.x, play.yMin), rig.MaxZoom * 0.45f, "edge_south");
+                            At(new Vector2(play.center.x, play.yMin), rig.MaxZoom, "edge_south_close");
+                            foreach (MapLabRiver river in d.Rivers)
+                            {
+                                Vector2 end = river.Points[river.Points.Count - 1];
+                                if (river.Points.Count < 2 || !d.IsVoid(end.x, end.y))
+                                    continue;
+                                Vector2 last = river.Points[0];
+                                foreach (Vector2 p in river.Points)
+                                    if (!d.IsVoid(p.x, p.y))
+                                        last = p;
+                                At(last, rig.MaxZoom * 0.7f, "edge_waterfall");
+                                break;
+                            }
+                            report.AppendLine($"      край: контуров {view.VoidStats.Contours}, кусков {view.VoidStats.Pieces} (свежих {view.VoidStats.FreshPieces}), водопадов {view.VoidStats.Falls}, корней {view.VoidStats.Roots}, обломков {view.VoidStats.Debris}, трещин {view.VoidStats.Cracks}");
                         }
                     }
                     view.Clear();

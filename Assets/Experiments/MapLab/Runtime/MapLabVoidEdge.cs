@@ -23,7 +23,10 @@ namespace KingdomSurvival.MapLab
             public readonly List<MapLabArtEntry> FreshWalls = new List<MapLabArtEntry>();
             public readonly List<MapLabArtEntry> Roots = new List<MapLabArtEntry>();
             public readonly List<MapLabArtEntry> FreshRoots = new List<MapLabArtEntry>();
-            public MapLabArtEntry FallBody, FallMist;
+            // Пакет 07: обломки у кромки (A, B), обломок у дороги в никуда (C),
+            // трещина свежего скола, гребень и пена водопада.
+            public readonly List<MapLabArtEntry> Debris = new List<MapLabArtEntry>();
+            public MapLabArtEntry FallBody, FallMist, FallLip, FallFoam, RoadDebris, FreshDebris, Crack;
             public bool HasWalls => Walls.Count > 0;
         }
 
@@ -35,9 +38,17 @@ namespace KingdomSurvival.MapLab
             public float RockUnits => (FadeEndPx - LipPx) / Mathf.Max(1f, Ppu);
         }
 
+        // Спрайт 50° у кромки: ставится в план мелочи (карточки этапа 05).
+        public struct Decor
+        {
+            public MapLabArtEntry Entry;
+            public Vector3 Position;
+            public float Scale;
+        }
+
         public sealed class Stats
         {
-            public int Contours, Pieces, FreshPieces, Falls, Roots;
+            public int Contours, Pieces, FreshPieces, Falls, Roots, Debris, Cracks;
             public float Length;
         }
 
@@ -48,6 +59,8 @@ namespace KingdomSurvival.MapLab
             public readonly MapLabCliffs06.MeshData Haze = new MapLabCliffs06.MeshData();
             public readonly MapLabCliffs06.MeshData Falls = new MapLabCliffs06.MeshData();
             public readonly MapLabCliffs06.MeshData Mist = new MapLabCliffs06.MeshData();
+            public readonly MapLabCliffs06.MeshData Lips = new MapLabCliffs06.MeshData();
+            public readonly List<Decor> Decor = new List<Decor>();
             public readonly Stats Stats = new Stats();
         }
 
@@ -78,6 +91,20 @@ namespace KingdomSurvival.MapLab
                             break;
                         case "waterfall_body": kit.FallBody = e; break;
                         case "waterfall_mist": kit.FallMist = e; break;
+                        case "waterfall_lip": kit.FallLip = e; break;
+                        case "waterfall_foam": kit.FallFoam = e; break;
+                        case "edge_crack": kit.Crack = e; break;
+                        case "edge_debris":
+                            // C — у дороги, упёршейся в пустоту; B (дерево на комле) — и у свежего скола.
+                            if (e.Id.EndsWith("_C"))
+                                kit.RoadDebris = e;
+                            else
+                            {
+                                kit.Debris.Add(e);
+                                if (e.Id.EndsWith("_B"))
+                                    kit.FreshDebris = e;
+                            }
+                            break;
                     }
                 }
             }
@@ -85,6 +112,7 @@ namespace KingdomSurvival.MapLab
             kit.FreshWalls.Sort((a, b) => string.CompareOrdinal(a.Id, b.Id));
             kit.Roots.Sort((a, b) => string.CompareOrdinal(a.Id, b.Id));
             kit.FreshRoots.Sort((a, b) => string.CompareOrdinal(a.Id, b.Id));
+            kit.Debris.Sort((a, b) => string.CompareOrdinal(a.Id, b.Id));
             return kit;
         }
 
@@ -294,9 +322,11 @@ namespace KingdomSurvival.MapLab
             kit ??= new Kit();
             MapLabVoidSettings vs = settings.Void;
             float depth = Mathf.Max(4f, vs.Depth);
-            float push = data.Cell * 1.15f;
+            // Стена у самого контура: рельеф обрезан полем пустоты по той же линии.
+            float push = 0f;
             MapLabComposition c = data.Composition;
             List<List<Vector2>> contours = Contours(data);
+            TreeGrid trees = new TreeGrid(data);
             for (int k = 0; k < contours.Count; k++)
             {
                 List<Station> line = Smooth(data, contours[k]);
@@ -314,7 +344,9 @@ namespace KingdomSurvival.MapLab
                     // Край площадки — верх суши за кромкой (не провал под ней).
                     float a = data.SampleHeight(p.x - o.x * data.Cell * 1.6f, p.y - o.y * data.Cell * 1.6f);
                     float b = data.SampleHeight(p.x - o.x * data.Cell * 2.6f, p.y - o.y * data.Cell * 2.6f);
-                    profile.Top[i] = Mathf.Max(a, b, data.VoidLand + 0.35f);
+                    // В русле — уровень воды, а не дно: иначе над водопадом щель в стене.
+                    float wa = WaterAt(data, p - o * data.Cell * 1.6f), wb = WaterAt(data, p - o * data.Cell * 2.6f);
+                    profile.Top[i] = Mathf.Max(Mathf.Max(a, b), Mathf.Max(wa, wb), data.VoidLand + 0.35f);
                 }
                 float length = profile.Arc[count - 1];
                 if (length < 2f)
@@ -352,8 +384,11 @@ namespace KingdomSurvival.MapLab
                         result.Stats.FreshPieces++;
                 }
                 HazeStrip(result.Haze, profile, length, depth);
+                EdgeDecor(result, data, profile, length, kit, k, depth, scale, push, trees);
             }
-            BuildFalls(result, data, depth, push);
+            // Водопаду нужен отступ: гребень на воде до кромки, тело — за ней.
+            BuildFalls(result, data, depth, Mathf.Max(push, data.Cell * 0.8f), kit);
+            RoadEnds(result, data, push, kit);
             LastStats = result.Stats;
             return result;
         }
@@ -389,6 +424,191 @@ namespace KingdomSurvival.MapLab
             }
         }
 
+        // ---------- Корни, обломки, трещины ----------
+
+        // Деревья суши в сетке 8 ед. — для корней под кромкой.
+        private sealed class TreeGrid
+        {
+            private const float CellSize = 8f;
+            private readonly Dictionary<long, List<Vector2>> cells = new Dictionary<long, List<Vector2>>();
+
+            public TreeGrid(MapLabData data)
+            {
+                foreach (MapLabPlacement o in data.Objects)
+                {
+                    if (o.Kind != MapLabObjectKind.Deciduous && o.Kind != MapLabObjectKind.DeciduousGroup && o.Kind != MapLabObjectKind.Conifer)
+                        continue;
+                    long key = Key(Mathf.FloorToInt(o.Position.x / CellSize), Mathf.FloorToInt(o.Position.z / CellSize));
+                    if (!cells.TryGetValue(key, out List<Vector2> list))
+                        cells[key] = list = new List<Vector2>();
+                    list.Add(new Vector2(o.Position.x, o.Position.z));
+                }
+            }
+
+            private static long Key(int x, int z) => ((long)x << 32) ^ (uint)z;
+
+            public bool Near(Vector2 p, float radius)
+            {
+                int x0 = Mathf.FloorToInt((p.x - radius) / CellSize), x1 = Mathf.FloorToInt((p.x + radius) / CellSize);
+                int z0 = Mathf.FloorToInt((p.y - radius) / CellSize), z1 = Mathf.FloorToInt((p.y + radius) / CellSize);
+                float r2 = radius * radius;
+                for (int z = z0; z <= z1; z++)
+                    for (int x = x0; x <= x1; x++)
+                        if (cells.TryGetValue(Key(x, z), out List<Vector2> list))
+                            foreach (Vector2 t in list)
+                                if ((t - p).sqrMagnitude <= r2)
+                                    return true;
+                return false;
+            }
+        }
+
+        private static bool FreshAt(MapLabData data, Profile profile, float s, float push)
+        {
+            MapLabComposition c = data.Composition;
+            if (c == null || c.PlanFresh == null)
+                return false;
+            profile.At(s, out Vector2 wall, out Vector2 o, out _);
+            return c.SamplePlan(c.PlanFresh, wall - o * (push + data.Cell * 2.5f)) > 0.3f;
+        }
+
+        private static bool Wet(MapLabData data, Vector2 p) => !float.IsNegativeInfinity(WaterAt(data, p));
+
+        // Уровень воды в ближайшем отсчёте или −∞, если там сухо.
+        private static float WaterAt(MapLabData data, Vector2 p)
+        {
+            if (data.WaterLevel == null)
+                return float.NegativeInfinity;
+            data.GridCoords(p.x, p.y, out int x0, out int z0, out float fx, out float fz);
+            float w = data.WaterLevel[data.Index(fx < 0.5f ? x0 : x0 + 1, fz < 0.5f ? z0 : z0 + 1)];
+            return float.IsNaN(w) ? float.NegativeInfinity : w;
+        }
+
+        // Точка суши в dist от стены, годная для спрайта (не вода и не бездна).
+        private static bool LandSpot(MapLabData data, Profile profile, float s, float push, float dist, out Vector3 spot)
+        {
+            profile.At(s, out Vector2 wall, out Vector2 o, out _);
+            Vector2 p = wall - o * (push + dist);
+            spot = new Vector3(p.x, data.SampleHeight(p.x, p.y), p.y);
+            return !data.IsVoid(p.x, p.y, 0.2f) && !Wet(data, p);
+        }
+
+        // Вдоль кромки, нерегулярным шагом: корни под дёрном у деревьев (в 1–2
+        // клетках карты), редкие обломки, у свежего скола — трещины и комли.
+        private static void EdgeDecor(Result result, MapLabData data, Profile profile, float length, Kit kit, int contour, float depth, float scale, float push, TreeGrid trees)
+        {
+            uint seed = (uint)MapLabRandom.StreamSeed(data.Seed, "void-edge-decor", MapLabData.AlgorithmVersion);
+            int n = 0;
+            float Rand() => MapLabRandom.Hash(n++, contour, seed) / (float)uint.MaxValue;
+            // Корни.
+            if (kit.Roots.Count > 0 || kit.FreshRoots.Count > 0)
+            {
+                for (float s = Rand() * 4f; s < length; s += 1.2f)
+                {
+                    profile.At(s, out Vector2 wall, out Vector2 o, out _);
+                    if (!trees.Near(wall - o * (push + 4f), 10f))
+                        continue;
+                    bool fresh = FreshAt(data, profile, s, push);
+                    List<MapLabArtEntry> pool = fresh && kit.FreshRoots.Count > 0 ? kit.FreshRoots : kit.Roots.Count > 0 ? kit.Roots : kit.FreshRoots;
+                    if (Rand() > 0.6f)
+                    {
+                        s += 2f;
+                        continue;
+                    }
+                    MapLabArtEntry e = pool[(int)(Rand() * pool.Count) % pool.Count];
+                    float w = e.Width / Mathf.Max(1f, e.PxPerUnit) * scale * Mathf.Lerp(0.85f, 1.1f, Rand());
+                    if (s - w * 0.5f < 0f || s + w * 0.5f > length)
+                        continue;
+                    RootQuad(result, profile, e, s, w, w * e.Height / Mathf.Max(1f, e.Width));
+                    result.Stats.Roots++;
+                    s += w * 0.5f + Mathf.Lerp(3f, 9f, Rand());
+                }
+            }
+            // Обломки у кромки: редко; у свежего скола — чаще, с трещинами.
+            if (kit.Debris.Count > 0 || kit.Crack != null)
+            {
+                for (float s = Rand() * 20f; s < length; )
+                {
+                    bool fresh = FreshAt(data, profile, s, push);
+                    if (fresh && kit.Crack != null && Rand() < 0.55f && LandSpot(data, profile, s, push, Mathf.Lerp(1.5f, 3.5f, Rand()), out Vector3 c))
+                    {
+                        result.Decor.Add(new Decor { Entry = kit.Crack, Position = c, Scale = Mathf.Lerp(0.8f, 1.15f, Rand()) });
+                        result.Stats.Cracks++;
+                    }
+                    MapLabArtEntry e = fresh && kit.FreshDebris != null && Rand() < 0.5f ? kit.FreshDebris
+                        : kit.Debris.Count > 0 && Rand() < (fresh ? 0.6f : 0.35f) ? kit.Debris[(int)(Rand() * kit.Debris.Count) % kit.Debris.Count] : null;
+                    if (e != null && LandSpot(data, profile, s, push, Mathf.Lerp(0.8f, 2.6f, Rand()), out Vector3 d))
+                    {
+                        result.Decor.Add(new Decor { Entry = e, Position = d, Scale = Mathf.Lerp(0.85f, 1.15f, Rand()) });
+                        result.Stats.Debris++;
+                    }
+                    s += fresh ? Mathf.Lerp(7f, 14f, Rand()) : Mathf.Lerp(28f, 70f, Rand());
+                }
+            }
+        }
+
+        // Корни — рисунок фасадом на стене: верх холста на кромке дёрна, лента
+        // по дуге (4 столбца), чуть впереди стены. Рисуется шейдером скал.
+        private static void RootQuad(Result result, Profile profile, MapLabArtEntry e, float s, float width, float height)
+        {
+            if (!result.Walls.TryGetValue(e.Id, out MapLabCliffs06.MeshData mesh))
+                result.Walls[e.Id] = mesh = new MapLabCliffs06.MeshData();
+            result.Entries[e.Id] = e;
+            const int columns = 4;
+            int start = mesh.Positions.Count;
+            for (int j = 0; j <= columns; j++)
+            {
+                float f = j / (float)columns;
+                profile.At(s + (f - 0.5f) * width, out Vector2 wall, out Vector2 o, out float top);
+                Vector2 p = wall + o * 0.08f;
+                Vector3 n = new Vector3(o.x, 0f, o.y);
+                Add(mesh, new Vector3(p.x, top + 0.12f, p.y), n, new Vector2(f, 1f), o, Color.white);
+                Add(mesh, new Vector3(p.x, top + 0.12f - height, p.y), n, new Vector2(f, 0f), o, Color.white);
+            }
+            for (int j = 0; j < columns; j++)
+            {
+                int a = start + j * 2, b = a + 2;
+                mesh.Indices.Add(a); mesh.Indices.Add(a + 1); mesh.Indices.Add(b + 1);
+                mesh.Indices.Add(a); mesh.Indices.Add(b + 1); mesh.Indices.Add(b);
+            }
+        }
+
+        // Дорога, упёршаяся в пустоту: обломок C на последнем куске полотна.
+        private static void RoadEnds(Result result, MapLabData data, float push, Kit kit)
+        {
+            if (kit.RoadDebris == null)
+                return;
+            foreach (MapLabPolyline road in data.Roads)
+            {
+                for (int i = 1; i < road.Points.Count; i++)
+                {
+                    Vector2 a = road.Points[i - 1], b = road.Points[i];
+                    if (data.IsVoid(a.x, a.y) || !data.IsVoid(b.x, b.y))
+                        continue;
+                    Vector2 edge = Crossing(data, a, b);
+                    Vector2 p = edge - (b - a).normalized * (push + 1.6f);
+                    if (!data.IsVoid(p.x, p.y, 0.2f))
+                    {
+                        result.Decor.Add(new Decor { Entry = kit.RoadDebris, Position = new Vector3(p.x, data.SampleHeight(p.x, p.y), p.y), Scale = 1f });
+                        result.Stats.Debris++;
+                    }
+                    break;
+                }
+            }
+        }
+
+        // Точка кромки на отрезке суша → пустота — делением пополам.
+        private static Vector2 Crossing(MapLabData data, Vector2 a, Vector2 b)
+        {
+            float lo = 0f, hi = 1f;
+            for (int it = 0; it < 12; it++)
+            {
+                float mid = (lo + hi) * 0.5f;
+                Vector2 m = Vector2.Lerp(a, b, mid);
+                if (data.IsVoid(m.x, m.y)) hi = mid; else lo = mid;
+            }
+            return Vector2.Lerp(a, b, lo);
+        }
+
         // Дымка у основания: полоса чуть впереди стены, v 0..1 сверху вниз.
         private static void HazeStrip(MapLabCliffs06.MeshData mesh, Profile profile, float length, float depth)
         {
@@ -400,7 +620,7 @@ namespace KingdomSurvival.MapLab
                 profile.At(s, out Vector2 wall, out Vector2 o, out float top);
                 Vector2 p = wall + o * 0.6f;
                 Vector3 n = new Vector3(o.x, 0f, o.y);
-                float u = s / 24f;
+                float u = s / 70f;
                 Add(mesh, new Vector3(p.x, top - depth * 0.45f, p.y), n, new Vector2(u, 1f), o, Color.white);
                 Add(mesh, new Vector3(p.x, top - depth * 1.3f, p.y), n, new Vector2(u, 0f), o, Color.white);
             }
@@ -415,7 +635,7 @@ namespace KingdomSurvival.MapLab
         // Водопады: где русло пересекает кромку. Гребень — на воде за кромкой,
         // тело — вертикальная лента вниз (U поперёк, V по мировой высоте —
         // прокрутку даёт шейдер), внизу — шлейф брызг.
-        private static void BuildFalls(Result result, MapLabData data, float depth, float push)
+        private static void BuildFalls(Result result, MapLabData data, float depth, float push, Kit kit)
         {
             foreach (MapLabRiver river in data.Rivers)
             {
@@ -426,27 +646,20 @@ namespace KingdomSurvival.MapLab
                     Vector2 a = river.Points[i - 1], b = river.Points[i];
                     if (data.IsVoid(a.x, a.y) || !data.IsVoid(b.x, b.y))
                         continue;
-                    // Точка кромки на отрезке — делением пополам.
-                    float lo = 0f, hi = 1f;
-                    for (int it = 0; it < 12; it++)
-                    {
-                        float mid = (lo + hi) * 0.5f;
-                        Vector2 m = Vector2.Lerp(a, b, mid);
-                        if (data.IsVoid(m.x, m.y)) hi = mid; else lo = mid;
-                    }
-                    Vector2 edge = Vector2.Lerp(a, b, lo);
+                    Vector2 edge = Crossing(data, a, b);
                     Vector2 t = (b - a).normalized;
                     Vector2 across = new Vector2(-t.y, t.x);
                     float width = Mathf.Max(1.5f, i - 1 < river.Widths.Count ? river.Widths[i - 1] : 3f) * 1.05f;
                     float level = i - 1 < river.Levels.Count && !float.IsNaN(river.Levels[i - 1]) ? river.Levels[i - 1] : data.SampleHeight(a.x, a.y);
-                    AddFall(result, edge, t, across, width, level, depth, push);
+                    AddFall(result, edge, t, across, width, level, depth, push, kit.FallBody, kit.FallMist);
+                    AddCrest(result, kit, edge, t, across, width, level, push);
                     result.Stats.Falls++;
                     break;
                 }
             }
         }
 
-        private static void AddFall(Result result, Vector2 edge, Vector2 t, Vector2 across, float width, float level, float depth, float push)
+        private static void AddFall(Result result, Vector2 edge, Vector2 t, Vector2 across, float width, float level, float depth, float push, MapLabArtEntry body, MapLabArtEntry mistArt)
         {
             MapLabCliffs06.MeshData m = result.Falls;
             int columns = 4;
@@ -459,22 +672,26 @@ namespace KingdomSurvival.MapLab
                 (t * (push + 0.6f), level - depth * 0.8f, 0.85f, 0.1f),
                 (t * (push + 0.7f), level - depth * 1.15f, 0f, 0f),
             };
+            // Рисунок тела: видимая струя ~75% холста, плитка по высоте — 2 ширины холста.
+            bool art = body != null;
+            float span = art ? width / 0.75f : width;
+            float tileHeight = art ? span * body.Height / Mathf.Max(1f, body.Width) : 6f;
             int start = m.Positions.Count;
             float v = 0f;
             for (int r = 0; r < rows.Length; r++)
             {
                 if (r > 0)
-                    v -= Vector3.Distance(new Vector3(rows[r - 1].Offset.x, rows[r - 1].Y, rows[r - 1].Offset.y), new Vector3(rows[r].Offset.x, rows[r].Y, rows[r].Offset.y)) / 6f;
+                    v -= Vector3.Distance(new Vector3(rows[r - 1].Offset.x, rows[r - 1].Y, rows[r - 1].Offset.y), new Vector3(rows[r].Offset.x, rows[r].Y, rows[r].Offset.y)) / tileHeight;
                 for (int col = 0; col <= columns; col++)
                 {
                     float f = col / (float)columns;
                     // Края струи тоньше: альфа спадает к бокам.
-                    float side = Mathf.Sin(f * Mathf.PI);
-                    Vector2 p = edge + rows[r].Offset + across * ((f - 0.5f) * width * (1f + r * 0.04f));
+                    float side = art ? 1f : Mathf.Sin(f * Mathf.PI);
+                    Vector2 p = edge + rows[r].Offset + across * ((f - 0.5f) * span * (1f + r * 0.04f));
                     Color c = new Color(1f, 1f, 1f, rows[r].Alpha * Mathf.Lerp(0.35f, 1f, side));
                     m.Positions.Add(new Vector3(p.x, rows[r].Y, p.y));
                     m.Normals.Add(new Vector3(t.x, 0f, t.y));
-                    m.Uv.Add(new Vector2(f * width / 4f, v));
+                    m.Uv.Add(new Vector2(art ? f : f * width / 4f, v));
                     m.Outward.Add(new Vector2(rows[r].Foam, 0f));
                     m.Colors.Add(c);
                 }
@@ -492,23 +709,68 @@ namespace KingdomSurvival.MapLab
             MapLabCliffs06.MeshData mist = result.Mist;
             int ms = mist.Positions.Count;
             Vector2 center = edge + t * (push + 0.9f);
-            float w = width * 2.4f, top = level - depth * 0.55f, bottom = level - depth * 1.35f;
+            // Рисунок брызг: центральные 512 из 768 px совпадают с телом струи —
+            // ширина 1,5 тела, верх у нижней трети струи, пропорции холста.
+            float w = mistArt != null ? span * mistArt.Width / 512f : width * 2.4f;
+            float top = mistArt != null ? level - depth * 0.72f : level - depth * 0.55f;
+            float bottom = mistArt != null ? top - w * mistArt.Height / Mathf.Max(1f, mistArt.Width) : level - depth * 1.35f;
             Vector2 l = center - across * w * 0.5f, rgt = center + across * w * 0.5f;
-            AddMist(mist, new Vector3(l.x, top, l.y), new Vector2(0f, 1f), t);
-            AddMist(mist, new Vector3(rgt.x, top, rgt.y), new Vector2(1f, 1f), t);
-            AddMist(mist, new Vector3(rgt.x, bottom, rgt.y), new Vector2(1f, 0f), t);
-            AddMist(mist, new Vector3(l.x, bottom, l.y), new Vector2(0f, 0f), t);
-            mist.Indices.Add(ms); mist.Indices.Add(ms + 1); mist.Indices.Add(ms + 2);
-            mist.Indices.Add(ms); mist.Indices.Add(ms + 2); mist.Indices.Add(ms + 3);
+            // Три ряда: верх прозрачный (переход из тела струи без ступеньки),
+            // с четверти высоты — полная непрозрачность рисунка.
+            float[] fs = { 0f, 0.25f, 1f };
+            float[] alphas = { 0f, 1f, 1f };
+            for (int r = 0; r < 3; r++)
+            {
+                float y = Mathf.Lerp(top, bottom, fs[r]), mv = 1f - fs[r];
+                AddMist(mist, new Vector3(l.x, y, l.y), new Vector2(0f, mv), t, alphas[r]);
+                AddMist(mist, new Vector3(rgt.x, y, rgt.y), new Vector2(1f, mv), t, alphas[r]);
+            }
+            for (int r = 0; r < 2; r++)
+            {
+                int a = ms + r * 2, b = a + 2;
+                mist.Indices.Add(a); mist.Indices.Add(a + 1); mist.Indices.Add(b + 1);
+                mist.Indices.Add(a); mist.Indices.Add(b + 1); mist.Indices.Add(b);
+            }
         }
 
-        private static void AddMist(MapLabCliffs06.MeshData m, Vector3 p, Vector2 uv, Vector2 t)
+        // Гребень (Lip) — фасадом на кромке поверх тела струи, его нижний край
+        // переходит в тело; пена (Foam, 50°) — спрайтом на воде у перегиба.
+        private static void AddCrest(Result result, Kit kit, Vector2 edge, Vector2 t, Vector2 across, float width, float level, float push)
+        {
+            if (kit.FallLip != null)
+            {
+                MapLabArtEntry e = kit.FallLip;
+                // Ширина видимой струи на рисунке ≈ 76% холста (как у тела).
+                float w = width / 0.76f, h = w * e.Height / Mathf.Max(1f, e.Width);
+                MapLabCliffs06.MeshData m = result.Lips;
+                int s = m.Positions.Count;
+                Vector2 c = edge + t * (push + 0.05f);
+                Vector2 l = c - across * w * 0.5f, r = c + across * w * 0.5f;
+                float top = level + 0.1f;
+                AddMist(m, new Vector3(l.x, top, l.y), new Vector2(0f, 1f), t);
+                AddMist(m, new Vector3(r.x, top, r.y), new Vector2(1f, 1f), t);
+                AddMist(m, new Vector3(r.x, top - h, r.y), new Vector2(1f, 0f), t);
+                AddMist(m, new Vector3(l.x, top - h, l.y), new Vector2(0f, 0f), t);
+                m.Indices.Add(s); m.Indices.Add(s + 1); m.Indices.Add(s + 2);
+                m.Indices.Add(s); m.Indices.Add(s + 2); m.Indices.Add(s + 3);
+            }
+            if (kit.FallFoam != null)
+            {
+                MapLabArtEntry e = kit.FallFoam;
+                float drawn = e.Width / Mathf.Max(1f, e.PxPerUnit) * Mathf.Max(0.1f, e.SolidRect.width);
+                // На перегибе воды у стены (стена отодвинута наружу на push).
+                Vector2 p = edge + t * (push * 0.4f);
+                result.Decor.Add(new Decor { Entry = e, Position = new Vector3(p.x, level + 0.02f, p.y), Scale = Mathf.Clamp(width * 1.1f / Mathf.Max(0.5f, drawn), 0.4f, 3f) });
+            }
+        }
+
+        private static void AddMist(MapLabCliffs06.MeshData m, Vector3 p, Vector2 uv, Vector2 t, float alpha = 1f)
         {
             m.Positions.Add(p);
             m.Normals.Add(new Vector3(t.x, 0f, t.y));
             m.Uv.Add(uv);
             m.Outward.Add(Vector2.zero);
-            m.Colors.Add(Color.white);
+            m.Colors.Add(new Color(1f, 1f, 1f, alpha));
         }
 
         private static void Add(MapLabCliffs06.MeshData m, Vector3 p, Vector3 n, Vector2 uv, Vector2 o, Color c)
@@ -621,7 +883,7 @@ namespace KingdomSurvival.MapLab
                 {
                     float v = y / (float)(h - 1);
                     float ang = x / (float)w * Mathf.PI * 2f;
-                    float n = noise.Fbm(Mathf.Cos(ang) * 2f, Mathf.Sin(ang) * 2f + v * 2f, 2) * 0.35f;
+                    float n = noise.Fbm(Mathf.Cos(ang) * 1.2f, Mathf.Sin(ang) * 1.2f + v * 1.5f, 2) * 0.14f;
                     float bell = Mathf.Sin(Mathf.Clamp01(v + n * 0.2f) * Mathf.PI);
                     Color c = haze;
                     c.a = haze.a * Mathf.Clamp01(bell * bell * (0.85f + n));

@@ -4,7 +4,7 @@
 
 > Технический журнал фактически реализованного состояния Unity-проекта и зафиксированных проектных решений.
 >
-> Актуальный общий канон: `KINGDOM_SURVIVAL_GAME_CONCEPT_CANON_RU_v1_77.md`.
+> Актуальный общий канон: `KINGDOM_SURVIVAL_GAME_CONCEPT_CANON_RU_v1_78.md`.
 >
 > Единая энциклопедия мира: `ProjectDocs/LORE.md`.
 >

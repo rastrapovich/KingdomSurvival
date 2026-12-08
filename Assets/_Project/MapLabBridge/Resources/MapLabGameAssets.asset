@@ -30,6 +30,7 @@ MonoBehaviour:
   ArtSet06: {fileID: 11400000, guid: 8e83fc3ac63a11349ace07d948a0cb45, type: 2}
   ArtSetPoi: {fileID: 11400000, guid: a2c79c0781583a14d939e7bb33404581, type: 2}
   ArtSetEdge: {fileID: 11400000, guid: 554cc41e5dd33a64690c8ae7392eac47, type: 2}
+  VoidBackdrop: {fileID: 11400000, guid: 981e4efdd7f697b4eb5427bb41bcf2b1, type: 2}
   Void: {fileID: 4800000, guid: cf292852f1791f940bd55dbea569ba97, type: 3}
   Waterfall: {fileID: 4800000, guid: b509e8a64eddf1446a73dec667c0d167, type: 3}
   Terrain: {fileID: 4800000, guid: 27c7fd7d33924d6499813e3e8260c88b, type: 3}

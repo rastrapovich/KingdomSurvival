@@ -58,6 +58,7 @@ namespace KingdomSurvival.MapLabBridge.Editor
             assets.ArtSet06 = MapLabArtImport.LoadCliffs06Set();
             assets.ArtSetPoi = MapLabPoiImport.LoadSet();
             assets.ArtSetEdge = MapLabArtImport.LoadWorldEdgeSet();
+            assets.VoidBackdrop = AssetDatabase.LoadAssetAtPath<MapLabVoidBackdrop>(MapLabVoidBackdrop.AssetPath);
             assets.Terrain = MapLabAssets.LoadShader("MapLabTerrain.shader");
             assets.Water = MapLabAssets.LoadShader("MapLabWater.shader");
             assets.Card = MapLabAssets.LoadShader("MapLabCard.shader");

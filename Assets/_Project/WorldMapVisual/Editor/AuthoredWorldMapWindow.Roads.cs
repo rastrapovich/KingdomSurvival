@@ -78,6 +78,7 @@ namespace KingdomSurvival.WorldMapVisual.Editor
             }
             if (GUILayout.Button("Удалить (Del)"))
                 DeleteSelectedLine();
+            DrawContinueButtons("Продолжить от начала", "Продолжить от конца");
         }
 
         private static float StraightnessSlider(float value)

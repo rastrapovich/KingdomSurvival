@@ -15,6 +15,7 @@ Shader "Kingdom Survival/MapLab/Cliff"
         _MainTex ("Стена (RGBA)", 2D) = "white" {}
         _ShadeTex ("Shade (R свет, G затенение)", 2D) = "white" {}
         _Cutoff ("Alpha cutoff", Range(0.05, 0.95)) = 0.5
+        _AlphaFloor ("Отбросить бледную кайму: альфа ниже порога, 0 — нет", Range(0, 0.9)) = 0
         _MapSize ("Map size", Float) = 256
         _ShadowTint ("Shadow tint", Color) = (0.62, 0.58, 0.5, 1)
         _GroundShade ("Тень рельефа", Range(0, 1)) = 0.45
@@ -70,6 +71,7 @@ Shader "Kingdom Survival/MapLab/Cliff"
             CBUFFER_START(UnityPerMaterial)
                 float4 _MainTex_ST;
                 float _Cutoff;
+                float _AlphaFloor;
                 float _MapSize;
                 float4 _ShadowTint;
                 float _GroundShade;
@@ -126,6 +128,10 @@ Shader "Kingdom Survival/MapLab/Cliff"
                 // Стена смотрит от камеры — не рисуется целиком (и кромка, и подошва).
                 clip(i.facing + 0.06);
                 float4 tex = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, i.uv);
+                // Кайма рисунка, вырезанного со светлого фона (корни), — светлая
+                // полупрозрачная: отбрасывается, край остаётся мягким.
+                if (_AlphaFloor > 0.0)
+                    tex.a = saturate((tex.a - _AlphaFloor) / max(0.05, 1.0 - _AlphaFloor) * 1.6);
                 tex.a *= i.fade;
                 // Почти прозрачное не пишет глубину (за ним видны дальние объекты).
                 clip(tex.a - 0.04);

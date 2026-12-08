@@ -61,6 +61,9 @@ namespace KingdomSurvival.MapLab
         [Header("Край над бездной, пакет 07: стены среза, корни, обломки, водопад")]
         public MapLabArtSet ArtSetEdge;
 
+        [Header("Фон бездны, пакет 08: земля внизу, тучи, искры, дымка")]
+        public MapLabVoidBackdrop VoidBackdrop;
+
         [SerializeField, HideInInspector] private GameObject root;
 
         private MapLabData data;
@@ -101,6 +104,18 @@ namespace KingdomSurvival.MapLab
                     ArtSetEdge = UnityEditor.AssetDatabase.LoadAssetAtPath<MapLabArtSet>(EdgeSetPath);
 #endif
                 return ArtSetEdge;
+            }
+        }
+
+        public MapLabVoidBackdrop ResolvedVoidBackdrop
+        {
+            get
+            {
+#if UNITY_EDITOR
+                if (VoidBackdrop == null)
+                    VoidBackdrop = UnityEditor.AssetDatabase.LoadAssetAtPath<MapLabVoidBackdrop>(MapLabVoidBackdrop.AssetPath);
+#endif
+                return VoidBackdrop;
             }
         }
 

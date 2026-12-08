@@ -1,0 +1,104 @@
+{
+  "items": [
+    {
+      "file": "Void_Land_Far_A.png",
+      "role": "void_land",
+      "size": [
+        8192,
+        4096
+      ],
+      "limb_points": [
+        [
+          0,
+          2056
+        ],
+        [
+          2048,
+          1513
+        ],
+        [
+          4096,
+          1332
+        ],
+        [
+          6144,
+          1514
+        ],
+        [
+          8192,
+          2054
+        ]
+      ],
+      "fade_start_y": 3482,
+      "tile": "none"
+    },
+    {
+      "file": "Void_Land_Far_B.png",
+      "role": "void_land",
+      "size": [
+        8192,
+        4096
+      ],
+      "limb_points": [
+        [
+          0,
+          1656
+        ],
+        [
+          2048,
+          1417
+        ],
+        [
+          4096,
+          1337
+        ],
+        [
+          6144,
+          1418
+        ],
+        [
+          8192,
+          1661
+        ]
+      ],
+      "fade_start_y": 3482,
+      "tile": "none"
+    },
+    {
+      "file": "Void_Clouds_Mid_A.png",
+      "role": "void_clouds",
+      "size": [
+        4096,
+        2048
+      ],
+      "tile": "x"
+    },
+    {
+      "file": "Void_Sparks_Far_A.png",
+      "role": "void_sparks_far",
+      "size": [
+        2048,
+        2048
+      ],
+      "tile": "xy"
+    },
+    {
+      "file": "Void_Sparks_Near_A.png",
+      "role": "void_sparks_near",
+      "size": [
+        2048,
+        2048
+      ],
+      "tile": "xy"
+    },
+    {
+      "file": "Void_Haze_Near_A.png",
+      "role": "void_haze",
+      "size": [
+        4096,
+        1024
+      ],
+      "tile": "x"
+    }
+  ]
+}

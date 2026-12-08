@@ -40,6 +40,7 @@ namespace KingdomSurvival.MapLabBridge
         // v1.78: край над бездной — набор пакета 07 и шейдеры бездны и водопада
         // (ссылками, чтобы попали в сборку; Shader.Find в плеере их не найдёт).
         public MapLabArtSet ArtSetEdge;
+        public MapLabVoidBackdrop VoidBackdrop;
         public Shader Void, Waterfall;
 
         public Shader Terrain, Water, Card, Solid, Lines, ArtCard, Contact, Ink, Grass, Module, Cliff;
@@ -68,6 +69,7 @@ namespace KingdomSurvival.MapLabBridge
             view.ArtSet06 = ArtSet06;
             view.ArtSetPoi = ArtSetPoi;
             view.ArtSetEdge = ArtSetEdge;
+            if (VoidBackdrop != null) view.VoidBackdrop = VoidBackdrop;
             if (Void != null) view.VoidShader = Void;
             if (Waterfall != null) view.WaterfallShader = Waterfall;
             view.TerrainShader = Terrain;

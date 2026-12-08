@@ -25,6 +25,8 @@ namespace KingdomSurvival.WorldMapVisual.Editor
         private float lakeLevel = 0.06f;
         private int selectedLine = -1;
         private bool drawingLine;
+        // Линия дорисовывается от начала (новые точки — перед первой), а не от конца.
+        private bool drawAtStart;
         private int draggedPoint = -1;
         private int selectedFord = -1;
         private bool draggingFord;
@@ -109,8 +111,17 @@ namespace KingdomSurvival.WorldMapVisual.Editor
                     }
                 }
             }
-            if (hitLine >= 0 && !(drawingLine && hitLine == selectedLine && hitPoint == LinePoints(hitLine).Count - 1))
+            int drawEnd = hitLine >= 0 ? (drawAtStart ? 0 : LinePoints(hitLine).Count - 1) : -1;
+            if (hitLine >= 0 && !(drawingLine && hitLine == selectedLine && hitPoint == drawEnd))
             {
+                // Ctrl+клик по крайней точке — продолжить линию от этого края.
+                int last = LinePoints(hitLine).Count - 1;
+                if ((e.control || e.command) && last >= 1 && (hitPoint == 0 || hitPoint == last))
+                {
+                    selectedLine = hitLine;
+                    ContinueLine(hitPoint == 0);
+                    return;
+                }
                 selectedLine = hitLine;
                 draggedPoint = hitPoint;
                 drawingLine = false;
@@ -123,8 +134,16 @@ namespace KingdomSurvival.WorldMapVisual.Editor
             {
                 Undo.RecordObject(asset, "Редактор карты: точка " + LineWord);
                 SnapPoint(selectedLine, ref px, ref py);
-                LinePoints(selectedLine).Add(new AuthoredPoint(px, py));
-                draggedPoint = LinePoints(selectedLine).Count - 1;
+                if (drawAtStart)
+                {
+                    LinePoints(selectedLine).Insert(0, new AuthoredPoint(px, py));
+                    draggedPoint = 0;
+                }
+                else
+                {
+                    LinePoints(selectedLine).Add(new AuthoredPoint(px, py));
+                    draggedPoint = LinePoints(selectedLine).Count - 1;
+                }
                 MarkChanged(true);
                 return;
             }
@@ -169,6 +188,7 @@ namespace KingdomSurvival.WorldMapVisual.Editor
                 Data.Ledges.Add(new AuthoredLedge { Points = new List<AuthoredPoint> { new AuthoredPoint(px, py) } });
             selectedLine = LineCount - 1;
             drawingLine = true;
+            drawAtStart = false;
             draggedPoint = 0;
             MarkChanged(true);
         }
@@ -193,6 +213,7 @@ namespace KingdomSurvival.WorldMapVisual.Editor
         {
             bool wasDrawing = drawingLine;
             drawingLine = false;
+            drawAtStart = false;
             draggedPoint = -1;
             if (!HasSelectedLine)
                 return;
@@ -207,13 +228,55 @@ namespace KingdomSurvival.WorldMapVisual.Editor
                 Repaint();
         }
 
+        // Продолжить выбранную линию: следующие клики добавляют точки за последней
+        // (или перед первой) — река продлевается к устью или от истока.
+        private void ContinueLine(bool atStart)
+        {
+            if (!HasSelectedLine)
+                return;
+            drawingLine = true;
+            drawAtStart = atStart;
+            draggedPoint = -1;
+            Repaint();
+        }
+
+        // Кнопки продолжения в инспекторе выбранной линии.
+        private void DrawContinueButtons(string startTitle, string endTitle)
+        {
+            if (!HasSelectedLine || LinePoints(selectedLine).Count < 1)
+                return;
+            if (drawingLine)
+            {
+                EditorGUILayout.HelpBox((drawAtStart ? "Дорисовка от начала" : "Дорисовка от конца") + ": клики добавляют точки. Backspace — убрать последнюю добавленную, Enter или ПКМ — закончить.", MessageType.None);
+                return;
+            }
+            EditorGUILayout.BeginHorizontal();
+            if (GUILayout.Button(new GUIContent(startTitle, "Следующие клики добавляют точки перед первой. То же — Ctrl+клик по первой точке.")))
+                ContinueLater(true);
+            if (GUILayout.Button(new GUIContent(endTitle, "Следующие клики добавляют точки после последней. То же — Ctrl+клик по последней точке.")))
+                ContinueLater(false);
+            EditorGUILayout.EndHorizontal();
+        }
+
+        // Из кнопки инспектора — после текущего события IMGUI: смена режима посреди
+        // отрисовки меняет набор элементов и ломает раскладку окна.
+        private void ContinueLater(bool atStart)
+        {
+            int line = selectedLine;
+            EditorApplication.delayCall += () =>
+            {
+                if (this != null && selectedLine == line)
+                    ContinueLine(atStart);
+            };
+        }
+
         private void RemoveLastPoint()
         {
             List<AuthoredPoint> points = LinePoints(selectedLine);
             if (points.Count == 0)
                 return;
             Undo.RecordObject(asset, "Редактор карты: убрать точку");
-            points.RemoveAt(points.Count - 1);
+            points.RemoveAt(drawAtStart ? 0 : points.Count - 1);
             if (points.Count == 0)
             {
                 drawingLine = false;
@@ -355,7 +418,7 @@ namespace KingdomSurvival.WorldMapVisual.Editor
             }
             if (!HasSelectedLine)
             {
-                EditorGUILayout.HelpBox("Клик по пустому месту начинает реку у истока; следующие клики — к устью. Enter или ПКМ — закончить. Конец у другой реки прилипает к ней — приток.", MessageType.None);
+                EditorGUILayout.HelpBox("Клик по пустому месту начинает реку у истока; следующие клики — к устью. Enter или ПКМ — закончить. Конец у другой реки прилипает к ней — приток. Ctrl+клик по концу готовой реки — продолжить её.", MessageType.None);
                 return;
             }
             AuthoredRiver river = Data.Rivers[selectedLine];
@@ -383,6 +446,7 @@ namespace KingdomSurvival.WorldMapVisual.Editor
             if (GUILayout.Button("Удалить (Del)"))
                 DeleteSelectedLine();
             EditorGUILayout.EndHorizontal();
+            DrawContinueButtons("Продолжить от истока", "Продолжить к устью");
             EditorGUILayout.HelpBox("Русло прорезается само и не поднимается вниз по течению. Если земля под рекой идёт в гору — предупреждение в проверке.", MessageType.None);
         }
 
@@ -427,6 +491,7 @@ namespace KingdomSurvival.WorldMapVisual.Editor
             if (GUILayout.Button("Удалить (Del)"))
                 DeleteSelectedLine();
             EditorGUILayout.EndHorizontal();
+            DrawContinueButtons("Продолжить от начала", "Продолжить от конца");
         }
 
         private void CenterOnCanvas(float x, float y)

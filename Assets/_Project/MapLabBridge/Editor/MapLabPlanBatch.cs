@@ -20,6 +20,7 @@ namespace KingdomSurvival.MapLabBridge.Editor
     //   -executeMethod KingdomSurvival.MapLabBridge.Editor.MapLabPlanBatch.Render
     //     -mapLabOut <папка> [-mapLabSeeds 11,12] [-mapLabHexes 60]
     //     [-mapLabRegion bySeed|river|lake|hill|settled|mixed] [-mapLabDiscoveries 0..2]
+    //     [-mapLabAuthored] — карта автора вместо генератора
     //     [-mapLabConnectivity 0..1] [-mapLabPlanOnly] — только план, схема и проверки
     //     (быстрый прогон набора seed без рисунка MapLab).
     public static class MapLabPlanBatch
@@ -65,6 +66,9 @@ namespace KingdomSurvival.MapLabBridge.Editor
                 if (connectivity.Length > 0)
                     planSettings.RouteConnectivity = float.Parse(connectivity, CultureInfo.InvariantCulture);
                 bool planOnly = Environment.GetCommandLineArgs().Contains("-mapLabPlanOnly");
+                // -mapLabAuthored: вместо генератора — карта автора (Редактор карты).
+                AuthoredWorldMapAsset authored = Environment.GetCommandLineArgs().Contains("-mapLabAuthored")
+                    ? AssetDatabase.LoadAssetAtPath<AuthoredWorldMapAsset>(AuthoredWorldMapAsset.AssetPath) : null;
                 System.Collections.Generic.List<GeneratedWorldMap> plans = new System.Collections.Generic.List<GeneratedWorldMap>();
                 int failed = 0;
                 MapLabAssets.EnsureAllPresets();
@@ -88,7 +92,7 @@ namespace KingdomSurvival.MapLabBridge.Editor
                 {
                     int seed = int.Parse(token.Trim(), CultureInfo.InvariantCulture);
                     Stopwatch watch = Stopwatch.StartNew();
-                    GeneratedWorldMap plan = WorldMapGenerator.Generate(planSettings, seed);
+                    GeneratedWorldMap plan = authored != null ? authored.Build(seed) : WorldMapGenerator.Generate(planSettings, seed);
                     double planMs = watch.Elapsed.TotalMilliseconds;
                     plans.Add(plan);
                     if (plan.Report.ErrorCount > 0)

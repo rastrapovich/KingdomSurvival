@@ -35,6 +35,7 @@ namespace KingdomSurvival.MapLab
                 bg.SetColor("_Bottom", vs.VoidBottom);
                 bg.SetColor("_LightColor", vs.LightColor);
                 bg.SetFloat("_Lights", vs.Lights);
+                ConfigureBackdrop(bg, vs);
                 AddRenderer(group, "Void Background", MapLabVoidEdge.BackgroundMesh(data, Settings), bg);
             }
 
@@ -58,7 +59,10 @@ namespace KingdomSurvival.MapLab
                         // Корни — после стен: мягкая кайма рисунка смешивается со
                         // стеной, а не с фоном (иначе светлый ореол — кайма пишет глубину).
                         if (entry.Role == "edge_roots")
+                        {
                             m.renderQueue = m.shader.renderQueue + 1;
+                            m.SetFloat("_AlphaFloor", 0.55f);
+                        }
                     }
                     else
                     {
@@ -110,6 +114,33 @@ namespace KingdomSurvival.MapLab
                 }
             }
             ApplyBackgroundColor();
+        }
+
+        // Пакет 08: слои фона бездны (земля внизу, тучи, искры, дымка) с параллаксом.
+        // Нет пакета или выключено — прежние градиент и огоньки.
+        private void ConfigureBackdrop(Material bg, MapLabVoidSettings vs)
+        {
+            MapLabVoidBackdrop pack = ResolvedVoidBackdrop;
+            bool on = vs.Backdrop && pack != null && pack.HasAny;
+            bg.SetFloat("_Backdrop", on ? 1f : 0f);
+            if (!on)
+                return;
+            Texture2D land = pack.Land(vs.LandVariant);
+            if (land != null) bg.SetTexture("_LandTex", land);
+            if (pack.Clouds != null) bg.SetTexture("_CloudTex", pack.Clouds);
+            if (pack.SparksFar != null) bg.SetTexture("_SparkFarTex", pack.SparksFar);
+            if (pack.SparksNear != null) bg.SetTexture("_SparkNearTex", pack.SparksNear);
+            if (pack.Haze != null) bg.SetTexture("_HazeTex", pack.Haze);
+            bg.SetVector("_Has", new Vector4(land != null ? 1f : 0f, pack.Clouds != null ? 1f : 0f, pack.SparksFar != null ? 1f : 0f, pack.SparksNear != null ? 1f : 0f));
+            bg.SetFloat("_HasHaze", pack.Haze != null ? 1f : 0f);
+            Rect play = data.PlayRect.width > 0f ? data.PlayRect : new Rect(0f, 0f, data.Size, data.Size);
+            bg.SetVector("_MapArea", new Vector4(play.center.x, play.center.y, Mathf.Max(1f, play.width * 0.5f), Mathf.Max(1f, play.height * 0.5f)));
+            bg.SetFloat("_MapY", data.MinHeight);
+            bg.SetFloat("_LandCover", vs.LandCover);
+            bg.SetFloat("_LandParallax", vs.LandParallax);
+            bg.SetFloat("_Brightness", vs.BackdropBrightness);
+            bg.SetVector("_Parallax", new Vector4(vs.CloudParallax, vs.SparkFarParallax, vs.SparkNearParallax, vs.HazeParallax));
+            bg.SetVector("_Opacity", new Vector4(vs.CloudOpacity, vs.HazeOpacity, 0f, 0f));
         }
 
         // Камера сцены — под цвет бездны (за краем данных тоже бездна).

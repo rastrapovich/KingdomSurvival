@@ -112,6 +112,7 @@ namespace KingdomSurvival.MapLab.Editor
             menu.AddItem(new GUIContent("Подключить арт/Этап 05 (дома, трава, мосты)…"), false, () => MapLabArtImport.ImportStage05Menu());
             menu.AddItem(new GUIContent("Подключить арт/Скалы 06…"), false, () => MapLabArtImport.ImportCliffs06Menu());
             menu.AddItem(new GUIContent("Подключить арт/Край мира 07…"), false, () => MapLabArtImport.ImportWorldEdgeMenu());
+            menu.AddItem(new GUIContent("Подключить арт/Фон бездны 08…"), false, () => MapLabVoidBackdropImport.ImportMenu());
             menu.AddItem(new GUIContent("Подключить арт/Выбранные места и фракции…"), false, () => MapLabPoiImport.ImportMenu());
             menu.AddItem(new GUIContent("Переподключить последние пакеты/Этап 02"), false, () => MapLabArtImport.ReimportMenu());
             menu.AddItem(new GUIContent("Переподключить последние пакеты/Этап 03"), false, () => MapLabArtImport.ReimportStage03Menu());

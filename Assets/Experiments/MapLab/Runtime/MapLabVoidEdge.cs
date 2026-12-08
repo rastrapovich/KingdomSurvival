@@ -674,7 +674,8 @@ namespace KingdomSurvival.MapLab
                     Vector2 edge = Crossing(data, a, b);
                     Vector2 t = (b - a).normalized;
                     Vector2 across = new Vector2(-t.y, t.x);
-                    float width = Mathf.Max(1.5f, i - 1 < river.Widths.Count ? river.Widths[i - 1] : 3f) * 1.05f;
+                    // Видимая ширина струи = ширина русла (вода видна на всю ширину Widths).
+                    float width = Mathf.Max(0.8f, i - 1 < river.Widths.Count ? river.Widths[i - 1] : 3f);
                     float level = i - 1 < river.Levels.Count && !float.IsNaN(river.Levels[i - 1]) ? river.Levels[i - 1] : data.SampleHeight(a.x, a.y);
                     AddFall(result, data, edge, t, across, width, level, depth, push, kit.FallBody, kit.FallMist);
                     result.Stats.Falls++;
@@ -696,12 +697,12 @@ namespace KingdomSurvival.MapLab
                 (-t * (push + 4.5f), level + 0.03f, 0f, 0f, 1f, 1f),
                 (-t * (push + 2.8f), level + 0.03f, 0.6f, 0f, 1f, 1f),
                 (-t * (push + 1.2f), level + 0.03f, 0.9f, 0.1f, 0.7f, 0.95f),
-                (t * (push * 0.5f), level - 0.02f, 1f, 0.35f, 0.35f, 0.8f),
-                (t * (push + 0.1f), level - 0.35f, 1f, 0.5f, 0f, 0.6f),
-                (t * (push + 0.3f), level - depth * 0.15f, 1f, 0.3f, 0f, 0.3f),
-                (t * (push + 0.45f), level - depth * 0.4f, 1f, 0.15f, 0f, 0.08f),
-                (t * (push + 0.55f), level - depth * 0.8f, 0.8f, 0.1f, 0f, 0f),
-                (t * (push + 0.6f), level - depth * 1.3f, 0f, 0f, 0f, 0f),
+                (t * (push * 0.5f), level - 0.02f, 1f, 0.15f, 0.35f, 0.8f),
+                (t * (push + 0.1f), level - 0.35f, 1f, 0.3f, 0.25f, 0.6f),
+                (t * (push + 0.3f), level - depth * 0.15f, 1f, 0.25f, 0.25f, 0.3f),
+                (t * (push + 0.45f), level - depth * 0.4f, 1f, 0.15f, 0.25f, 0.08f),
+                (t * (push + 0.55f), level - depth * 0.8f, 0.8f, 0.1f, 0.25f, 0f),
+                (t * (push + 0.6f), level - depth * 1.3f, 0f, 0f, 0.25f, 0f),
             };
             // Рисунок тела: видимая струя ~75% холста, плитка по высоте — 2 ширины холста.
             bool art = body != null;
@@ -722,11 +723,13 @@ namespace KingdomSurvival.MapLab
                     side = Mathf.Lerp(side, soft * soft, rows[r].Soft);
                     // На воде лента чуть уже русла, вниз — слегка расширяется.
                     // Падающая струя — ровной ширины: брызги внизу ложатся точно по ней.
-                    float spread = r <= 3 ? 0.9f : 1f;
+                    bool onWater = r <= 3;
+                    // На воде видимая часть рисунка (75% холста) — внутри русла.
+                    float spread = onWater ? 0.85f : 1f;
                     Vector2 p = edge + rows[r].Offset + across * ((f - 0.5f) * span * spread);
-                    Color c = new Color(1f, 1f, 1f, rows[r].Alpha * Mathf.Lerp(rows[r].Soft > 0f ? 0f : 0.35f, 1f, side));
+                    Color c = new Color(1f, 1f, 1f, rows[r].Alpha * side);
                     // На реке лента лежит поверх видимой воды (вода непрозрачна и пишет глубину).
-                    float y = rows[r].Soft > 0f ? Mathf.Max(rows[r].Y, WaterAt(data, p) + 0.08f) : rows[r].Y;
+                    float y = onWater ? Mathf.Max(rows[r].Y, WaterAt(data, p) + 0.08f) : rows[r].Y;
                     m.Positions.Add(new Vector3(p.x, y, p.y));
                     m.Normals.Add(new Vector3(t.x, 0f, t.y));
                     m.Uv.Add(new Vector2(art ? f : f * width / 4f, v));

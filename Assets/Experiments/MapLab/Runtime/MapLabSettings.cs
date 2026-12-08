@@ -212,6 +212,30 @@ namespace KingdomSurvival.MapLab
         public Color LightColor = new Color(1f, 0.82f, 0.55f, 1f);
         [Tooltip("Скорость падения воды в водопаде.")]
         [Range(0.1f, 3f)] public float WaterfallSpeed = 0.9f;
+
+        [Header("Фон бездны, пакет 08: земля внизу, тучи, искры, дымка")]
+        [Tooltip("Рисовать слои пакета 08 (если он подключён). Иначе — только градиент и огоньки.")]
+        public bool Backdrop = true;
+        [Tooltip("Вариант листа земли внизу: 0 — A, 1 — B.")]
+        [Range(0, 1)] public int LandVariant = 0;
+        [Tooltip("Ширина листа земли, в ширинах экрана. Больше — крупнее земля и шире ход параллакса.")]
+        [Range(1.05f, 2.5f)] public float LandCover = 1.35f;
+        [Tooltip("Ход листа земли при проходе камеры от края карты до края: доля запаса листа (0 — неподвижен).")]
+        [Range(0f, 1f)] public float LandParallax = 0.8f;
+        [Tooltip("Яркость слоёв фона (подстройка к ночи мира).")]
+        [Range(0.3f, 1.6f)] public float BackdropBrightness = 1f;
+        [Tooltip("Тучи: доля движения камеры (параллакс).")]
+        [Range(0f, 1f)] public float CloudParallax = 0.2f;
+        [Tooltip("Непрозрачность туч.")]
+        [Range(0f, 1f)] public float CloudOpacity = 0.6f;
+        [Tooltip("Дальние искры: доля движения камеры.")]
+        [Range(0f, 1f)] public float SparkFarParallax = 0.05f;
+        [Tooltip("Ближние искры: доля движения камеры.")]
+        [Range(0f, 1f)] public float SparkNearParallax = 0.3f;
+        [Tooltip("Ближняя дымка: доля движения камеры.")]
+        [Range(0f, 1f)] public float HazeParallax = 0.45f;
+        [Tooltip("Непрозрачность ближней дымки.")]
+        [Range(0f, 1f)] public float HazeOpacity = 0.35f;
     }
 
     [Serializable]

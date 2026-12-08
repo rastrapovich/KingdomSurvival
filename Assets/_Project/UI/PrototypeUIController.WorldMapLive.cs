@@ -226,6 +226,9 @@ public partial class PrototypeUIController
         worldMapLiveImage.MarkDirtyRepaint();
     }
 
+    // v1.78: у живой карты края обрываются в бездну (MapLab, канон §9.9.1).
+    private static bool WorldMapHasVoidEdge() => MapLabGameLive.CurrentHasVoid;
+
     // За краем полотна карты рисунок MapLab — незатянутые туманом окраины
     // (светлые полосы при отдалении). Там — цвет тумана, сплошной рамкой.
     private readonly VisualElement[] worldMapLiveMargins = new VisualElement[4];
@@ -247,6 +250,13 @@ public partial class PrototypeUIController
                 worldMapViewport.Insert(index, m);
                 worldMapLiveMargins[i] = m;
             }
+        }
+        // v1.78: за краем карты — бездна, её рисует сама живая карта.
+        if (WorldMapHasVoidEdge())
+        {
+            foreach (VisualElement m in worldMapLiveMargins)
+                m.style.display = DisplayStyle.None;
+            return;
         }
         float left = Mathf.Clamp(a.x, 0f, width), right = Mathf.Clamp(b.x, 0f, width);
         float top = Mathf.Clamp(a.y, 0f, height), bottom = Mathf.Clamp(b.y, 0f, height);

@@ -219,6 +219,7 @@ namespace KingdomSurvival.MapLab
             Phase("рельеф");
             BuildWater();
             BuildCliffs();
+            BuildVoid();
             Phase("вода и скалы");
             if (background)
                 yield return null;

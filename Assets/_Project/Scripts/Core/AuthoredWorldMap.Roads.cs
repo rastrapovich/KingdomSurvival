@@ -38,6 +38,7 @@ public static class AuthoredWorldMapRoads
             case WorldMapGameplayTerrainType.Hills: return trail ? 1.4f : 1.8f;
             case WorldMapGameplayTerrainType.Mountains: return trail ? 5f : 8f;
             case WorldMapGameplayTerrainType.Cliffs: return float.PositiveInfinity;
+            case WorldMapGameplayTerrainType.Void: return float.PositiveInfinity;
             case WorldMapGameplayTerrainType.Water: return float.PositiveInfinity;
             default: return 1f;
         }

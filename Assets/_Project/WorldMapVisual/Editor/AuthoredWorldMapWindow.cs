@@ -53,6 +53,7 @@ namespace KingdomSurvival.WorldMapVisual.Editor
         private float terraceStep = 0.1f;
         private WorldMapGameplayTerrainType paintType = WorldMapGameplayTerrainType.Forest;
         private bool fillMode;
+        private bool freshEdgeMode;
         private bool keepWaterAndRoads = true;
         private bool showGrid;
         private int resizeStep = 10;
@@ -297,11 +298,19 @@ namespace KingdomSurvival.WorldMapVisual.Editor
                 EditorGUILayout.EndHorizontal();
             }
             GUILayout.Space(4f);
-            fillMode = GUILayout.Toolbar(fillMode ? 1 : 0, new[] { "Кисть", "Заливка" }) == 1;
+            int mode = GUILayout.Toolbar(freshEdgeMode ? 2 : fillMode ? 1 : 0, new[] { "Кисть", "Заливка", "Свежий скол" });
+            fillMode = mode == 1;
+            freshEdgeMode = mode == 2;
             if (!fillMode)
                 DrawBrushSliders(false);
-            keepWaterAndRoads = EditorGUILayout.Toggle(new GUIContent("Не трогать воду и дороги", "Кисть обходит воду, дороги и тропы"), keepWaterAndRoads);
-            EditorGUILayout.HelpBox("Холмы и горы удобнее поднимать рельефом — тип поставится сам. Вода в игре непроходима.", MessageType.None);
+            if (freshEdgeMode)
+            {
+                EditorGUILayout.HelpBox("Свежий скол: отметьте клетки у пустоты, где край недавно обвалился — срез там светлее, дёрн рваный. Ctrl — стереть отметку.", MessageType.None);
+                return;
+            }
+            keepWaterAndRoads = EditorGUILayout.Toggle(new GUIContent("Не трогать воду и дороги", "Кисть обходит воду, дороги, тропы и пустоту"), keepWaterAndRoads);
+            EditorGUILayout.HelpBox("Холмы и горы удобнее поднимать рельефом — тип поставится сам. Вода в игре непроходима. " +
+                                    "Пустота (клавиша V) — бездна под краем: непроходима, по её границе рисуется обрыв. Края карты обрываются всегда.", MessageType.None);
         }
 
         private void DrawVillagesInspector()
@@ -720,6 +729,13 @@ namespace KingdomSurvival.WorldMapVisual.Editor
                 case KeyCode.LeftBracket: brushRadius = Mathf.Max(0.5f, brushRadius / 1.2f); break;
                 case KeyCode.RightBracket: brushRadius = Mathf.Min(20f, brushRadius * 1.2f); break;
                 case KeyCode.F: fitPending = true; break;
+                // v1.78: кисть пустоты.
+                case KeyCode.V:
+                    SelectTool(Tool.Terrain);
+                    paintType = WorldMapGameplayTerrainType.Void;
+                    fillMode = false;
+                    freshEdgeMode = false;
+                    break;
                 case KeyCode.Delete:
                 case KeyCode.Backspace:
                     if (tool == Tool.Villages && selectedVillage >= 0 && DeleteSelectedBuilding())
@@ -805,7 +821,9 @@ namespace KingdomSurvival.WorldMapVisual.Editor
                         dragging = false;
                         return;
                     }
-                    if (fillMode)
+                    if (freshEdgeMode)
+                        StrokeFreshEdge(px, py, e);
+                    else if (fillMode)
                     {
                         Undo.RecordObject(asset, "Редактор карты: заливка");
                         AuthoredWorldMapEditing.Fill(Data, index, paintType);
@@ -881,7 +899,9 @@ namespace KingdomSurvival.WorldMapVisual.Editor
                     StrokeHeight(px, py, e);
                     break;
                 case Tool.Terrain:
-                    if (!fillMode)
+                    if (freshEdgeMode)
+                        StrokeFreshEdge(px, py, e);
+                    else if (!fillMode)
                         StrokeTerrain(px, py);
                     break;
                 case Tool.Villages:
@@ -923,6 +943,13 @@ namespace KingdomSurvival.WorldMapVisual.Editor
         {
             Undo.RecordObject(asset, "Редактор карты: местность");
             AuthoredWorldMapEditing.PaintTerrain(Data, paintType, px, py, brushRadius, keepWaterAndRoads);
+            MarkChanged(true);
+        }
+
+        private void StrokeFreshEdge(double px, double py, Event e)
+        {
+            Undo.RecordObject(asset, "Редактор карты: свежий скол");
+            AuthoredWorldMapEditing.PaintFreshEdge(Data, px, py, brushRadius, !(e.control || e.command));
             MarkChanged(true);
         }
 
@@ -1105,8 +1132,15 @@ namespace KingdomSurvival.WorldMapVisual.Editor
                 float down = (HeightOr(g, h, c.Neighbor(4), h[i]) + HeightOr(g, h, c.Neighbor(5), h[i])) * 0.5f;
                 // Свет слева сверху: склон, поднимающийся вправо и вниз, освещён.
                 float shade = Mathf.Clamp(1f + ((right - left) + (down - up)) * 3.5f, 0.55f, 1.35f);
-                Color baseColor = TerrainColor((WorldMapGameplayTerrainType)Layout.Terrain[i]);
-                Color color = Color.Lerp(baseColor, new Color(0.95f, 0.93f, 0.86f), h[i] * 0.25f) * shade;
+                WorldMapGameplayTerrainType cellType = (WorldMapGameplayTerrainType)Layout.Terrain[i];
+                Color baseColor = TerrainColor(cellType);
+                // Пустота — без света и высоты: провал виден сразу.
+                Color color = cellType == WorldMapGameplayTerrainType.Void
+                    ? baseColor
+                    : Color.Lerp(baseColor, new Color(0.95f, 0.93f, 0.86f), h[i] * 0.25f) * shade;
+                // v1.78: «свежий скол» — светлая охра поверх клетки.
+                if (Data.FreshEdge[i] != 0)
+                    color = Color.Lerp(color, new Color(0.92f, 0.74f, 0.42f), 0.55f);
                 color.a = 1f;
                 color = TintZone(color, i);
                 color = TintTravel(color, i);
@@ -1155,6 +1189,7 @@ namespace KingdomSurvival.WorldMapVisual.Editor
                 case WorldMapGameplayTerrainType.Hills: return new Color(0.66f, 0.6f, 0.43f);
                 case WorldMapGameplayTerrainType.Mountains: return new Color(0.58f, 0.55f, 0.53f);
                 case WorldMapGameplayTerrainType.Cliffs: return new Color(0.43f, 0.4f, 0.38f);
+                case WorldMapGameplayTerrainType.Void: return new Color(0.12f, 0.13f, 0.17f);
                 default: return new Color(0.66f, 0.72f, 0.48f);
             }
         }

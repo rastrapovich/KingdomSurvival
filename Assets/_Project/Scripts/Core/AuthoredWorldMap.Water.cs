@@ -306,6 +306,8 @@ public sealed partial class AuthoredWorldMapLayout
         public List<AuthoredPoint> Smoothed;
         // Клетки русла от истока к устью.
         public List<int> Cells = new List<int>();
+        // v1.78: река дошла до пустоты или края карты — внизу водопад.
+        public bool ReachesVoid;
     }
 
     public sealed class LedgeInfo
@@ -378,10 +380,20 @@ public sealed partial class AuthoredWorldMapLayout
             HashSet<int> mine = new HashSet<int>();
             float running = float.MaxValue;
             bool warnedUphill = false;
+            int last = -1;
             foreach ((double x, double y, double t, double _, double _) in AuthoredWorldMapLines.Sample(info.Smoothed, step))
             {
                 double width = river.StartWidth + (river.EndWidth - river.StartWidth) * t;
-                int center = g.IndexOf(g.CellAtPixel(x, y));
+                WorldMapHexCell centerCell = g.CellAtPixel(x, y);
+                int center = g.IndexOf(centerCell);
+                // v1.78: у пустоты (и за краем карты) река срывается водопадом —
+                // русло дальше не прорезается.
+                if (Terrain[center] == (byte)WorldMapGameplayTerrainType.Void)
+                {
+                    info.ReachesVoid = true;
+                    break;
+                }
+                last = center;
                 // Ровное падение воды: русло не выше уже пройденной низины.
                 float ground = data.HeightAt(center);
                 if (!warnedUphill && running != float.MaxValue && ground > running + AuthoredWorldMapLines.UphillTolerance)
@@ -399,6 +411,8 @@ public sealed partial class AuthoredWorldMapLayout
                         cells.Add(index);
                 foreach (int index in cells)
                 {
+                    if (Terrain[index] == (byte)WorldMapGameplayTerrainType.Void)
+                        continue;
                     Terrain[index] = (byte)WorldMapGameplayTerrainType.Water;
                     Heights[index] = Math.Min(Heights[index], bed);
                     if (mine.Add(index))
@@ -407,8 +421,38 @@ public sealed partial class AuthoredWorldMapLayout
                         RiverOrder.Add(index);
                 }
             }
+            // Устье на крайней клетке карты — за ней обрыв (CellAtPixel
+            // прижимает точки за краем к крайним клеткам).
+            if (!info.ReachesVoid && last >= 0)
+            {
+                WorldMapHexCell end = g.CellAt(last);
+                info.ReachesVoid = end.Column == 0 || end.Row == 0 || end.Column == g.Columns - 1 || end.Row == g.Rows - 1;
+            }
+            // Устье у самой пустоты, но не доведено до неё — водопада не будет.
+            if (!info.ReachesVoid && last >= 0 && NearVoid(g, last, VoidHintHexes))
+            {
+                g.CellCenter(g.CellAt(last), out double mx, out double my);
+                Problem(g, mx, my, name + ": устье рядом с пустотой, но не доведено до неё — водопада не будет.");
+            }
             Rivers.Add(info);
         }
+    }
+
+    // Подсказка о недоведённом устье: пустота ближе стольких клеток.
+    public const int VoidHintHexes = 2;
+
+    private bool NearVoid(WorldMapHexGrid g, int index, int hexes)
+    {
+        WorldMapHexCell from = g.CellAt(index);
+        for (int i = 0; i < g.CellCount; i++)
+        {
+            if (Terrain[i] != (byte)WorldMapGameplayTerrainType.Void)
+                continue;
+            if (g.CellAt(i).DistanceTo(from) <= hexes)
+                return true;
+        }
+        // Край карты — тоже пустота.
+        return from.Column < hexes || from.Row < hexes || from.Column >= g.Columns - hexes || from.Row >= g.Rows - hexes;
     }
 
     private void ComputeLedges(AuthoredWorldMapData data, WorldMapHexGrid g)

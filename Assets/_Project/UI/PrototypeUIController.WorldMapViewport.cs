@@ -172,6 +172,9 @@ public partial class PrototypeUIController
         worldMapMinZoom = Mathf.Min(
             viewportWidth / worldMapCanvasWidth,
             viewportHeight / worldMapCanvasHeightBase);
+        // v1.78: остров целиком с бездной вокруг — чуть дальше «всей карты».
+        if (WorldMapHasVoidEdge())
+            worldMapMinZoom *= 0.75f;
     }
 
     // AM-06: единственный источник координат Дома для новых элементов
@@ -536,22 +539,30 @@ public partial class PrototypeUIController
         float viewportHeight = Mathf.Max(1f, worldMapViewport.resolvedStyle.height);
         float scaledCanvasWidth = worldMapCanvasWidth * worldMapZoom;
         float scaledCanvasHeight = worldMapCanvasHeight * worldMapZoom;
+        // v1.78: карту можно увести за край — рассмотреть обрыв и бездну.
+        float over = WorldMapHasVoidEdge() ? WorldMapEdgeOverscroll : 0f;
 
-        worldMapPanOffsetX = ClampWorldMapPanAxis(worldMapPanOffsetX, viewportWidth, scaledCanvasWidth);
-        worldMapPanOffsetY = ClampWorldMapPanAxis(worldMapPanOffsetY, viewportHeight, scaledCanvasHeight);
+        worldMapPanOffsetX = ClampWorldMapPanAxis(worldMapPanOffsetX, viewportWidth, scaledCanvasWidth, viewportWidth * over);
+        worldMapPanOffsetY = ClampWorldMapPanAxis(worldMapPanOffsetY, viewportHeight, scaledCanvasHeight, viewportHeight * over);
     }
 
-    private static float ClampWorldMapPanAxis(float offset, float viewportSize, float canvasSize)
+    // Доля рамки просмотра, на которую карту можно увести за её край.
+    private const float WorldMapEdgeOverscroll = 0.4f;
+
+    private static float ClampWorldMapPanAxis(float offset, float viewportSize, float canvasSize, float over = 0f)
     {
         if (canvasSize <= viewportSize)
-            return (viewportSize - canvasSize) * 0.5f;
+        {
+            float centered = (viewportSize - canvasSize) * 0.5f;
+            return over > 0f ? Mathf.Clamp(offset, centered - over, centered + over) : centered;
+        }
 
         float minOffset = viewportSize - canvasSize;
-        return Mathf.Clamp(offset, minOffset, 0f);
+        return Mathf.Clamp(offset, minOffset - over, over);
     }
 
     // Наклон камеры живой карты зависит от приближения (канон MAP_STYLE_GUIDE §7):
-    // от базового на общем виде к 35° на наибольшем. Высота полотна = плоская высота ×
+    // от базового на общем виде к 25° на наибольшем. Высота полотна = плоская высота ×
     // sin(наклона), поэтому при смене наклона точка земли под anchor (точка экрана, например
     // курсор при зуме) остаётся на месте: полотно пересчитывается заново. Карта и кэш не
     // пересобираются — только камера, высота полотна и цели кликов (проценты карточек).

@@ -440,6 +440,8 @@ namespace KingdomSurvival.WorldMapVisual
                     art.Color = new Color(0.30f, 0.40f, 0.42f, 1f); art.Opacity = 1f; break;
                 case WorldMapGameplayTerrainType.Cliffs:
                     art.Color = new Color(0.33f, 0.31f, 0.31f, 1f); art.Opacity = 0.9f; break;
+                case WorldMapGameplayTerrainType.Void:
+                    art.Color = new Color(0.12f, 0.13f, 0.17f, 1f); art.Opacity = 1f; break;
             }
             return art;
         }

@@ -1123,6 +1123,9 @@ namespace KingdomSurvival.MapLab
             }
             if (yieldSteps)
                 yield return null;
+            artPlan.RemoveVoid(data);
+            decorPlan.RemoveVoid(data);
+            housePlan.RemoveVoid(data);
             artHouses03 = stage03 && !stage05 && housePlan.Count > 0;
             GameObject vegetation = Group("Vegetation");
             Phase("прочие планы");
@@ -1747,6 +1750,7 @@ namespace KingdomSurvival.MapLab
                 Repaint();
 
             Material t = terrainMaterial;
+            t.SetFloat("_VoidClip", data.HasVoid ? data.VoidLand : -100000f);
             t.SetTexture("_PaintTex", paintTexture != null ? paintTexture : (paintTiles.Count > 0 ? paintTiles[0] : Texture2D.grayTexture));
             t.SetVector("_PaintRect", new Vector4(0f, 0f, 1f / data.Size, 1f / data.Size));
             t.SetTexture("_ObjShadowTex", objShadowTexture != null ? objShadowTexture : Texture2D.blackTexture);

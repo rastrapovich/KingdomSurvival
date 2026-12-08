@@ -528,6 +528,8 @@ public sealed class GeneratedMapLine
     public float EndWidthHexes;
     public List<MapPointData> Points = new List<MapPointData>();
     public List<int> Cells = new List<int>();
+    // v1.78: река доведена до пустоты или края карты — внизу водопад.
+    public bool FallsIntoVoid;
 }
 
 // Деревня или приметное место. Variant — устойчивое случайное число для
@@ -638,6 +640,8 @@ public sealed class GeneratedWorldMap
     public List<GeneratedMapLine> Roads = new List<GeneratedMapLine>();
     public List<int> LakeCells = new List<int>();
     public List<int> RiverCells = new List<int>();
+    // v1.78: клетки «свежего скола» у пустоты (отметка автора, для рисунка среза).
+    public List<int> FreshEdgeCells = new List<int>();
     public List<GeneratedMapSite> Villages = new List<GeneratedMapSite>();
     public List<GeneratedMapSite> Landmarks = new List<GeneratedMapSite>();
     public List<MapPointData> Bridges = new List<MapPointData>();

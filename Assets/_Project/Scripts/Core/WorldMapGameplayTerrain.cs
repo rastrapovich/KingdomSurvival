@@ -17,7 +17,9 @@ public enum WorldMapGameplayTerrainType
     Swamp = 6,
     Hills = 7,
     Mountains = 8,
-    Cliffs = 9
+    Cliffs = 9,
+    // v1.78: бездна под оторванным краем (LORE §17.0). Всегда непроходима.
+    Void = 10
 }
 
 public static class WorldMapTerrainLabels
@@ -33,7 +35,8 @@ public static class WorldMapTerrainLabels
         WorldMapGameplayTerrainType.Hills,
         WorldMapGameplayTerrainType.Mountains,
         WorldMapGameplayTerrainType.Water,
-        WorldMapGameplayTerrainType.Cliffs
+        WorldMapGameplayTerrainType.Cliffs,
+        WorldMapGameplayTerrainType.Void
     };
 
     public static string Name(WorldMapGameplayTerrainType terrain)
@@ -50,6 +53,7 @@ public static class WorldMapTerrainLabels
             case WorldMapGameplayTerrainType.Mountains: return "Горы";
             case WorldMapGameplayTerrainType.Water: return "Вода";
             case WorldMapGameplayTerrainType.Cliffs: return "Скалы";
+            case WorldMapGameplayTerrainType.Void: return "Пустота";
             default: return terrain.ToString();
         }
     }
@@ -290,7 +294,8 @@ public sealed class WorldMapMovementRules
             Rule(WorldMapGameplayTerrainType.Hills, true, 0.50f, 0.75f),
             Rule(WorldMapGameplayTerrainType.Mountains, true, 0.33f, 0.60f),
             Rule(WorldMapGameplayTerrainType.Water, false, 1.00f, 1.00f),
-            Rule(WorldMapGameplayTerrainType.Cliffs, false, 1.00f, 1.00f)
+            Rule(WorldMapGameplayTerrainType.Cliffs, false, 1.00f, 1.00f),
+            Rule(WorldMapGameplayTerrainType.Void, false, 1.00f, 1.00f)
         };
     }
 
@@ -321,7 +326,9 @@ public sealed class WorldMapMovementRules
         return Rule(terrain, true, 1f, 1f);
     }
 
-    public bool IsTraversable(WorldMapGameplayTerrainType terrain) => GetRule(terrain).Traversable;
+    // Пустота непроходима всегда, даже если правило в настройках изменено.
+    public bool IsTraversable(WorldMapGameplayTerrainType terrain) =>
+        terrain != WorldMapGameplayTerrainType.Void && GetRule(terrain).Traversable;
 
     public double SafeTravelHoursPerHex =>
         TravelHoursPerHex > 0f && !float.IsNaN(TravelHoursPerHex) ? TravelHoursPerHex : DefaultTravelHoursPerHex;

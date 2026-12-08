@@ -48,6 +48,15 @@ namespace KingdomSurvival.MapLab
                 list.Add(instance);
                 Count++;
             }
+
+            // v1.78: убрать рисунки, стоящие в бездне.
+            public void RemoveVoid(MapLabData data)
+            {
+                if (data == null || !data.HasVoid)
+                    return;
+                foreach (List<MapLabArtInstance> list in Cards.Values)
+                    Count -= list.RemoveAll(i => data.IsVoid(i.Base.x, i.Base.z, 0.45f));
+            }
         }
 
         private static uint PickHash(int seed, int index, int salt)

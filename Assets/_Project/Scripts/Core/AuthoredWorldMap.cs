@@ -60,9 +60,12 @@ public sealed class AuthoredWorldMapData
     public bool AutoPopulation = true;
     // 12Ф-7: предупреждение «место дальше N часов пути от жилья».
     public float FarPlaceHours = AuthoredWorldMapTravel.DefaultFarPlaceHours;
+    // v1.78: отметка «свежий скол» у пустоты (1 по клеткам, 0 — нет).
+    public string FreshEdgeCells = string.Empty;
 
     [NonSerialized] private byte[] terrain;
     [NonSerialized] private byte[] zones;
+    [NonSerialized] private byte[] fresh;
     [NonSerialized] private float[] heights;
     [NonSerialized] private WorldMapHexGrid grid;
 
@@ -108,7 +111,17 @@ public sealed class AuthoredWorldMapData
         terrain = null;
         heights = null;
         zones = null;
+        fresh = null;
         grid = null;
+    }
+
+    public byte[] FreshEdge
+    {
+        get
+        {
+            EnsureDecoded();
+            return fresh;
+        }
     }
 
     public byte[] Terrain
@@ -141,11 +154,13 @@ public sealed class AuthoredWorldMapData
     private void EnsureDecoded()
     {
         WorldMapHexGrid g = Grid;
-        if (terrain != null && terrain.Length == g.CellCount && heights != null && heights.Length == g.CellCount && zones != null && zones.Length == g.CellCount)
+        if (terrain != null && terrain.Length == g.CellCount && heights != null && heights.Length == g.CellCount &&
+            zones != null && zones.Length == g.CellCount && fresh != null && fresh.Length == g.CellCount)
             return;
         terrain = WorldMapTerrainLayer.Decode(g, TerrainCells).CopyCells();
         heights = DecodeHeights(HeightCells, g.CellCount);
         zones = WorldMapTerrainLayer.Decode(g, ZoneCells).CopyCells();
+        fresh = WorldMapTerrainLayer.Decode(g, FreshEdgeCells).CopyCells();
     }
 
     // Записать массивы обратно в сериализуемые строки.
@@ -158,6 +173,10 @@ public sealed class AuthoredWorldMapData
         foreach (byte z in zones)
             anyZone |= z != 0;
         ZoneCells = anyZone ? new WorldMapTerrainLayer(Grid, zones).Encode() : string.Empty;
+        bool anyFresh = false;
+        foreach (byte f in fresh)
+            anyFresh |= f != 0;
+        FreshEdgeCells = anyFresh ? new WorldMapTerrainLayer(Grid, fresh).Encode() : string.Empty;
         StartColumn = Math.Max(0, Math.Min(Grid.Columns - 1, StartColumn));
         StartRow = Math.Max(0, Math.Min(Grid.Rows - 1, StartRow));
     }
@@ -350,6 +369,14 @@ public static class AuthoredWorldMapEditing
         }
     }
 
+    // v1.78: кисть «свежий скол» — отметка клеток у пустоты (mark = false стирает).
+    public static void PaintFreshEdge(AuthoredWorldMapData data, double pixelX, double pixelY, float radiusHexes, bool mark)
+    {
+        byte[] f = data.FreshEdge;
+        foreach ((int index, float _) in CellsInBrush(data, pixelX, pixelY, radiusHexes, 0f))
+            f[index] = mark ? (byte)1 : (byte)0;
+    }
+
     // Заливка связной области одного типа (как ведро в рисовалке).
     public static int Fill(AuthoredWorldMapData data, int startIndex, WorldMapGameplayTerrainType type)
     {
@@ -392,6 +419,7 @@ public static class AuthoredWorldMapEditing
         byte[] oldTerrain = data.Terrain;
         float[] oldHeights = data.Heights;
         byte[] oldZones = data.ZoneMap;
+        byte[] oldFresh = data.FreshEdge;
         WorldMapHexGrid oldGrid = data.Grid;
 
         int columns = AuthoredWorldMapData.ClampColumns(data.Columns + addLeft + addRight);
@@ -402,8 +430,10 @@ public static class AuthoredWorldMapEditing
         data.TerrainCells = string.Empty;
         data.HeightCells = string.Empty;
         data.ZoneCells = string.Empty;
+        data.FreshEdgeCells = string.Empty;
         WorldMapHexGrid newGrid = data.Grid;
         byte[] zm = data.ZoneMap;
+        byte[] fm = data.FreshEdge;
         byte[] t = data.Terrain;
         float[] h = data.Heights;
         for (int i = 0; i < oldGrid.CellCount; i++)
@@ -416,6 +446,7 @@ public static class AuthoredWorldMapEditing
             t[ni] = oldTerrain[i];
             h[ni] = oldHeights[i];
             zm[ni] = oldZones[i];
+            fm[ni] = oldFresh[i];
         }
         data.StartColumn += addLeft;
         data.StartRow += addTop;
@@ -441,7 +472,8 @@ public static class AuthoredWorldMapEditing
     }
 
     private static bool IsProtected(WorldMapGameplayTerrainType type) =>
-        type == WorldMapGameplayTerrainType.Water || type == WorldMapGameplayTerrainType.Road || type == WorldMapGameplayTerrainType.Trail;
+        type == WorldMapGameplayTerrainType.Water || type == WorldMapGameplayTerrainType.Road || type == WorldMapGameplayTerrainType.Trail ||
+        type == WorldMapGameplayTerrainType.Void;
 
     private static float Hash01(int index, int seed)
     {
@@ -487,6 +519,10 @@ public static class AuthoredWorldMapBuilder
             StartYPercent = Clamp01To100(g.PixelToPercentY(sy))
         };
         map.Elevation = (float[])layout.Heights.Clone();
+        byte[] fresh = data.FreshEdge;
+        for (int i = 0; i < fresh.Length; i++)
+            if (fresh[i] != 0)
+                map.FreshEdgeCells.Add(i);
 
         // 12Ф-2: реки — сглаженная линия автора и клетки русла; ширина
         // растёт от истока к устью.
@@ -499,7 +535,8 @@ public static class AuthoredWorldMapBuilder
                 StartWidthHexes = info.Source.StartWidth,
                 EndWidthHexes = info.Source.EndWidth,
                 Points = ToPercent(g, info.Smoothed),
-                Cells = new List<int>(info.Cells)
+                Cells = new List<int>(info.Cells),
+                FallsIntoVoid = info.ReachesVoid
             });
         }
         // Уступы: линия обрыва и клетки скал (без проходимых концов).

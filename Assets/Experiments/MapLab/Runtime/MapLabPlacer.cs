@@ -40,6 +40,19 @@ namespace KingdomSurvival.MapLab
             }
             PlaceReeds(data, settings);
             PlaceHaystacks(data, settings);
+            RemoveVoid(data);
+        }
+
+        // v1.78: в бездне ничего не стоит — ни деревьев, ни построек, ни мелочи.
+        private static void RemoveVoid(MapLabData data)
+        {
+            if (!data.HasVoid)
+                return;
+            data.Objects.RemoveAll(o => data.IsVoid(o.Position.x, o.Position.z, 0.45f));
+            data.Props.RemoveAll(p => data.IsVoid(p.Position.x, p.Position.z, 0.45f));
+            for (int i = 0; i < data.Forest.Length; i++)
+                if (data.Void[i] > 0.45f)
+                    data.Forest[i] = 0f;
         }
 
         private static ulong Stream(MapLabData data, string name)

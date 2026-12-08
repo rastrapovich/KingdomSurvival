@@ -108,6 +108,7 @@ namespace KingdomSurvival.MapLab
                 Report(progress, "Дороги и мосты", 0.42f);
                 BuildRoads();
                 ClampHeights();
+                ApplyVoid();
                 Report(progress, "Нормали и маски", 0.55f);
                 ComputeNormals(data);
                 ComputeMasks();
@@ -973,6 +974,71 @@ namespace KingdomSurvival.MapLab
                 }
                 data.MinHeight = min;
                 data.MaxHeight = Mathf.Max(min + 0.01f, max);
+            }
+
+            // v1.78: бездна под краем (LORE §17.0). Поле пустоты — клетки
+            // «Пустота» плана (билинейно, с шумом) и всё, что дальше запаса за
+            // игровой областью. В пустоте рельеф уходит глубоко вниз и не
+            // рисуется (шейдер рельефа отбрасывает всё ниже VoidLand); вода
+            // там убирается. Высоты суши (MinHeight/MaxHeight) не меняются.
+            private void ApplyVoid()
+            {
+                MapLabVoidSettings vs = settings.Void;
+                bool edges = composition.VoidEdges && data.PlayRect.width > 0f;
+                bool inner = composition.PlanVoid != null && System.Array.Exists(composition.PlanVoid, v => v > 0f);
+                if (!edges && !inner)
+                {
+                    data.Void = null;
+                    return;
+                }
+                MapLabNoise edge = Noise("void-edge");
+                MapLabNoise wobble = Noise("void-wobble");
+                // Игровая область в пределах данных: если она шире поля, срез — по краю поля.
+                Rect play = Rect.MinMaxRect(Mathf.Max(0f, data.PlayRect.xMin), Mathf.Max(0f, data.PlayRect.yMin), Mathf.Min(data.Size, data.PlayRect.xMax), Mathf.Min(data.Size, data.PlayRect.yMax));
+                float margin = vs.EdgeMargin;
+                // Без рамки окружения срез ложится внутрь данных, а не за них.
+                float room = Mathf.Min(play.xMin, data.Size - play.xMax, play.yMin, data.Size - play.yMax);
+                if (room < margin + vs.EdgeNoise + 2f * data.Cell)
+                    margin = Mathf.Min(margin, room - vs.EdgeNoise - 2f * data.Cell);
+                float[] field = new float[n * n];
+                float floor = data.MinHeight - Mathf.Max(4f, vs.Depth) * 1.5f;
+                for (int z = 0; z < n; z++)
+                {
+                    for (int x = 0; x < n; x++)
+                    {
+                        int i = data.Index(x, z);
+                        Vector2 p = World(x, z);
+                        float v = 0f;
+                        if (inner)
+                        {
+                            float w = wobble.Fbm(p.x / 9f, p.y / 9f, 2) * 0.32f;
+                            v = Mathf.Clamp01(composition.SamplePlan(composition.PlanVoid, p) + w);
+                        }
+                        if (edges)
+                        {
+                            // Знаковое расстояние наружу от игровой области (+ — снаружи).
+                            float dx = Mathf.Max(play.xMin - p.x, p.x - play.xMax);
+                            float dz = Mathf.Max(play.yMin - p.y, p.y - play.yMax);
+                            float outside = dx > 0f && dz > 0f ? Mathf.Sqrt(dx * dx + dz * dz) : Mathf.Max(dx, dz);
+                            float scale = Mathf.Max(1f, vs.EdgeNoiseScale);
+                            float cut = margin + vs.EdgeNoise * edge.Fbm(p.x / scale, p.y / scale, 3) * 1.6f;
+                            v = Mathf.Max(v, MapLabGeometry.SmoothStep(cut - data.Cell * 1.2f, cut + data.Cell * 1.2f, outside));
+                        }
+                        field[i] = v;
+                        if (v > 0.5f)
+                        {
+                            data.Heights[i] = floor;
+                            if (data.WaterLevel != null)
+                                data.WaterLevel[i] = float.NaN;
+                            if (data.Water != null)
+                                data.Water[i] = (byte)MapLabWaterKind.Dry;
+                            data.Forest[i] = 0f;
+                            data.Field[i] = 0f;
+                        }
+                    }
+                }
+                data.Void = field;
+                data.VoidLand = data.MinHeight - 0.35f;
             }
 
             private void ComputeMasks()

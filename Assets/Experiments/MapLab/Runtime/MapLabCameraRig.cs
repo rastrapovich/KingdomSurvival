@@ -185,7 +185,7 @@ namespace KingdomSurvival.MapLab
             c.nearClipPlane = Mathf.Max(0.3f, distance - size * 1.6f - 60f);
             c.farClipPlane = distance + size * 1.6f + 60f;
             if (view != null && view.Settings != null)
-                c.backgroundColor = view.Palette.Paper;
+                c.backgroundColor = view.BackgroundColor;
             c.clearFlags = CameraClearFlags.SolidColor;
         }
 
@@ -293,6 +293,14 @@ namespace KingdomSurvival.MapLab
                 return;
             MapLabData data = view.Data;
             float size = data.Size;
+            // v1.78: за краем — бездна (фон рисует её везде): центр кадра можно
+            // увести до края данных, чтобы рассмотреть обрыв.
+            if (data.HasVoid)
+            {
+                Target.x = Mathf.Clamp(Target.x, 0f, size);
+                Target.z = Mathf.Clamp(Target.z, 0f, size);
+                return;
+            }
             if (data.PlayRect.width <= 0f || data.PlayRect.xMin <= 0f)
             {
                 Target.x = Mathf.Clamp(Target.x, -size * 0.1f, size * 1.1f);

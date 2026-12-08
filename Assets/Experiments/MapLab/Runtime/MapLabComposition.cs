@@ -142,6 +142,10 @@ namespace KingdomSurvival.MapLab
         public readonly List<Vector3> RiverShoals = new List<Vector3>();
         public Rect PlayRect;
         public float[] PlanForest, PlanField;
+        // v1.78: пустота на сетке плана (1 — бездна) и отметка «свежий скол»;
+        // VoidEdges — за игровой областью бездна (края карты обрываются).
+        public float[] PlanVoid, PlanFresh;
+        public bool VoidEdges;
         // Боевая арена: рельеф задан явно — высота 0..1 (доля диапазона высот)
         // на той же сетке PlanRect × PlanCols × PlanRows. Задана — шумовой
         // рельеф и холмы композиции не строятся: видимый холм совпадает с

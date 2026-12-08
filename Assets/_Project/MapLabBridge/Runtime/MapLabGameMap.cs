@@ -327,7 +327,7 @@ namespace KingdomSurvival.MapLabBridge
                     float top = by - (1f - b.Pivot.y) * b.Height * texels;
                     result.Buildings.Add((b.SettlementId, b.Role, new Rect(left * 100f / width, top * 100f / height, b.Width * texels * 100f / width, b.Height * texels * 100f / height)));
                 }
-                cam.backgroundColor = view.Palette.Paper;
+                cam.backgroundColor = view.BackgroundColor;
                 float distance = data.Size * 2f + 200f;
                 cam.nearClipPlane = Mathf.Max(0.3f, distance - data.Size * 1.6f - 60f);
                 cam.farClipPlane = distance + data.Size * 1.6f + 60f;

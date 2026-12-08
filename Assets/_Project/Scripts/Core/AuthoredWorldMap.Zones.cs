@@ -69,7 +69,8 @@ public static class AuthoredWorldMapZones
 
     private static bool Protected(byte t) =>
         t == (byte)WorldMapGameplayTerrainType.Water || t == (byte)WorldMapGameplayTerrainType.Road ||
-        t == (byte)WorldMapGameplayTerrainType.Trail || t == (byte)WorldMapGameplayTerrainType.Cliffs;
+        t == (byte)WorldMapGameplayTerrainType.Trail || t == (byte)WorldMapGameplayTerrainType.Cliffs ||
+        t == (byte)WorldMapGameplayTerrainType.Void;
 
     // Кисть зоны: zoneIndex — номер в списке, -1 — стереть зону.
     public static void Paint(AuthoredWorldMapData data, int zoneIndex, double px, double py, float radiusHexes, bool setTerrain)

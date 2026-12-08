@@ -126,6 +126,10 @@ namespace KingdomSurvival.MapLabBridge
             return string.Join("|", options);
         }
 
+        // Точка плана у края карты (в процентах холста, допуск percent).
+        private static bool NearBorder(MapPointData p, float percent) =>
+            p.XPercent <= percent || p.XPercent >= 100f - percent || p.YPercent <= percent || p.YPercent >= 100f - percent;
+
         public static MapLabComposition Apply(GeneratedWorldMap plan, MapLabSettings settings, bool includeActors = true)
         {
             settings.General.MapSize = PlayWidth(plan);
@@ -163,6 +167,11 @@ namespace KingdomSurvival.MapLabBridge
             // 12Ф-4: у авторской карты лес — покров зон (густота, опушка, поляны).
             float[] forestCover = plan.Authored ? AuthoredWorldMapZones.ForestCover(plan) : null;
             c.PlanField = new float[cols * rows];
+            // v1.78: пустота и «свежий скол»; края карты обрываются в бездну.
+            c.VoidEdges = settings.Void.VoidEdges;
+            c.PlanVoid = new float[cols * rows];
+            HashSet<int> freshCells = plan.FreshEdgeCells != null && plan.FreshEdgeCells.Count > 0 ? new HashSet<int>(plan.FreshEdgeCells) : null;
+            c.PlanFresh = freshCells != null ? new float[cols * rows] : null;
             for (int z = 0; z < rows; z++)
             {
                 for (int x = 0; x < cols; x++)
@@ -170,6 +179,9 @@ namespace KingdomSurvival.MapLabBridge
                     float xp = x / (float)(cols - 1) * 100f, yp = (1f - z / (float)(rows - 1)) * 100f;
                     WorldMapGameplayTerrainType t = terrain.GetAtPixel(grid.PercentToPixelX(xp), grid.PercentToPixelY(yp));
                     int i = z * cols + x;
+                    c.PlanVoid[i] = t == WorldMapGameplayTerrainType.Void ? 1f : 0f;
+                    if (freshCells != null && freshCells.Contains(grid.IndexOf(grid.CellAtPixel(grid.PercentToPixelX(xp), grid.PercentToPixelY(yp)))))
+                        c.PlanFresh[i] = 1f;
                     c.PlanForest[i] = forestCover != null
                         ? SmoothHeight(grid, forestCover, grid.PercentToPixelX(xp), grid.PercentToPixelY(yp))
                         : t == WorldMapGameplayTerrainType.Forest || t == WorldMapGameplayTerrainType.Swamp ? 1f : 0f;
@@ -294,6 +306,14 @@ namespace KingdomSurvival.MapLabBridge
                     };
                     foreach (MapPointData p in line.Points)
                         river.Control.Add(m.ToWorld(p.XPercent, p.YPercent));
+                    // v1.78: река, доведённая до пустоты или края, тянется за
+                    // кромку — там её подхватывает водопад.
+                    if (line.FallsIntoVoid && river.Control.Count >= 2)
+                    {
+                        Vector2 b = river.Control[river.Control.Count - 1];
+                        Vector2 dir = (b - river.Control[river.Control.Count - 2]).normalized;
+                        river.Control.Add(b + dir * (hexWorld * 3f + settings.Void.EdgeMargin + settings.Void.EdgeNoise));
+                    }
                     c.Rivers.Add(river);
                 }
             }
@@ -309,6 +329,19 @@ namespace KingdomSurvival.MapLabBridge
                     };
                     foreach (MapPointData p in line.Points)
                         road.Control.Add(m.ToWorld(p.XPercent, p.YPercent));
+                    // v1.78: дорога к краю карты обрывается срезом — тянем её за
+                    // кромку (в пустоте полотно не рисуется).
+                    if (c.VoidEdges)
+                    {
+                        float reach = hexWorld * 2f + settings.Void.EdgeMargin + settings.Void.EdgeNoise;
+                        if (NearBorder(line.Points[0], hexWorld / m.PlayWidth * 100f * 1.5f))
+                            road.Control.Insert(0, road.Control[0] + (road.Control[0] - road.Control[1]).normalized * reach);
+                        if (NearBorder(line.Points[line.Points.Count - 1], hexWorld / m.PlayWidth * 100f * 1.5f))
+                        {
+                            int last = road.Control.Count - 1;
+                            road.Control.Add(road.Control[last] + (road.Control[last] - road.Control[last - 1]).normalized * reach);
+                        }
+                    }
                     c.Roads.Add(road);
                 }
             }

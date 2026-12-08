@@ -158,7 +158,7 @@ public static class AuthoredWorldMapVillage
                     continue;
                 WorldMapHexCell cell = g.CellAtPixel(b.At.X, b.At.Y);
                 byte t = layout.Terrain[g.IndexOf(cell)];
-                if (t == (byte)WorldMapGameplayTerrainType.Water || t == (byte)WorldMapGameplayTerrainType.Cliffs)
+                if (t == (byte)WorldMapGameplayTerrainType.Water || t == (byte)WorldMapGameplayTerrainType.Cliffs || t == (byte)WorldMapGameplayTerrainType.Void)
                 {
                     if (wet++ == 0)
                         first = cell;

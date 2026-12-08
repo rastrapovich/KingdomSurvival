@@ -44,6 +44,7 @@ Shader "Kingdom Survival/MapLab/Terrain"
         _ObjShadow ("Сила падающей, контактной, тонов, размер карты", Vector) = (0, 0, 2, 256)
         _ObjShadowColor ("Цвет тени объектов", Color) = (0.56, 0.6, 0.62, 1)
         _Stage04 ("Этап 04: градиент контакта, зерно, пятна", Vector) = (0, 0, 0, 0)
+        _VoidClip ("v1.78: ниже этой высоты рельеф не рисуется (бездна)", Float) = -100000
     }
 
     SubShader
@@ -99,6 +100,7 @@ Shader "Kingdom Survival/MapLab/Terrain"
                 float _CastShadow;
                 float _AO;
                 float _DrawnCliffs;
+                float _VoidClip;
                 float _Outline;
                 float _Micro;
                 float _Paper;
@@ -149,6 +151,8 @@ Shader "Kingdom Survival/MapLab/Terrain"
 
             float4 Frag(Varyings i) : SV_Target
             {
+                // v1.78: бездна под краем — рельеф ниже кромки не рисуется.
+                clip(i.positionWS.y - _VoidClip);
                 float3 n = normalize(i.normalWS);
                 float3 L = normalize(_LightDir.xyz);
                 // Краска — по миру: этап 03 запекает её тайлами по чанкам рельефа

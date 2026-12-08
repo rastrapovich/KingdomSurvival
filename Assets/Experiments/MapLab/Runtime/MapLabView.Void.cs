@@ -1,0 +1,105 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace KingdomSurvival.MapLab
+{
+    // v1.78: край над бездной — фон бездны, стены среза, дымка и водопады
+    // (MapLabVoidEdge). Строится после скал, если у данных есть пустота.
+    public sealed partial class MapLabView
+    {
+        public Shader VoidShader;
+        public Shader WaterfallShader;
+        public MapLabVoidEdge.Stats VoidStats { get; private set; } = new MapLabVoidEdge.Stats();
+
+        // Цвет фона камеры: при пустоте — цвет бездны, иначе бумага.
+        public Color BackgroundColor => data != null && data.HasVoid && Settings != null ? Settings.Void.VoidBottom : Palette.Paper;
+
+        private void BuildVoid()
+        {
+            DestroyGroup("Void");
+            VoidStats = new MapLabVoidEdge.Stats();
+            if (data == null || !data.HasVoid)
+                return;
+            if (VoidShader == null) VoidShader = Shader.Find("Kingdom Survival/MapLab/Void");
+            if (WaterfallShader == null) WaterfallShader = Shader.Find("Kingdom Survival/MapLab/Waterfall");
+            GameObject group = Group("Void");
+            MapLabVoidSettings vs = Settings.Void;
+
+            if (VoidShader != null)
+            {
+                Material bg = Own(new Material(VoidShader) { name = "MapLab Void" });
+                bg.SetColor("_Top", vs.VoidTop);
+                bg.SetColor("_Bottom", vs.VoidBottom);
+                bg.SetColor("_LightColor", vs.LightColor);
+                bg.SetFloat("_Lights", vs.Lights);
+                AddRenderer(group, "Void Background", MapLabVoidEdge.BackgroundMesh(data, Settings), bg);
+            }
+
+            MapLabVoidEdge.Kit kit = MapLabVoidEdge.KitOf(ResolvedArtSet06, ResolvedArtSet05, ResolvedArtSetPoi);
+            MapLabVoidEdge.Result edge = MapLabVoidEdge.Build(data, Settings, kit);
+            VoidStats = edge.Stats;
+            if (CliffShader != null)
+            {
+                List<string> keys = new List<string>(edge.Walls.Keys);
+                keys.Sort(string.CompareOrdinal);
+                foreach (string key in keys)
+                {
+                    Material m;
+                    if (edge.Entries.TryGetValue(key, out MapLabArtEntry entry))
+                    {
+                        m = Own(new Material(CliffShader) { name = "MapLab Edge " + key });
+                        ConfigureCliffMaterial(m, entry);
+                        // Подошвы у среза нет: тушь подошвы и растворение под ней выключены.
+                        m.SetFloat("_BaseV", 0f);
+                    }
+                    else
+                    {
+                        bool fresh = key == MapLabVoidEdge.PlaceholderFresh;
+                        m = Own(new Material(CliffShader) { name = "MapLab Edge " + key });
+                        m.SetTexture("_MainTex", Own(MapLabVoidEdge.PlaceholderWallTexture(fresh, data.Seed)));
+                        m.SetTexture("_ShadeTex", Texture2D.whiteTexture);
+                        m.SetFloat("_MapSize", data.Size);
+                        m.SetVector("_LightDir", Settings.LightDirection);
+                        m.SetFloat("_Saturation", Settings.PainterlyStyle.Saturation);
+                        m.SetFloat("_BaseV", 0f);
+                    }
+                    // Тень рельефа под кромкой берётся в бездне — для стены её нет.
+                    m.SetFloat("_GroundShade", 0f);
+                    AddRenderer(group, "Edge " + key, edge.Walls[key].ToMesh("MapLab Edge " + key), m);
+                }
+            }
+            if (WaterfallShader != null)
+            {
+                if (edge.Haze.Positions.Count > 0)
+                {
+                    Material haze = Own(new Material(WaterfallShader) { name = "MapLab Edge Haze" });
+                    haze.SetTexture("_MainTex", Own(MapLabVoidEdge.HazeTexture(vs.Haze)));
+                    haze.SetFloat("_Speed", 0f);
+                    AddRenderer(group, "Edge Haze", edge.Haze.ToMesh("MapLab Edge Haze"), haze);
+                }
+                if (edge.Falls.Positions.Count > 0)
+                {
+                    Material fall = Own(new Material(WaterfallShader) { name = "MapLab Waterfall" });
+                    fall.SetTexture("_MainTex", kit.FallBody != null ? ArtTexture(kit.FallBody) : Own(MapLabVoidEdge.WaterfallTexture()));
+                    fall.SetFloat("_Speed", vs.WaterfallSpeed);
+                    AddRenderer(group, "Waterfalls", edge.Falls.ToMesh("MapLab Waterfalls"), fall);
+                    Material mist = Own(new Material(WaterfallShader) { name = "MapLab Waterfall Mist" });
+                    mist.SetTexture("_MainTex", kit.FallMist != null ? ArtTexture(kit.FallMist) : Own(MapLabVoidEdge.MistTexture()));
+                    mist.SetFloat("_Speed", 0f);
+                    AddRenderer(group, "Waterfall Mist", edge.Mist.ToMesh("MapLab Waterfall Mist"), mist);
+                }
+            }
+            ApplyBackgroundColor();
+        }
+
+        // Камера сцены — под цвет бездны (за краем данных тоже бездна).
+        private void ApplyBackgroundColor()
+        {
+            Camera cam = GetComponentInChildren<Camera>();
+            if (cam == null)
+                cam = Camera.main;
+            if (cam != null && cam.clearFlags == CameraClearFlags.SolidColor)
+                cam.backgroundColor = BackgroundColor;
+        }
+    }
+}

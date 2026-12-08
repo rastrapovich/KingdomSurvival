@@ -184,6 +184,34 @@ namespace KingdomSurvival.MapLab
         [Range(0f, 1f)] public float Jaggedness = 0.45f;
     }
 
+    // v1.78: край над бездной (LORE §17.0). Рабочие числа, не канон.
+    [Serializable]
+    public sealed class MapLabVoidSettings
+    {
+        [Tooltip("Края карты обрываются в бездну (иначе — прежняя рамка леса).")]
+        public bool VoidEdges = true;
+        [Tooltip("Глубина среза: насколько стена уходит вниз до растворения, ед.")]
+        [Range(4f, 40f)] public float Depth = 16f;
+        [Tooltip("Запас суши за игровой областью до среза, ед.")]
+        [Range(0f, 20f)] public float EdgeMargin = 5f;
+        [Tooltip("Неровность линии среза: бухты и мысы, ед.")]
+        [Range(0f, 12f)] public float EdgeNoise = 4f;
+        [Tooltip("Масштаб бухт и мысов, ед.")]
+        [Range(4f, 80f)] public float EdgeNoiseScale = 26f;
+        [Tooltip("Цвет бездны вверху кадра.")]
+        public Color VoidTop = new Color(0.135f, 0.15f, 0.19f, 1f);
+        [Tooltip("Цвет бездны внизу кадра.")]
+        public Color VoidBottom = new Color(0.075f, 0.082f, 0.11f, 1f);
+        [Tooltip("Дымка у основания стен.")]
+        public Color Haze = new Color(0.42f, 0.45f, 0.5f, 0.55f);
+        [Tooltip("Огоньки в бездне: доля ячеек с огоньком, 0 — нет.")]
+        [Range(0f, 0.2f)] public float Lights = 0.035f;
+        [Tooltip("Цвет огоньков — тёплый, это огни, а не холодные звёзды.")]
+        public Color LightColor = new Color(1f, 0.82f, 0.55f, 1f);
+        [Tooltip("Скорость падения воды в водопаде.")]
+        [Range(0.1f, 3f)] public float WaterfallSpeed = 0.9f;
+    }
+
     [Serializable]
     public sealed class MapLabVegetationSettings
     {
@@ -547,6 +575,7 @@ namespace KingdomSurvival.MapLab
         public MapLabWaterSettings Water = new MapLabWaterSettings();
         public MapLabRoadSettings RoadsAndFields = new MapLabRoadSettings();
         public MapLabCliffSettings Cliffs = new MapLabCliffSettings();
+        public MapLabVoidSettings Void = new MapLabVoidSettings();
         public MapLabVegetationSettings Vegetation = new MapLabVegetationSettings();
         public MapLabSettlementSettings Settlement = new MapLabSettlementSettings();
         public MapLabStyleSettings PainterlyStyle = new MapLabStyleSettings();

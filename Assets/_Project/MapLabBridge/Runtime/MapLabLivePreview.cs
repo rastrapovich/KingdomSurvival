@@ -172,7 +172,7 @@ namespace KingdomSurvival.MapLabBridge
                 for (int j = 0; j < 16; j++)
                     mean += data.SampleHeight(play.xMin + (i + 0.5f) / 16f * play.width, play.yMin + (j + 0.5f) / 16f * play.height);
             mean /= 256f;
-            cam.backgroundColor = view.Palette.Paper;
+            cam.backgroundColor = view.BackgroundColor;
             float distance = data.Size * 2f + 200f;
             cam.nearClipPlane = Mathf.Max(0.3f, distance - data.Size * 1.6f - 60f);
             cam.farClipPlane = distance + data.Size * 1.6f + 60f;

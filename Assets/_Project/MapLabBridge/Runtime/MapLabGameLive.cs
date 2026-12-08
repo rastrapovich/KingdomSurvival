@@ -129,6 +129,10 @@ namespace KingdomSurvival.MapLabBridge
 
         public static World Current => current;
 
+        // v1.78: края готовой живой карты обрываются в бездну.
+        public static bool CurrentHasVoid =>
+            current != null && current.Ready && current.View != null && current.View.Data != null && current.View.Data.HasVoid;
+
         // Сжатие глубины по наклону из ресурсов (известно до построения мира).
         public static float ExpectedHeightScale
         {
@@ -312,7 +316,7 @@ namespace KingdomSurvival.MapLabBridge
                 w.BasePitch = w.Pitch;
                 w.MaxOffset = Mathf.Max(highest - w.Mean, w.Mean - lowest) * 1.3f + 4f;
                 w.MaxShiftPercent = Mathf.Max(2f, w.MaxOffset * w.Cos / (w.Play.height * w.Sin) * 100f);
-                w.Paper = view.Palette.Paper;
+                w.Paper = view.BackgroundColor;
                 w.Camera.backgroundColor = w.Paper;
                 foreach (MapLabServiceBuilding b in data.ServiceBuildings)
                 {

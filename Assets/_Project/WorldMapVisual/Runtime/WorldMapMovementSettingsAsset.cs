@@ -268,6 +268,7 @@ namespace KingdomSurvival.WorldMapVisual
                 case WorldMapGameplayTerrainType.Mountains: return new Color(0.56f, 0.54f, 0.56f, 1f);
                 case WorldMapGameplayTerrainType.Water: return new Color(0.22f, 0.46f, 0.86f, 1f);
                 case WorldMapGameplayTerrainType.Cliffs: return new Color(0.32f, 0.28f, 0.30f, 1f);
+                case WorldMapGameplayTerrainType.Void: return new Color(0.12f, 0.13f, 0.17f, 1f);
                 default: return new Color(0.70f, 0.80f, 0.62f, 1f);
             }
         }

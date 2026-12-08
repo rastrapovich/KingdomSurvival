@@ -285,6 +285,7 @@ public static partial class WorldPopulationService
     {
         WorldMapGameplayTerrainType terrain = WorldMapNavigation.GetTerrainAtPercent(x, y);
         return terrain != WorldMapGameplayTerrainType.Water && terrain != WorldMapGameplayTerrainType.Cliffs &&
+               terrain != WorldMapGameplayTerrainType.Void &&
                terrain != WorldMapGameplayTerrainType.Mountains;
     }
 

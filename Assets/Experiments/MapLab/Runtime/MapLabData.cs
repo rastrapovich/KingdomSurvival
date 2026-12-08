@@ -309,6 +309,26 @@ namespace KingdomSurvival.MapLab
         public float[] RoadDistance;   // расстояние от края полотна дороги, ед.
         public float[] CliffSigned;    // знаковое расстояние до линии уступа (+ — верх)
         public float[] WaterDistance;  // расстояние до воды, ед.
+        // v1.78: поле пустоты (бездна под краем): > 0.5 — пустота, срез — по 0.5.
+        // null — пустоты нет. VoidLand — высота, ниже которой рельеф не рисуется.
+        public float[] Void;
+        public float VoidLand = float.NegativeInfinity;
+        public bool HasVoid => Void != null;
+
+        // Пустота в точке мира (билинейно); margin > 0 — с запасом от кромки.
+        public float SampleVoid(float x, float z)
+        {
+            if (Void == null)
+                return 0f;
+            float gx = Mathf.Clamp(x / Cell, 0f, Resolution - 1.001f), gz = Mathf.Clamp(z / Cell, 0f, Resolution - 1.001f);
+            int x0 = (int)gx, z0 = (int)gz;
+            float fx = gx - x0, fz = gz - z0;
+            float a = Void[z0 * Resolution + x0], b = Void[z0 * Resolution + x0 + 1];
+            float c = Void[(z0 + 1) * Resolution + x0], d = Void[(z0 + 1) * Resolution + x0 + 1];
+            return Mathf.Lerp(Mathf.Lerp(a, b, fx), Mathf.Lerp(c, d, fx), fz);
+        }
+
+        public bool IsVoid(float x, float z, float threshold = 0.5f) => Void != null && SampleVoid(x, z) > threshold;
 
         public MapLabComposition Composition;
         public MapLabFields Fields;

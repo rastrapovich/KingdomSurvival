@@ -414,6 +414,9 @@ namespace KingdomSurvival.MapLab
             return result;
         }
 
+        // Зелёная бахрома рисунка стены ниже lip_y (замер пакета 07, с запасом).
+        private const float FringePx = 135f;
+
         // Лента стены: травяная кромка (назад на площадку) → верх стены → низ.
         private static void WallStrip(MapLabCliffs06.MeshData mesh, MapLabData data, Profile profile, WallArt art, float s0, float s1, float depth)
         {
@@ -433,15 +436,21 @@ namespace KingdomSurvival.MapLab
                 Color col = Color.white;
                 Vector3 n = new Vector3(o.x, 0f, o.y);
                 // Над устьем реки зелени нет: вода переливается через ровный край.
-                bool fall = AtFall(wall);
+                // Над стеной видимая вода (русло доходит до кромки) — не берег.
+                bool underWater = VisibleWet(data, wall.x - o.x * 0.4f, wall.y - o.y * 0.4f) || VisibleWet(data, wall.x - o.x * 1f, wall.y - o.y * 1f);
+                bool fall = underWater && AtFall(wall);
                 float rise = NearWater(data, wall, o) || fall ? 0f : 1f;
                 // Под струёй верх стены чуть ниже воды: край стены (тушь, дёрн
                 // рисунка) уходит под гребень и не читается сквозь воду.
                 if (fall)
                     top -= 0.3f;
                 lip = Vector2.Lerp(wall, lip, rise);
-                Add(mesh, new Vector3(lip.x, top + lipUnits * 0.95f * rise, lip.y), n, new Vector2(f, Mathf.Lerp(vLip, 1f, rise)), o, col);
-                Add(mesh, new Vector3(wall.x, top, wall.y), n, new Vector2(f, vLip), o, col);
+                // Под водой рисунок стены начинается ниже зелёной бахромы: она
+                // свисает с кромки ~на 120 px ниже lip_y (пакет 07) и иначе
+                // зелёной полосой просвечивает сквозь гребень струи.
+                float vTop = underWater ? vLip - FringePx / art.Height : vLip;
+                Add(mesh, new Vector3(lip.x, top + lipUnits * 0.95f * rise, lip.y), n, new Vector2(f, Mathf.Lerp(vTop, 1f, rise)), o, col);
+                Add(mesh, new Vector3(wall.x, top, wall.y), n, new Vector2(f, vTop), o, col);
                 Add(mesh, new Vector3(wall.x, top - depth, wall.y), n, new Vector2(f, vEnd), o, col);
             }
             for (int j = 0; j < steps; j++)
@@ -550,6 +559,9 @@ namespace KingdomSurvival.MapLab
                 {
                     profile.At(s, out Vector2 wall, out Vector2 o, out _);
                     if (!trees.Near(wall - o * (push + 4f), 10f))
+                        continue;
+                    // Не под водопадом и не у устья: корень просвечивал бы сквозь воду.
+                    if (AtFall(wall) || NearWater(data, wall, o))
                         continue;
                     bool fresh = FreshAt(data, profile, s, push);
                     List<MapLabArtEntry> pool = fresh && kit.FreshRoots.Count > 0 ? kit.FreshRoots : kit.Roots.Count > 0 ? kit.Roots : kit.FreshRoots;

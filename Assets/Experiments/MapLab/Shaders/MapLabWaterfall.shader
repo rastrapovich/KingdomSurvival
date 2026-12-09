@@ -128,7 +128,17 @@ Shader "Kingdom Survival/MapLab/Waterfall"
                     // Плотная струя: середина тела почти непрозрачна (стена и кромка
                     // травы за водой не просвечивают), мягкие края рисунка остаются.
                     if (_Opacity > 1.0)
+                    {
                         tex.a = 1.0 - pow(saturate(1.0 - tex.a), _Opacity);
+                        // Сплошная толща воды под рисунком струй: в середине струи
+                        // (видимая часть рисунка — 14…86% холста) стена за водой не
+                        // видна вовсе, к бокам толща истончается.
+                        float core = smoothstep(0.11, 0.18, i.uv.x) * smoothstep(0.89, 0.82, i.uv.x);
+                        float3 deep = _River.rgb * 0.92 + float3(0.04, 0.05, 0.06);
+                        float a = tex.a + core * (1.0 - tex.a);
+                        tex.rgb = (tex.rgb * tex.a + deep * core * (1.0 - tex.a)) / max(a, 1e-4);
+                        tex.a = a;
+                    }
                     tex *= _Tint;
                 }
                 tex.rgb = lerp(tex.rgb, _Foam.rgb, saturate(i.foam.x) * 0.7);

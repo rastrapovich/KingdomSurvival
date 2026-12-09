@@ -574,6 +574,11 @@ namespace KingdomSurvival.MapLab
                     float w = e.Width / Mathf.Max(1f, e.PxPerUnit) * scale * Mathf.Lerp(0.85f, 1.1f, Rand());
                     if (s - w * 0.5f < 0f || s + w * 0.5f > length)
                         continue;
+                    // Ни один край рисунка корня не заходит под струю.
+                    profile.At(s - w * 0.5f, out Vector2 wl, out _, out _);
+                    profile.At(s + w * 0.5f, out Vector2 wr, out _, out _);
+                    if (AtFall(wl) || AtFall(wr))
+                        continue;
                     RootQuad(result, profile, e, s, w, w * e.Height / Mathf.Max(1f, e.Width));
                     result.Stats.Roots++;
                     s += w * 0.5f + Mathf.Lerp(3f, 9f, Rand());
@@ -863,10 +868,10 @@ namespace KingdomSurvival.MapLab
                 (-t * (push + 3.2f), level + 0.03f, 0f, 0f, 1f, 1f),
                 (-t * (push + 1.9f), level + 0.03f, 0.3f, 0f, 1f, 1f),
                 (-t * (push + 0.8f), level + 0.03f, 0.7f, 0.05f, 0.8f, 0.97f),
-                (t * (push * 0.5f), level - 0.02f, 0.95f, 0.15f, 0.45f, 0.8f),
-                (t * (push + 0.1f), level - 0.35f, 1f, 0.3f, 0.25f, 0.6f),
-                (t * (push + 0.3f), level - depth * 0.15f, 1f, 0.25f, 0.25f, 0.3f),
-                (t * (push + 0.45f), level - depth * 0.4f, 1f, 0.15f, 0.25f, 0.08f),
+                (t * (push * 0.5f), level - 0.02f, 1f, 0.15f, 0.1f, 0.8f),
+                (t * (push + 0.1f), level - 0.35f, 1f, 0.3f, 0f, 0.6f),
+                (t * (push + 0.3f), level - depth * 0.15f, 1f, 0.25f, 0f, 0.3f),
+                (t * (push + 0.45f), level - depth * 0.4f, 1f, 0.15f, 0f, 0.08f),
                 (t * (push + 0.55f), level - depth * 0.8f, 0.8f, 0.1f, 0.25f, 0f),
                 (t * (push + 0.6f), level - depth * 1.3f, 0f, 0f, 0.25f, 0f),
             };

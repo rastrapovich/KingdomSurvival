@@ -433,7 +433,12 @@ namespace KingdomSurvival.MapLab
                 Color col = Color.white;
                 Vector3 n = new Vector3(o.x, 0f, o.y);
                 // Над устьем реки зелени нет: вода переливается через ровный край.
-                float rise = NearWater(data, wall, o) || AtFall(wall) ? 0f : 1f;
+                bool fall = AtFall(wall);
+                float rise = NearWater(data, wall, o) || fall ? 0f : 1f;
+                // Под струёй верх стены чуть ниже воды: край стены (тушь, дёрн
+                // рисунка) уходит под гребень и не читается сквозь воду.
+                if (fall)
+                    top -= 0.3f;
                 lip = Vector2.Lerp(wall, lip, rise);
                 Add(mesh, new Vector3(lip.x, top + lipUnits * 0.95f * rise, lip.y), n, new Vector2(f, Mathf.Lerp(vLip, 1f, rise)), o, col);
                 Add(mesh, new Vector3(wall.x, top, wall.y), n, new Vector2(f, vLip), o, col);
@@ -943,7 +948,14 @@ namespace KingdomSurvival.MapLab
             float bottom = mistArt != null ? top - w * mistArt.Height / Mathf.Max(1f, mistArt.Width) : level - depth * 1.35f;
             // Трапеция: сверху брызги уже струи (видимая часть рисунка внутри тела),
             // книзу расходятся до полной ширины — без уступа сбоку от струи.
-            float[] widths = { span * 0.9f, Mathf.Lerp(span * 0.9f, w, 0.55f), w };
+            // Ширины по видимому шлейфу рисунка (замер пакета 07): у тела видимая
+            // часть — 72% холста, у брызг шлейф вверху — 48%, к середине — 39%.
+            // Квад шире так, чтобы шлейф по пикселям совпадал с телом струи у
+            // стыка и не сужался до самого растворения внизу.
+            float bodyVisible = art ? span * 0.723f : width;
+            float[] widths = mistArt != null
+                ? new[] { bodyVisible / 0.48f, bodyVisible / 0.39f, bodyVisible / 0.30f }
+                : new[] { span * 0.9f, Mathf.Lerp(span * 0.9f, w, 0.55f), w };
             // Три ряда: верх прозрачный (переход из тела струи без ступеньки),
             // к 55% высоты — полная непрозрачность (долгий переход тела в брызги).
             float[] fs = { 0f, 0.55f, 1f };

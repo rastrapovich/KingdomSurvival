@@ -97,6 +97,7 @@ namespace KingdomSurvival.MapLab
                     fall.SetTexture("_MainTex", kit.FallBody != null ? ArtTexture(kit.FallBody) : Own(MapLabVoidEdge.WaterfallTexture()));
                     fall.SetFloat("_Speed", vs.WaterfallSpeed);
                     fall.SetFloat("_SeamFix", 1f);
+                    fall.SetFloat("_Opacity", 3f);
                     // Глубина струи ближе к камере на 3 ед. (место на экране то же):
                     // её не закрывает кусок стены в загибе устья (уступ сбоку от струи).
                     fall.SetFloat("_DepthPull", 3f);

@@ -152,6 +152,8 @@ namespace KingdomSurvival.MapLabBridge.Tests
                     ("live-fall-close", new Rect(41.5f, 95f, 6.75f, 6f)),
                     ("live-edge-close", new Rect(31f, 94f, 6.75f, 6f)),
                     ("live-fall2-close", new Rect(28.5f, 95.5f, 6.75f, 6f)),
+                    ("live-fall-base", new Rect(41.5f, 98.5f, 6.75f, 6f)),
+                    ("live-fall2-base", new Rect(28.5f, 99f, 6.75f, 6f)),
                 };
                 foreach ((string name, Rect visible) in shots)
                 {

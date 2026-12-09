@@ -15,6 +15,7 @@ Shader "Kingdom Survival/MapLab/Waterfall"
         _River ("Цвет реки (лента на воде и перегиб)", Color) = (0.4, 0.48, 0.53, 1)
         _DepthPull ("Глубина к камере, ед. (экранное место то же)", Float) = 0
         _Drift ("Дрейф вбок (дымка), повторов/с; 0 — нет", Float) = 0
+        _Opacity ("Плотность тела струи: 1 — как в рисунке, больше — стена сквозь воду не видна", Float) = 1
     }
 
     SubShader
@@ -61,6 +62,7 @@ Shader "Kingdom Survival/MapLab/Waterfall"
                 float4 _River;
                 float _DepthPull;
                 float _Drift;
+                float _Opacity;
             CBUFFER_END
 
             Varyings Vert(Attributes input)
@@ -123,6 +125,10 @@ Shader "Kingdom Survival/MapLab/Waterfall"
                         float wa = 1.0 - smoothstep(0.3, 0.45, d);
                         tex = lerp(SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, uv + float2(0, 0.5)), tex, wa);
                     }
+                    // Плотная струя: середина тела почти непрозрачна (стена и кромка
+                    // травы за водой не просвечивают), мягкие края рисунка остаются.
+                    if (_Opacity > 1.0)
+                        tex.a = 1.0 - pow(saturate(1.0 - tex.a), _Opacity);
                     tex *= _Tint;
                 }
                 tex.rgb = lerp(tex.rgb, _Foam.rgb, saturate(i.foam.x) * 0.7);

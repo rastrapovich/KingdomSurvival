@@ -3,11 +3,9 @@
    пиксельные значения, посчитанные из текущих (уже настроенных дизайнером)
    Rect в KingdomSurvivalUILayouts.asset (экран narrative-dialogue), потому
    что раньше их применял собственный код (ApplyLayoutElement) в обход
-   override-флагов; после перехода на общий UILayoutScreenBinder эти флаги
-   остаются выключенными (как и везде в базе), поэтому позицию должен
-   держать CSS. portrait — исключение: Kind.Portrait всегда получает Rect
-   от UI Конструктора (см. UILayoutScreenBinder.ShouldApplyRect), поэтому
-   здесь у него нет фиксированной позиции — её всегда ставит байндер.
+   override-флагов. Сейчас у этих элементов включены переопределения
+   прямоугольников, а значения в USS служат запасной раскладкой. Тип Portrait
+   всегда получает Rect от UI Конструктора (UILayoutScreenBinder.ShouldApplyRect).
 
    Текстовые стили (цвет/шрифт/кегль) и dimming-цвет overlay продолжает
    пересчитывать PrototypeUIController.NarrativePresentation.cs

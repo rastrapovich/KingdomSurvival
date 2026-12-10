@@ -71,7 +71,7 @@ public sealed class RevisionScreensPlayModeTests
         yield return Frames(2);
     }
 
-    private static IEnumerator Capture(MonoBehaviour main, string name)
+    internal static IEnumerator Capture(MonoBehaviour main, string name)
     {
         string directory = System.Environment.GetEnvironmentVariable("KS_SCREENSHOT_DIR");
         if (string.IsNullOrEmpty(directory))

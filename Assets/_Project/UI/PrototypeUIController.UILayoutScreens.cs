@@ -5,8 +5,8 @@ using UnityEngine.UIElements;
 /// <summary>
 /// Применение экранов `UI Конструктора` к прототипному интерфейсу.
 ///
-/// Экран диалога здесь не участвует: у него собственный код применения в
-/// <c>PrototypeUIController.Narrative</c> и выключенный флаг `autoApply`.
+/// Экран диалога получает геометрию здесь, а стиль динамических реплик
+/// и вариантов ответа применяется при построении содержимого.
 ///
 /// Обычные элементы меняются только по явно включённым override-флагам.
 /// Тип `Portrait` сам является явным выбором preset-рамки и изображения,
@@ -42,5 +42,7 @@ public partial class PrototypeUIController
         float width = screen.resolvedStyle.width;
         float height = screen.resolvedStyle.height;
         UILayoutScreenBinder.ApplyAutoScreens(interfaceRoot, new Vector2(width, height));
+        if (NarrativeOverlayShownInline)
+            ApplyNarrativeLayoutPresentation();
     }
 }

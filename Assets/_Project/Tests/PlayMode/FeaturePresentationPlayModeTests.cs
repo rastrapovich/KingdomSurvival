@@ -2,6 +2,8 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using KingdomSurvival.BattlefieldDatabase;
+using KingdomSurvival.UILayout;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -54,7 +56,12 @@ public sealed class FeaturePresentationPlayModeTests
 
     private static IEnumerator StartFreePlay()
     {
+#if UNITY_EDITOR
+        UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(
+            "Assets/_Project/Scenes/Prototype_Main.unity", new LoadSceneParameters(LoadSceneMode.Single));
+#else
         SceneManager.LoadScene(MainScene);
+#endif
         for (int i = 0; i < 600 && SceneManager.GetActiveScene().name != MainScene; i++)
             yield return null;
         for (int i = 0; i < 20; i++)
@@ -101,6 +108,95 @@ public sealed class FeaturePresentationPlayModeTests
         StringAssert.Contains("следующее Расследование", features[0].Q<Label>(className: "narrative-dialogue-history-feature-body").text);
 
         Invoke(main, "CloseNarrativeDialogue");
+    }
+
+    [UnityTest]
+    public IEnumerator Exploration_NarratorUsesDialogueLayoutForFrameImageAndName()
+    {
+        yield return StartFreePlay();
+        MonoBehaviour main = FindController();
+        GameState campaign = CampaignSession.Current;
+        campaign.ArmySupply = 10;
+        LocationData target = campaign.Locations.First(location => !location.IsWaypoint &&
+            (location.IsVisibleOnMap || location.RevealedByFog));
+        Assert.IsTrue(campaign.TryStartExpedition(target.Id, new List<string>(), out string reason), reason);
+        ExpeditionData expedition = campaign.ActiveExpedition;
+        expedition.LocationId = target.Id;
+        expedition.Phase = CommanderState.AtLocation;
+        expedition.Route.Clear();
+        ExplorationSchemeDefinition mine = ExplorationCatalog.FindScheme("place.mine");
+        Assert.IsNotNull(mine);
+        Assert.IsTrue((bool)Invoke(main, "EnterTextExploration", mine, true));
+        yield return null;
+        yield return null;
+        yield return RevisionScreensPlayModeTests.Capture(main, "narrator_exploration");
+
+        ExplorationDatabaseAsset exploration = ExplorationDatabaseAsset.Load();
+        Assert.IsNotNull(exploration);
+        Sprite originalPortrait = exploration.narratorPortrait;
+        Texture2D texture = new Texture2D(80, 40);
+        Sprite sprite = Sprite.Create(texture, new Rect(0, 0, 80, 40), Vector2.one * 0.5f);
+        ExplorationPictureEntry illustration = new ExplorationPictureEntry
+        {
+            SituationId = "test.narrator-picture",
+            Picture = texture,
+            Focus = new Vector2(0.8f, 0.4f),
+            Zoom = 1.3f
+        };
+        try
+        {
+            exploration.narratorPortrait = sprite;
+            Invoke(main, "ApplyExplorationNarrator", null, null, false);
+
+            VisualElement root = main.GetComponent<UIDocument>().rootVisualElement;
+            VisualElement screen = root.Q("screen");
+            VisualElement overlay = root.Q("narrative-dialogue-overlay");
+            VisualElement frame = overlay.Q("narrative-dialogue-portrait");
+            Label speaker = overlay.Q<Label>("narrative-dialogue-speaker");
+            VisualElement image = frame.Children().Single(child => child.style.backgroundImage.value.sprite == sprite);
+            Assert.AreEqual(DisplayStyle.Flex, overlay.resolvedStyle.display);
+
+            UILayoutDatabaseAsset layout = UILayoutRuntimeApplier.LoadDefaultDatabase();
+            UILayoutScreenDefinition dialogue = layout.FindScreen(UILayoutDatabaseAsset.NarrativeDialogueScreenId);
+            Vector2 actual = screen.layout.size;
+            Vector2 scale = new Vector2(actual.x / layout.ReferenceResolution.x, actual.y / layout.ReferenceResolution.y);
+            UILayoutElementDefinition portrait = dialogue.FindElement("portrait");
+            Vector2 framePosition = overlay.layout.position + frame.layout.position;
+            Assert.AreEqual(portrait.Rect.width * scale.x, frame.style.width.value.value, 0.01f);
+            Assert.AreEqual(portrait.Rect.height * scale.y, frame.style.height.value.value, 0.01f);
+            // UI Toolkit округляет каждый край до физического пикселя.
+            Assert.AreEqual(portrait.Rect.x * scale.x, framePosition.x, 2f);
+            Assert.AreEqual(portrait.Rect.y * scale.y, framePosition.y, 2f);
+            Assert.AreEqual(portrait.Rect.width * scale.x, frame.layout.width, 2f);
+            Assert.AreEqual(portrait.Rect.height * scale.y, frame.layout.height, 2f);
+
+            Rect expectedImage = UILayoutRuntimeApplier.ResolveImageRect(new Vector2(80f, 40f),
+                UILayoutRuntimeApplier.ResolveImageFrameSize(portrait, layout.ReferenceResolution, actual),
+                portrait.ImageMode, portrait.ImageScale,
+                UILayoutRuntimeApplier.ResolveImageOffset(portrait, layout.ReferenceResolution, actual, Vector2.zero));
+            Assert.AreEqual(expectedImage.x, image.style.left.value.value, 0.01f);
+            Assert.AreEqual(expectedImage.width, image.style.width.value.value, 0.01f);
+
+            UILayoutElementDefinition name = dialogue.FindElement("speaker");
+            Assert.AreEqual(exploration.NarratorDisplayName, speaker.text);
+            Assert.AreEqual(name.FontSize * Mathf.Min(scale.x, scale.y), speaker.style.fontSize.value.value, 0.01f);
+            Assert.AreEqual(name.TextColor, speaker.style.color.value);
+            Assert.AreEqual(name.FontStyle, speaker.style.unityFontStyleAndWeight.value);
+
+            exploration.pictures.Add(illustration);
+            Invoke(main, "ApplyExplorationNarrator", null, new ExplorationSituationDefinition { Id = illustration.SituationId }, false);
+            VisualElement croppedImage = frame.Children().Single(child => child.style.backgroundImage.value.texture == texture);
+            Rect expectedCrop = ExplorationPictureEntry.Crop(frame.layout.size, new Vector2(80f, 40f), illustration.Focus, illustration.Zoom);
+            Assert.AreEqual(expectedCrop.x, croppedImage.style.left.value.value, 0.01f);
+            Assert.AreEqual(expectedCrop.width, croppedImage.style.width.value.value, 0.01f);
+        }
+        finally
+        {
+            exploration.narratorPortrait = originalPortrait;
+            exploration.pictures.Remove(illustration);
+            Object.Destroy(sprite);
+            Object.Destroy(texture);
+        }
     }
 
     [UnityTest]

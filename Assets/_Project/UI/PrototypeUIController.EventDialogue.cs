@@ -95,11 +95,8 @@ public partial class PrototypeUIController
             }
         }
 
-        // Шрифт и цвет текста — из раскладки окна диалога, вид имени — тема
-        // (как в разговорах и исследовании); затемнение — своё, мягкое.
-        NarrativeDialogueRendering.ApplyLayoutPresentation(null, narrativeSpeakerLabel, narrativeRoleLabel,
-            narrativeHistoryContainer, narrativeChoicesContainer, GetNarrativeScreenSize());
-        ApplyExplorationSpeakerStyle();
+        // Шрифт и цвет текста — из раскладки окна диалога; затемнение — своё, мягкое.
+        ApplyNarrativeLayoutPresentation();
 
         if (!narrativeDialogueOverlay.ClassListContains(DialogueOverPlaceClass))
         {

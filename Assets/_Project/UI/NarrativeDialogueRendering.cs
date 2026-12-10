@@ -361,17 +361,19 @@ public static class NarrativeDialogueRendering
         DialogueDatabaseAsset database,
         string dialogueId,
         string speakerId,
-        Vector2 actualSize)
+        Vector2 actualSize,
+        Sprite portraitOverride = null)
     {
         if (portraitElement == null)
             return;
 
         DialogueDefinitionData dialogue = database != null ? database.FindDialogue(dialogueId) : null;
-        bool showSceneIllustration = dialogue != null && dialogue.SceneIllustration != null;
-        DialogueSpeakerData speaker = !showSceneIllustration && database != null
+        bool showSceneIllustration = portraitOverride == null && dialogue != null && dialogue.SceneIllustration != null;
+        DialogueSpeakerData speaker = !showSceneIllustration && portraitOverride == null && database != null
             ? database.FindSpeaker(speakerId)
             : null;
-        Sprite portrait = showSceneIllustration ? dialogue.SceneIllustration
+        Sprite portrait = portraitOverride != null ? portraitOverride
+            : showSceneIllustration ? dialogue.SceneIllustration
             : speaker != null ? speaker.Portrait : null;
         if (portrait == null)
         {

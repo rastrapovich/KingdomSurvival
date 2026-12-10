@@ -63,8 +63,11 @@ namespace KingdomSurvival.BattlefieldDatabase
         // 06.12.2026: вид места «Деревня» (ExplorationVillages).
         public List<ExplorationVillageEntry> villages = new List<ExplorationVillageEntry>();
         // Окно рассказчика при исследовании.
-        public string narratorName = "Рассказчик";
+        public const string DefaultNarratorName = "Рассказчик";
+        public string narratorName = DefaultNarratorName;
         public Sprite narratorPortrait;
+
+        public string NarratorDisplayName => string.IsNullOrWhiteSpace(narratorName) ? DefaultNarratorName : narratorName;
         public List<ExplorationPictureEntry> pictures = new List<ExplorationPictureEntry>();
         public List<ExplorationPoolPictures> poolPictures = new List<ExplorationPoolPictures>();
 

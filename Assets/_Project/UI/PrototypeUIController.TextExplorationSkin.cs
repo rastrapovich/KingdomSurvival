@@ -59,7 +59,6 @@ public partial class PrototypeUIController
         if (skinUnknown != null)
             skinUnknown.style.display = skinUnknownShown ? StyleKeyword.Null : DisplayStyle.None;
     }
-    private float skinSpeakerAppliedSize = -1f;
     private const float SkinSpeakerHaloBlur = 22f; // мягкий край затемнения имени, px макета
     private bool skinLayoutScheduled;
     private int skinMotifCount = -1;
@@ -90,9 +89,8 @@ public partial class PrototypeUIController
             skinPanelFill = SkinLayer(SkinPanelFillName, "text-exploration-skin-panel-fill");
             skinPanelFrame = SkinLayer(SkinPanelFrameName, "text-exploration-skin-panel-frame");
             // Под прокруткой истории и кнопками: история и выборы рисуются выше.
-            int index = IndexAfterLayoutBackground(panel);
-            panel.Insert(index, skinPanelFill);
-            panel.Insert(index + 1, skinPanelFrame);
+            panel.Insert(0, skinPanelFill);
+            panel.Insert(1, skinPanelFrame);
             panel.RegisterCallback<GeometryChangedEvent>(_ => ScheduleExplorationSkinLayout());
         }
 
@@ -156,14 +154,7 @@ public partial class PrototypeUIController
         ScheduleExplorationSkinLayout();
     }
 
-    // Фон из UI Конструктора (если у панели задан рисунок) остаётся самым нижним.
     private const string LayoutBackgroundLayerName = "__ui-layout-background"; // UILayoutRuntimeApplier.BackgroundLayerName
-
-    private static int IndexAfterLayoutBackground(VisualElement panel)
-    {
-        VisualElement background = panel.Q<VisualElement>(LayoutBackgroundLayerName);
-        return background != null && background.parent == panel ? panel.IndexOf(background) + 1 : 0;
-    }
 
     // Пересчёт — по изменению размеров, а не каждый кадр и не на каждую точку.
     private void ScheduleExplorationSkinLayout()
@@ -189,6 +180,11 @@ public partial class PrototypeUIController
         float scale = screen.height / SkinMockupHeight;
         Rect panelRect = panel.layout;
 
+        // Рисунок панели из UI Конструктора лежит между тканью и фаской.
+        VisualElement background = panel.Q<VisualElement>(LayoutBackgroundLayerName);
+        if (skinPanelFill != null && background?.parent == panel && panel.IndexOf(background) < panel.IndexOf(skinPanelFill))
+            skinPanelFill.PlaceBehind(background);
+
         // Фаска — по видимой части панели (панель раскладки выходит за край экрана).
         if (skinPanelFrame != null)
         {
@@ -208,41 +204,50 @@ public partial class PrototypeUIController
     {
         if (skinSpeakerHalo == null || narrativeSpeakerLabel == null)
             return;
-        Rect label = narrativeSpeakerLabel.layout;
-        string text = narrativeSpeakerLabel.text;
-        if (string.IsNullOrEmpty(text) || label.width < 1f || narrativeSpeakerLabel.resolvedStyle.display != DisplayStyle.Flex)
+        if (!TryGetNarrativeSpeakerTextBounds(out Rect textBounds))
         {
             skinSpeakerHalo.style.display = DisplayStyle.None;
             return;
         }
-        Vector2 measured = narrativeSpeakerLabel.MeasureTextSize(text, 0f, VisualElement.MeasureMode.Undefined, 0f, VisualElement.MeasureMode.Undefined);
-        float textWidth = Mathf.Min(label.width, measured.x);
-        float textHeight = Mathf.Min(label.height, measured.y);
-        float x;
-        switch (narrativeSpeakerLabel.resolvedStyle.unityTextAlign)
-        {
-            case TextAnchor.UpperRight:
-            case TextAnchor.MiddleRight:
-            case TextAnchor.LowerRight:
-                x = label.xMax - textWidth;
-                break;
-            case TextAnchor.UpperCenter:
-            case TextAnchor.MiddleCenter:
-            case TextAnchor.LowerCenter:
-                x = label.center.x - textWidth * 0.5f;
-                break;
-            default:
-                x = label.x;
-                break;
-        }
         float blur = SkinSpeakerHaloBlur * scale;
-        float coreInset = textHeight * 0.1f;
+        float coreInset = textBounds.height * 0.1f;
         skinSpeakerHalo.style.display = StyleKeyword.Null;
-        skinSpeakerHalo.style.left = x + coreInset - blur;
-        skinSpeakerHalo.style.width = Mathf.Max(0f, textWidth - coreInset * 2f) + blur * 2f;
-        skinSpeakerHalo.style.top = label.center.y - textHeight * 0.4f - blur;
-        skinSpeakerHalo.style.height = textHeight * 0.8f + blur * 2f;
+        skinSpeakerHalo.style.left = textBounds.x + coreInset - blur;
+        skinSpeakerHalo.style.width = Mathf.Max(0f, textBounds.width - coreInset * 2f) + blur * 2f;
+        skinSpeakerHalo.style.top = textBounds.y + coreInset - blur;
+        skinSpeakerHalo.style.height = textBounds.height * 0.8f + blur * 2f;
         skinSpeakerHalo.style.unitySliceScale = blur / SoftShadowBlur;
+    }
+
+    private bool TryGetNarrativeSpeakerTextBounds(out Rect bounds)
+    {
+        bounds = default;
+        if (narrativeSpeakerLabel == null || string.IsNullOrEmpty(narrativeSpeakerLabel.text) ||
+            narrativeSpeakerLabel.resolvedStyle.display != DisplayStyle.Flex)
+            return false;
+
+        Rect label = narrativeSpeakerLabel.contentRect;
+        label.position += narrativeSpeakerLabel.layout.position;
+        if (!(label.width >= 1f && label.height >= 1f))
+            return false;
+        Vector2 measured = narrativeSpeakerLabel.MeasureTextSize(narrativeSpeakerLabel.text,
+            label.width, VisualElement.MeasureMode.AtMost, 0f, VisualElement.MeasureMode.Undefined);
+        Vector2 size = Vector2.Min(label.size, measured);
+        TextAnchor anchor = narrativeSpeakerLabel.resolvedStyle.unityTextAlign;
+        float x = anchor switch
+        {
+            TextAnchor.UpperRight or TextAnchor.MiddleRight or TextAnchor.LowerRight => label.xMax - size.x,
+            TextAnchor.UpperCenter or TextAnchor.MiddleCenter or TextAnchor.LowerCenter => label.center.x - size.x * 0.5f,
+            _ => label.x
+        };
+        float y = anchor switch
+        {
+            TextAnchor.LowerLeft or TextAnchor.LowerCenter or TextAnchor.LowerRight => label.yMax - size.y,
+            TextAnchor.MiddleLeft or TextAnchor.MiddleCenter or TextAnchor.MiddleRight => label.center.y - size.y * 0.5f,
+            _ => label.y
+        };
+        bounds = new Rect(new Vector2(x, y), size);
+        return true;
     }
 
     // Тесьма — у правой границы панели, целиком в правом отступе до края окна.
@@ -374,29 +379,6 @@ public partial class PrototypeUIController
         texture.Apply(false, true);
         softShadowTexture = texture;
         return texture;
-    }
-
-    // Имя рассказчика в теме: чуть меньше и тоньше, льняной цвет. Размер
-    // берётся от значения раскладки (UI Конструктор) — правится там же.
-    // Мягкая тень букв — USS (text-shadow).
-    private const float SkinSpeakerFontFactor = 0.85f;
-
-    private void ApplyExplorationSpeakerStyle()
-    {
-        if (narrativeSpeakerLabel == null || narrativeDialogueOverlay == null ||
-            !narrativeDialogueOverlay.ClassListContains(SkinOverlayClass))
-            return;
-        // Уменьшается только свежий размер раскладки, а не уже уменьшенный.
-        StyleLength size = narrativeSpeakerLabel.style.fontSize;
-        if (size.keyword == StyleKeyword.Undefined && size.value.value > 1f &&
-            Mathf.Abs(size.value.value - skinSpeakerAppliedSize) > 0.01f)
-        {
-            skinSpeakerAppliedSize = size.value.value * SkinSpeakerFontFactor;
-            narrativeSpeakerLabel.style.fontSize = skinSpeakerAppliedSize;
-        }
-        narrativeSpeakerLabel.style.unityFontStyleAndWeight = FontStyle.Normal;
-        narrativeSpeakerLabel.style.color = new Color(231f / 255f, 212f / 255f, 173f / 255f);
-        ScheduleExplorationSkinLayout();
     }
 
 }

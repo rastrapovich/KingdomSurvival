@@ -48,6 +48,7 @@ public partial class PrototypeUIController
                 narrativeChoicesContainer.Add(button);
             }
         }
+        ApplyNarrativeLayoutPresentation();
         if (!narrativeDialogueOverlay.ClassListContains(DialogueOverPlaceClass))
         {
             narrativeDialogueOverlay.AddToClassList(DialogueOverPlaceClass);

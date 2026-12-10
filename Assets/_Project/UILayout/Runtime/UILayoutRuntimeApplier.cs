@@ -203,18 +203,6 @@ namespace KingdomSurvival.UILayout
                 return;
             }
 
-            VisualElement dynamicImage = target.Q<VisualElement>(DynamicImageLayerName);
-            if (dynamicImage == null)
-            {
-                dynamicImage = CreateSizedImageLayer(DynamicImageLayerName);
-                target.Add(dynamicImage);
-            }
-
-            target.style.overflow = Overflow.Hidden;
-            dynamicImage.style.display = DisplayStyle.Flex;
-            dynamicImage.style.backgroundImage = new StyleBackground(sprite);
-            dynamicImage.style.unityBackgroundScaleMode = ScaleMode.StretchToFill;
-
             UILayoutImageMode mode = imageModeOverride ??
                 (definition != null ? definition.ImageMode : UILayoutImageMode.Cover);
             Vector2 frameSize = definition != null
@@ -235,9 +223,39 @@ namespace KingdomSurvival.UILayout
 
             Rect imageRect = ResolveImageRect(ResolveSpriteSize(sprite), frameSize, mode, magnitude, offset);
 
-            Color tint = definition != null ? definition.Tint : Color.white;
-            float opacity = definition != null ? definition.Opacity : 1f;
-            ApplyResolvedImageLayout(dynamicImage, imageRect, flip, tint, opacity);
+            ApplyDynamicImageLayer(target, new StyleBackground(sprite), imageRect, definition, flip);
+        }
+
+        // Авторский кадр иллюстрации уже вычислен в координатах рамки.
+        public static void ApplyCroppedImage(
+            VisualElement target, Texture2D texture, Rect imageRect, UILayoutElementDefinition definition)
+        {
+            if (target == null)
+                return;
+            if (texture == null)
+            {
+                ClearDynamicImage(target);
+                return;
+            }
+
+            ApplyDynamicImageLayer(target, new StyleBackground(texture), imageRect, definition, false);
+        }
+
+        private static void ApplyDynamicImageLayer(
+            VisualElement target, StyleBackground image, Rect imageRect, UILayoutElementDefinition definition, bool flip)
+        {
+            VisualElement dynamicImage = target.Q<VisualElement>(DynamicImageLayerName);
+            if (dynamicImage == null)
+            {
+                dynamicImage = CreateSizedImageLayer(DynamicImageLayerName);
+                target.Add(dynamicImage);
+            }
+
+            target.style.overflow = Overflow.Hidden;
+            dynamicImage.style.display = DisplayStyle.Flex;
+            dynamicImage.style.backgroundImage = image;
+            dynamicImage.style.unityBackgroundScaleMode = ScaleMode.StretchToFill;
+            ApplyResolvedImageLayout(dynamicImage, imageRect, flip, definition?.Tint ?? Color.white, definition?.Opacity ?? 1f);
 
             VisualElement background = target.Q<VisualElement>(BackgroundLayerName);
             if (background != null)

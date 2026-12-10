@@ -262,7 +262,7 @@
     background-image: resource("ExplorationUI/Skin/portrait_frame_9slice");
     -unity-slice-left: 18; -unity-slice-top: 18; -unity-slice-right: 18; -unity-slice-bottom: 18;
 }
-/* Имя рассказчика: короткая тень букв; дымчатое затемнение за словом и размер — код темы. */
+/* Имя рассказчика: короткая тень букв; шрифт, размер и цвет — из UI Конструктора. */
 .narrative-dialogue-overlay--skin > .narrative-dialogue-speaker {
     text-shadow: 1px 2px 3px rgba(0, 0, 0, 0.85);
 }

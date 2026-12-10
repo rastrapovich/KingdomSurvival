@@ -43,13 +43,15 @@ public partial class PrototypeUIController
         // Над схемой исследования и над деревней (её окно, разговоры с
         // жителями) затемнения нет: рисунок места виден.
         bool overVillage = IsNarrativeOverVillage;
+        bool usesOwnDimming = eventDialogueShown || IsSettlementTalkOpen;
         NarrativeDialogueRendering.ApplyLayoutPresentation(
-            IsNarrativeOverExploration || overVillage ? null : narrativeDialogueOverlay, narrativeSpeakerLabel, narrativeRoleLabel,
+            usesOwnDimming || IsNarrativeOverExploration || overVillage ? null : narrativeDialogueOverlay,
+            narrativeSpeakerLabel, narrativeRoleLabel,
             narrativeHistoryContainer, narrativeChoicesContainer, GetNarrativeScreenSize());
-        if (overVillage && narrativeDialogueOverlay != null)
+        if (!usesOwnDimming && overVillage && narrativeDialogueOverlay != null)
             narrativeDialogueOverlay.style.backgroundColor = Color.clear;
-        // Тема окна исследования: вид имени рассказчика поверх раскладки.
-        ApplyExplorationSpeakerStyle();
+        // Текст мог поменяться без изменения прямоугольника подписи.
+        ScheduleExplorationSkinLayout();
     }
 
     // Дополнение к инструкции "новое отображение пассивных наблюдений и

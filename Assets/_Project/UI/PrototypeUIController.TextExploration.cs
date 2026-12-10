@@ -749,7 +749,7 @@ public partial class PrototypeUIController
         narrativeDialogueOverlay.RemoveFromClassList(ExplorationOverlayClass);
         // Знак «?» — только у неизвестной точки исследования.
         SetExplorationUnknownPortrait(false);
-        textNarratorPicture = null;
+        ClearExplorationNarratorFrame();
         ResetNarratorCrop();
         if (narrativePortrait != null)
             narrativePortrait.style.backgroundImage = StyleKeyword.Null;
@@ -795,7 +795,7 @@ public partial class PrototypeUIController
     private void ApplyExplorationNarrator(ExplorationStageDefinition stage, ExplorationSituationDefinition row, bool unknown)
     {
         ExplorationDatabaseAsset database = ExplorationDatabaseAsset.Load();
-        string name = database != null && !string.IsNullOrWhiteSpace(database.narratorName) ? database.narratorName : "Рассказчик";
+        string name = database != null ? database.NarratorDisplayName : ExplorationDatabaseAsset.DefaultNarratorName;
         // Своя картинка точки (только её); у входа — картинка фона места с её кадром.
         ExplorationPictureEntry entry = null;
         if (database != null && !unknown && row != null)
@@ -804,9 +804,8 @@ public partial class PrototypeUIController
             entry = database.BackgroundEntryFor(textScheme, PictureKey());
         Texture2D picture = entry?.Picture;
         Sprite narrator = database != null ? database.narratorPortrait : null;
-        if (narrator == null)
-            narrator = narrativeDialogueDatabase?.FindSpeaker("narrator")?.Portrait;
-        if (picture == null && narrator == null && ExplorationService.IsEntry(textScheme, stage))
+        if (picture == null && narrator == null && ExplorationService.IsEntry(textScheme, stage) &&
+            narrativeDialogueDatabase?.FindSpeaker("narrator")?.Portrait == null)
             picture = ExplorationDatabaseAsset.LoadBackground(textScheme);
         if (narrativeSpeakerLabel != null)
         {
@@ -820,51 +819,71 @@ public partial class PrototypeUIController
         }
         if (narrativePortrait != null)
         {
-            // Портрет прошлой сцены (отдельный слой поверх рамки) — убрать.
-            UILayoutRuntimeApplier.ClearDynamicImage(narrativePortrait);
-            narrativePortrait.style.backgroundImage = picture != null ? new StyleBackground(picture)
-                : narrator != null ? new StyleBackground(narrator) : new StyleBackground((Texture2D)null);
-            narrativePortrait.style.unityBackgroundScaleMode = ScaleMode.ScaleAndCrop;
+            narrativePortrait.style.backgroundImage = StyleKeyword.Null;
             narrativePortrait.style.display = DisplayStyle.Flex;
         }
         if (narrativePortraitPlaceholder != null)
             narrativePortraitPlaceholder.style.display = DisplayStyle.None;
-        textNarratorPicture = entry;
+        textNarratorFrameActive = true;
+        textNarratorPicture = picture;
+        textNarratorPictureEntry = entry;
+        textNarratorPortrait = narrator;
         // Неизвестный этап: во врезке — ткань панели и знак вопроса.
         SetExplorationUnknownPortrait(unknown);
         // Имя могло смениться без смены размеров подписи — тень под ним пересчитать.
         ScheduleExplorationSkinLayout();
         if (narrativePortrait != null && !textNarratorCropBound)
         {
-            narrativePortrait.RegisterCallback<GeometryChangedEvent>(_ => ApplyNarratorCrop());
+            narrativePortrait.RegisterCallback<GeometryChangedEvent>(_ => ApplyExplorationNarratorFrame());
             textNarratorCropBound = true;
         }
-        ApplyNarratorCrop();
+        ApplyExplorationNarratorFrame();
     }
 
-    private ExplorationPictureEntry textNarratorPicture;
+    private bool textNarratorFrameActive;
+    private Texture2D textNarratorPicture;
+    private ExplorationPictureEntry textNarratorPictureEntry;
+    private Sprite textNarratorPortrait;
 
     // Ключ случайного выбора картинок: партия и место.
     private string PictureKey() => (gameState?.WorldSeed ?? 0) + ":" + ExplorationService.PlaceKey(gameState, textScheme);
     private bool textNarratorCropBound;
 
-    // Кадр картинки точки в рамке рассказчика (сдвиг и приближение из базы).
-    private void ApplyNarratorCrop()
+    private void ApplyExplorationNarratorFrame()
     {
-        if (narrativePortrait == null)
+        if (!textNarratorFrameActive || narrativePortrait == null ||
+            !IsNarrativeOverExploration || IsNarrativeDialogueActive || eventDialogueShown)
             return;
-        ExplorationPictureEntry entry = textPanelShown || !IsNarrativeDialogueActive ? textNarratorPicture : null;
-        Vector2 frame = narrativePortrait.layout.size;
-        if (!IsNarrativeOverExploration || entry?.Picture == null || frame.x < 1f || frame.y < 1f)
+
+        if (textNarratorPicture == null)
         {
-            ResetNarratorCrop();
+            NarrativeDialogueRendering.ApplySpeakerPortrait(narrativePortrait, null, narrativeDialogueDatabase,
+                null, "narrator", GetNarrativeScreenSize(), textNarratorPortrait);
             return;
         }
-        Rect crop = ExplorationPictureEntry.Crop(frame, new Vector2(entry.Picture.width, entry.Picture.height), entry.Focus, entry.Zoom);
-        narrativePortrait.style.backgroundRepeat = new BackgroundRepeat(Repeat.NoRepeat, Repeat.NoRepeat);
-        narrativePortrait.style.backgroundSize = new BackgroundSize(new Length(crop.width), new Length(crop.height));
-        narrativePortrait.style.backgroundPositionX = new BackgroundPosition(BackgroundPositionKeyword.Left, new Length(crop.x));
-        narrativePortrait.style.backgroundPositionY = new BackgroundPosition(BackgroundPositionKeyword.Top, new Length(crop.y));
+
+        Vector2 frame = narrativePortrait.layout.size;
+        if (!(frame.x >= 1f && frame.y >= 1f))
+            return;
+
+        UILayoutElementDefinition portrait = UILayoutRuntimeApplier.LoadDefaultDatabase()
+            ?.FindScreen(UILayoutDatabaseAsset.NarrativeDialogueScreenId)?.FindElement("portrait");
+        Vector2 focus = textNarratorPictureEntry?.Focus ?? new Vector2(0.5f, 0.5f);
+        float zoom = textNarratorPictureEntry?.Zoom ?? 1f;
+        Rect crop = ExplorationPictureEntry.Crop(frame, new Vector2(textNarratorPicture.width, textNarratorPicture.height), focus, zoom);
+        UILayoutRuntimeApplier.ApplyCroppedImage(narrativePortrait, textNarratorPicture, crop, portrait);
+    }
+
+    private void ClearExplorationNarratorFrame()
+    {
+        if (textNarratorFrameActive)
+        {
+            textNarratorFrameActive = false;
+            UILayoutRuntimeApplier.ClearDynamicImage(narrativePortrait);
+        }
+        textNarratorPicture = null;
+        textNarratorPictureEntry = null;
+        textNarratorPortrait = null;
     }
 
     private void ResetNarratorCrop()
@@ -1095,17 +1114,15 @@ public partial class PrototypeUIController
         if (panel == null || textScreen == null || (!textPanelShown && !IsNarrativeDialogueActive))
             return;
         float screenWidth = textScreen.layout.width;
-        float left = panel.layout.x;
+        float overlayLeft = narrativeDialogueOverlay.ChangeCoordinatesTo(textScreen, Vector2.zero).x;
+        float left = overlayLeft + panel.layout.x;
         // Рисунок тянется до панели и виден за рамкой рассказчика; точки —
         // только левее рамки и имени рассказчика (textNodesRight).
         float zone = left;
         if (narrativePortrait != null && narrativePortrait.resolvedStyle.display == DisplayStyle.Flex && narrativePortrait.layout.width > 1f)
-            zone = Mathf.Min(zone, narrativePortrait.layout.x - 8f);
-        if (narrativeSpeakerLabel != null && !string.IsNullOrEmpty(narrativeSpeakerLabel.text) && narrativeSpeakerLabel.layout.width > 1f)
-        {
-            float text = narrativeSpeakerLabel.MeasureTextSize(narrativeSpeakerLabel.text, 0f, VisualElement.MeasureMode.Undefined, 0f, VisualElement.MeasureMode.Undefined).x;
-            zone = Mathf.Min(zone, narrativeSpeakerLabel.layout.xMax - text - 8f);
-        }
+            zone = Mathf.Min(zone, overlayLeft + narrativePortrait.layout.x - 8f);
+        if (TryGetNarrativeSpeakerTextBounds(out Rect speakerBounds))
+            zone = Mathf.Min(zone, overlayLeft + speakerBounds.xMin - 8f);
         textNodesRight = zone > 0f ? zone : 0f;
         if (screenWidth < 1f || panel.layout.width < 1f || left <= 0f || left >= screenWidth)
             return;
@@ -1139,7 +1156,7 @@ public partial class PrototypeUIController
     // Сцена разговора займёт окно: портрет — по обычным правилам окна.
     private void PrepareTextDialogue()
     {
-        textNarratorPicture = null;
+        ClearExplorationNarratorFrame();
         SetExplorationUnknownPortrait(false);
         ResetNarratorCrop();
         // Сцена кладёт свой портрет сама — картинка места под ним не нужна.

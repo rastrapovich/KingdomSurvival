@@ -152,9 +152,15 @@ public sealed class FeaturePresentationPlayModeTests
             VisualElement screen = root.Q("screen");
             VisualElement overlay = root.Q("narrative-dialogue-overlay");
             VisualElement frame = overlay.Q("narrative-dialogue-portrait");
+            VisualElement frameDecoration = overlay.Q("text-exploration-skin-portrait-frame");
             Label speaker = overlay.Q<Label>("narrative-dialogue-speaker");
             VisualElement image = frame.Children().Single(child => child.style.backgroundImage.value.sprite == sprite);
             Assert.AreEqual(DisplayStyle.Flex, overlay.resolvedStyle.display);
+            Assert.IsNotNull(frameDecoration);
+            Assert.AreEqual(DisplayStyle.Flex, frameDecoration.parent.resolvedStyle.display);
+            Assert.AreEqual(PickingMode.Ignore, frameDecoration.pickingMode);
+            Assert.That(frameDecoration.resolvedStyle.backgroundImage.texture != null ||
+                frameDecoration.resolvedStyle.borderLeftWidth > 0f, "У рамки видна фаска или запасной контур.");
 
             UILayoutDatabaseAsset layout = UILayoutRuntimeApplier.LoadDefaultDatabase();
             UILayoutScreenDefinition dialogue = layout.FindScreen(UILayoutDatabaseAsset.NarrativeDialogueScreenId);
@@ -186,9 +192,34 @@ public sealed class FeaturePresentationPlayModeTests
             exploration.pictures.Add(illustration);
             Invoke(main, "ApplyExplorationNarrator", null, new ExplorationSituationDefinition { Id = illustration.SituationId }, false);
             VisualElement croppedImage = frame.Children().Single(child => child.style.backgroundImage.value.texture == texture);
-            Rect expectedCrop = ExplorationPictureEntry.Crop(frame.layout.size, new Vector2(80f, 40f), illustration.Focus, illustration.Zoom);
+            Vector2 sourceSize = new Vector2(80f, 40f);
+            Rect expectedCrop = ExplorationPictureEntry.Crop(frame.layout.size, sourceSize, illustration.Focus, illustration.Zoom);
+            expectedCrop = UILayoutExplorationArt.ApplyNarratorImageLayout(expectedCrop, sourceSize, frame.layout.size,
+                portrait, layout.ReferenceResolution, actual);
             Assert.AreEqual(expectedCrop.x, croppedImage.style.left.value.value, 0.01f);
             Assert.AreEqual(expectedCrop.width, croppedImage.style.width.value.value, 0.01f);
+#if UNITY_EDITOR
+            Rect originalFrame = portrait.Rect;
+            try
+            {
+                Rect movedFrame = originalFrame;
+                movedFrame.x -= 100f;
+                portrait.SetRect(movedFrame);
+                layout.NotifyConstructorEdit();
+                yield return null;
+                yield return null;
+
+                Assert.AreEqual(movedFrame.x * scale.x, overlay.layout.x + frame.layout.x, 2f);
+                Assert.AreEqual(frame.layout.x, frameDecoration.parent.layout.x +
+                    UILayoutExplorationArt.NarratorFrameOutset * overlay.layout.height /
+                    UILayoutExplorationArt.DialogueSkinReferenceHeight, 2f);
+            }
+            finally
+            {
+                portrait.SetRect(originalFrame);
+                layout.NotifyConstructorEdit();
+            }
+#endif
         }
         finally
         {

@@ -15,6 +15,37 @@ namespace KingdomSurvival.UILayout
     /// </summary>
     public static class UILayoutExplorationArt
     {
+        public const string NarratorFrameResource = "ExplorationUI/Skin/portrait_frame_9slice";
+        public const float DialogueSkinReferenceHeight = 938f;
+        public const float NarratorFrameOutset = 2f;
+        public const int NarratorFrameSlice = 18;
+        public static readonly Color NarratorFrameFallbackColor = new Color(0.52f, 0.44f, 0.32f);
+
+        // Авторский кадр задаёт исходное приближение и точку фокуса.
+        // Стиль рамки меняет режим вписывания, масштаб и положение уже выбранного кадра.
+        public static Rect ApplyNarratorImageLayout(Rect crop, Vector2 sourceSize, Vector2 frameSize,
+            UILayoutElementDefinition portrait, Vector2 reference, Vector2 actual)
+        {
+            if (portrait == null)
+                return crop;
+
+            Vector2 sizeScale = Vector2.one * portrait.ImageScale;
+            if (portrait.ImageMode != UILayoutImageMode.Cover)
+            {
+                Vector2 cover = UILayoutRuntimeApplier.ResolveImageRect(sourceSize, frameSize,
+                    UILayoutImageMode.Cover, 1f, Vector2.zero).size;
+                Vector2 fitted = UILayoutRuntimeApplier.ResolveImageRect(sourceSize, frameSize,
+                    portrait.ImageMode, 1f, Vector2.zero).size;
+                if (cover.x > 0f && cover.y > 0f)
+                    sizeScale = Vector2.Scale(sizeScale, new Vector2(fitted.x / cover.x, fitted.y / cover.y));
+            }
+
+            Vector2 center = frameSize * 0.5f;
+            Vector2 offset = UILayoutRuntimeApplier.ResolveImageOffset(portrait, reference, actual, Vector2.zero);
+            return new Rect(center + Vector2.Scale(crop.position - center, sizeScale) + offset,
+                Vector2.Scale(crop.size, sizeScale));
+        }
+
         public const string ScreenId = "location-exploration";
         public const string ArtElementId = "art";
         public const string NodeElementId = "node";

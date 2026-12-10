@@ -1,3 +1,4 @@
+using KingdomSurvival.UILayout;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -22,14 +23,12 @@ public partial class PrototypeUIController
 
     // Мерки выбранного макета (1677 × 938): по ним считается общий масштаб
     // декора относительно высоты окна.
-    private const float SkinMockupHeight = 938f;
     private const float SkinRailWidth = 33f;
     private const float SkinRailEdge = 5f;
     private const float SkinMotifAspect = 192f / 136f;
     private const float SkinEmbroideryWidth = 66f;
     private const float SkinEmbroideryHeight = 62f;
     private const float SkinEmbroideryInset = 8f;
-    private const float SkinPortraitFrameMargin = 2f; // прозрачная кромка portrait_frame_9slice.png и полупрозрачный край фаски
     private const float SkinPortraitShadowBlur = 14f;   // размытие тени рамки, px макета
     private const float SkinPortraitShadowOffsetX = 6f; // сдвиг вправо
     private const float SkinPortraitShadowOffsetY = 9f; // сдвиг вниз
@@ -112,6 +111,8 @@ public partial class PrototypeUIController
             // Картинка врезки → вышитый уголок → фаска (фаска сверху в зоне пересечения).
             skinEmbroidery = SkinLayer("text-exploration-skin-portrait-embroidery", "text-exploration-skin-portrait-embroidery");
             skinPortraitFrame = SkinLayer("text-exploration-skin-portrait-frame", "text-exploration-skin-portrait-frame");
+            ApplyNarratorFrameTexture(skinPortraitFrame,
+                Resources.Load<Texture2D>(UILayoutExplorationArt.NarratorFrameResource));
             // Неизвестный этап: ткань панели и знак вопроса вместо портрета (под уголком и фаской).
             skinUnknown = SkinLayer("text-exploration-skin-portrait-unknown", "text-exploration-skin-portrait-unknown");
             skinUnknown.Add(SkinLayer("text-exploration-skin-portrait-unknown-mark", "text-exploration-skin-portrait-unknown-mark"));
@@ -177,7 +178,7 @@ public partial class PrototypeUIController
         Rect screen = narrativeDialogueOverlay.layout;
         if (panel == null || screen.width < 1f || screen.height < 1f)
             return;
-        float scale = screen.height / SkinMockupHeight;
+        float scale = screen.height / UILayoutExplorationArt.DialogueSkinReferenceHeight;
         Rect panelRect = panel.layout;
 
         // Рисунок панели из UI Конструктора лежит между тканью и фаской.
@@ -307,13 +308,18 @@ public partial class PrototypeUIController
         // У PNG рамки по внешнему краю прозрачная кромка, а угол скруглён:
         // рамка выносится на кромку, чтобы её край лёг ровно по краю картинки,
         // а углы картинки скругляет USS (иначе они торчат из-под рамки).
-        float outset = SkinPortraitFrameMargin * scale;
+        float outset = UILayoutExplorationArt.NarratorFrameOutset * scale;
         skinPortrait.style.display = StyleKeyword.Null;
         skinPortrait.style.left = frame.x - outset;
         skinPortrait.style.top = frame.y - outset;
         skinPortrait.style.width = frame.width + outset * 2f;
         skinPortrait.style.height = frame.height + outset * 2f;
         skinPortraitFrame.style.unitySliceScale = scale;
+        if (skinPortraitFrame.style.backgroundImage.value.texture == null)
+        {
+            skinPortraitFrame.style.borderLeftWidth = skinPortraitFrame.style.borderRightWidth =
+                skinPortraitFrame.style.borderTopWidth = skinPortraitFrame.style.borderBottomWidth = Mathf.Max(1f, 2f * scale);
+        }
         if (skinUnknown != null)
         {
             // Ровно по прямоугольнику картинки (внутри вынесенной рамки).
@@ -341,6 +347,20 @@ public partial class PrototypeUIController
             skinPortraitShadow.style.height = frame.height + (outset + blur) * 2f;
             skinPortraitShadow.style.unitySliceScale = blur / SoftShadowBlur;
         }
+    }
+
+    private static void ApplyNarratorFrameTexture(VisualElement frame, Texture2D texture)
+    {
+        if (texture != null)
+        {
+            frame.style.backgroundImage = new StyleBackground(texture);
+            frame.style.unitySliceLeft = frame.style.unitySliceRight =
+                frame.style.unitySliceTop = frame.style.unitySliceBottom = UILayoutExplorationArt.NarratorFrameSlice;
+            return;
+        }
+
+        frame.style.borderLeftColor = frame.style.borderRightColor =
+            frame.style.borderTopColor = frame.style.borderBottomColor = UILayoutExplorationArt.NarratorFrameFallbackColor;
     }
 
     // Мягкая тень: чёрный квадрат с гауссовым спадом альфы к краям; центр

@@ -168,6 +168,9 @@ public partial class PrototypeUIController : MonoBehaviour
         InitializeCampUi();
         InitializeNarrativeDialogueUi();
         InitializeUILayoutScreens();
+#if UNITY_EDITOR
+        KingdomSurvival.UILayout.UILayoutDatabaseAsset.EditedInConstructor += RefreshEditedUILayout;
+#endif
     }
 
     private void FindInterfaceElements(VisualElement root)
@@ -379,6 +382,9 @@ public partial class PrototypeUIController : MonoBehaviour
 
     private void OnDisable()
     {
+#if UNITY_EDITOR
+        KingdomSurvival.UILayout.UILayoutDatabaseAsset.EditedInConstructor -= RefreshEditedUILayout;
+#endif
         if (!callbacksRegistered)
             return;
 

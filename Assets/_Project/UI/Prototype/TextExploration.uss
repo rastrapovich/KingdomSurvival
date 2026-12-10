@@ -259,8 +259,7 @@
 }
 .text-exploration-skin-portrait-frame {
     left: 0px; right: 0px; top: 0px; bottom: 0px;
-    background-image: resource("ExplorationUI/Skin/portrait_frame_9slice");
-    -unity-slice-left: 18; -unity-slice-top: 18; -unity-slice-right: 18; -unity-slice-bottom: 18;
+    border-radius: 5px;
 }
 /* Имя рассказчика: короткая тень букв; шрифт, размер и цвет — из UI Конструктора. */
 .narrative-dialogue-overlay--skin > .narrative-dialogue-speaker {

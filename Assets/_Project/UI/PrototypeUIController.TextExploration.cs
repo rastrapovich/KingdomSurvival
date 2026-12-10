@@ -866,11 +866,15 @@ public partial class PrototypeUIController
         if (!(frame.x >= 1f && frame.y >= 1f))
             return;
 
-        UILayoutElementDefinition portrait = UILayoutRuntimeApplier.LoadDefaultDatabase()
-            ?.FindScreen(UILayoutDatabaseAsset.NarrativeDialogueScreenId)?.FindElement("portrait");
+        UILayoutDatabaseAsset layout = UILayoutRuntimeApplier.LoadDefaultDatabase();
+        UILayoutElementDefinition portrait = layout?.FindScreen(UILayoutDatabaseAsset.NarrativeDialogueScreenId)?.FindElement("portrait");
         Vector2 focus = textNarratorPictureEntry?.Focus ?? new Vector2(0.5f, 0.5f);
         float zoom = textNarratorPictureEntry?.Zoom ?? 1f;
-        Rect crop = ExplorationPictureEntry.Crop(frame, new Vector2(textNarratorPicture.width, textNarratorPicture.height), focus, zoom);
+        Vector2 sourceSize = new Vector2(textNarratorPicture.width, textNarratorPicture.height);
+        Rect crop = ExplorationPictureEntry.Crop(frame, sourceSize, focus, zoom);
+        if (layout != null)
+            crop = UILayoutExplorationArt.ApplyNarratorImageLayout(crop, sourceSize, frame, portrait,
+                layout.ReferenceResolution, GetNarrativeScreenSize());
         UILayoutRuntimeApplier.ApplyCroppedImage(narrativePortrait, textNarratorPicture, crop, portrait);
     }
 

@@ -19,6 +19,7 @@ namespace KingdomSurvival.UILayout.Editor
         private int elementIndex;
         private int previewDialogueIndex;
         private bool previewNarrator;
+        private bool previewNarratorEntrance = true;
         private Vector2 leftScroll;
         private Vector2 rightScroll;
         private float previewScale = 0.7f;
@@ -40,12 +41,12 @@ namespace KingdomSurvival.UILayout.Editor
                 database = Resources.Load<UILayoutDatabaseAsset>(UILayoutDatabaseAsset.ResourcesPath);
             if (dialogueDatabase == null)
                 dialogueDatabase = Resources.Load<DialogueDatabaseAsset>(DialogueDatabaseAsset.ResourcesPath);
-            Undo.undoRedoPerformed += Repaint;
+            Undo.undoRedoPerformed += RefreshEditedLayout;
         }
 
         private void OnDisable()
         {
-            Undo.undoRedoPerformed -= Repaint;
+            Undo.undoRedoPerformed -= RefreshEditedLayout;
         }
 
         // Щелчок по ячейке или панели экипировки на холсте выбирает её — так
@@ -208,7 +209,9 @@ namespace KingdomSurvival.UILayout.Editor
             showPreviewContent = EditorGUILayout.ToggleLeft("Показывать содержимое preview", showPreviewContent);
             if (screen != null && IsNarrativeDialogue(screen) && showPreviewContent)
                 DrawNarrativePreviewToolbar();
-            if (screen != null && screen.Id == UILayoutExplorationArt.ScreenId && showPreviewContent)
+            bool explorationScreen = screen?.Id == UILayoutExplorationArt.ScreenId;
+            bool narratorEntrance = IsNarrativeDialogue(screen) && previewNarrator && previewNarratorEntrance;
+            if (showPreviewContent && (explorationScreen || narratorEntrance))
                 DrawExplorationPreviewToolbar();
 
             Rect host = GUILayoutUtility.GetRect(
@@ -229,7 +232,7 @@ namespace KingdomSurvival.UILayout.Editor
                 height);
 
             EditorGUI.DrawRect(canvas, new Color(0.12f, 0.13f, 0.14f, 1f));
-            if (screen != null && screen.UsesDimming)
+            if (screen != null && screen.UsesDimming && !(showPreviewContent && narratorEntrance))
             {
                 EditorGUI.DrawRect(
                     canvas,
@@ -247,11 +250,17 @@ namespace KingdomSurvival.UILayout.Editor
                 bool narratorPreview = showPreviewContent && dialogueScreen && previewNarrator;
                 bool dialoguePreview = showPreviewContent && dialogueScreen && !previewNarrator && CurrentPreviewDialogue != null;
                 ExplorationDatabaseAsset exploration = narratorPreview ? ExplorationDatabaseAsset.Load() : null;
+                DialogueDefinitionData previewScene = dialoguePreview ? CurrentPreviewDialogue : null;
                 DialogueSpeakerData speaker = narratorPreview ? dialogueDatabase?.FindSpeaker("narrator")
-                    : dialoguePreview ? FindPreviewSpeaker(CurrentPreviewDialogue) : null;
+                    : FindPreviewSpeaker(previewScene);
                 Sprite narratorOverride = exploration != null ? exploration.narratorPortrait : null;
-                Sprite previewPortrait = narratorOverride != null ? narratorOverride : speaker?.Portrait;
+                Sprite illustration = previewScene?.SceneIllustration;
+                Sprite previewPortrait = illustration != null ? illustration :
+                    narratorOverride != null ? narratorOverride : speaker?.Portrait;
                 bool narrativePreview = narratorPreview || dialoguePreview;
+
+                if (explorationScreen && showPreviewContent)
+                    OpenNarratorLayoutOnClick(canvas, sx, sy);
 
                 if (dialogueScreen && Event.current.type == EventType.MouseDown && Event.current.button == 0 &&
                     canvas.Contains(Event.current.mousePosition))
@@ -299,11 +308,25 @@ namespace KingdomSurvival.UILayout.Editor
                         HandleSelectedElement(draw, sx, sy, element);
                 }
 
-                if (previewPortrait != null && screen.FindElement("portrait") is UILayoutElementDefinition portrait)
+                if (narratorPreview && narratorEntrance)
                 {
-                    DrawNarrativePortraitImage(
-                        ToCanvasRect(canvas, portrait.Rect, sx, sy), portrait, previewPortrait,
-                        narratorOverride != null ? null : speaker, reference, canvas.size);
+                    UILayoutScreenDefinition explorationLayout = database.FindScreen(UILayoutExplorationArt.ScreenId);
+                    if (DrawExplorationPreview(canvas, explorationLayout, sx, sy))
+                    {
+                        EditorGUILayout.EndVertical();
+                        return;
+                    }
+                }
+
+                if (showPreviewContent && dialogueScreen && screen.FindElement("portrait") is UILayoutElementDefinition portrait)
+                {
+                    Rect frame = ToCanvasRect(canvas, portrait.Rect, sx, sy);
+                    if (previewPortrait != null)
+                    {
+                        DrawNarrativePortraitImage(frame, portrait, previewPortrait,
+                            narratorOverride != null ? null : speaker, reference, canvas.size, previewScene);
+                    }
+                    DrawNarratorFrame(frame, canvas.height);
                 }
 
                 if (narratorPreview)
@@ -316,7 +339,7 @@ namespace KingdomSurvival.UILayout.Editor
                 else if (showPreviewContent)
                     DrawGenericContentPreview(canvas, screen, sx, sy);
                 // Исследование места: образцы шахты и лагеря поверх рамки рисунка.
-                if (showPreviewContent && screen.Id == UILayoutExplorationArt.ScreenId)
+                if (showPreviewContent && explorationScreen)
                     DrawExplorationPreview(canvas, screen, sx, sy);
             }
 
@@ -346,7 +369,11 @@ namespace KingdomSurvival.UILayout.Editor
         {
             previewNarrator = EditorGUILayout.Popup("Образец", previewNarrator ? 1 : 0, NarrativePreviewOptions) == 1;
             if (previewNarrator)
+            {
+                previewNarratorEntrance = EditorGUILayout.Popup("Содержимое", previewNarratorEntrance ? 0 : 1,
+                    NarratorPreviewOptions) == 0;
                 return;
+            }
 
             dialogueDatabase = (DialogueDatabaseAsset)EditorGUILayout.ObjectField(
                 "База диалогов",
@@ -372,6 +399,7 @@ namespace KingdomSurvival.UILayout.Editor
         }
 
         private static readonly string[] NarrativePreviewOptions = { "Диалог", "Рассказчик" };
+        private static readonly string[] NarratorPreviewOptions = { "Вход в место", "Портрет рассказчика" };
 
         private void DrawNarrativeContentPreview(
             Rect canvas,
@@ -430,14 +458,20 @@ namespace KingdomSurvival.UILayout.Editor
             Sprite sprite,
             DialogueSpeakerData speaker,
             Vector2 reference,
-            Vector2 actual)
+            Vector2 actual,
+            DialogueDefinitionData scene = null)
         {
             Texture texture = sprite.texture;
 
-            bool individual = speaker != null && speaker.OverridePortraitFraming;
-            float additionalScale = individual ? speaker.PortraitScale : 1f;
-            Vector2 normalizedOffset = individual ? speaker.PortraitOffsetNormalized : Vector2.zero;
+            bool usesIllustration = scene?.SceneIllustration != null;
+            bool individual = !usesIllustration && speaker != null && speaker.OverridePortraitFraming;
+            float additionalScale = usesIllustration ? scene.SceneIllustrationScale : individual ? speaker.PortraitScale : 1f;
+            Vector2 normalizedOffset = usesIllustration ? scene.SceneIllustrationOffsetNormalized :
+                individual ? speaker.PortraitOffsetNormalized : Vector2.zero;
             bool flipX = individual && speaker.PortraitFlipX;
+            UILayoutImageMode mode = usesIllustration
+                ? (scene.SceneIllustrationFillFrame ? UILayoutImageMode.Cover : UILayoutImageMode.Contain)
+                : definition.ImageMode;
 
             Vector2 offset = UILayoutRuntimeApplier.ResolveImageOffset(
                 definition,
@@ -456,7 +490,7 @@ namespace KingdomSurvival.UILayout.Editor
             Rect imageRect = UILayoutRuntimeApplier.ResolveImageRect(
                 UILayoutRuntimeApplier.ResolveSpriteSize(sprite),
                 frame.size,
-                definition.ImageMode,
+                mode,
                 magnitude,
                 offset);
 
@@ -676,8 +710,7 @@ namespace KingdomSurvival.UILayout.Editor
                     TransformEquipmentPanel(CurrentScreen, element, r);
                 else
                     element.SetRect(r);
-                EditorUtility.SetDirty(database);
-                Repaint();
+                MarkLayoutDirty();
                 e.Use();
             }
 
@@ -704,8 +737,7 @@ namespace KingdomSurvival.UILayout.Editor
                         TransformEquipmentPanel(CurrentScreen, element, r);
                     else
                         element.SetRect(r);
-                    EditorUtility.SetDirty(database);
-                    Repaint();
+                    MarkLayoutDirty();
                     e.Use();
                 }
             }
@@ -876,7 +908,7 @@ namespace KingdomSurvival.UILayout.Editor
             {
                 EditorGUILayout.HelpBox(
                     "Это общая рамка диалогов и окна рассказчика. Здесь задаются положение, размер, кадрирование, оттенок и запасное изображение. " +
-                    "Выберите образец «Рассказчик», чтобы увидеть его портрет из базы «Исследование места».",
+                    "Образец «Рассказчик» показывает рамку на входе в место или с портретом из базы «Исследование места».",
                     MessageType.None);
             }
             EditorGUILayout.PropertyField(selected.FindPropertyRelative("sprite"), new GUIContent("Спрайт"));
@@ -898,8 +930,7 @@ namespace KingdomSurvival.UILayout.Editor
             {
                 Undo.RecordObject(database, "Reset UI Image Transform");
                 element.ResetImageTransform();
-                EditorUtility.SetDirty(database);
-                Repaint();
+                MarkLayoutDirty();
             }
 
             DrawDatabaseButtons();
@@ -1328,7 +1359,7 @@ namespace KingdomSurvival.UILayout.Editor
             if (GUILayout.Button("Сохранить Asset"))
             {
                 database.NormalizePortraitFrames();
-                EditorUtility.SetDirty(database);
+                MarkLayoutDirty();
                 AssetDatabase.SaveAssets();
             }
 
@@ -1347,7 +1378,19 @@ namespace KingdomSurvival.UILayout.Editor
         {
             so.ApplyModifiedProperties();
             database.NormalizePortraitFrames();
+            MarkLayoutDirty();
+        }
+
+        private void MarkLayoutDirty()
+        {
             EditorUtility.SetDirty(database);
+            RefreshEditedLayout();
+        }
+
+        private void RefreshEditedLayout()
+        {
+            if (EditorApplication.isPlaying && database != null)
+                database.NotifyConstructorEdit();
             Repaint();
         }
 

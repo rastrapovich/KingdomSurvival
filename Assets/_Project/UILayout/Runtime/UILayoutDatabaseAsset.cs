@@ -315,6 +315,12 @@ namespace KingdomSurvival.UILayout
         public const string ResourcesPath = "UILayout/KingdomSurvivalUILayouts";
         public const string NarrativeDialogueScreenId = "narrative-dialogue";
 
+#if UNITY_EDITOR
+        public static event Action<UILayoutDatabaseAsset> EditedInConstructor;
+
+        public void NotifyConstructorEdit() => EditedInConstructor?.Invoke(this);
+#endif
+
         private const int CurrentPortraitPresetSchemaVersion = 1;
 
         [SerializeField] private Vector2Int referenceResolution = new Vector2Int(1920, 1080);

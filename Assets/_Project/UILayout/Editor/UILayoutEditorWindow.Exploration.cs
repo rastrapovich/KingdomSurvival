@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using KingdomSurvival.BattlefieldDatabase;
+using KingdomSurvival.DialogueDatabase;
 using UnityEditor;
 using UnityEngine;
 
@@ -50,18 +51,24 @@ namespace KingdomSurvival.UILayout.Editor
             EditorGUILayout.EndHorizontal();
         }
 
-        private void DrawExplorationPreview(Rect canvas, UILayoutScreenDefinition screen, float sx, float sy)
+        private bool DrawExplorationPreview(Rect canvas, UILayoutScreenDefinition screen, float sx, float sy)
         {
-            List<ExplorationSchemeDefinition> samples = ExplorationSamples();
-            if (samples.Count == 0)
-                return;
+            ExplorationDatabaseAsset exploration = ExplorationDatabaseAsset.Load();
+            List<ExplorationSchemeDefinition> samples = exploration?.schemes;
+            if (screen == null || samples == null || samples.Count == 0)
+                return false;
             ExplorationSchemeDefinition scheme = samples[Mathf.Clamp(explorationSampleIndex, 0, samples.Count - 1)];
             UILayoutElementDefinition column = screen.FindElement("art-column");
             UILayoutElementDefinition art = screen.FindElement(UILayoutExplorationArt.ArtElementId);
             UILayoutElementDefinition node = screen.FindElement(UILayoutExplorationArt.NodeElementId);
             UILayoutElementDefinition route = screen.FindElement(UILayoutExplorationArt.RouteElementId);
             if (scheme == null || column == null)
-                return;
+                return false;
+
+            UILayoutScreenDefinition dialogue = database.FindScreen(UILayoutDatabaseAsset.NarrativeDialogueScreenId);
+            UILayoutElementDefinition panel = dialogue?.FindElement("panel");
+            string pictureKey = explorationSampleSeed + ":" + scheme.Id;
+            ExplorationPictureEntry picture = exploration.BackgroundEntryFor(scheme, pictureKey);
 
             List<(string Id, string ParentId)> nodes = new List<(string, string)>();
             int count = Mathf.Max(1, scheme.PoolPointsMax);
@@ -69,8 +76,12 @@ namespace KingdomSurvival.UILayout.Editor
                 nodes.Add((ExplorationSchemeDefinition.SlotPrefix + i.ToString("00"), string.Empty));
             List<ExplorationLayoutPoint> layout = ExplorationLayout.Generate(explorationSampleSeed, scheme.ImageAspect, ExplorationSchemeDefinition.EntryId, nodes);
 
-            Rect frame = ToCanvasRect(canvas, column.Rect, sx, sy);
-            Texture2D background = ExplorationDatabaseAsset.LoadBackground(scheme) ?? art?.Texture;
+            Rect columnRect = column.Rect;
+            if (panel != null && panel.Rect.xMin > columnRect.xMin)
+                columnRect.xMax = panel.Rect.xMin;
+            Rect frame = ToCanvasRect(canvas, columnRect, sx, sy);
+            Texture2D placeBackground = picture?.Picture ?? ExplorationDatabaseAsset.LoadBackground(scheme);
+            Texture2D background = placeBackground ?? art?.Texture;
             float aspect = background != null && background.height > 0 ? background.width / (float)background.height : scheme.ImageAspect;
             float diameter = (node != null && node.Rect.width > 0f ? node.Rect.width : 28f) * sy;
             List<Vector2> points = new List<Vector2>();
@@ -137,6 +148,128 @@ namespace KingdomSurvival.UILayout.Editor
                 }
             }
             GUI.EndClip();
+            DrawNarratorEntrance(canvas, dialogue, scheme, exploration, picture, placeBackground, sx, sy);
+            return true;
+        }
+
+        private void DrawNarratorEntrance(Rect canvas, UILayoutScreenDefinition dialogue, ExplorationSchemeDefinition scheme,
+            ExplorationDatabaseAsset exploration, ExplorationPictureEntry picture, Texture2D placeBackground, float sx, float sy)
+        {
+            if (dialogue == null)
+                return;
+
+            if (dialogue.FindElement("panel") is UILayoutElementDefinition panel)
+            {
+                Rect panelRect = ToCanvasRect(canvas, panel.Rect, sx, sy);
+                Rect visiblePanel = Rect.MinMaxRect(panelRect.xMin, Mathf.Max(canvas.yMin, panelRect.yMin),
+                    panelRect.xMax, Mathf.Min(canvas.yMax, panelRect.yMax));
+                EditorGUI.DrawRect(visiblePanel, new Color(0.08f, 0.08f, 0.08f));
+                DrawElementImage(panelRect, panel, sx, sy);
+                DrawSlicedFrame(visiblePanel, PreviewArt("Skin/panel_frame_9slice"), canvas.height);
+            }
+
+            if (dialogue.FindElement("portrait") is UILayoutElementDefinition portrait)
+            {
+                Rect bounds = ToCanvasRect(canvas, portrait.Rect, sx, sy);
+                EditorGUI.DrawRect(bounds, new Color(0.12f, 0.13f, 0.13f));
+                DialogueSpeakerData speaker = dialogueDatabase?.FindSpeaker("narrator");
+                Sprite sprite = exploration.narratorPortrait != null ? exploration.narratorPortrait : speaker?.Portrait;
+                Texture2D illustration = picture?.Picture ?? (sprite == null ? placeBackground : null);
+                if (illustration != null)
+                {
+                    Vector2 sourceSize = new Vector2(illustration.width, illustration.height);
+                    Rect crop = ExplorationPictureEntry.Crop(bounds.size, sourceSize, picture?.Focus ?? Vector2.one * 0.5f,
+                        picture?.Zoom ?? 1f);
+                    crop = UILayoutExplorationArt.ApplyNarratorImageLayout(crop, sourceSize, bounds.size, portrait,
+                        database.ReferenceResolution, canvas.size);
+                    Color previous = GUI.color;
+                    Color tint = portrait.Tint;
+                    tint.a *= portrait.Opacity;
+                    GUI.BeginGroup(bounds);
+                    GUI.color = tint;
+                    GUI.DrawTexture(crop, illustration, ScaleMode.StretchToFill);
+                    GUI.color = previous;
+                    GUI.EndGroup();
+                }
+                else if (sprite != null)
+                {
+                    DrawNarrativePortraitImage(bounds, portrait, sprite,
+                        exploration.narratorPortrait != null ? null : speaker, database.ReferenceResolution, canvas.size);
+                }
+                else
+                    DrawElementImage(bounds, portrait, sx, sy);
+                DrawNarratorFrame(bounds, canvas.height);
+            }
+
+            DrawPreviewText(canvas, dialogue.FindElement("speaker"), exploration.NarratorDisplayName, sx, sy);
+            DrawPreviewText(canvas, dialogue.FindElement("text"), scheme.EntryTitle + "\n\n" + scheme.EntryDescription, sx, sy);
+            DrawPreviewText(canvas, dialogue.FindElement("choices"), "Выйти", sx, sy);
+        }
+
+        private void OpenNarratorLayoutOnClick(Rect canvas, float sx, float sy)
+        {
+            Event current = Event.current;
+            if (current.type != EventType.MouseDown || current.button != 0 || !canvas.Contains(current.mousePosition))
+                return;
+
+            UILayoutScreenDefinition dialogue = database.FindScreen(UILayoutDatabaseAsset.NarrativeDialogueScreenId);
+            UILayoutElementDefinition portrait = dialogue?.FindElement("portrait");
+            if (portrait == null || !ToCanvasRect(canvas, portrait.Rect, sx, sy).Contains(current.mousePosition))
+                return;
+            for (int i = 0; i < database.Screens.Count; i++)
+            {
+                if (database.Screens[i] != dialogue)
+                    continue;
+                screenIndex = i;
+                break;
+            }
+            for (int i = 0; i < dialogue.Elements.Count; i++)
+            {
+                if (dialogue.Elements[i] != portrait)
+                    continue;
+                elementIndex = i;
+                break;
+            }
+
+            previewNarrator = true;
+            previewNarratorEntrance = true;
+            current.Use();
+            Repaint();
+        }
+
+        private void DrawNarratorFrame(Rect bounds, float canvasHeight)
+        {
+            float outset = UILayoutExplorationArt.NarratorFrameOutset * canvasHeight / UILayoutExplorationArt.DialogueSkinReferenceHeight;
+            bounds = Rect.MinMaxRect(bounds.xMin - outset, bounds.yMin - outset, bounds.xMax + outset, bounds.yMax + outset);
+            Texture2D texture = PreviewArt("Skin/portrait_frame_9slice");
+            if (texture != null)
+            {
+                DrawSlicedFrame(bounds, texture, canvasHeight);
+                return;
+            }
+
+            Color color = UILayoutExplorationArt.NarratorFrameFallbackColor;
+            EditorGUI.DrawRect(new Rect(bounds.x, bounds.y, bounds.width, 1f), color);
+            EditorGUI.DrawRect(new Rect(bounds.x, bounds.yMax - 1f, bounds.width, 1f), color);
+            EditorGUI.DrawRect(new Rect(bounds.x, bounds.y, 1f, bounds.height), color);
+            EditorGUI.DrawRect(new Rect(bounds.xMax - 1f, bounds.y, 1f, bounds.height), color);
+        }
+
+        private static void DrawSlicedFrame(Rect bounds, Texture2D texture, float canvasHeight)
+        {
+            if (Event.current.type != EventType.Repaint || texture == null || bounds.width <= 0f || bounds.height <= 0f)
+                return;
+            int border = UILayoutExplorationArt.NarratorFrameSlice;
+            GUIStyle style = new GUIStyle
+            {
+                normal = { background = texture },
+                border = new RectOffset(border, border, border, border)
+            };
+            float scale = canvasHeight / UILayoutExplorationArt.DialogueSkinReferenceHeight;
+            Matrix4x4 previous = GUI.matrix;
+            GUIUtility.ScaleAroundPivot(Vector2.one * scale, bounds.position);
+            style.Draw(new Rect(bounds.position, bounds.size / scale), GUIContent.none, false, false, false, false);
+            GUI.matrix = previous;
         }
     }
 }

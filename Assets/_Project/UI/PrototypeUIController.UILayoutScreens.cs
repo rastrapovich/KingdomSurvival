@@ -45,4 +45,30 @@ public partial class PrototypeUIController
         if (NarrativeOverlayShownInline)
             ApplyNarrativeLayoutPresentation();
     }
+
+#if UNITY_EDITOR
+    private void RefreshEditedUILayout(UILayoutDatabaseAsset database)
+    {
+        if (database != UILayoutRuntimeApplier.LoadDefaultDatabase())
+            return;
+
+        ApplyUILayoutScreens();
+        if (IsNarrativeDialogueActive)
+        {
+            for (int i = narrativeHistory.Count - 1; i >= 0; i--)
+            {
+                var blocks = narrativeHistory[i].Blocks;
+                if (blocks == null)
+                    continue;
+                string speakerId = blocks.Count > 0 ? blocks[blocks.Count - 1].SpeakerId : string.Empty;
+                ApplyNarrativeSpeakerPortrait(narrativeDialogueSession.DialogueId, speakerId);
+                break;
+            }
+        }
+        else
+            ApplyExplorationNarratorFrame();
+        if (IsTextExplorationOpen)
+            textScreen?.schedule.Execute(LayoutTextArt);
+    }
+#endif
 }

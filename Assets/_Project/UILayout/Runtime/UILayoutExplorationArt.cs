@@ -29,19 +29,19 @@ namespace KingdomSurvival.UILayout
             if (portrait == null)
                 return crop;
 
+            Vector2 offset = UILayoutRuntimeApplier.ResolveImageOffset(portrait, reference, actual, Vector2.zero);
+            if (portrait.ImageMode == UILayoutImageMode.Cover)
+                return UILayoutRuntimeApplier.AdjustCoverCrop(crop, frameSize, portrait.ImageScale, offset);
+
             Vector2 sizeScale = Vector2.one * portrait.ImageScale;
-            if (portrait.ImageMode != UILayoutImageMode.Cover)
-            {
-                Vector2 cover = UILayoutRuntimeApplier.ResolveImageRect(sourceSize, frameSize,
-                    UILayoutImageMode.Cover, 1f, Vector2.zero).size;
-                Vector2 fitted = UILayoutRuntimeApplier.ResolveImageRect(sourceSize, frameSize,
-                    portrait.ImageMode, 1f, Vector2.zero).size;
-                if (cover.x > 0f && cover.y > 0f)
-                    sizeScale = Vector2.Scale(sizeScale, new Vector2(fitted.x / cover.x, fitted.y / cover.y));
-            }
+            Vector2 cover = UILayoutRuntimeApplier.ResolveImageRect(sourceSize, frameSize,
+                UILayoutImageMode.Cover, 1f, Vector2.zero).size;
+            Vector2 fitted = UILayoutRuntimeApplier.ResolveImageRect(sourceSize, frameSize,
+                portrait.ImageMode, 1f, Vector2.zero).size;
+            if (cover.x > 0f && cover.y > 0f)
+                sizeScale = Vector2.Scale(sizeScale, new Vector2(fitted.x / cover.x, fitted.y / cover.y));
 
             Vector2 center = frameSize * 0.5f;
-            Vector2 offset = UILayoutRuntimeApplier.ResolveImageOffset(portrait, reference, actual, Vector2.zero);
             return new Rect(center + Vector2.Scale(crop.position - center, sizeScale) + offset,
                 Vector2.Scale(crop.size, sizeScale));
         }

@@ -415,7 +415,8 @@ public static class NarrativeDialogueRendering
             imageScale,
             imageOffset,
             flipX,
-            illustrationMode);
+            illustrationMode,
+            keepFrameCovered: showSceneIllustration);
 
         if (placeholder != null)
             placeholder.style.display = DisplayStyle.None;

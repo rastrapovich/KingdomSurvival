@@ -385,6 +385,25 @@ public sealed class UILayoutDatabaseTests
         }
     }
 
+    [Test]
+    public void Dialogue_IllustrationCoverFillsTheFrameAtSmallScaleAndLargeOffset()
+    {
+        Vector2 frame = new Vector2(250f, 350f);
+        Vector2 sourceSize = new Vector2(800f, 500f);
+        Vector2 offset = new Vector2(20f, -70f);
+        Rect covered = UILayoutRuntimeApplier.ResolveImageRect(sourceSize, frame,
+            UILayoutImageMode.Cover, 0.73f, offset, keepFrameCovered: true);
+        Assert.That(covered, Is.EqualTo(new Rect(-135f, 0f, 560f, 350f)));
+
+        Rect contained = UILayoutRuntimeApplier.ResolveImageRect(sourceSize, frame,
+            UILayoutImageMode.Contain, 0.73f, offset, keepFrameCovered: true);
+        Assert.That(contained.height, Is.LessThan(frame.y));
+
+        Rect originalCrop = new Rect(-170f, -15f, 600f, 375f);
+        Assert.That(UILayoutRuntimeApplier.AdjustCoverCrop(originalCrop, frame, 1f, Vector2.zero),
+            Is.EqualTo(originalCrop));
+    }
+
     // Канон §13.2 v1.72: панель экипировки героя и девять её ячеек.
     private static readonly string[] HeroEquipmentSlotIds =
     {

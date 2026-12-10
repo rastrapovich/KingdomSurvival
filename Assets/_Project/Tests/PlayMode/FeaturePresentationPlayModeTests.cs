@@ -124,12 +124,21 @@ public sealed class FeaturePresentationPlayModeTests
         expedition.LocationId = target.Id;
         expedition.Phase = CommanderState.AtLocation;
         expedition.Route.Clear();
-        ExplorationSchemeDefinition mine = ExplorationCatalog.FindScheme("place.mine");
-        Assert.IsNotNull(mine);
-        Assert.IsTrue((bool)Invoke(main, "EnterTextExploration", mine, true));
+        ExplorationSchemeDefinition camp = ExplorationCatalog.FindScheme("local.abandoned_camp");
+        Assert.IsNotNull(camp);
+        Assert.IsTrue((bool)Invoke(main, "EnterTextExploration", camp, true));
         yield return null;
         yield return null;
-        yield return RevisionScreensPlayModeTests.Capture(main, "narrator_exploration");
+        VisualElement root = main.GetComponent<UIDocument>().rootVisualElement;
+        Label entryTitle = root.Q<Label>("text-exploration-stage-title");
+        Assert.IsNotNull(entryTitle);
+        Assert.AreEqual("Край поляны", entryTitle.text);
+        VisualElement frame = root.Q("narrative-dialogue-portrait");
+        float animationDeadline = Time.realtimeSinceStartup + 8f;
+        while (frame.style.translate.keyword != StyleKeyword.Null && Time.realtimeSinceStartup < animationDeadline)
+            yield return null;
+        Assert.AreEqual(StyleKeyword.Null, frame.style.translate.keyword, "Рамка закончила появление.");
+        yield return RevisionScreensPlayModeTests.Capture(main, "narrator_camp_entry");
 
         ExplorationDatabaseAsset exploration = ExplorationDatabaseAsset.Load();
         Assert.IsNotNull(exploration);
@@ -148,10 +157,8 @@ public sealed class FeaturePresentationPlayModeTests
             exploration.narratorPortrait = sprite;
             Invoke(main, "ApplyExplorationNarrator", null, null, false);
 
-            VisualElement root = main.GetComponent<UIDocument>().rootVisualElement;
             VisualElement screen = root.Q("screen");
             VisualElement overlay = root.Q("narrative-dialogue-overlay");
-            VisualElement frame = overlay.Q("narrative-dialogue-portrait");
             VisualElement frameDecoration = overlay.Q("text-exploration-skin-portrait-frame");
             Label speaker = overlay.Q<Label>("narrative-dialogue-speaker");
             VisualElement image = frame.Children().Single(child => child.style.backgroundImage.value.sprite == sprite);
@@ -198,6 +205,15 @@ public sealed class FeaturePresentationPlayModeTests
                 portrait, layout.ReferenceResolution, actual);
             Assert.AreEqual(expectedCrop.x, croppedImage.style.left.value.value, 0.01f);
             Assert.AreEqual(expectedCrop.width, croppedImage.style.width.value.value, 0.01f);
+            if (portrait.ImageMode == UILayoutImageMode.Cover)
+            {
+                float left = croppedImage.style.left.value.value;
+                float top = croppedImage.style.top.value.value;
+                Assert.That(left, Is.LessThanOrEqualTo(0f));
+                Assert.That(top, Is.LessThanOrEqualTo(0f));
+                Assert.That(left + croppedImage.style.width.value.value, Is.GreaterThanOrEqualTo(frame.layout.width - 0.01f));
+                Assert.That(top + croppedImage.style.height.value.value, Is.GreaterThanOrEqualTo(frame.layout.height - 0.01f));
+            }
 #if UNITY_EDITOR
             Rect originalFrame = portrait.Rect;
             try

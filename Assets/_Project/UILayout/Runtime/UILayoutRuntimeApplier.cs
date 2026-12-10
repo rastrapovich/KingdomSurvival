@@ -192,7 +192,8 @@ namespace KingdomSurvival.UILayout
             float additionalScale = 1f,
             Vector2 normalizedFrameOffset = default(Vector2),
             bool flipX = false,
-            UILayoutImageMode? imageModeOverride = null)
+            UILayoutImageMode? imageModeOverride = null,
+            bool keepFrameCovered = false)
         {
             if (target == null)
                 return;
@@ -221,7 +222,7 @@ namespace KingdomSurvival.UILayout
             float magnitude = Mathf.Abs(resolvedScale.y);
             bool flip = resolvedScale.x < 0f;
 
-            Rect imageRect = ResolveImageRect(ResolveSpriteSize(sprite), frameSize, mode, magnitude, offset);
+            Rect imageRect = ResolveImageRect(ResolveSpriteSize(sprite), frameSize, mode, magnitude, offset, keepFrameCovered);
 
             ApplyDynamicImageLayer(target, new StyleBackground(sprite), imageRect, definition, flip);
         }
@@ -297,10 +298,17 @@ namespace KingdomSurvival.UILayout
             Vector2 frameSize,
             UILayoutImageMode mode,
             float scale,
-            Vector2 offset)
+            Vector2 offset,
+            bool keepFrameCovered = false)
         {
             Vector2 baseSize = ResolveBaseDisplaySize(sourceSize, frameSize, mode);
             float safeScale = Mathf.Max(0.05f, scale);
+            if (keepFrameCovered && mode == UILayoutImageMode.Cover)
+            {
+                Rect centered = new Rect((frameSize - baseSize) * 0.5f, baseSize);
+                return AdjustCoverCrop(centered, frameSize, safeScale, offset);
+            }
+
             Vector2 displaySize = baseSize * safeScale;
 
             return new Rect(
@@ -308,6 +316,22 @@ namespace KingdomSurvival.UILayout
                 (frameSize.y - displaySize.y) * 0.5f + offset.y,
                 displaySize.x,
                 displaySize.y);
+        }
+
+        // Масштаб и сдвиг иллюстрации допустимы до границы, где открывается фон рамки.
+        public static Rect AdjustCoverCrop(Rect crop, Vector2 frameSize, float scale, Vector2 offset)
+        {
+            if (crop.width <= 0f || crop.height <= 0f || frameSize.x <= 0f || frameSize.y <= 0f)
+                return crop;
+
+            float minimum = Mathf.Max(frameSize.x / crop.width, frameSize.y / crop.height);
+            scale = Mathf.Max(scale, minimum);
+            Vector2 size = Vector2.Max(crop.size * scale, frameSize);
+            Vector2 center = frameSize * 0.5f;
+            Vector2 position = center + (crop.position - center) * scale + offset;
+            position.x = Mathf.Clamp(position.x, frameSize.x - size.x, 0f);
+            position.y = Mathf.Clamp(position.y, frameSize.y - size.y, 0f);
+            return new Rect(position, size);
         }
 
         /// <summary>

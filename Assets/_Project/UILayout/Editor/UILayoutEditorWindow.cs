@@ -492,7 +492,8 @@ namespace KingdomSurvival.UILayout.Editor
                 frame.size,
                 mode,
                 magnitude,
-                offset);
+                offset,
+                keepFrameCovered: usesIllustration);
 
             GUI.BeginGroup(frame);
 

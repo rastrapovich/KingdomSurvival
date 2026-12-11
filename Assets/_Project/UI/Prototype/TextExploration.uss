@@ -318,6 +318,108 @@
 .narrative-dialogue-overlay--skin .narrative-dialogue-choice.exploration-choice--danger:hover { border-left-color: rgb(214, 140, 104); }
 
 
+.find-reward {
+    margin-bottom: 12px;
+    flex-shrink: 0;
+}
+.find-reward-announcement {
+    margin-bottom: 16px;
+}
+.find-reward-heading {
+    flex-direction: row;
+    align-items: stretch;
+    margin-bottom: 10px;
+}
+.find-reward-heading-rule {
+    width: 3px;
+    margin: 3px 9px 3px 0;
+    background-color: rgb(157, 121, 61);
+}
+.find-reward-title {
+    -unity-font-style: bold;
+    margin-top: 0;
+}
+.find-reward-grid {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    margin-bottom: 4px;
+}
+.find-reward-cell {
+    width: 31%;
+    min-width: 76px;
+    margin-right: 2%;
+    margin-bottom: 10px;
+    flex-shrink: 0;
+}
+.find-reward-slot {
+    height: 76px;
+    flex-shrink: 0;
+    background-color: rgba(15, 14, 12, 0.6);
+    border-width: 1px;
+    border-color: rgb(86, 74, 54);
+    -unity-background-scale-mode: stretch-to-fill;
+}
+.find-reward-item-icon {
+    position: absolute;
+    top: 10%;
+    left: 10%;
+    bottom: 10%;
+    right: 10%;
+    -unity-background-scale-mode: scale-to-fit;
+}
+.find-reward-count {
+    position: absolute;
+    right: 4px;
+    bottom: 1px;
+    -unity-text-outline-width: 1px;
+    -unity-text-outline-color: rgb(22, 18, 14);
+}
+.find-reward-item-name,
+#find-reward-continue {
+    -unity-text-align: middle-center;
+}
+#find-reward-continue {
+    width: 98%;
+}
+.find-reward-rule,
+.find-reward-divider {
+    background-color: rgba(157, 121, 61, 0.32);
+    flex-shrink: 0;
+    -unity-background-scale-mode: stretch-to-fill;
+}
+.find-reward-rule {
+    height: 1px;
+}
+.find-reward-divider {
+    width: 1px;
+    align-self: stretch;
+    margin: 4px 3px;
+}
+.find-reward-totals {
+    flex-direction: row;
+    align-items: center;
+    padding: 5px 0;
+}
+.find-reward-total {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    flex: 1 1 0;
+    min-width: 0;
+}
+.find-reward-total-icon {
+    width: 22px;
+    height: 22px;
+    margin-right: 4px;
+    flex-shrink: 0;
+    -unity-background-scale-mode: scale-to-fit;
+}
+.find-reward-total-text {
+    flex-shrink: 1;
+    margin-top: 0;
+}
+
 /* ---------------- Полигон исследования ---------------- */
 .exploration-sandbox-screen {
     position: absolute;

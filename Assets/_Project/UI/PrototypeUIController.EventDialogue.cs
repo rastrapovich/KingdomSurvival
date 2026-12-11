@@ -32,7 +32,7 @@ public partial class PrototypeUIController
             return;
         incidentModalOverlay.style.display = DisplayStyle.None;
         // Слой занят разговором или окном места — событие подождёт; чрезвычайное событие на карте сперва вспыхивает «!» над героем (EventAlert).
-        if (IsNarrativeDialogueActive || IsLocationInteractionActive || HoldEventForAlert())
+        if (IsNarrativeDialogueActive || IsFindRewardOpen || IsTextOutcomeRolling || IsLocationInteractionActive || HoldEventForAlert())
         {
             eventDialoguePending = true;
             return;
@@ -163,7 +163,8 @@ public partial class PrototypeUIController
     private void TickEventDialogue()
     {
         TickEventAlert();
-        if (!eventDialoguePending || IsNarrativeDialogueActive || IsLocationInteractionActive || eventAlertRunningFor != null)
+        if (!eventDialoguePending || IsNarrativeDialogueActive || IsFindRewardOpen || IsTextOutcomeRolling ||
+            IsLocationInteractionActive || eventAlertRunningFor != null)
             return;
         if (!IsIncidentModalRequested)
         {

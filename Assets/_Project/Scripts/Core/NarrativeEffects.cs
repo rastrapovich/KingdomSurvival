@@ -71,7 +71,7 @@ public sealed class NarrativeEffect
     public int IntParam;
     public bool OncePerExplorationPlace;
 
-    public void Apply(NarrativeEvaluationContext context)
+    public void Apply(NarrativeEvaluationContext context, FindReward reward = null)
     {
         if (context == null)
             throw new ArgumentNullException(nameof(context));
@@ -136,10 +136,19 @@ public sealed class NarrativeEffect
                 context.State.RemoveItem(StringParam);
                 break;
             case NarrativeEffectType.GrantInventoryItem:
-                if (game != null && ItemCatalog.Find(StringParam) != null &&
-                    ItemService.GrantOnce(game, executionKey, StringParam, game.GetSelectedCommander()?.Id) != null)
-                    RewardFeed.Add(game, "Получено: " + ItemCatalog.Find(StringParam).Name + ".", context.SceneId);
+            {
+                ItemDefinition definition = ItemCatalog.Find(StringParam);
+                ItemInstanceData granted = game != null && definition != null
+                    ? ItemService.GrantOnce(game, executionKey, StringParam, game.GetSelectedCommander()?.Id)
+                    : null;
+                if (granted != null)
+                {
+                    reward?.AddItem(executionKey, granted);
+                    RewardEntryData entry = RewardFeed.Add(game, "Получено: " + definition.Name + ".", context.SceneId);
+                    reward?.IncludeToast(entry);
+                }
                 break;
+            }
             case NarrativeEffectType.SpendInventoryItem:
                 if (!ItemService.Detach(game, ItemService.FindReachable(game, StringParam)))
                     return;
@@ -170,6 +179,7 @@ public sealed class NarrativeEffect
                         CharacterProgressionService.PartyPersonIds(context.GameState));
                     foreach (ExperienceGain gain in gains)
                         actualAmount = Math.Max(actualAmount, gain.Amount);
+                    reward?.AddExperience(gains);
                 }
                 break;
             case NarrativeEffectType.GrantCompetencyPractice:
@@ -187,6 +197,7 @@ public sealed class NarrativeEffect
                     int before = context.GameState.ArmyGold;
                     context.GameState.ArmyGold = Math.Max(0, context.GameState.ArmyGold + IntParam);
                     actualAmount = context.GameState.ArmyGold - before;
+                    reward?.AddGold(executionKey, actualAmount);
                 }
                 break;
             default:
@@ -194,13 +205,13 @@ public sealed class NarrativeEffect
         }
 
         context.State.MarkEffectApplied(executionKey);
-        RewardFeed.OnEffectApplied(context, this, actualAmount);
+        RewardFeed.OnEffectApplied(context, this, actualAmount, reward);
     }
 }
 
 public static class NarrativeEffectApplier
 {
-    public static void ApplyAll(IEnumerable<NarrativeEffect> effects, NarrativeEvaluationContext context)
+    public static void ApplyAll(IEnumerable<NarrativeEffect> effects, NarrativeEvaluationContext context, FindReward reward = null)
     {
         if (effects == null)
             return;
@@ -211,6 +222,6 @@ public static class NarrativeEffectApplier
         if (ErrandClaims.BlocksEffects(context?.GameState, list))
             return;
         foreach (NarrativeEffect effect in list)
-            effect?.Apply(context);
+            effect?.Apply(context, reward);
     }
 }

@@ -137,15 +137,19 @@ public static class CharacterProgressionService
         int oldLevel = record.Level;
         int pendingBefore = PendingChoices(state, personId);
         int cap = profile.TotalExperienceForLevel(CharacterProgression.MaxLevel);
+        int before = record.Experience;
         record.Experience = Math.Min(cap, record.Experience + amount);
         record.Level = Math.Max(record.Level, profile.LevelForExperience(record.Experience));
         SyncDisplayedLevel(state, record);
+        int gained = record.Experience - before;
+        if (gained <= 0)
+            return null;
 
         return new ExperienceGain
         {
             PersonId = personId,
             DisplayName = DisplayName(state, personId),
-            Amount = amount,
+            Amount = gained,
             OldLevel = oldLevel,
             NewLevel = record.Level,
             NewChoiceAvailable = PendingChoices(state, personId) > pendingBefore

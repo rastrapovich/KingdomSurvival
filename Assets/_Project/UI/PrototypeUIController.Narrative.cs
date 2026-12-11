@@ -103,7 +103,9 @@ public partial class PrototypeUIController
     private readonly List<string> narrativeDebugDialogueIds = new List<string>();
 #endif
 
-    private bool IsNarrativeDialogueActive => narrativeDialogueSession != null && narrativeDialogueSession.IsActive;
+    private GameState narrativeDialogueOwner;
+    private bool IsNarrativeDialogueActive => narrativeDialogueSession?.IsActive == true && narrativeDialogueOwner == gameState ||
+        IsFindRewardOpen && textFindOutcome == null;
 
     // ПР-12А: содержание свободной игры регистрируется до создания любой
     // партии — UI читает только CampaignContent.
@@ -350,6 +352,7 @@ public partial class PrototypeUIController
         }
 
         CloseJournalForMandatoryEvent();
+        narrativeDialogueOwner = gameState;
         narrativeHistory.Clear();
         PauseForBlockingModal();
         narrativeDialogueOverlay.style.display = DisplayStyle.Flex;
@@ -358,7 +361,7 @@ public partial class PrototypeUIController
         // вызвать диалог после собственного BringToFront(), поэтому при
         // каждом открытии возвращаем overlay на вершину sibling stack.
         narrativeDialogueOverlay.BringToFront();
-        DisplayNarrativeView(view, null);
+        DisplayNarrativeView(view, null, reward: narrativeDialogueSession.TakeReward());
         if (timeToggleButton != null)
         {
             timeToggleButton.SetEnabled(false);
@@ -371,7 +374,7 @@ public partial class PrototypeUIController
     // одна текущая реплика (или ни одной в техническом узле); следующие
     // TextBlock выдаются runtime по одному через нейтральный Continue.
     private void DisplayNarrativeView(NarrativeDialogueView view, NarrativeCheckPresentationData checkPresentation,
-        List<FeatureActivation> features = null)
+        List<FeatureActivation> features = null, FindReward reward = null)
     {
         narrativeHistory.Add(NarrativeUiHistoryItem.ForResponseGroup(checkPresentation, view.VisibleTextBlocks, features));
 
@@ -384,7 +387,22 @@ public partial class PrototypeUIController
             latestBlock != null ? latestBlock.SpeakerId : string.Empty);
 
         RenderNarrativeDialogueHistory();
-        RenderNarrativeDialogueChoices(view);
+        if (reward?.HasFind == true)
+        {
+            reward.SuppressToasts();
+            reward.RecordInChronicle(gameState);
+            HoldFindReward(() =>
+            {
+                narrativeHistoryContainer.Q("find-reward")?.RemoveFromHierarchy();
+                RenderNarrativeDialogueChoices(view);
+                ApplyNarrativeLayoutPresentation();
+            });
+            narrativeHistoryContainer.ElementAt(narrativeHistoryContainer.childCount - 1).Add(BuildFindReward(reward));
+            RenderFindRewardContinue();
+            RefreshNarrativeHistoryPresentation();
+        }
+        else
+            RenderNarrativeDialogueChoices(view);
     }
 
     // Кнопка варианта ответа и вторичная строка (механика/подсказка
@@ -548,7 +566,7 @@ public partial class PrototypeUIController
 
     private void OnNarrativeDialogueChoiceSelected(string choiceId, string choiceText, DialogueChoiceKind choiceKind)
     {
-        if (!IsNarrativeDialogueActive || narrativeDiceRolling)
+        if (narrativeDialogueSession?.IsActive != true || narrativeDiceRolling || IsFindRewardOpen)
             return;
 
         // Continue — управляющий элемент ("читать дальше"), а не реплика
@@ -569,6 +587,7 @@ public partial class PrototypeUIController
             return;
         }
         List<FeatureActivation> features = FeatureDispatcher.ActivationsSince(gameState, featureSequence);
+        FindReward reward = narrativeDialogueSession.TakeReward();
 
         if (result.DialogueEnded)
         {
@@ -577,40 +596,110 @@ public partial class PrototypeUIController
                 AddReport(string.Join("\n", FeaturePresentation.Lines(gameState, features)));
 
             string completedDialogueId = narrativeDialogueSession.DialogueId;
-            OnStoryDialogueCompleted(completedDialogueId);
-            AwardEncounterExperience(completedDialogueId);
-            CloseNarrativeDialogue();
-
-            // ПР-04: сцена завершена и её последствия применены — устойчивая
-            // точка для автосохранения (не посреди реплик и выбора).
-            Autosave();
+            CompleteNarrativeChoice(completedDialogueId, reward);
             return;
         }
+
+        if (reward.HasFind)
+            reward.SuppressToasts();
 
         // Канон v1.77 §27.12.5: активная проверка — бросок D12, затем итог.
         if (result.CheckPresentation != null && result.CheckPresentation.HasDice &&
             result.CheckPresentation.Kind != NarrativeCheckKind.Passive)
         {
-            narrativeDiceRolling = true;
-            D12DiceRollOverlay.Play(interfaceRoot, result.CheckPresentation, () =>
-            {
-                narrativeDiceRolling = false;
-                if (IsNarrativeDialogueActive)
-                    DisplayNarrativeView(result.View, result.CheckPresentation, features);
-            });
+            AfterNarrativeRoll(result.CheckPresentation, () =>
+                DisplayNarrativeView(result.View, result.CheckPresentation, features, reward));
             return;
         }
 
-        DisplayNarrativeView(result.View, result.CheckPresentation, features);
+        DisplayNarrativeView(result.View, result.CheckPresentation, features, reward);
     }
 
     // Пока кубик катится, новый выбор не принимается.
     private bool narrativeDiceRolling;
 
+    private void AfterNarrativeRoll(NarrativeCheckPresentationData check, System.Action showResult)
+    {
+        GameState owner = gameState;
+        narrativeDiceRolling = true;
+        D12DiceRollOverlay.Play(interfaceRoot, check, () =>
+        {
+            if (owner != gameState)
+                return;
+            narrativeDiceRolling = false;
+            if (IsNarrativeDialogueActive)
+                showResult();
+        });
+    }
+
+    private void CompleteNarrativeChoice(string dialogueId, FindReward reward)
+    {
+        // Итог вложенного осмотра относится к тому же последнему выбору.
+        ExplorationOutcome outcome = IsNarrativeOverExploration
+            ? ExplorationService.OnDialogueCompleted(gameState, dialogueId) : null;
+        if (outcome != null)
+        {
+            textDeferredOutcome = outcome;
+            reward.Merge(outcome.Reward);
+        }
+
+        void Complete(bool experienceAwarded)
+        {
+            OnStoryDialogueCompleted(dialogueId);
+            if (!experienceAwarded)
+                AwardEncounterExperience(dialogueId, reward);
+            CloseNarrativeDialogue();
+            if (outcome == null)
+                Autosave();
+        }
+
+        if (!reward.HasFind)
+        {
+            Complete(false);
+            return;
+        }
+
+        AwardEncounterExperience(dialogueId, reward);
+        reward.SuppressToasts();
+        reward.RecordInChronicle(gameState);
+        HoldFindReward(() =>
+        {
+            textDeferredRewardShown = outcome != null;
+            Complete(true);
+        });
+        narrativeChoicesContainer.Clear();
+
+        void ShowReward()
+        {
+            RenderNarrativeDialogueHistory();
+            VisualElement group = new VisualElement();
+            group.AddToClassList("narrative-dialogue-history-entry");
+            if (outcome != null)
+            {
+                AddPanelText(group, "text-exploration-check", outcome.CheckText, "narrative-dialogue-history-check-result");
+                AddPanelText(group, "text-exploration-result", FindOutcomeText(outcome, outcome.ResultText), "text-exploration-result");
+                foreach (string report in outcome.Reports)
+                    if (!outcome.RewardReports.Contains(report))
+                        AddPanelText(group, "text-exploration-notice", report, "event-dialogue-consequence");
+            }
+            group.Add(BuildFindReward(reward));
+            narrativeHistoryContainer.Add(group);
+            RenderFindRewardContinue();
+            RefreshNarrativeHistoryPresentation();
+        }
+
+        if (outcome?.CheckPresentation?.HasDice == true)
+            AfterNarrativeRoll(outcome.CheckPresentation, ShowReward);
+        else
+            ShowReward();
+    }
+
     private void CloseNarrativeDialogue()
     {
-        if (narrativeDialogueSession != null && narrativeDialogueSession.IsActive)
-            narrativeDialogueSession.End();
+        ClearFindReward();
+        narrativeDialogueSession?.End();
+        narrativeDialogueOwner = null;
+        narrativeDiceRolling = false;
         HideNarrativeCheckTooltip();
         narrativeHistory.Clear();
         if (narrativeDialogueOverlay != null)

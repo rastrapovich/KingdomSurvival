@@ -86,7 +86,7 @@ public partial class PrototypeUIController
 
     private void TryShowNextQueuedModal()
     {
-        if (isGameOver || activeQueuedModal != null || queuedModals.Count == 0)
+        if (isGameOver || IsFindRewardOpen || IsTextOutcomeRolling || activeQueuedModal != null || queuedModals.Count == 0)
             return;
 
         activeQueuedModal = queuedModals.Dequeue();
@@ -198,6 +198,8 @@ public partial class PrototypeUIController
         return gameState != null &&
                (IsGameMenuOpen ||
                 IsNarrativeDialogueActive ||
+                IsFindRewardOpen ||
+                IsTextOutcomeRolling ||
                 IsLocationInteractionActive ||
                 IsSettlementScreenBlocking ||
                 IsHeroScreenOpen ||
@@ -216,6 +218,8 @@ public partial class PrototypeUIController
         List<string> reasons = new List<string>();
         if (IsGameMenuOpen) reasons.Add("меню");
         if (IsNarrativeDialogueActive) reasons.Add("разговор");
+        if (IsFindRewardOpen) reasons.Add("награда");
+        if (IsTextOutcomeRolling) reasons.Add("проверка исследования");
         if (IsLocationInteractionActive) reasons.Add("окно места");
         if (IsSettlementScreenBlocking) reasons.Add("экран поселения");
         if (IsHeroScreenOpen) reasons.Add("экран героя");

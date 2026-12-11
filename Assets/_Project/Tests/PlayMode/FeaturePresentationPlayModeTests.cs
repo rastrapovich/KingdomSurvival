@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using KingdomSurvival.BattlefieldDatabase;
+using KingdomSurvival.DialogueDatabase;
 using KingdomSurvival.UILayout;
 using NUnit.Framework;
 using UnityEngine;
@@ -96,7 +97,7 @@ public sealed class FeaturePresentationPlayModeTests
         MonoBehaviour main = FindController();
         Assert.IsTrue((bool)Invoke(main, "TryOpenNarrativeDialogueById", "road_warm_sheep_01"), "Диалог открылся.");
         object view = Invoke(GetField(main, "narrativeDialogueSession"), "BuildView");
-        Invoke(main, "DisplayNarrativeView", view, null, new List<FeatureActivation> { activation });
+        Invoke(main, "DisplayNarrativeView", view, null, new List<FeatureActivation> { activation }, null);
         yield return null;
 
         VisualElement root = main.GetComponent<UIDocument>().rootVisualElement;
@@ -108,6 +109,270 @@ public sealed class FeaturePresentationPlayModeTests
         StringAssert.Contains("следующее Расследование", features[0].Q<Label>(className: "narrative-dialogue-history-feature-body").text);
 
         Invoke(main, "CloseNarrativeDialogue");
+    }
+
+    [UnityTest]
+    public IEnumerator Exploration_BalesShowActuallyGrantedRopeOnce()
+    {
+        yield return StartFreePlay();
+        GameState campaign = CampaignSession.Current;
+        MonoBehaviour main = FindController();
+        campaign.ArmySupply = 10;
+        LocationData target = campaign.Locations.First(location => !location.IsWaypoint &&
+            (location.IsVisibleOnMap || location.RevealedByFog));
+        Assert.IsTrue(campaign.TryStartExpedition(target.Id, new List<string>(), out string reason), reason);
+        campaign.ActiveExpedition.LocationId = target.Id;
+        campaign.ActiveExpedition.Phase = CommanderState.AtLocation;
+        campaign.ActiveExpedition.Route.Clear();
+
+        ExplorationSchemeDefinition camp = ExplorationCatalog.FindScheme("local.abandoned_camp");
+        List<string> originalRows = camp.ForcedRowIds;
+        camp.ForcedRowIds = new List<string> { "camp.bales.knots" };
+        try
+        {
+            Assert.IsTrue((bool)Invoke(main, "EnterTextExploration", camp, true));
+            yield return null;
+            ExplorationStageDefinition bales = ExplorationService.StageOfRow(campaign, camp, "camp.bales.knots");
+            Assert.IsNotNull(bales);
+            Assert.IsTrue(ExplorationService.Select(campaign, bales.Id));
+            Invoke(main, "OnTextExploreClicked", bales.Id);
+            int before = campaign.Inventory.Items.Count(item => item.ItemId == "item.new_2");
+            Invoke(main, "OnTextAttemptClicked", bales.Id);
+            yield return null;
+
+            VisualElement root = main.GetComponent<UIDocument>().rootVisualElement;
+            VisualElement panel = root.Q("find-reward");
+            Assert.IsNotNull(panel);
+            Assert.AreEqual("×1", panel.Q<Label>(className: "find-reward-count").text);
+            Assert.AreEqual(ItemCatalog.Find("item.new_2").Name, panel.Q<Label>(className: "find-reward-item-name").text);
+            StringAssert.StartsWith("Узлы на тюках", root.Q<Label>("text-exploration-result").text);
+            Assert.AreEqual(before + 1, campaign.Inventory.Items.Count(item => item.ItemId == "item.new_2"));
+            Assert.That(Chronicle.Get(campaign).Entries.Any(entry => entry.Text.Contains(ItemCatalog.Find("item.new_2").Name)));
+            yield return CaptureFindReward(main, "reward-v1-bales");
+
+            Submit(root.Q<Button>("find-reward-continue"));
+            yield return null;
+            Assert.IsNull(root.Q("find-reward"));
+            Invoke(main, "OnTextAttemptClicked", bales.Id);
+            Assert.IsNull(root.Q("find-reward"));
+            Assert.AreEqual(before + 1, campaign.Inventory.Items.Count(item => item.ItemId == "item.new_2"));
+        }
+        finally
+        {
+            camp.ForcedRowIds = originalRows;
+        }
+    }
+
+    [UnityTest]
+    public IEnumerator Dialogue_FirstAndFinalFindsHoldChoicesAndNeverGrantOnContinue()
+    {
+        yield return StartFreePlay();
+        GameState campaign = CampaignSession.Current;
+        MonoBehaviour main = FindController();
+        DialogueDatabaseAsset database = ScriptableObject.CreateInstance<DialogueDatabaseAsset>();
+        object originalDatabase = GetField(main, "narrativeDialogueDatabase");
+        try
+        {
+            string[] itemIds = new[] { "item.new_2" }.Concat(ItemCatalog.Current.All
+                .Where(item => !item.IsStory && !item.Unique && !item.IsSupplyResource && item.Id != "item.new_2")
+                .Take(3).Select(item => item.Id)).ToArray();
+            var reveal = itemIds.Concat(new[] { itemIds[0] }).Select((id, i) =>
+                RewardEffect("item" + i, NarrativeEffectType.GrantInventoryItem, id)).ToList();
+            reveal.Add(RewardEffect("gold", NarrativeEffectType.ChangeArmyGold, amount: 12));
+            reveal.Add(RewardEffect("xp", NarrativeEffectType.GrantExperience, amount: 25));
+            var line = DialogueTextBlockData.CreateLegacyMainLine(string.Join("\n", Enumerable.Repeat(
+                "Под полом сохранилось всё, что успели спрятать до отъезда.", 8)));
+            SetField(line, "onRevealEffects", reveal);
+            var exit = new DialogueChoiceData();
+            SetField(exit, "choiceId", "leave");
+            SetField(exit, "text", "Поблагодарить");
+            SetField(exit, "kind", DialogueChoiceKind.Exit);
+            SetField(exit, "successEffects", new List<NarrativeEffect>
+                { RewardEffect("final", NarrativeEffectType.ChangeArmyGold, amount: 7) });
+            var check = new DialogueChoiceData();
+            SetField(check, "choiceId", "check");
+            SetField(check, "text", "Проверить подкладку");
+            SetField(check, "kind", DialogueChoiceKind.ActiveDecisive);
+            SetField(check, "check", new NarrativeCheckSpec
+                { CheckId = "test.reward-v1.d12", Kind = NarrativeCheckKind.ActiveDecisive });
+            SetField(check, "successNodeId", "checked");
+            SetField(check, "failureNodeId", "checked");
+            var checkEffects = new List<NarrativeEffect>
+                { RewardEffect("checked", NarrativeEffectType.ChangeArmyGold, amount: 5) };
+            SetField(check, "successEffects", checkEffects);
+            SetField(check, "failureEffects", checkEffects);
+            var node = new DialogueNodeData();
+            SetField(node, "id", "start");
+            SetField(node, "textBlocks", new List<DialogueTextBlockData> { line });
+            SetField(node, "choices", new List<DialogueChoiceData> { check });
+            var checkedNode = new DialogueNodeData();
+            SetField(checkedNode, "id", "checked");
+            SetField(checkedNode, "text", "В подкладке осталась ещё горсть монет.");
+            SetField(checkedNode, "choices", new List<DialogueChoiceData> { exit });
+            var scene = new DialogueDefinitionData();
+            SetField(scene, "id", "test.reward-v1");
+            SetField(scene, "startNodeId", "start");
+            SetField(scene, "nodes", new List<DialogueNodeData> { node, checkedNode });
+            SetField(database, "dialogues", new List<DialogueDefinitionData> { scene });
+            SetField(main, "narrativeDialogueDatabase", database);
+
+            int gold = campaign.ArmyGold;
+            int items = campaign.Inventory.Items.Count;
+            PersonProgressionData progression = CharacterProgressionService.Get(campaign, campaign.GetSelectedCommander().Id);
+            int experience = progression.Experience;
+            Assert.IsTrue((bool)Invoke(main, "TryOpenNarrativeDialogueById", scene.Id));
+            yield return null;
+            VisualElement root = main.GetComponent<UIDocument>().rootVisualElement;
+            VisualElement panel = root.Q("find-reward");
+            Assert.IsNotNull(panel);
+            Assert.AreEqual(4, panel.Query<VisualElement>(className: "find-reward-cell").ToList().Count);
+            Assert.AreEqual("×2", panel.Q<Label>(className: "find-reward-count").text);
+            CollectionAssert.AreEqual(new[] { "Золото +12", "Опыт +25" },
+                panel.Query<Label>(className: "find-reward-total-text").ToList().Select(label => label.text));
+            Assert.AreEqual(gold + 12, campaign.ArmyGold);
+            Assert.AreEqual(items + 5, campaign.Inventory.Items.Count);
+            Assert.AreEqual(experience + 25, progression.Experience);
+            Assert.That(root.Query<Label>(className: "reward-toast").ToList().All(label =>
+                !label.text.Contains("Серебро +12") && !label.text.Contains("Опыт +25") && !label.text.StartsWith("Получено:")));
+            yield return CaptureFindReward(main, "reward-v1-mixed");
+
+            Submit(root.Q<Button>("find-reward-continue"));
+            Assert.IsNull(root.Q("find-reward"));
+            Assert.AreEqual(gold + 12, campaign.ArmyGold);
+            Assert.AreEqual(items + 5, campaign.Inventory.Items.Count);
+            Assert.AreEqual(experience + 25, progression.Experience);
+            Submit(root.Q("narrative-dialogue-choices").Children().OfType<Button>().Single());
+            Assert.AreEqual(gold + 17, campaign.ArmyGold, "Эффект применён перед анимацией.");
+            Assert.IsNull(root.Q("find-reward"), "Панель ждёт окончания броска.");
+            float deadline = Time.realtimeSinceStartup + 15f;
+            Button confirmRoll = root.Q<Button>("d12-roll-confirm");
+            Assert.IsNotNull(confirmRoll);
+            while (confirmRoll.resolvedStyle.visibility != Visibility.Visible && Time.realtimeSinceStartup < deadline)
+                yield return null;
+            Assert.AreEqual(Visibility.Visible, confirmRoll.resolvedStyle.visibility);
+            Submit(confirmRoll);
+            panel = root.Q("find-reward");
+            Assert.IsNotNull(panel, "Итог броска показан вместе с находкой.");
+            Assert.AreEqual("Золото +5", panel.Q<Label>(className: "find-reward-total-text").text);
+            Assert.IsNotNull(root.Q(className: "narrative-dialogue-history-check-result"));
+            Submit(root.Q<Button>("find-reward-continue"));
+            Submit(root.Q("narrative-dialogue-choices").Children().OfType<Button>().Single());
+            panel = root.Q("find-reward");
+            Assert.IsNotNull(panel);
+            Assert.IsNull(panel.Q(className: "find-reward-grid"));
+            Assert.AreEqual("Золото +7", panel.Q<Label>(className: "find-reward-total-text").text);
+            Assert.AreEqual(gold + 24, campaign.ArmyGold);
+
+            Submit(root.Q<Button>("find-reward-continue"));
+            Assert.IsNull(root.Q("find-reward"));
+            Assert.AreEqual(gold + 24, campaign.ArmyGold);
+            Assert.IsTrue((bool)Invoke(main, "TryOpenNarrativeDialogueById", scene.Id));
+            Assert.IsNull(root.Q("find-reward"));
+            Assert.AreEqual(items + 5, campaign.Inventory.Items.Count);
+            Invoke(main, "CloseNarrativeDialogue");
+            yield return CheckNestedFind(main, campaign, database);
+        }
+        finally
+        {
+            SetField(main, "narrativeDialogueDatabase", originalDatabase);
+            Object.Destroy(database);
+        }
+    }
+
+    private static IEnumerator CheckNestedFind(MonoBehaviour main, GameState campaign, DialogueDatabaseAsset database)
+    {
+        var line = DialogueTextBlockData.CreateLegacyMainLine("Подойди, посмотри на эти тюки.");
+        SetField(line, "onRevealEffects", new List<NarrativeEffect>
+            { RewardEffect("nested.xp", NarrativeEffectType.GrantExperience, amount: 3) });
+        var exit = new DialogueChoiceData();
+        SetField(exit, "text", "Взять монеты и осмотреть тюки");
+        SetField(exit, "kind", DialogueChoiceKind.Exit);
+        SetField(exit, "successEffects", new List<NarrativeEffect>
+            { RewardEffect("nested.gold", NarrativeEffectType.ChangeArmyGold, amount: 6) });
+        var node = new DialogueNodeData();
+        SetField(node, "id", "start");
+        SetField(node, "textBlocks", new List<DialogueTextBlockData> { line });
+        SetField(node, "choices", new List<DialogueChoiceData> { exit });
+        var scene = new DialogueDefinitionData();
+        SetField(scene, "id", "test.reward-v1.nested");
+        SetField(scene, "startNodeId", "start");
+        SetField(scene, "nodes", new List<DialogueNodeData> { node });
+        SetField(database, "dialogues", new List<DialogueDefinitionData> { scene });
+
+        campaign.ArmySupply = 10;
+        LocationData target = campaign.Locations.First(location => !location.IsWaypoint &&
+            (location.IsVisibleOnMap || location.RevealedByFog));
+        Assert.IsTrue(campaign.TryStartExpedition(target.Id, new List<string>(), out string reason), reason);
+        campaign.ActiveExpedition.LocationId = target.Id;
+        campaign.ActiveExpedition.Phase = CommanderState.AtLocation;
+        campaign.ActiveExpedition.Route.Clear();
+
+        ExplorationSchemeDefinition camp = ExplorationCatalog.FindScheme("local.abandoned_camp");
+        List<string> originalRows = camp.ForcedRowIds;
+        ExplorationSituationDefinition row = ExplorationCatalog.FindSituation("camp.bales.knots");
+        string originalDialogue = row.DialogueId;
+        camp.ForcedRowIds = new List<string> { row.Id };
+        row.DialogueId = scene.Id;
+        try
+        {
+            Assert.IsTrue((bool)Invoke(main, "EnterTextExploration", camp, true));
+            yield return null;
+            ExplorationStageDefinition bales = ExplorationService.StageOfRow(campaign, camp, row.Id);
+            Assert.IsNotNull(bales);
+            Assert.IsTrue(ExplorationService.Select(campaign, bales.Id));
+            Invoke(main, "OnTextExploreClicked", bales.Id);
+            int before = campaign.Inventory.Items.Count(item => item.ItemId == row.EffectParam);
+            int gold = campaign.ArmyGold;
+            Invoke(main, "OnTextAttemptClicked", bales.Id);
+            VisualElement root = main.GetComponent<UIDocument>().rootVisualElement;
+            Assert.IsNull(root.Q("find-reward"), "Опыт первой реплики не открывает панель.");
+            Submit(root.Q("narrative-dialogue-choices").Children().OfType<Button>().Single());
+            VisualElement panel = root.Q("find-reward");
+            Assert.IsNotNull(panel);
+            Assert.AreEqual("Золото +6", panel.Q<Label>(className: "find-reward-total-text").text);
+            Assert.AreEqual("×1", panel.Q<Label>(className: "find-reward-count").text);
+            Assert.AreEqual(gold + 6, campaign.ArmyGold);
+            Assert.AreEqual(before + 1, campaign.Inventory.Items.Count(item => item.ItemId == row.EffectParam));
+            StringAssert.StartsWith("Узлы на тюках", root.Q<Label>("text-exploration-result").text);
+            Submit(root.Q<Button>("find-reward-continue"));
+            yield return null;
+            Assert.IsNull(root.Q("find-reward"));
+            Assert.AreEqual(before + 1, campaign.Inventory.Items.Count(item => item.ItemId == row.EffectParam));
+        }
+        finally
+        {
+            camp.ForcedRowIds = originalRows;
+            row.DialogueId = originalDialogue;
+        }
+    }
+
+    private static NarrativeEffect RewardEffect(string id, NarrativeEffectType type, string item = "", int amount = 0)
+    {
+        return new NarrativeEffect { EffectExecutionId = "test.reward-v1." + id, Type = type, StringParam = item, IntParam = amount };
+    }
+
+    private static void SetField(object target, string name, object value)
+    {
+        target.GetType().GetField(name, AnyInstance).SetValue(target, value);
+    }
+
+    private static void Submit(Button button)
+    {
+        Assert.IsNotNull(button);
+        using (NavigationSubmitEvent submit = NavigationSubmitEvent.GetPooled())
+        {
+            submit.target = button;
+            button.SendEvent(submit);
+        }
+    }
+
+    private static IEnumerator CaptureFindReward(MonoBehaviour main, string name)
+    {
+        VisualElement frame = main.GetComponent<UIDocument>().rootVisualElement.Q("narrative-dialogue-portrait");
+        float deadline = Time.realtimeSinceStartup + 8f;
+        while (frame.style.translate.keyword != StyleKeyword.Null && Time.realtimeSinceStartup < deadline)
+            yield return null;
+        yield return RevisionScreensPlayModeTests.Capture(main, name);
     }
 
     [UnityTest]

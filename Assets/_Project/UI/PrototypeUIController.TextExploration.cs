@@ -62,6 +62,9 @@ public partial class PrototypeUIController
     private Rect textImageRect;
     private string textRouteSignature;
     private ExplorationOutcome textDeferredOutcome;
+    private bool textDeferredRewardShown;
+    private GameState textOutcomeRollOwner;
+    private bool IsTextOutcomeRolling => textOutcomeRollOwner != null && textOutcomeRollOwner == gameState;
     private bool textBattleLaunchRequested;
     private bool textBattleHosting;
     // Последние донесения действия (деньги, находка) — строкой под итогом.
@@ -206,7 +209,12 @@ public partial class PrototypeUIController
             {
                 ExplorationOutcome outcome = textDeferredOutcome;
                 textDeferredOutcome = null;
-                FinishTextAction(outcome);
+                bool shown = textDeferredRewardShown;
+                textDeferredRewardShown = false;
+                if (shown)
+                    FinishTextAction(outcome, rewardAlreadyShown: true);
+                else
+                    PlayTextOutcome(outcome);
             }
             else if (textBattleLaunchRequested)
             {
@@ -297,6 +305,7 @@ public partial class PrototypeUIController
         textScheme = scheme;
         textBoundState = gameState;
         textDeferredOutcome = null;
+        textDeferredRewardShown = false;
         textBattleLaunchRequested = false;
         textBattleHosting = false;
         textNotice = null;
@@ -330,12 +339,16 @@ public partial class PrototypeUIController
     {
         if (IsNarrativeDialogueActive)
             CloseNarrativeDialogue();
+        if (textFindOutcome != null)
+            ClearFindReward();
         DisposeTextBattle();
         HideTextPanel();
         textScheme = null;
         textBoundState = null;
         textScreenShown = false;
         textDeferredOutcome = null;
+        textDeferredRewardShown = false;
+        textOutcomeRollOwner = null;
         textBattleLaunchRequested = false;
         textBattleHosting = false;
         textRingStageId = null;
@@ -960,7 +973,10 @@ public partial class PrototypeUIController
             {
                 content.Add(PanelLabel("text-exploration-player", "— " + ExplorationService.ActionLabel(row), "narrative-dialogue-history-player"));
                 AddPanelText(content, "text-exploration-check", record?.CheckText, "narrative-dialogue-history-check-result");
-                AddPanelText(content, "text-exploration-result", ExplorationService.StageResultText(gameState, textScheme, stage), "text-exploration-result");
+                string text = ExplorationService.StageResultText(gameState, textScheme, stage);
+                if (textFindOutcome != null)
+                    text = FindOutcomeText(textFindOutcome, text);
+                AddPanelText(content, "text-exploration-result", text, "text-exploration-result");
             }
             string warning = followUpBattle != null
                 ? ExplorationService.RowAt(gameState, textScheme, followUpBattle).ConfirmText
@@ -972,13 +988,18 @@ public partial class PrototypeUIController
         if (ExplorationService.IsEntry(textScheme, stage) && ExplorationService.IsFullyExplored(gameState, textScheme))
             AddPanelText(content, "text-exploration-result", "Место исследовано полностью.", "text-exploration-result");
         AddPanelText(content, "text-exploration-notice", textNotice, "event-dialogue-consequence");
+        if (textFindOutcome != null)
+            content.Add(BuildFindReward(textFindOutcome.Reward));
 
         VisualElement entry = new VisualElement();
         entry.AddToClassList("narrative-dialogue-history-entry");
         entry.Add(content);
         narrativeHistoryContainer.Add(entry);
 
-        RenderTextActions(stage, row, status, followUpBattle);
+        if (textFindOutcome != null)
+            RenderFindRewardContinue();
+        else
+            RenderTextActions(stage, row, status, followUpBattle);
         ApplyNarrativeLayoutPresentation();
         narrativeDialogueOverlay.style.display = DisplayStyle.Flex;
         narrativeDialogueOverlay.BringToFront();
@@ -1208,9 +1229,20 @@ public partial class PrototypeUIController
     // Канон v1.77 §27.12.5: проверка точки — бросок D12, затем итог.
     private void PlayTextOutcome(ExplorationOutcome outcome)
     {
+        if (outcome?.Reward.HasFind == true)
+            outcome.Reward.SuppressToasts();
         if (outcome?.CheckPresentation != null && outcome.CheckPresentation.HasDice)
         {
-            D12DiceRollOverlay.Play(interfaceRoot, outcome.CheckPresentation, () => FinishTextAction(outcome));
+            GameState owner = gameState;
+            textOutcomeRollOwner = owner;
+            D12DiceRollOverlay.Play(interfaceRoot, outcome.CheckPresentation, () =>
+            {
+                if (textOutcomeRollOwner != owner)
+                    return;
+                textOutcomeRollOwner = null;
+                if (owner == gameState && IsTextExplorationOpen)
+                    FinishTextAction(outcome);
+            });
             return;
         }
         FinishTextAction(outcome);
@@ -1248,19 +1280,37 @@ public partial class PrototypeUIController
         FinishTextAction(ExplorationService.Skip(gameState, stageId));
     }
 
-    private void FinishTextAction(ExplorationOutcome outcome)
+    private void FinishTextAction(ExplorationOutcome outcome, bool rewardAlreadyShown = false)
     {
         if (outcome == null)
             return;
         foreach (string report in outcome.Reports)
             AddReport(report);
-        textNotice = outcome.Reports.Count > 0 ? string.Join(" ", outcome.Reports) : null;
-        AdvanceTextMinutes(outcome.Minutes);
+        List<string> notices = outcome.Reports.FindAll(report =>
+            !outcome.Reward.HasFind || !outcome.RewardReports.Contains(report));
+        textNotice = notices.Count > 0 ? string.Join(" ", notices) : null;
         if (!string.IsNullOrEmpty(outcome.ReadyBattleStageId))
             ExplorationService.Select(gameState, outcome.StageId);
-        RefreshInterface();
-        RefreshTextExploration();
-        Autosave();
+
+        void Complete()
+        {
+            AdvanceTextMinutes(outcome.Minutes);
+            RefreshInterface();
+            RefreshTextExploration();
+            Autosave();
+        }
+
+        if (outcome.Reward.HasFind && !rewardAlreadyShown)
+        {
+            outcome.Reward.SuppressToasts();
+            outcome.Reward.RecordInChronicle(gameState);
+            textFindOutcome = outcome;
+            HoldFindReward(Complete);
+            RefreshTextNodes();
+            RenderTextPanel();
+        }
+        else
+            Complete();
     }
 
     private void AdvanceTextMinutes(int minutes)
@@ -1276,6 +1326,8 @@ public partial class PrototypeUIController
     // Из OnStoryDialogueCompleted: итог осмотра или финал вступления к уже выбранной схватке.
     private void OnTextExplorationDialogueCompleted(string dialogueId)
     {
+        if (textDeferredOutcome != null)
+            return;
         ExplorationOutcome outcome = ExplorationService.OnDialogueCompleted(gameState, dialogueId);
         if (outcome != null)
         {

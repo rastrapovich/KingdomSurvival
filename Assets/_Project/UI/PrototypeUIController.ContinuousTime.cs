@@ -199,6 +199,7 @@ public partial class PrototypeUIController
 
     private void Update()
     {
+        ResetFindRewardAfterPartyChange();
         RefreshNarrativePresentationFrame();
         // Текстовое исследование — до локальной карты: схема и хозяин её боя.
         TickTextExploration();

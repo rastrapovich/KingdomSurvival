@@ -268,6 +268,84 @@ public sealed class ExplorationServiceTests
                 Effect = ExplorationEffectKind.Money, Amount = 5, AmountFactorMin = 2f, AmountFactorMax = 1f } })));
     }
 
+    [Test]
+    public void FindReward_UsesActualPoolGrantsAndIgnoresAlreadyAppliedKeys()
+    {
+        const string pool = "pool.test.find-reward";
+        const string rope = "test.rope";
+        GameState state = NewFreePlay();
+        LocationData target = state.Locations.First(location => !location.IsWaypoint);
+        target.IsVisibleOnMap = true;
+        Assert.IsTrue(state.TryStartExpedition(target.Id, new List<string>(), out string reason), reason);
+        state.ActiveExpedition.LocationId = target.Id;
+        state.ActiveExpedition.Phase = CommanderState.AtLocation;
+        state.ActiveExpedition.Route.Clear();
+        ItemCatalog.Current = new ItemCatalogData(new[]
+        {
+            new ItemDefinition { Id = rope, Name = "Верёвка", Uses = 4, ExplorationPools = new[] { pool } }
+        });
+        var row = new ExplorationSituationDefinition
+        {
+            Id = "test.reward.pool", Title = "Тюки", LocationId = pool, Effect = ExplorationEffectKind.RandomItem,
+            EffectParam = pool, ItemCountMin = 3, ItemCountMax = 3
+        };
+        var scheme = new ExplorationSchemeDefinition
+        {
+            Id = "test.reward.place", SandboxOnly = true, ForcedRowIds = new List<string> { row.Id }
+        };
+        ExplorationCatalog.SetOverrides(new[] { scheme }, new[] { row });
+        Assert.IsTrue(ExplorationService.Enter(state, scheme, out reason, true), reason);
+        ExplorationStageDefinition stage = StageOf(state, scheme, row.Id);
+        string key = ExplorationService.EffectKey(state, scheme, row, stage);
+        Assert.IsNotNull(ItemService.GrantOnce(state, key, rope, state.GetSelectedCommander().Id));
+
+        ExplorationOutcome outcome = Explore(state, stage);
+        Assert.IsTrue(outcome.Reward.HasFind);
+        Assert.AreEqual(2, outcome.Reward.Items.Single().Count);
+        Assert.AreEqual(rope, outcome.Reward.Items.Single().Id);
+        Assert.AreEqual(3, state.Inventory.Items.Count(item => item.ItemId == rope));
+        Assert.IsNull(ExplorationService.CompletePending(state));
+    }
+
+    [Test]
+    public void FindReward_GroupsEquivalentCopiesAndKeepsVariantsAndUniqueItemsSeparate()
+    {
+        ItemCatalog.Current = new ItemCatalogData(new[]
+        {
+            new ItemDefinition { Id = "torch", Uses = 3 },
+            new ItemDefinition { Id = "relic", Unique = true }
+        });
+        var reward = new FindReward();
+        reward.AddItem("torch.1", new ItemInstanceData { ItemId = "torch", UsesLeft = 3 });
+        reward.AddItem("relic.1", new ItemInstanceData { ItemId = "relic" });
+        reward.AddItem("torch.2", new ItemInstanceData { ItemId = "torch", UsesLeft = 2 });
+        reward.AddItem("relic.2", new ItemInstanceData { ItemId = "relic" });
+        reward.AddItem("torch.3", new ItemInstanceData { ItemId = "torch", UsesLeft = 3 });
+        CollectionAssert.AreEqual(new[] { "torch", "relic", "torch", "relic" }, reward.Items.Select(item => item.Id));
+        CollectionAssert.AreEqual(new[] { 2, 1, 1, 1 }, reward.Items.Select(item => item.Count));
+    }
+
+    [Test]
+    public void FindReward_IgnoresNarrativeItemsAndMoneySpentAndCountsActualPositiveDelta()
+    {
+        GameState state = NewFreePlay();
+        state.ArmyGold = 2;
+        NarrativeEvaluationContext context = ExplorationService.Context(state);
+        var reward = new FindReward();
+        new NarrativeEffect { Type = NarrativeEffectType.GrantItem, StringParam = "flag.item", EffectExecutionId = "tag" }.Apply(context, reward);
+        new NarrativeEffect { Type = NarrativeEffectType.ChangeArmyGold, IntParam = -5, EffectExecutionId = "spend" }.Apply(context, reward);
+        Assert.AreEqual(0, state.ArmyGold);
+        Assert.IsFalse(reward.HasFind);
+
+        var grant = new NarrativeEffect { Type = NarrativeEffectType.ChangeArmyGold, IntParam = 12, EffectExecutionId = "up" };
+        grant.Apply(context, reward);
+        Assert.AreEqual(12, reward.Gold);
+        Assert.AreEqual(12, state.ArmyGold);
+        var replay = new FindReward();
+        grant.Apply(context, replay);
+        Assert.IsFalse(replay.HasFind);
+    }
+
     // Место «Вид места: Пещера» на авторской карте: точка глобальной карты
     // с названием из пула вида и исследованием этого вида; несколько мест
     // одного вида — каждое своё.

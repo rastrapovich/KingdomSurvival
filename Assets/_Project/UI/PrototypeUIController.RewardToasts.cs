@@ -32,7 +32,9 @@ public partial class PrototypeUIController
         }
 
         float now = Time.unscaledTime;
-        List<string> fresh = RewardFeed.TakePending();
+        List<string> fresh = RewardFeed.TakePending(out List<string> reports);
+        if (reports.Count > 0)
+            AddReport("Получено: " + string.Join(", ", reports) + ".");
         if (fresh.Count > 0)
         {
             foreach (string text in fresh)
@@ -42,7 +44,6 @@ public partial class PrototypeUIController
                 rewardToastStack.Add(toast);
                 rewardToasts.Add((toast, now + RewardToastSeconds));
             }
-            AddReport("Получено: " + string.Join(", ", fresh) + ".");
             rewardToastStack.BringToFront();
         }
 

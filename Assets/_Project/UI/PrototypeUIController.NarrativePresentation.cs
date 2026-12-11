@@ -7,7 +7,7 @@ public partial class PrototypeUIController
 
     private void RefreshNarrativePresentationFrame()
     {
-        if (!IsNarrativeDialogueActive ||
+        if (narrativeDialogueSession?.IsActive != true ||
             narrativeHistoryContainer == null ||
             narrativeTextScroll == null)
         {
@@ -93,6 +93,6 @@ public partial class PrototypeUIController
 
         VisualElement latestGroup = narrativeHistoryContainer.ElementAt(narrativeHistoryContainer.childCount - 1);
         if (latestGroup != null && latestGroup.panel != null)
-            narrativeTextScroll.ScrollTo(latestGroup);
+            narrativeTextScroll.ScrollTo(latestGroup.Q("find-reward") ?? latestGroup);
     }
 }

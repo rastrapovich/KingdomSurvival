@@ -32,6 +32,7 @@ namespace KingdomSurvival.DialogueDatabase
         private NarrativeCheckResult presentationPassiveResult;
         private bool presentationTextRevealed = true;
         private bool presentationPrepared;
+        private FindReward reward;
 
         public bool IsActive { get; private set; }
         public string DialogueId => dialogue?.Id ?? string.Empty;
@@ -80,6 +81,7 @@ namespace KingdomSurvival.DialogueDatabase
             }
 
             database = dialogueDatabase;
+            reward = new FindReward();
             dialogue = dialogueData;
             context = new NarrativeEvaluationContext(hero, state, presentCompanionIds, presentItemIds, worldSeedValue, partySize, gameState);
             context.SceneId = FeatureScenes.Begin(gameState, dialogueId);
@@ -98,8 +100,16 @@ namespace KingdomSurvival.DialogueDatabase
             database = null;
             dialogue = null;
             context = null;
+            reward = null;
             CurrentNodeId = string.Empty;
             ResetPresentationState();
+        }
+
+        public FindReward TakeReward()
+        {
+            FindReward applied = reward;
+            reward = new FindReward();
+            return applied;
         }
 
         // Единственный производственный путь построения представления узла.
@@ -230,7 +240,7 @@ namespace KingdomSurvival.DialogueDatabase
                     throw new InvalidOperationException(attempt.BlockReason ?? "Проверка сейчас недоступна.");
 
                 bool success = attempt.Result.Success;
-                NarrativeEffectApplier.ApplyAll(success ? choice.SuccessEffects : choice.FailureEffects, context);
+                NarrativeEffectApplier.ApplyAll(success ? choice.SuccessEffects : choice.FailureEffects, context, reward);
                 string targetNodeId = success ? choice.SuccessNodeId : choice.FailureNodeId;
                 // Активная проверка использует тот же presentation-компонент,
                 // что и пассивная (§12): и успех, и провал видны игроку.
@@ -241,7 +251,7 @@ namespace KingdomSurvival.DialogueDatabase
             if (choice.IsExit)
             {
                 if (!choice.IsContinue)
-                    NarrativeEffectApplier.ApplyAll(choice.SuccessEffects, context);
+                    NarrativeEffectApplier.ApplyAll(choice.SuccessEffects, context, reward);
                 IsActive = false;
                 return new NarrativeDialogueSelectionResult { DialogueEnded = true };
             }
@@ -374,7 +384,7 @@ namespace KingdomSurvival.DialogueDatabase
             // только в тот момент, когда до неё дошла очередь. Провал
             // пассивной проверки не считается раскрытием знания.
             if (presentationTextRevealed)
-                NarrativeEffectApplier.ApplyAll(block.OnRevealEffects, context);
+                NarrativeEffectApplier.ApplyAll(block.OnRevealEffects, context, reward);
         }
 
         private int FindNextEligibleBlockIndex(DialogueNodeData node, int startIndex)

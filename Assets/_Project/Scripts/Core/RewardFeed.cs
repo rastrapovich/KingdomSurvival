@@ -30,7 +30,8 @@ public static class RewardFeed
     public const int MaxEntries = 200;
 
     // Ещё не показанные уведомления (не сохраняются: показ — дело UI).
-    private static readonly List<string> Pending = new List<string>();
+    private static readonly List<RewardEntryData> Pending = new List<RewardEntryData>();
+    private static readonly HashSet<RewardEntryData> SuppressedToasts = new HashSet<RewardEntryData>();
 
     public static RewardLogData Get(GameState state)
     {
@@ -41,38 +42,50 @@ public static class RewardFeed
         return state.Rewards;
     }
 
-    public static void Add(GameState state, string text, string sceneId = null)
+    public static RewardEntryData Add(GameState state, string text, string sceneId = null)
     {
         if (state == null || string.IsNullOrWhiteSpace(text))
-            return;
+            return null;
         RewardLogData log = Get(state);
-        log.Entries.Add(new RewardEntryData
+        RewardEntryData entry = new RewardEntryData
         {
             SceneId = sceneId ?? string.Empty,
             Text = text,
             Day = state.Day,
             Hour = ContinuousSimulationSystem.GetClock(state).HourOfDay
-        });
+        };
+        log.Entries.Add(entry);
         if (log.Entries.Count > MaxEntries)
             log.Entries.RemoveRange(0, log.Entries.Count - MaxEntries);
-        Pending.Add(text);
+        Pending.Add(entry);
+        return entry;
     }
 
     // Забрать накопленные уведомления для показа.
-    public static List<string> TakePending()
+    public static List<string> TakePending(out List<string> reports)
     {
-        List<string> result = new List<string>(Pending);
-        Pending.Clear();
+        reports = Pending.ConvertAll(entry => entry.Text);
+        List<string> result = Pending.FindAll(entry => !SuppressedToasts.Contains(entry)).ConvertAll(entry => entry.Text);
+        ClearPending();
         return result;
     }
 
     public static void ClearPending()
     {
         Pending.Clear();
+        SuppressedToasts.Clear();
+    }
+
+    internal static void SuppressPending(List<RewardEntryData> entries)
+    {
+        foreach (RewardEntryData entry in entries)
+            if (Pending.Contains(entry))
+                SuppressedToasts.Add(entry);
     }
 
     // Вызывается эффектом диалога после успешного применения.
-    public static void OnEffectApplied(NarrativeEvaluationContext context, NarrativeEffect effect, int actualAmount)
+    public static void OnEffectApplied(NarrativeEvaluationContext context, NarrativeEffect effect, int actualAmount,
+        FindReward reward = null)
     {
         GameState state = context?.GameState;
         if (state == null || effect == null)
@@ -81,11 +94,17 @@ public static class RewardFeed
         {
             case NarrativeEffectType.GrantExperience:
                 if (actualAmount > 0)
-                    Add(state, "Опыт +" + actualAmount, context.SceneId);
+                {
+                    RewardEntryData entry = Add(state, "Опыт +" + actualAmount, context.SceneId);
+                    reward?.IncludeToast(entry);
+                }
                 break;
             case NarrativeEffectType.ChangeArmyGold:
                 if (actualAmount > 0)
-                    Add(state, "Серебро +" + actualAmount, context.SceneId);
+                {
+                    RewardEntryData entry = Add(state, "Серебро +" + actualAmount, context.SceneId);
+                    reward?.IncludeToast(entry);
+                }
                 break;
             case NarrativeEffectType.ChangeSupplies:
                 if (actualAmount > 0)

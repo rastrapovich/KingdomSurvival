@@ -36,6 +36,23 @@ public static class NarrativeDialogueRendering
 
             tooltip.Clear();
             BuildCheckTooltipContent(tooltip, data);
+            ShowAt(anchor);
+        }
+
+        public void ShowText(VisualElement anchor, string title, string text)
+        {
+            if (tooltip == null)
+                return;
+            tooltip.Clear();
+            Label heading = new Label(title);
+            heading.AddToClassList("narrative-check-tooltip-title");
+            tooltip.Add(heading);
+            AddTooltipTextRow(tooltip, text);
+            ShowAt(anchor);
+        }
+
+        private void ShowAt(VisualElement anchor)
+        {
             tooltip.style.display = DisplayStyle.Flex;
             tooltip.schedule.Execute(() => Position(anchor));
         }
@@ -328,7 +345,18 @@ public static class NarrativeDialogueRendering
                 // Группа может содержать несколько абзацев и говорящих —
                 // стилизуется каждый текстовый Label.
                 entry.Query<Label>(className: "narrative-dialogue-history-text")
-                    .ForEach(textLabel => UILayoutRuntimeApplier.ApplyTextStyle(textLabel, textDefinition, reference, actual));
+                    .ForEach(textLabel =>
+                    {
+                        UILayoutRuntimeApplier.ApplyTextStyle(textLabel, textDefinition, reference, actual);
+                        if (textLabel.ClassListContains("find-reward-title"))
+                        {
+                            textLabel.style.unityFontStyleAndWeight = FontStyle.Bold;
+                            if (textDefinition != null)
+                                textLabel.style.fontSize = textLabel.style.fontSize.value.value * 1.28f;
+                        }
+                        if (textLabel.ClassListContains("find-reward-item-name"))
+                            textLabel.style.unityTextAlign = TextAnchor.MiddleCenter;
+                    });
             }
         }
 
@@ -347,6 +375,8 @@ public static class NarrativeDialogueRendering
                 }
 
                 UILayoutRuntimeApplier.ApplyTextStyle(choice, choicesDefinition, reference, actual);
+                if (choice.name == "find-reward-continue")
+                    choice.style.unityTextAlign = TextAnchor.MiddleCenter;
             }
         }
     }

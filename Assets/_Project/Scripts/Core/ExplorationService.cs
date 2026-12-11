@@ -32,6 +32,9 @@ public sealed class ExplorationOutcome
     public NarrativeCheckPresentationData CheckPresentation;
     public string ReadyBattleStageId = string.Empty;
     public List<string> Reports = new List<string>();
+    public readonly FindReward Reward = new FindReward();
+    public readonly List<string> RewardReports = new List<string>();
+    public string GeneratedFindText;
 }
 
 // «Исследовать»: что показать (сцену или сразу итог) и сколько это стоит.
@@ -1287,13 +1290,19 @@ public static class ExplorationService
                 int count = RolledItemCount(state, key, row);
                 for (int i = 0; i < count; i++)
                 {
-                    if (ItemService.GrantOnce(state, ItemGrantKey(key, i), row.EffectParam, state.GetSelectedCommander()?.Id) != null)
+                    string grant = ItemGrantKey(key, i);
+                    ItemInstanceData granted = ItemService.GrantOnce(state, grant,
+                        row.EffectParam, state.GetSelectedCommander()?.Id);
+                    if (granted != null)
+                    {
                         found.Add(name);
+                        outcome.Reward.AddItem(grant, granted);
+                    }
                 }
                 if (found.Count > 0)
                 {
                     outcome.ItemName = FoundList(found);
-                    outcome.Reports.Add(FoundPrefix + FoundList(found) + ".");
+                    AddRewardReport(outcome, FoundPrefix + FoundList(found) + ".");
                 }
                 break;
             }
@@ -1335,9 +1344,12 @@ public static class ExplorationService
         NarrativeEvaluationContext context, ExplorationOutcome outcome)
     {
         int before = state.ArmyGold;
-        new NarrativeEffect { EffectExecutionId = key, Type = NarrativeEffectType.ChangeArmyGold, IntParam = RolledAmount(state, key, row) }.Apply(context);
+        new NarrativeEffect { EffectExecutionId = key, Type = NarrativeEffectType.ChangeArmyGold, IntParam = RolledAmount(state, key, row) }
+            .Apply(context, outcome.Reward);
         int gained = state.ArmyGold - before;
-        if (gained != 0)
+        if (gained > 0)
+            AddRewardReport(outcome, CurrencyLine(gained));
+        else if (gained < 0)
             outcome.Reports.Add(CurrencyLine(gained));
         return gained != 0 ? gained : RolledAmount(state, key, row);
     }
@@ -1360,14 +1372,24 @@ public static class ExplorationService
             if (definition == null)
                 continue;
             picked.Add(definition.Name);
-            if (ItemService.GrantOnce(state, grant, definition.Id, state.GetSelectedCommander()?.Id) != null)
+            ItemInstanceData granted = ItemService.GrantOnce(state, grant, definition.Id, state.GetSelectedCommander()?.Id);
+            if (granted != null)
+            {
                 found.Add(definition.Name);
+                outcome.Reward.AddItem(grant, granted);
+            }
         }
         if (picked.Count == 0)
             return;
         outcome.ItemName = FoundList(picked);
         if (found.Count > 0)
-            outcome.Reports.Add(FoundPrefix + FoundList(found) + ".");
+            AddRewardReport(outcome, FoundPrefix + FoundList(found) + ".");
+    }
+
+    private static void AddRewardReport(ExplorationOutcome outcome, string line)
+    {
+        outcome.Reports.Add(line);
+        outcome.RewardReports.Add(line);
     }
 
     public const string FoundPrefix = "Находка: ";
@@ -1384,7 +1406,10 @@ public static class ExplorationService
         if (outcome.GoldFound > 0)
             parts.Add(outcome.GoldFound + " " + CurrencyShort);
         if (parts.Count > 0)
-            return FoundPrefix + string.Join(", ", parts) + ".";
+        {
+            outcome.GeneratedFindText = FoundPrefix + string.Join(", ", parts) + ".";
+            return outcome.GeneratedFindText;
+        }
         if (outcome.GoldFound < 0)
             return "Потеряли " + (-outcome.GoldFound) + " " + CurrencyShort + ".";
         return null;

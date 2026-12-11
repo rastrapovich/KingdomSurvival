@@ -19,14 +19,16 @@ public partial class PrototypeUIController
     }
 
     // Канон v1.48 §27.4: встреча дошла до конца — опыт тем, кто её пережил.
-    private void AwardEncounterExperience(string dialogueId)
+    private void AwardEncounterExperience(string dialogueId, FindReward reward)
     {
         if (gameState == null)
             return;
         EncounterDefinition encounter = EncounterExperience.FindByDialogueId(LoadEncounterDatabase(), dialogueId);
         if (encounter == null)
             return;
-        string text = CharacterProgressionService.DescribeShared("Опыт встречи", EncounterExperience.Award(gameState, encounter));
+        var gains = EncounterExperience.Award(gameState, encounter);
+        reward.AddExperience(gains);
+        string text = CharacterProgressionService.DescribeShared("Опыт встречи", gains);
         if (text.Length > 0)
             AddReport(text);
     }

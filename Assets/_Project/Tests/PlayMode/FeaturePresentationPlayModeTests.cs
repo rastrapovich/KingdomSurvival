@@ -155,10 +155,16 @@ public sealed class FeaturePresentationPlayModeTests
             Submit(root.Q<Button>("exploration-attempt"));
             Button confirmRoll = root.Q<Button>("d12-roll-confirm");
             Assert.IsNotNull(confirmRoll);
+            Assert.AreEqual(Visibility.Hidden, confirmRoll.style.visibility.value);
+            StringAssert.StartsWith("Шанс ", root.Q<Label>("d12-roll-chance").text);
+            Assert.IsNotNull(root.Q("d12-roll-panel").Q("d12-roll-frame"));
             float deadline = Time.realtimeSinceStartup + 15f;
             while (confirmRoll.resolvedStyle.visibility != Visibility.Visible && Time.realtimeSinceStartup < deadline)
                 yield return null;
             Assert.AreEqual(Visibility.Visible, confirmRoll.resolvedStyle.visibility);
+            Assert.AreEqual("Провал", root.Q<Label>("d12-roll-result").text);
+            StringAssert.StartsWith("Натуральная 1", root.Q<Label>("d12-roll-natural").text);
+            yield return RevisionScreensPlayModeTests.Capture(main, "d12-check-failure");
             Submit(confirmRoll);
             yield return null;
 
@@ -323,6 +329,8 @@ public sealed class FeaturePresentationPlayModeTests
             while (confirmRoll.resolvedStyle.visibility != Visibility.Visible && Time.realtimeSinceStartup < deadline)
                 yield return null;
             Assert.AreEqual(Visibility.Visible, confirmRoll.resolvedStyle.visibility);
+            StringAssert.Contains("против", root.Q<Label>("d12-roll-breakdown").text);
+            yield return RevisionScreensPlayModeTests.Capture(main, "d12-check-dialogue");
             Submit(confirmRoll);
             panel = root.Q("find-reward");
             Assert.IsNotNull(panel, "Итог броска показан вместе с находкой.");

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using KingdomSurvival.UILayout;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -21,7 +22,6 @@ using UnityEngine.UIElements;
 public sealed partial class D12DiceRollOverlay : MonoBehaviour
 {
     private const float TumbleSeconds = 1.5f;
-    private const float ViewWidth = 576f;
     private const float ViewHeight = 200f;
     // Кубик ниже центра блока: сверху место под подскоки и ореол.
     private const float DieCenterY = 122f;
@@ -33,19 +33,14 @@ public sealed partial class D12DiceRollOverlay : MonoBehaviour
     private const float CameraDistance = 4.2f;
     private const float PixelsPerUnit = 148f;
     private static readonly Color BoneColor = new Color(0.91f, 0.86f, 0.74f);
-    private static readonly Color SuccessColor = new Color(0.98f, 0.84f, 0.48f);
-    private static readonly Color FailureColor = new Color(0.92f, 0.30f, 0.24f);
-    private static readonly Color SuccessGlow = new Color(1.00f, 0.86f, 0.50f);
-    private static readonly Color FailureGlow = new Color(0.88f, 0.16f, 0.10f);
+    private static readonly Color SuccessColor = new Color32(231, 199, 133, 255);
+    private static readonly Color FailureColor = new Color32(224, 141, 121, 255);
 
     private NarrativeCheckPresentationData data;
     private Action onDone;
     private VisualElement overlay;
-    private VisualElement panel;
     private VisualElement diceView;
-    private Label resultLabel;
-    private Label breakdownLabel;
-    private Label naturalLabel;
+    private VisualElement summary;
     private Button confirmButton;
     private readonly List<Die> dice = new List<Die>();
     private float elapsed;
@@ -250,31 +245,25 @@ public sealed partial class D12DiceRollOverlay : MonoBehaviour
     private void BuildInterface(VisualElement root)
     {
         overlay = new VisualElement { name = "d12-roll-overlay", pickingMode = PickingMode.Position };
-        overlay.style.position = Position.Absolute;
-        overlay.style.left = overlay.style.top = overlay.style.right = overlay.style.bottom = 0f;
-        overlay.style.backgroundColor = new Color(0f, 0f, 0f, 0.58f);
-        overlay.style.alignItems = Align.Center;
-        overlay.style.justifyContent = Justify.Center;
+        overlay.AddToClassList("narrative-dialogue-overlay--skin");
         overlay.RegisterCallback<PointerDownEvent>(OnClick);
 
-        panel = new VisualElement();
-        panel.style.width = 620f;
-        panel.style.paddingTop = panel.style.paddingBottom = 14f;
-        panel.style.paddingLeft = panel.style.paddingRight = 22f;
-        panel.style.backgroundColor = new Color(0.10f, 0.08f, 0.06f, 0.94f);
-        panel.style.borderTopWidth = panel.style.borderBottomWidth = panel.style.borderLeftWidth = panel.style.borderRightWidth = 1f;
-        Color border = new Color(0.55f, 0.45f, 0.30f, 0.9f);
-        panel.style.borderTopColor = panel.style.borderBottomColor = panel.style.borderLeftColor = panel.style.borderRightColor = border;
-        panel.style.alignItems = Align.Center;
+        VisualElement panel = new VisualElement { name = "d12-roll-panel" };
+        UILayoutScreenDefinition dialogue = UILayoutRuntimeApplier.LoadDefaultDatabase()?.FindScreen(UILayoutDatabaseAsset.NarrativeDialogueScreenId);
+        Font textFont = dialogue?.FindElement("text")?.Font;
+        if (textFont != null)
+            panel.style.unityFont = textFont;
+        panel.Add(Decoration("d12-roll-fill", "text-exploration-skin-panel-fill"));
+        panel.Add(Decoration("d12-roll-frame", "text-exploration-skin-panel-frame"));
         overlay.Add(panel);
 
-        // Порядок (решение пользователя 07.12.2026): сложность числом → кубик →
-        // «Успех/Провал» → пояснение → галочка.
-        Label title = MakeLabel("Сложность " + data.Difficulty.ToString(CultureInfo.InvariantCulture), 22f, BoneColor, true);
-        panel.Add(title);
+        VisualElement heading = new VisualElement { name = "d12-roll-heading" };
+        heading.Add(new Label("Сложность " + data.Difficulty.ToString(CultureInfo.InvariantCulture)) { name = "d12-roll-difficulty" });
+        heading.Add(new Label("Шанс " + (ChanceBeforeRoll(data) * 100).ToString("0", CultureInfo.InvariantCulture) + "%")
+            { name = "d12-roll-chance" });
+        panel.Add(heading);
 
         diceView = new VisualElement { name = "d12-dice-view", pickingMode = PickingMode.Ignore };
-        diceView.style.width = ViewWidth;
         diceView.style.height = ViewHeight;
         diceView.generateVisualContent += DrawDice;
         panel.Add(diceView);
@@ -288,34 +277,46 @@ public sealed partial class D12DiceRollOverlay : MonoBehaviour
                 die.ValueLabel = MakeLabel(string.Empty, 44f, new Color(0.20f, 0.13f, 0.08f), true);
                 die.ValueLabel.style.position = Position.Absolute;
                 die.ValueLabel.style.width = 120f;
-                die.ValueLabel.style.left = ViewWidth * 0.5f + die.RestX * PixelsPerUnit - 60f;
+                die.ValueLabel.style.left = Length.Percent(50f);
+                die.ValueLabel.style.marginLeft = die.RestX * PixelsPerUnit - 60f;
                 die.ValueLabel.style.top = DieCenterY - 34f;
                 diceView.Add(die.ValueLabel);
             }
         }
 
-        // Место под текст отведено заранее — строки не прыгают при появлении.
-        resultLabel = MakeLabel(string.Empty, 34f, data.Success ? SuccessColor : FailureColor, true);
-        resultLabel.style.marginTop = 0f;
-        resultLabel.style.height = 42f;
-        Color textGlow = data.Success ? SuccessGlow : FailureGlow;
-        textGlow.a = 0.75f;
-        resultLabel.style.textShadow = new TextShadow { offset = Vector2.zero, blurRadius = 10f, color = textGlow };
-        panel.Add(resultLabel);
-        breakdownLabel = MakeLabel(string.Empty, 15f, new Color(0.86f, 0.80f, 0.68f), false);
-        breakdownLabel.style.minHeight = 20f;
-        panel.Add(breakdownLabel);
+        panel.Add(Decoration("d12-roll-divider", "find-reward-rule"));
+        // Заполняем строки сразу, чтобы высота окна не менялась при показе итога.
+        summary = new VisualElement { name = "d12-roll-summary" };
+        summary.style.visibility = Visibility.Hidden;
+        Color resultColor = data.Success ? SuccessColor : FailureColor;
+        Label resultLabel = new Label(data.Success ? "Успех" : "Провал") { name = "d12-roll-result" };
+        resultLabel.style.color = resultColor;
+        summary.Add(resultLabel);
+        summary.Add(new Label(BreakdownText()) { name = "d12-roll-breakdown" });
         if (data.NaturalSuccess || data.NaturalFailure)
         {
-            naturalLabel = MakeLabel(string.Empty, 14f, data.NaturalSuccess ? SuccessColor : FailureColor, true);
-            naturalLabel.style.minHeight = 18f;
-            panel.Add(naturalLabel);
+            Label naturalLabel = new Label(data.NaturalSuccess
+                ? "Натуральная 12 — успех при любом итоге"
+                : "Натуральная 1 — провал при любом итоге") { name = "d12-roll-natural" };
+            naturalLabel.style.color = resultColor;
+            summary.Add(naturalLabel);
         }
+        panel.Add(summary);
         confirmButton = BuildConfirmButton();
+        Font choiceFont = dialogue?.FindElement("choices")?.Font;
+        if (choiceFont != null)
+            confirmButton.style.unityFont = choiceFont;
         panel.Add(confirmButton);
 
         root.Add(overlay);
         overlay.BringToFront();
+    }
+
+    private static VisualElement Decoration(string name, string skinClass)
+    {
+        VisualElement element = new VisualElement { name = name, pickingMode = PickingMode.Ignore };
+        element.AddToClassList(skinClass);
+        return element;
     }
 
     private static Label MakeLabel(string text, float size, Color color, bool bold)
@@ -344,26 +345,19 @@ public sealed partial class D12DiceRollOverlay : MonoBehaviour
         UpdateLanded();
     }
 
-    // Кнопка-галочка: появляется, когда кубик лёг; рисуется Painter2D,
-    // чтобы не зависеть от наличия символа ✓ в шрифте.
+    // Галочка рисуется Painter2D поверх той же кнопки, что используется для ответов.
     private Button BuildConfirmButton()
     {
-        Button button = new Button(Finish) { name = "d12-roll-confirm", tooltip = "Закрыть" };
-        button.style.width = 64f;
-        button.style.height = 52f;
-        button.style.marginTop = 8f;
-        button.style.backgroundColor = new Color(0.18f, 0.15f, 0.11f, 1f);
-        Color edge = new Color(0.72f, 0.60f, 0.38f, 1f);
-        button.style.borderTopWidth = button.style.borderBottomWidth = button.style.borderLeftWidth = button.style.borderRightWidth = 2f;
-        button.style.borderTopColor = button.style.borderBottomColor = button.style.borderLeftColor = button.style.borderRightColor = edge;
-        button.style.borderTopLeftRadius = button.style.borderTopRightRadius = button.style.borderBottomLeftRadius = button.style.borderBottomRightRadius = 4f;
+        Button button = new Button(Finish) { name = "d12-roll-confirm", text = "Продолжить" };
+        button.AddToClassList("narrative-dialogue-choice");
         button.style.visibility = Visibility.Hidden;
-        button.generateVisualContent += context =>
+        VisualElement mark = new VisualElement { name = "d12-roll-confirm-mark", pickingMode = PickingMode.Ignore };
+        mark.generateVisualContent += context =>
         {
-            Rect rect = button.contentRect;
+            Rect rect = mark.contentRect;
             Painter2D painter = context.painter2D;
             painter.strokeColor = BoneColor;
-            painter.lineWidth = 5f;
+            painter.lineWidth = 2f;
             painter.lineCap = LineCap.Round;
             painter.lineJoin = LineJoin.Round;
             painter.BeginPath();
@@ -372,6 +366,7 @@ public sealed partial class D12DiceRollOverlay : MonoBehaviour
             painter.LineTo(new Vector2(rect.x + rect.width * 0.78f, rect.y + rect.height * 0.28f));
             painter.Stroke();
         };
+        button.Add(mark);
         button.RegisterCallback<PointerDownEvent>(evt => evt.StopPropagation());
         return button;
     }
@@ -397,17 +392,20 @@ public sealed partial class D12DiceRollOverlay : MonoBehaviour
         if (textShown)
             return;
         textShown = true;
+        summary.style.visibility = Visibility.Visible;
+        confirmButton.style.visibility = Visibility.Visible;
+        confirmButton.schedule.Execute(() => confirmButton.Focus());
+    }
+
+    private string BreakdownText()
+    {
         string dicePart = data.DieTwo > 0
             ? "D12: " + data.DieOne + " и " + data.DieTwo + " → " + data.KeptDie
             : "D12: " + data.DieOne;
         string context = data.AppliedContextModifier == 0 ? string.Empty
             : (data.AppliedContextModifier > 0 ? " + " : " − ") + Math.Abs(data.AppliedContextModifier) + " обстоятельства";
-        breakdownLabel.text = dicePart + " + " + data.QualityLabel + " " + data.QualityValue + context +
-                              " = " + data.Total + " против " + data.Difficulty;
-        if (naturalLabel != null)
-            naturalLabel.text = data.NaturalSuccess ? "НАТУРАЛЬНАЯ 12 — успех при любом итоге" : "НАТУРАЛЬНАЯ 1 — провал при любом итоге";
-        resultLabel.text = data.Success ? "УСПЕХ" : "ПРОВАЛ";
-        confirmButton.style.visibility = Visibility.Visible;
+        return dicePart + " + " + data.QualityLabel + " " + data.QualityValue + context +
+               " = " + data.Total + " против " + data.Difficulty;
     }
 
     // Кубик лёг: подскок засчитанного, ореол (вспышка в верхней точке, затем

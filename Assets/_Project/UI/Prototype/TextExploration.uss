@@ -420,6 +420,87 @@
     margin-top: 0;
 }
 
+/* Проверка D12 использует ту же подложку, фаску и кнопку, что окно рассказчика. */
+#d12-roll-overlay {
+    position: absolute;
+    left: 0; right: 0; top: 0; bottom: 0;
+    background-color: rgba(0, 0, 0, 0.58);
+    align-items: center;
+    justify-content: center;
+}
+#d12-roll-panel {
+    width: 92%;
+    max-width: 620px;
+    padding: 22px 26px 20px;
+    border-width: 1px;
+    border-color: rgb(68, 61, 50);
+    background-color: rgb(20, 20, 20);
+    color: rgb(231, 212, 173);
+}
+#d12-roll-fill,
+#d12-roll-frame {
+    position: absolute;
+}
+#d12-roll-heading {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    padding-left: 9px;
+    border-left-width: 2px;
+    border-left-color: rgb(157, 121, 61);
+}
+#d12-roll-difficulty {
+    font-size: 19px;
+    -unity-font-style: bold;
+    margin-right: 12px;
+}
+#d12-roll-chance {
+    font-size: 15px;
+    color: rgb(200, 186, 163);
+}
+#d12-roll-divider {
+    background-image: resource("ExplorationUI/Skin/Reward/reward_separator_horizontal");
+}
+#d12-roll-summary {
+    align-items: stretch;
+    padding: 10px 0 12px;
+}
+#d12-roll-result,
+#d12-roll-breakdown,
+#d12-roll-natural {
+    white-space: normal;
+    -unity-text-align: middle-center;
+}
+#d12-roll-result {
+    font-size: 30px;
+    -unity-font-style: bold;
+    margin-bottom: 4px;
+}
+#d12-roll-breakdown {
+    font-size: 16px;
+}
+#d12-roll-natural {
+    font-size: 14px;
+    margin-top: 5px;
+}
+.narrative-dialogue-overlay--skin #d12-roll-confirm {
+    margin: 0;
+    padding: 8px 36px;
+    -unity-text-align: middle-center;
+    background-color: rgb(60, 29, 24);
+    color: rgb(231, 212, 173);
+    font-size: 16px;
+}
+#d12-roll-confirm-mark {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    translate: 0 -50%;
+    width: 18px;
+    height: 18px;
+}
+
 /* ---------------- Полигон исследования ---------------- */
 .exploration-sandbox-screen {
     position: absolute;

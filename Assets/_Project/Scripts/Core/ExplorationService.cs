@@ -173,6 +173,9 @@ public static class ExplorationService
         location.Visited = true;
         location.ExplorationVisits++;
         EnsurePlace(state, scheme);
+        ExplorationStageDefinition requiredBattle = RequiredBattleAfterFailedCheck(state);
+        if (requiredBattle != null)
+            data.TextSelectedStageId = MapStage(state, scheme, requiredBattle).Id;
         return true;
     }
 
@@ -186,9 +189,12 @@ public static class ExplorationService
 
     public static void Exit(GameState state)
     {
-        LocalExplorationStateData data = state?.LocalExploration;
-        if (data == null)
-            return;
+        if (state?.LocalExploration != null && RequiredBattleAfterFailedCheck(state) == null)
+            ClearPlace(state.LocalExploration);
+    }
+
+    private static void ClearPlace(LocalExplorationStateData data)
+    {
         data.TextLocationId = string.Empty;
         data.TextPlaceId = string.Empty;
         data.TextSelectedStageId = string.Empty;
@@ -201,7 +207,7 @@ public static class ExplorationService
     private static bool TryGetSecondaryExit(GameState state, string stageId, out float x, out float y)
     {
         x = y = 0f;
-        if (!IsActive(state) || !state.HasActiveExpedition || HasPending(state))
+        if (!IsActive(state) || !state.HasActiveExpedition || HasPending(state) || RequiredBattleAfterFailedCheck(state) != null)
             return false;
         ExplorationSchemeDefinition scheme = ActiveScheme(state);
         ExplorationStageDefinition stage = scheme?.FindStage(stageId);
@@ -252,7 +258,7 @@ public static class ExplorationService
         if (scheme == null || !atEntrance)
         {
             string name = scheme != null ? scheme.DisplayName : "исследуемое место";
-            Exit(state);
+            ClearPlace(data);
             data.PendingNotice = "Место «" + name + "» сейчас недоступно — отряд снаружи, у входа.";
             return;
         }
@@ -263,7 +269,8 @@ public static class ExplorationService
         if (!string.IsNullOrEmpty(data.TextBattleStageId) && LocalExplorationService.IsActive(state))
             LocalExplorationService.Exit(state);
         ClearPending(data);
-        ExplorationStageDefinition selected = MapStage(state, scheme, scheme.FindStage(data.TextSelectedStageId));
+        ExplorationStageDefinition selected = MapStage(state, scheme,
+            RequiredBattleAfterFailedCheck(state) ?? scheme.FindStage(data.TextSelectedStageId));
         if (selected == null || !IsStageVisible(state, scheme, selected))
             data.TextSelectedStageId = scheme.EntryStageId;
         else
@@ -275,6 +282,9 @@ public static class ExplorationService
         ExplorationSchemeDefinition scheme = ActiveScheme(state);
         ExplorationStageDefinition stage = MapStage(state, scheme, scheme?.FindStage(stageId));
         if (stage == null || !IsStageVisible(state, scheme, stage) || HasPending(state))
+            return false;
+        ExplorationStageDefinition requiredBattle = RequiredBattleAfterFailedCheck(state);
+        if (requiredBattle != null && stage.Id != MapStage(state, scheme, requiredBattle).Id)
             return false;
         state.LocalExploration.TextSelectedStageId = stage.Id;
         return true;
@@ -764,6 +774,28 @@ public static class ExplorationService
         }
     }
 
+    // Провал уже привёл к схватке. Записи места действуют и после загрузки.
+    // Завершённая попытка, в том числе разрешённый отход, снимает блокировку.
+    public static ExplorationStageDefinition RequiredBattleAfterFailedCheck(GameState state)
+    {
+        ExplorationSchemeDefinition scheme = ActiveScheme(state);
+        if (scheme == null)
+            return null;
+        LocalLocationStateData location = LocalExplorationService.Find(state, PlaceKey(state, scheme));
+        if (location?.ExplorationRecords == null)
+            return null;
+        foreach (ExplorationRecordData record in location.ExplorationRecords)
+        {
+            if (record?.CheckFailed != true || !record.Completed || !string.IsNullOrEmpty(record.ActionId))
+                continue;
+            ExplorationStageDefinition battle = ReadyBattleAfterAction(state, scheme, scheme.FindStage(record.StageId));
+            if (battle != null && RowAt(state, scheme, battle)?.AllowBattleBypass == false &&
+                !(FindRecord(state, scheme, battle.Id)?.Count > 0))
+                return battle;
+        }
+        return null;
+    }
+
     public static ExplorationStageStatus StageStatus(GameState state, ExplorationSchemeDefinition scheme, ExplorationStageDefinition stage)
     {
         if (!IsStageVisible(state, scheme, stage))
@@ -952,7 +984,7 @@ public static class ExplorationService
             reason = "Здесь нечего исследовать.";
             return false;
         }
-        if (HasPending(state))
+        if (HasPending(state) || RequiredBattleAfterFailedCheck(state) != null)
         {
             reason = "Сначала закончите начатое.";
             return false;
@@ -1005,7 +1037,7 @@ public static class ExplorationService
     {
         ExplorationSchemeDefinition scheme = ActiveScheme(state);
         ExplorationStageDefinition stage = scheme?.FindStage(stageId);
-        if (!CanInspect(state, scheme, stage) || HasPending(state))
+        if (!CanInspect(state, scheme, stage) || HasPending(state) || RequiredBattleAfterFailedCheck(state) != null)
             return false;
         Record(state, scheme, stage.Id).Inspected = true;
         return true;
@@ -1030,7 +1062,8 @@ public static class ExplorationService
         reason = string.Empty;
         ExplorationSchemeDefinition scheme = ActiveScheme(state);
         ExplorationStageDefinition stage = scheme?.FindStage(stageId);
-        if (!(CanAttempt(state, scheme, stage) || CanRepeat(state, scheme, stage)) || HasPending(state) || CanInspect(state, scheme, stage))
+        if (!(CanAttempt(state, scheme, stage) || CanRepeat(state, scheme, stage)) || HasPending(state) ||
+            CanInspect(state, scheme, stage) || RequiredBattleAfterFailedCheck(state) != null)
         {
             reason = "Сейчас не получится.";
             return false;
@@ -1054,7 +1087,7 @@ public static class ExplorationService
         ExplorationSchemeDefinition scheme = ActiveScheme(state);
         ExplorationStageDefinition stage = scheme?.FindStage(stageId);
         bool bypass = CanBypassBattle(state, scheme, stage);
-        if ((!bypass && !CanAttempt(state, scheme, stage)) || HasPending(state))
+        if ((!bypass && !CanAttempt(state, scheme, stage)) || HasPending(state) || RequiredBattleAfterFailedCheck(state) != null)
             return null;
         ExplorationSituationDefinition row = RowAt(state, scheme, stage);
         ExplorationRecordData record = Record(state, scheme, stage.Id);
@@ -1555,6 +1588,12 @@ public static class ExplorationService
         if (!IsBattle(row))
         {
             reason = "Схватки нет.";
+            return false;
+        }
+        ExplorationStageDefinition requiredBattle = RequiredBattleAfterFailedCheck(state);
+        if (requiredBattle != null && stageId != requiredBattle.Id)
+        {
+            reason = "Сначала вступите в начавшуюся схватку.";
             return false;
         }
         if (HasPending(state))

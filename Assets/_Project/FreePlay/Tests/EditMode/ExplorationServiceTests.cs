@@ -269,6 +269,70 @@ public sealed class ExplorationServiceTests
     }
 
     [Test]
+    public void FailedCheck_RequiresBattleAfterReloadAndLetsThePartyMoveAfterRetreat()
+    {
+        ExplorationDatabaseAsset.ApplyToCatalog();
+        GameState state = NewFreePlay();
+        LocationData target = state.Locations.First(location => !location.IsWaypoint);
+        target.IsVisibleOnMap = true;
+        Assert.IsTrue(state.TryStartExpedition(target.Id, new List<string>(), out string reason), reason);
+        state.ActiveExpedition.LocationId = target.Id;
+        state.ActiveExpedition.Phase = CommanderState.AtLocation;
+        state.ActiveExpedition.Route.Clear();
+
+        ExplorationSchemeDefinition camp = Camp;
+        List<string> originalRows = camp.ForcedRowIds;
+        List<string> originalPools = camp.SharedPoolIds;
+        camp.ForcedRowIds = new List<string> { "underground-051", "underground-051.battle", "cave.pool.coin" };
+        camp.SharedPoolIds = new List<string> { ExplorationPools.Cave };
+        try
+        {
+            Assert.IsTrue(ExplorationService.Enter(state, camp, out reason, true), reason);
+            ExplorationStageDefinition nest = StageOf(state, camp, "underground-051");
+            ExplorationStageDefinition next = StageOf(state, camp, "cave.pool.coin");
+            ExplorationService.FindRecord(state, camp, nest.Id).ParentId = camp.EntryStageId;
+            ExplorationService.FindRecord(state, camp, next.Id).ParentId = camp.EntryStageId;
+            string checkId = ExplorationService.CheckSpec(state, camp, ExplorationService.RowAt(state, camp, nest), nest).CheckId;
+            state.WorldSeed = Enumerable.Range(1, 2000).First(seed =>
+            {
+                NarrativeDeterministicRandom.RollD12Pair(seed, checkId, 1, 0, out int one, out int two);
+                return one == 1 && two == 1;
+            });
+            Assert.IsTrue(ExplorationService.Select(state, next.Id));
+            Assert.IsNull(ExplorationService.RequiredBattleAfterFailedCheck(state));
+
+            ExplorationOutcome outcome = Explore(state, nest);
+            Assert.IsTrue(outcome.CheckFailed);
+            Assert.IsNotEmpty(outcome.ReadyBattleStageId);
+            Assert.IsFalse(ExplorationService.Select(state, next.Id));
+            Assert.IsFalse(ExplorationService.Explore(state, next.Id, out _, out _));
+            ExplorationService.Exit(state);
+            Assert.IsTrue(ExplorationService.IsActive(state));
+
+            // Старая партия могла сохранить выбор входа после провала.
+            state.LocalExploration.TextSelectedStageId = camp.EntryStageId;
+            GameState restored = Reload(state);
+            ExplorationService.NormalizeAfterLoad(restored, true);
+            Assert.AreEqual(nest.Id, restored.LocalExploration.TextSelectedStageId);
+            Assert.AreEqual(outcome.ReadyBattleStageId, ExplorationService.RequiredBattleAfterFailedCheck(restored)?.Id);
+            Assert.IsFalse(ExplorationService.Select(restored, camp.EntryStageId));
+
+            Assert.IsTrue(ExplorationService.BeginBattle(restored, outcome.ReadyBattleStageId, out _, out reason), reason);
+            ExplorationService.CancelBattle(restored);
+            Assert.AreEqual(outcome.ReadyBattleStageId, ExplorationService.RequiredBattleAfterFailedCheck(restored)?.Id);
+            Assert.IsTrue(ExplorationService.BeginBattle(restored, outcome.ReadyBattleStageId, out _, out reason), reason);
+            ExplorationService.ApplyBattleOutcome(restored, new CampaignBattleResult { Outcome = CampaignBattleOutcome.Retreat });
+            Assert.IsNull(ExplorationService.RequiredBattleAfterFailedCheck(restored));
+            Assert.IsTrue(ExplorationService.Select(restored, camp.EntryStageId));
+        }
+        finally
+        {
+            camp.ForcedRowIds = originalRows;
+            camp.SharedPoolIds = originalPools;
+        }
+    }
+
+    [Test]
     public void FindReward_UsesActualPoolGrantsAndIgnoresAlreadyAppliedKeys()
     {
         const string pool = "pool.test.find-reward";

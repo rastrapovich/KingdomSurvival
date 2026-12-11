@@ -112,6 +112,79 @@ public sealed class FeaturePresentationPlayModeTests
     }
 
     [UnityTest]
+    public IEnumerator Exploration_FailedNestCheckLeavesOnlyTheRequiredBattle()
+    {
+        yield return StartFreePlay();
+        GameState campaign = CampaignSession.Current;
+        MonoBehaviour main = FindController();
+        campaign.ArmySupply = 10;
+        LocationData target = campaign.Locations.First(location => !location.IsWaypoint &&
+            (location.IsVisibleOnMap || location.RevealedByFog));
+        Assert.IsTrue(campaign.TryStartExpedition(target.Id, new List<string>(), out string reason), reason);
+        campaign.ActiveExpedition.LocationId = target.Id;
+        campaign.ActiveExpedition.Phase = CommanderState.AtLocation;
+        campaign.ActiveExpedition.Route.Clear();
+
+        ExplorationSchemeDefinition camp = ExplorationCatalog.FindScheme("local.abandoned_camp");
+        List<string> originalRows = camp.ForcedRowIds;
+        List<string> originalPools = camp.SharedPoolIds;
+        camp.ForcedRowIds = new List<string> { "underground-051", "underground-051.battle", "cave.pool.coin" };
+        camp.SharedPoolIds = new List<string> { ExplorationPools.Cave };
+        try
+        {
+            Assert.IsTrue((bool)Invoke(main, "EnterTextExploration", camp, true));
+            yield return null;
+            ExplorationStageDefinition nest = ExplorationService.StageOfRow(campaign, camp, "underground-051");
+            ExplorationStageDefinition next = ExplorationService.StageOfRow(campaign, camp, "cave.pool.coin");
+            Assert.IsNotNull(nest);
+            Assert.IsNotNull(next);
+            ExplorationService.FindRecord(campaign, camp, nest.Id).ParentId = camp.EntryStageId;
+            ExplorationService.FindRecord(campaign, camp, next.Id).ParentId = camp.EntryStageId;
+            ExplorationSituationDefinition row = ExplorationService.RowAt(campaign, camp, nest);
+            string checkId = ExplorationService.CheckSpec(campaign, camp, row, nest).CheckId;
+            campaign.WorldSeed = Enumerable.Range(1, 2000).First(seed =>
+            {
+                NarrativeDeterministicRandom.RollD12Pair(seed, checkId, 1, 0, out int one, out int two);
+                return one == 1 && two == 1;
+            });
+
+            Invoke(main, "OnTextNodeClicked", nest.Id);
+            Invoke(main, "OnTextExploreClicked", nest.Id);
+            VisualElement root = main.GetComponent<UIDocument>().rootVisualElement;
+            Assert.IsTrue(root.Q<Button>("exploration-node-" + next.Id).enabledInHierarchy);
+            Submit(root.Q<Button>("exploration-attempt"));
+            Button confirmRoll = root.Q<Button>("d12-roll-confirm");
+            Assert.IsNotNull(confirmRoll);
+            float deadline = Time.realtimeSinceStartup + 15f;
+            while (confirmRoll.resolvedStyle.visibility != Visibility.Visible && Time.realtimeSinceStartup < deadline)
+                yield return null;
+            Assert.AreEqual(Visibility.Visible, confirmRoll.resolvedStyle.visibility);
+            Submit(confirmRoll);
+            yield return null;
+
+            StringAssert.Contains("провал", root.Q<Label>("text-exploration-check").text);
+            Assert.IsFalse(root.Q<Button>("exploration-node-" + camp.EntryStageId).enabledInHierarchy);
+            Assert.IsFalse(root.Q<Button>("exploration-node-" + next.Id).enabledInHierarchy);
+            Assert.IsNull(root.Q<Button>("text-exploration-to-entry"));
+            Button battle = root.Q("narrative-dialogue-choices").Children().OfType<Button>().Single();
+            Assert.AreEqual("К бою", battle.text);
+            yield return CaptureFindReward(main, "exploration-required-battle");
+
+            Submit(battle);
+            Assert.AreEqual("underground-051.battle", ExplorationService.PendingBattleRow(campaign)?.Id);
+            deadline = Time.realtimeSinceStartup + 15f;
+            while (GetField(main, "textBattle") == null && Time.realtimeSinceStartup < deadline)
+                yield return null;
+            Assert.IsNotNull(GetField(main, "textBattle"), "Обязательная схватка открылась в BattleSandbox.");
+        }
+        finally
+        {
+            camp.ForcedRowIds = originalRows;
+            camp.SharedPoolIds = originalPools;
+        }
+    }
+
+    [UnityTest]
     public IEnumerator Exploration_BalesShowActuallyGrantedRopeOnce()
     {
         yield return StartFreePlay();

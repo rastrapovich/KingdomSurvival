@@ -647,6 +647,7 @@ public partial class PrototypeUIController
     private void RefreshTextNodes()
     {
         string selected = gameState.LocalExploration.TextSelectedStageId;
+        bool battleRequired = ExplorationService.RequiredBattleAfterFailedCheck(gameState) != null;
         bool art = ExplorationArtTexture("Nodes/node_unexplored") != null;
         foreach (ExplorationStageDefinition stage in textScheme.Stages)
         {
@@ -666,6 +667,7 @@ public partial class PrototypeUIController
                 continue;
             bool entry = ExplorationService.IsEntry(textScheme, stage);
             bool isSelected = stage.Id == selected;
+            button.SetEnabled(!battleRequired || isSelected);
             bool battle = ExplorationService.IsBattleAvailable(gameState, textScheme, stage) ||
                 ExplorationService.ReadyBattleAfterAction(gameState, textScheme, stage) != null;
             Vector2 point = StagePoint(stage);
@@ -1053,14 +1055,16 @@ public partial class PrototypeUIController
     {
         narrativeChoicesContainer.Clear();
         bool pending = ExplorationService.HasPending(gameState);
+        ExplorationStageDefinition requiredBattle = ExplorationService.RequiredBattleAfterFailedCheck(gameState);
+        followUpBattle = requiredBattle ?? followUpBattle;
         string stageId = stage.Id;
         int minutes = ExplorationService.DisplayedMinutes(gameState, textScheme, stage);
-        if (status == ExplorationStageStatus.Unknown)
-            AddTextChoice("exploration-explore", "Исследовать", CostText(minutes), () => OnTextExploreClicked(stageId))?.SetEnabled(!pending);
-        else if (followUpBattle != null)
+        if (followUpBattle != null)
             AddTextChoice("exploration-battle", "К бою",
                 CostText(ExplorationService.DisplayedMinutes(gameState, textScheme, followUpBattle)),
                 () => OnTextBattleClicked(followUpBattle.Id), "exploration-choice--danger")?.SetEnabled(!pending);
+        else if (status == ExplorationStageStatus.Unknown)
+            AddTextChoice("exploration-explore", "Исследовать", CostText(minutes), () => OnTextExploreClicked(stageId))?.SetEnabled(!pending);
         else if (ExplorationService.IsBattleAvailable(gameState, textScheme, stage))
         {
             if (ExplorationService.CanBypassBattle(gameState, textScheme, stage))
@@ -1098,6 +1102,8 @@ public partial class PrototypeUIController
         }
         else if (ExplorationService.CanRepeat(gameState, textScheme, stage))
             AddTextChoice("exploration-repeat", ExplorationService.ActionLabel(row), CostText(minutes), () => OnTextAttemptClicked(stageId))?.SetEnabled(!pending);
+        if (requiredBattle != null)
+            return;
         // С точки — сначала ко входу; выйти из места можно только от входа.
         if (ExplorationService.IsEntry(textScheme, stage))
             AddTextChoice("text-exploration-exit-button", "Выйти", null, OnTextExitClicked, "narrative-dialogue-choice-exit")?.SetEnabled(!pending);
@@ -1341,7 +1347,7 @@ public partial class PrototypeUIController
 
     private void OnTextExitClicked()
     {
-        if (TextCommandsBlocked)
+        if (TextCommandsBlocked || ExplorationService.RequiredBattleAfterFailedCheck(gameState) != null)
             return;
         string name = ExplorationService.PlaceName(gameState, textScheme);
         ExplorationService.Exit(gameState);
